@@ -10,7 +10,7 @@ The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of e
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS the trial of open arrays needs kirimasim built from source (G2).
 
-M1a is written. On 2026-12-19 the maintainer opened the four Word files in Word, saved them, and approved the specification of cmd_dma, version 1.0, as committed in `26113b8`. The limits of its chapter 7 are estimates that no RTL has met yet: if M2 cannot meet one, ask the maintainer. M1a holds:
+M1a is written. On 2026-12-19 the maintainer opened the four Word files in Word, saved them, and approved the specification of cmd_dma, version 1.0, as committed in `26113b8`. The limits of its chapter 7 are estimates that no RTL has met yet: if M2 cannot meet one, ask the maintainer. The checks pass with the files of M1a on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50445431901) on ubuntu-24.04. M1a holds:
 
 - the specification of cmd_dma in Word ([English](docs/dut/cmd_dma_spec.docx), [Japanese](docs/dut/cmd_dma_spec.ja.docx)) with the decisions of section 4.5 of the plan, and the [template](docs/templates/spec_template.docx) from which it is written. `tests/docx_writer.py` built these first versions;
 - the [register description](rtl/regs/cmd_dma_regs.toml) and `scripts/gen_regs.py`, which writes the RTL register block, the register model, a C header and the register table;
@@ -26,7 +26,7 @@ Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim 0.6.2 refuses dyn
 ## First work
 
 1. Read [AGENTS.md](AGENTS.md) and the whole [plan](docs/PLAN.md).
-2. Close M1a. The small file saved by Word and a pass of CI with the files of M1a are open:
+2. Close M1a. Only the small file saved by Word is open:
    - add the small files saved by Word to the tests of the extractor, and remove the row on them from section 18 of the plan;
    - after each change of a Word file, run `dv.py vplan extract docs/dut/cmd_dma_spec.docx` and `tools/local_ci.py`. Its check `content` refuses a Word file that names a person.
    A change that the maintainer asks for goes into the Word files of both languages, and into the register description when it touches a register. Do not build the files again with `tests/docx_writer.py`.
