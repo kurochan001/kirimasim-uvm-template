@@ -44,6 +44,7 @@ When a row is right, fill Reviewed by (your role, or your name where your organi
 For the [plan workbook](PROMPT_PLAN.md), when `dv.py vplan check` shows no error:
 
 - Strategy: would you defend each Reason at the sign-off? Is a candidate that was not followed explained? Does Limits name what can still go wrong?
+- Strategy: does each statement on a block agree with the RTL, and with what was measured? An assistant that has seen neither can only assume.
 - Criteria: can each Target be missed? A target that is always met decides nothing.
 - Risks: does each Mitigation stand in the schedule as a task, or is it a wish?
 - Schedule: does each Basis rest on figures of the team? Read every estimate of an assistant as a guess.

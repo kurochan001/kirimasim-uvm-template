@@ -66,8 +66,8 @@ OVERVIEW = ("name", "version", "source.spec", "source.spec_sha256", "source.item
 
 # sheet, key of the column or a text of its own, English, Japanese
 GUIDE: tuple[tuple[str, str, str, str], ...] = (
-    ("overview", "field", "name: the design. version: the version of this plan. source.*: the specification and the item table, written by dv.py vplan sources. scope.in and scope.out: what is verified and what is not, with the reason. first_week: the Monday of W1, such as 2026-12-21, or empty. signoff_week: the number of a week",
-     "name：設計の名前。version：この計画の版。source.*：仕様書と検証項目表。dv.py vplan sources が書く。scope.in と scope.out：検証するものと、しないもの、その理由。first_week：W1 の月曜日。例：2026-12-21。空でもよい。signoff_week：週の番号"),
+    ("overview", "field", "name: the design. version: the version of this plan, such as 0.1. source.*: the specification and the item table, written by dv.py vplan sources. scope.in and scope.out: what is verified and what is not, with the reason. first_week: the Monday of W1, such as 2026-12-21, or empty. signoff_week: the number of a week",
+     "name：設計の名前。version：この計画の版。例：0.1。source.*：仕様書と検証項目表。dv.py vplan sources が書く。scope.in と scope.out：検証するものと、しないもの、その理由。first_week：W1 の月曜日。例：2026-12-21。空でもよい。signoff_week：週の番号"),
     ("strategy", "name", "The name of a block in docs/strategy/blocks.toml, each once, or a feature in words",
      "docs/strategy/blocks.toml のブロックの名前を 1 回ずつ。または、機能を言葉で"),
     ("strategy", "methods", "One or more of: " + ", ".join(METHODS) + ". Separated by ;", "次の 1 つ以上を ; で区切る：" + "、".join(METHODS)),
@@ -78,7 +78,7 @@ GUIDE: tuple[tuple[str, str, str, str], ...] = (
     ("strategy", "status", "One of: " + ", ".join(items.STATUSES) + ". A draft writes draft", "次のどれか：" + "、".join(items.STATUSES) + "。下書きでは draft"),
     ("strategy", "reviewed_by", "Empty in a draft, as Review date, on every sheet. The role of the person who approved the row", "下書きでは、レビュー日とともに、どのシートでも空。行を承認した人の役割"),
     ("criteria", "id", "C-01, C-02 and so on", "C-01、C-02 のように"),
-    ("criteria", "measure", "One of: " + ", ".join(MEASURES) + ". manual when no tool reports it", "次のどれか：" + "、".join(MEASURES) + "。ツールが報告しないときは manual"),
+    ("criteria", "measure", "One of: " + ", ".join(MEASURES) + ". manual when no tool reports it. An equivalence counts as formal", "次のどれか：" + "、".join(MEASURES) + "。ツールが報告しないときは manual。等価性検証は formal に入れる"),
     ("criteria", "target", "A number with its unit, or a word, such as 100 % or 0 open", "単位の付いた数、または言葉。例：100 %、0 open"),
     ("criteria", "source", "The file or the command that gives the measure", "測った値を出すファイルまたはコマンド"),
     ("risks", "id", "R-01, R-02 and so on", "R-01、R-02 のように"),
@@ -90,15 +90,17 @@ GUIDE: tuple[tuple[str, str, str, str], ...] = (
     ("schedule", "id", "T-01, T-02 and so on. A number is never used again", "T-01、T-02 のように。番号は使い回さない"),
     ("schedule", "covers", "Blocks, items or areas of items such as ARB-*, separated by ;. Empty for a task that covers none",
      "ブロック、検証項目、または ARB-* のような項目の分野を ; で区切る。対象のない作業では空"),
-    ("schedule", "depends", "The IDs of the tasks that end first, separated by ;", "先に終わる作業の ID を ; で区切る"),
+    ("schedule", "depends", "The IDs of the tasks that end first, separated by ;. A task may start in the week in which they end",
+     "先に終わる作業の ID を ; で区切る。それらが終わる週から始めてよい"),
     ("schedule", "effort", "Person-days. 0 for a milestone, whose start week and end week are the same", "人日。マイルストーンは 0 で、開始週と終了週が同じ"),
-    ("schedule", "basis", "Where the effort comes from: figures of the team, a similar task, or an estimate and what it assumes", "工数の出所。チームの実績、似た作業、または見積もりとその前提"),
+    ("schedule", "basis", "Where the effort comes from: figures of the team, a similar task, or an estimate and what it assumes. Estimates of one kind of task use one rate",
+     "工数の出所。チームの実績、似た作業、または見積もりとその前提。同じ種類の作業は、同じ率で見積もる"),
     ("schedule", "owner", "One of the sheet team", "シート team の 1 人"),
     ("schedule", "start", "The number of a week, 1 for W1. The bars and the dates follow", "週の番号。W1 なら 1。棒と日付はこれに従う"),
     ("schedule", "status", "One of: " + ", ".join(TASK_STATES) + ". It gives the bar its colour. A person sets late", "次のどれか：" + "、".join(TASK_STATES) + "。棒の色が決まる。late は人が書く"),
     ("progress", "date", "One row for each snapshot. dv.py vplan progress writes it. An empty cell was not measured, and is not 0",
      "記録ごとに 1 行。dv.py vplan progress が書く。空のセルは測っていない値で、0 ではない"),
-    ("drafting", "date", "One row for each session that drafted rows", "下書きをした回ごとに 1 行"),
+    ("drafting", "date", "One row for each session that drafted rows. Sections: the sheets that it filled", "下書きをした回ごとに 1 行。節には、埋めたシートを書く"),
 )
 
 

@@ -2,7 +2,7 @@
 
 [日本語](PROMPT_PLAN.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Prompt version: plan-1, 2026-12-20. It has not been tried. The trial waits for the review of the item table.
+Prompt version: plan-2, 2026-12-20. The [trial](../notes/m1c-trial-plan.md) used plan-1. Version 2 adds what was unclear there, and has not been tried.
 
 With this prompt an AI assistant drafts the strategy, the completion criteria, the risks and the schedule of a verification plan workbook. It drafts from the specification, the reviewed item table, the block assessment and a brief from the team. A script then checks the draft, and a person approves each row.
 
@@ -12,7 +12,7 @@ With this prompt an AI assistant drafts the strategy, the completion criteria, t
 - Review the item table first. A schedule drafted from items that still change is drafted twice.
 - Write the empty workbook, then fill what a script knows. `dv.py vplan template --kind plan` writes the workbook, `dv.py assess` gathers the facts, and `dv.py vplan sources` and `dv.py vplan assess` copy them into it.
 - Write the brief below. The assistant does not know your team, and it must not invent it.
-- Open a new session, so that nothing from an earlier one slips in. Attach the specification, the item table, `assess.md`, the brief and the workbook.
+- Open a new session, so that nothing from an earlier one slips in. Attach the specification, the item table, `assess.md`, the [rules of the assessment](../strategy/assessment-rules.md), the brief and the workbook.
 
 ## The brief
 
@@ -22,18 +22,19 @@ Answer each line. Write "not known" where you do not know.
 People: the roles, without names, and the person-days that each can give in each week.
 Weeks: the length of the project, and the week of the sign-off.
 Design: the week in which each block of the RTL arrives.
+Blocks: what is already known and stands in no other file, such as which block holds which logic, and what a checker has shown.
 Fixed points: reviews, freezes and deliveries, with their weeks.
 Effort: figures of your own from earlier projects, such as days for an agent or for a block.
 Scope: what is not verified here, and who verifies it.
-Tools: what may not be used, and what is not available yet.
+Tools: what may not be used, what is not available yet, and which blocks a tool does not take.
 ```
 
 ## The prompt
 
 ```text
-You draft the verification plan of a hardware block. You have five files: the specification of the block,
-its verification item table in Excel, the assessment of its blocks, a brief from the team, and an empty
-plan workbook in Excel. The sheet "guide" of the plan workbook says what to write in each column.
+You draft the verification plan of a hardware block. You have six files: the specification of the block,
+its verification item table in Excel, the assessment of its blocks, the rules of this assessment, a brief
+from the team, and an empty plan workbook in Excel. The sheet "guide" of the plan workbook says what to write in each column.
 A person will review every row, and a script will check the workbook.
 
 Read all the files first. Then fill the sheets in this order.
@@ -50,13 +51,15 @@ strategy
 - Never read an open fact as a good or a bad result. It was not measured.
 - Choose simulation for data and long sequences, formal property for small control logic whose rule must
   hold in every case, equivalence for two descriptions of one function, UNR to decide whether a missed
-  point can be reached.
+  point can be reached. Give UNR only to a block that the tool takes, as far as the files say.
+- Where an item asks for a formal property on one part of the design, say which block holds this part, or
+  that the files do not say it.
 - Limits says what the methods do not show. A bounded check says nothing beyond its depth. A number of
   seeds is no proof.
 
 criteria
 - Say when the verification is complete. Each row has one Measure of the list and a Target that can be
-  compared with it. Use manual only when no tool reports the value.
+  compared with it. Use manual only when no tool reports the value. An equivalence counts as formal.
 
 risks
 - Look at unclear parts of the specification, at two events in one cycle, at errors, at performance, at
@@ -67,15 +70,18 @@ team
 
 schedule
 - Every block and every item in scope is in Covers of at least one task. ARB-* stands for every item whose
-  ID starts with ARB-.
+  ID starts with ARB-. Leave Covers empty for a task that covers none, such as the trial of a tool.
 - A task is something that one role finishes in a few weeks. Two roles need two tasks.
 - Effort is in person-days, and Basis says where the number comes from. Use the figures of the brief first.
-  Where you estimate, write "estimate" and what it assumes. Never present an estimate as a measurement.
-- No task starts before the tasks in Depends on end, and no test of a block comes before its RTL arrives.
+  Without figures, use one rate for each kind of task, and write the rate in Basis. Where you estimate,
+  write "estimate" and what it assumes. Never present an estimate as a measurement.
+- No task starts before the tasks in Depends on end. It may start in the week in which they end. No test of
+  a block comes before its RTL arrives.
 - A milestone is a task with the effort 0 and the same start and end week. The sign-off is a milestone in
   the week of signoff_week, after every task.
 - The effort of a task is spread evenly over its weeks. Keep each role within its days of the sheet team.
-  If the work does not fit, do not shorten the estimates. Leave the overload, and report it.
+  If the work does not fit, do not shorten the estimates. Leave the overload, and report it with the week in
+  which the work would fit.
 - Leave time for failures that the regression will find, for the review of coverage and for the reports.
 - Status is "planned".
 
@@ -86,7 +92,7 @@ All sheets
 - Drafted by is your name and your model. Leave Reviewed by and Review date empty: a person fills them.
 - Name roles, never people.
 - Leave environment and progress as they are: scripts write them.
-- Add one row to "drafting" for this session. The prompt version is plan-1. Run by is the role of the
+- Add one row to "drafting" for this session. The prompt version is plan-2. Run by is the role of the
   person who runs the session, not a name.
 - Keep the sheets, the headings, the tables, the lists and the cells beside the tables. Write no formula.
 
