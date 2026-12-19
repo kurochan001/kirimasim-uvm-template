@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,6 +31,10 @@ COMMENTS = {".py": "# ", **dict.fromkeys((".sv", ".svh", ".v", ".vh", ".c", ".cc
 MACHINE_PATH = re.compile(r"(?<![\w.-])/(?:Users|home)/[A-Za-z0-9_.-]+|[A-Za-z]:\\Users\\")
 NOREPLY = re.compile(r"^(?:[^@]*\bnoreply@[^@]+|[^@]+@users\.noreply\.github\.com)$")
 FORBIDDEN_TRAILER = re.compile(r"^(co-authored-by|signed-off-by):", re.IGNORECASE | re.MULTILINE)
+# What Word and Excel write about the person who saves a file, and the values that name nobody.
+PERSON_PROPERTY = re.compile(r"<(?:dc:creator|cp:lastModifiedBy|Manager|Company)>([^<]*)<")
+PERSON_ATTRIBUTE = re.compile(r"\bw:(?:author|initials)=\"([^\"]*)\"")
+NO_PERSON = ("", "Author", "A", "\u4f5c\u6210\u8005", "The kirimasim-uvm-template Authors", "openpyxl")
 PASS, FAIL, NOT_RUN = "pass", "FAIL", "not run"
 
 
@@ -71,6 +76,22 @@ def content_problems(files: Sequence[Path], root: Path) -> list[str]:
     return problems
 
 
+def person_problems(files: Sequence[Path], root: Path) -> list[str]:
+    """The names of people that Word and Excel put into the files that they save."""
+    problems = []
+    for path in files:
+        if path.suffix not in (".docx", ".xlsx"):
+            continue
+        with zipfile.ZipFile(path) as package:
+            texts = {name: package.read(name).decode("utf-8", "replace") for name in package.namelist() if name.endswith(".xml")}
+        found = [value for name in ("docProps/core.xml", "docProps/app.xml") for value in PERSON_PROPERTY.findall(texts.get(name, ""))]
+        found += [value for text in texts.values() for value in PERSON_ATTRIBUTE.findall(text)]
+        if any(value.strip() not in NO_PERSON for value in found):
+            problems.append(f"{path.relative_to(root)}: it names a person or a company. In Word: File, Info, Inspect Document "
+                            "(on a Mac: Tools, Protect Document, Remove personal information), then save it again")
+    return problems
+
+
 def commit_problems(commit: str, emails: Sequence[str], message: str) -> list[str]:
     problems = []
     if not all(NOREPLY.match(email) for email in emails):
@@ -92,7 +113,15 @@ def licence(_: Path) -> Outcome:
 
 
 def content(_: Path) -> Outcome:
-    return _listed(content_problems(repository_files(), ROOT))
+    files = repository_files()
+    return _listed(content_problems(files, ROOT) + person_problems(files, ROOT))
+
+
+def generated(_: Path) -> Outcome:
+    """The files made from others: the register files, and the text of the specification."""
+    parts = [_command(["scripts/gen_regs.py", "rtl/regs/cmd_dma_regs.toml", "--check"]),
+             _command(["scripts/dv.py", "vplan", "extract", "docs/dut/cmd_dma_spec.docx", "--check"])]
+    return Outcome(FAIL if any(part.state != PASS for part in parts) else PASS, "\n".join(part.output for part in parts))
 
 
 def commits(_: Path) -> Outcome:
@@ -124,16 +153,22 @@ def tests(_: Path) -> Outcome:
     return _command(["-m", "unittest", "discover", "-s", "tests"])
 
 
+def sims(work: Path) -> Outcome:
+    return _command(["tests/sims/run.py", "--out", str(work / "sims")])
+
+
 def trials(work: Path) -> Outcome:
     return _command(["docs/notes/m0-probes/run.py", "--out", str(work / "trials")])
 
 
 CHECKS: dict[str, tuple[Callable[[Path], Outcome], str]] = {
     "licence": (licence, "the licence lines of the source files"),
-    "content": (content, "no path of one machine"),
+    "content": (content, "no path of one machine, no person in a Word or Excel file"),
+    "generated": (generated, "the generated files match their sources"),
     "commits": (commits, "addresses, first lines and trailers of the commits to push"),
     "docs": (docs, "links, pairs of languages, glossary entries, marked commands"),
     "tests": (tests, "unit tests of the scripts"),
+    "sims": (sims, "the parts of the template, each simulated by itself"),
     "trials": (trials, "the trials of M0 on kirimasim, with the minimal UVM test"),
 }
 
@@ -162,7 +197,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     print("--- summary")
     for name, (outcome, seconds) in outcomes.items():
         state = "PART" if outcome.state == NOT_RUN else outcome.state
-        print(f"{state:<5} {name:<8} {seconds:6.1f} s  {CHECKS[name][1]}")
+        print(f"{state:<5} {name:<9} {seconds:6.1f} s  {CHECKS[name][1]}")
     states = [outcome.state for outcome, _ in outcomes.values()]
     if NOT_RUN in states:
         print("PART: something was not run; it is listed above and is not a pass")

@@ -55,7 +55,7 @@ jobs:
 
       # The commits check needs an upstream branch, which a checkout of CI does not have.
       - name: Run every check
-        run: python3 tools/local_ci.py --strict --only licence content docs tests trials
+        run: python3 tools/local_ci.py --strict --only licence content generated docs tests sims trials
 
       - name: Keep the logs of a failure
         if: failure()

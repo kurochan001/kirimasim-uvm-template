@@ -7,6 +7,7 @@ import io
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -108,6 +109,23 @@ class LocalCiTest(WorkingDirectory):
         self.assertEqual(len(local_ci.commit_problems("c", good, "x" * 73)), 1)
         for trailer in ("Co-Authored-By: A <a@example.com>", "Signed-off-by: A <a@example.com>"):
             self.assertEqual(len(local_ci.commit_problems("c", good, f"Add a thing\n\n{trailer}\n")), 1)
+
+
+class PersonTest(unittest.TestCase):
+    def test_names_in_office_files(self):
+        core = "<cp:coreProperties><dc:creator>{}</dc:creator><cp:lastModifiedBy>{}</cp:lastModifiedBy></cp:coreProperties>"
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            for name, parts in (("nobody.docx", {"docProps/core.xml": core.format("The kirimasim-uvm-template Authors", "")}),
+                                ("removed.docx", {"word/comments.xml": '<w:comment w:author="Author" w:initials="A"/>'}),
+                                ("saver.docx", {"docProps/core.xml": core.format("", "Some Person")}),
+                                ("comment.docx", {"word/comments.xml": '<w:comment w:author="Some Person"/>'}),
+                                ("company.xlsx", {"docProps/app.xml": "<Properties><Company>Some Company</Company></Properties>"})):
+                with zipfile.ZipFile(root / name, "w") as package:
+                    for part, text in parts.items():
+                        package.writestr(part, text)
+            problems = local_ci.person_problems(sorted(root.iterdir()), root)
+        self.assertEqual([line.partition(":")[0] for line in problems], ["comment.docx", "company.xlsx", "saver.docx"])
 
 
 if __name__ == "__main__":
