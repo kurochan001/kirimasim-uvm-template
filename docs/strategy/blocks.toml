@@ -1,0 +1,100 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# The blocks that dv.py assess looks at (section 5.1 of docs/PLAN.md), one [[block]] for each.
+#
+# name       the name in the strategy sheet
+# top        the module to elaborate, with its default parameters
+# sources    the files that it needs, in the order of compilation
+# clock      the only clock, used at its rising edge. Leave it out for a block without state
+# reset      the synchronous reset, active low. Leave it out with the clock
+# same_as    another block that must give the same outputs, when there is one
+#
+# M2 writes the RTL. Until then only cmd_dma_regs exists, and the sources name the planned files.
+# Nothing here says which method suits a block: that is what the facts are gathered for.
+
+schema = "kirimasim-uvm-template.blocks/1"
+
+[[block]]
+name = "cmd_dma_top"
+top = "cmd_dma_top"
+sources = [
+  "rtl/common/sync_fifo.sv", "rtl/crc/crc32c_x64.v", "rtl/regs/cmd_dma_regs.sv", "rtl/cmd_dma_arb.sv", "rtl/cmd_dma_fetch.sv",
+  "rtl/cmd_dma_burst.sv", "rtl/cmd_dma_rd.sv", "rtl/cmd_dma_wr.sv", "rtl/cmd_dma_cq.sv", "rtl/cmd_dma_irq.sv", "rtl/cmd_dma_top.sv",
+]
+clock = "clk"
+reset = "rst_n"
+
+[[block]]
+name = "cmd_dma_regs"
+top = "cmd_dma_regs"
+sources = ["rtl/regs/cmd_dma_regs.sv"]
+clock = "clk"
+reset = "rst_n"
+
+[[block]]
+name = "cmd_dma_arb"
+top = "cmd_dma_arb"
+sources = ["rtl/cmd_dma_arb.sv"]
+clock = "clk"
+reset = "rst_n"
+
+[[block]]
+name = "cmd_dma_fetch"
+top = "cmd_dma_fetch"
+sources = ["rtl/cmd_dma_fetch.sv"]
+clock = "clk"
+reset = "rst_n"
+
+[[block]]
+name = "cmd_dma_burst"
+top = "cmd_dma_burst"
+sources = ["rtl/cmd_dma_burst.sv"]
+clock = "clk"
+reset = "rst_n"
+
+[[block]]
+name = "cmd_dma_rd"
+top = "cmd_dma_rd"
+sources = ["rtl/common/sync_fifo.sv", "rtl/cmd_dma_rd.sv"]
+clock = "clk"
+reset = "rst_n"
+
+[[block]]
+name = "cmd_dma_wr"
+top = "cmd_dma_wr"
+sources = ["rtl/common/sync_fifo.sv", "rtl/cmd_dma_wr.sv"]
+clock = "clk"
+reset = "rst_n"
+
+[[block]]
+name = "crc32c_ref"
+top = "crc32c_ref"
+sources = ["rtl/crc/crc32c_ref.v"]
+
+[[block]]
+name = "crc32c_x64"
+top = "crc32c_x64"
+sources = ["rtl/crc/crc32c_x64.v"]
+same_as = "crc32c_ref"
+
+[[block]]
+name = "cmd_dma_cq"
+top = "cmd_dma_cq"
+sources = ["rtl/cmd_dma_cq.sv"]
+clock = "clk"
+reset = "rst_n"
+
+[[block]]
+name = "cmd_dma_irq"
+top = "cmd_dma_irq"
+sources = ["rtl/cmd_dma_irq.sv"]
+clock = "clk"
+reset = "rst_n"
+
+[[block]]
+name = "sync_fifo"
+top = "sync_fifo"
+sources = ["rtl/common/sync_fifo.sv"]
+clock = "clk"
+reset = "rst_n"
