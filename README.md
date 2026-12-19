@@ -29,7 +29,7 @@ What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md)
 - `scripts/dv.py doctor` compares your tools with the pinned versions, and `scripts/dv.py fetch-uvm` fetches UVM and checks it,
 - `scripts/dv.py vplan extract` extracts the text of a [specification in Word](docs/dut/cmd_dma_spec.docx), and `scripts/gen_regs.py` generates the register block, the register model and the [register table](docs/dut/registers.md) from one description,
 - `scripts/dv.py vplan` also starts and checks the [verification item table](docs/guide/vplan.md), an Excel workbook whose rows quote the specification, and lists what a new version of the specification touches,
-- the same command keeps the [verification plan](docs/manual/USER_MANUAL.md#keep-the-verification-plan), a second workbook with the strategy, the schedule and the progress. The example of it is not drafted yet,
+- the same command keeps the [verification plan](docs/manual/USER_MANUAL.md#keep-the-verification-plan), a second workbook with the strategy, the schedule and the progress. The [example](vplan/cmd_dma_plan.xlsx) is a draft and waits for its review,
 - `tests/sims/run.py` simulates the [example design](rtl/cmd_dma_top.sv) against a [reference model](tb/refmodel/cmd_dma_model.h) in C++, and `scripts/mutate.py` shows that planted bugs are found,
 - `scripts/dv.py assess` gathers facts about each block for the choice of methods,
 - `scripts/verdict.py` decides whether a UVM run passed,

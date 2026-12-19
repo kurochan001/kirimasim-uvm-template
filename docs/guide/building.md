@@ -135,7 +135,7 @@ python3 scripts/dv.py vplan template --kind items --out docs/templates/items_tem
 
 ## Step 5: the verification plan
 
-The table says what to verify. The plan says how, by whom and until when. The example has no plan yet: its draft waits for the review of the item table. The commands and the empty workbook are ready.
+The table says what to verify. The plan says how, by whom and until when. The plan of the example, [cmd_dma_plan.xlsx](../../vplan/cmd_dma_plan.xlsx), belongs to an imagined project. A new session of Claude drafted it, and it was corrected after that ([record](../notes/m1c-trial-plan.md)). It waits for its review.
 
 ### What to do
 
@@ -148,7 +148,7 @@ The table says what to verify. The plan says how, by whom and until when. The ex
    python3 scripts/dv.py vplan assess
    ```
 
-2. Write down what only the team knows: the days of each person, the weeks in which the RTL arrives, and the effort of earlier work.
+2. Write down what only the team knows: the days of each person, the weeks in which the RTL arrives, the effort of earlier work, and what is already known about the blocks.
 3. Draft the strategy, the criteria, the risks and the schedule, by hand or with the [prompt](../ai/PROMPT_PLAN.md).
 4. Run `dv.py vplan check`, correct the rows, and review each one with the [checklist](../ai/REVIEW.md#checklist-for-the-plan).
 
@@ -163,6 +163,8 @@ The table says what to verify. The plan says how, by whom and until when. The ex
 ### How it was checked
 
 The unit tests give the checks a small plan without an error, and then one fault at a time. One test runs a small regression and adds it to a plan. The maintainer looked at the bars and the chart in Excel, in a sample with made-up rows. How they look in LibreOffice is not confirmed.
+
+The draft of the example passed the check without an error, and still had to be corrected. It gave a method to blocks that the tool does not take, and placed logic in the wrong block. The check sees neither. Someone who knows the RTL has to read the strategy.
 
 ## Step 6: the design and its properties
 

@@ -25,7 +25,7 @@ Word が保存したファイルから `dv.py vplan extract` が読み取る文�
 
 M1b は、書き終えて承認も済みました。残っているのは、検証項目表を Excel で一度保存する確認だけです。`dv.py vplan` の `template`、`registers`、`check`、`diff`、`export`（`scripts/items.py`、`scripts/items_check.py`）、`docs/templates/` の空のブック、[手引き](docs/guide/vplan.ja.md)、[リファレンス](docs/manual/REFERENCE.ja.md)、[プロンプト](docs/ai/PROMPT_ITEMS.ja.md)を書きました。Claude の 2 つのセッションでプロンプトを試しました（[記録](docs/notes/m1b-trial-items.ja.md)）。英語の下書きを少し直したものが `vplan/cmd_dma_items.xlsx` です。要求 172、検証項目 117（うち優先度 1 は 30）です。保守者は 2026-12-20 に表全体を承認し、変えた行はありません。25 の質問には、保守者が 2026-12-19 と 2026-12-20 に承認した回答が入っています（[ノート](docs/notes/m1b-questions.ja.md)）。回答を入れた両方の Word ファイルの 1.1 版は、保守者が 2026-12-20 に Word で保存し、承認しました（コミット `8bc0d16`）。ブックには openpyxl が要るので、検査は `requirements.txt` のパッケージを入れた Python で動かします。
 
-M1c は、記入例の手前まで書きました。計画のブックの[レイアウト](docs/notes/m1c-layout-proposal.ja.md)は、保守者が 2026-12-20 に承認しました。`dv.py vplan` の `template --kind plan`、`sources`、`assess`、`progress`、`check`、`export` がこれを扱います（`scripts/plan.py`、`scripts/plan_check.py`、`scripts/progress.py`）。`docs/templates/` の空のブック、[マニュアル](docs/manual/USER_MANUAL.ja.md#検証計画を管理する)、[リファレンス](docs/manual/REFERENCE.ja.md#検証計画のブック)、[プロンプト](docs/ai/PROMPT_PLAN.ja.md)もあります。プロンプトはまだ試していません。記入例 `vplan/cmd_dma_plan.xlsx` とプロンプトの試行は、これから行います。
+M1c は書き終え、記入例が保守者の判断を待っています。計画のブックの[レイアウト](docs/notes/m1c-layout-proposal.ja.md)は、保守者が 2026-12-20 に承認しました。`dv.py vplan` の `template --kind plan`、`sources`、`assess`、`progress`、`check`、`export` がこれを扱います（`scripts/plan.py`、`scripts/plan_check.py`、`scripts/progress.py`）。`docs/templates/` の空のブック、[マニュアル](docs/manual/USER_MANUAL.ja.md#検証計画を管理する)、[リファレンス](docs/manual/REFERENCE.ja.md#検証計画のブック)、[プロンプト](docs/ai/PROMPT_PLAN.ja.md)もあります。記入例は、2026-12-20 に Claude の新しいセッションが下書きしました（[記録](docs/notes/m1c-trial-plan.ja.md)）。RTL と M2 の実験に照らして直したものが `vplan/cmd_dma_plan.xlsx` です。戦略 19 行、基準 18、リスク 17、作業 50 で、`vplan check` のエラーは 0、警告は 18 です。警告はすべて、役割の仕事が多すぎる週を挙げたものです。仕事は 159.5 人日、チームが出せるのは 150 人日です。
 
 M2 は、新しい依存が要らないところまで書きました。できているものは次のとおりです。
 
@@ -35,7 +35,7 @@ M2 は、新しい依存が要らないところまで書きました。でき�
 - `dv.py assess`。各ブロックのポート、パラメータ、インスタンスを集める
 - [2 つの試行の記録](docs/notes/m2-trials.ja.md)、[AI アシスタントの手引き](docs/guide/ai.ja.md)、環境構築の手引きの段階 6 と 7
 
-M2 の実験は、2 つの検査器の両方で、macOS arm64 で行いました（[記録](docs/notes/m2-formal.ja.md)）。どちらも、フォーマルの対象の 5 つの RTL のファイルを読めます。両方が答えを出したところでは、結果は一致します。E1 は 8 ビットと 16 ビットで終わり、状態のビット数はどちらからも分かります。CRC の 64 ビットは、保守者が 2026-12-20 に選んだとおり、シミュレーションを 97 個の決まった入力から始めます。M2 で残っているのは、記入例の `strategy` のシートです。M2 の検査は、macOS arm64 と、ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50509656937) で通ります。
+M2 の実験は、2 つの検査器の両方で、macOS arm64 で行いました（[記録](docs/notes/m2-formal.ja.md)）。どちらも、フォーマルの対象の 5 つの RTL のファイルを読めます。両方が答えを出したところでは、結果は一致します。E1 は 8 ビットと 16 ビットで終わり、状態のビット数はどちらからも分かります。CRC の 64 ビットは、保守者が 2026-12-20 に選んだとおり、シミュレーションを 97 個の決まった入力から始めます。M2 で残っているのは、記入例の `strategy` のシートのレビューです。M2 の検査は、macOS arm64 と、ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50509656937) で通ります。
 
 ## 最初の作業
 
@@ -47,7 +47,7 @@ M2 の実験は、2 つの検査器の両方で、macOS arm64 で行いました
 3. M1b（計画の 15 節）を閉じます。保守者を待っている確認が 1 つあります。検証項目表を Excel で一度保存し、テーブルと入力規則が残ることを確かめます（計画の 18 節）。
    はっきりした言葉がないまま、保守者の代わりにレビュー、レビュー日、回答、回答者の欄を埋めてはいけません。承認の後に変えた行には、新しい承認が要ります。ブックに書き込むのは、Excel で閉じられているときだけにします。
    ブックを変えるたびに `dv.py vplan check` と `dv.py vplan export` を動かし、3 つのファイルを一緒にコミットします。
-4. M1c を閉じます。新しいセッションで、[プロンプト](docs/ai/PROMPT_PLAN.ja.md)と、2 人の技術者による 20 週（1 人は半分の時間）という前提の説明から、記入例の計画を下書きします。その `strategy` のシートができれば、M2 も終わります。RTL を変えた後は、`mutants/` のパッチがまだ当たることを確かめます。当たらないものは `scripts/mutate.py` が拒否します。
+4. M1c を閉じます。保守者を待っていることが 2 つあります。記入例の仕事をどう収めるかと、4 つのシート `strategy`、`criteria`、`risks`、`schedule` のレビューです。`strategy` のレビューが済めば、M2 も終わります。計画のブックを変えるたびに `dv.py vplan check` と `dv.py vplan export` を動かし、テキストの写しと一緒にコミットします。検証項目表や仕様書を変えた後は、先に `dv.py vplan sources` を動かします。RTL を変えた後は、`mutants/` のパッチがまだ当たることを確かめます。当たらないものは `scripts/mutate.py` が拒否します。
 
 ## ツールの入手先
 
@@ -59,6 +59,8 @@ M2 の実験は、2 つの検査器の両方で、macOS arm64 で行いました
 
 ## 保守者への質問
 
+- 記入例の計画は、仕事が人日より多い。サインオフを遅らせるか、仕事を減らすか、2 人目の人日を増やして仕事を移すか。
+- CMD-09、LOG-06、STAT-04 は、フォーマルの対象ではない `cmd_dma_top` の中の論理に、フォーマルのプロパティを求めている。M6 までに、この論理を独立したモジュールにするか、検証項目の手段を変えるかを決める。
 - 取り出しの試験のため、Word 自身で保存した小さなファイル。相互参照と、表の中の表。
 - どの新しい依存を認めるか（使う直前に 1 つずつ）。
 

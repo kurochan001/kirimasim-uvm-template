@@ -9,3 +9,4 @@
 | 検証項目表の下書き | 2026-12-19 | Claude、`claude-opus-5-5`、2 セッション | [items-1](PROMPT_ITEMS.ja.md) | 引用はすべて正確。337 の文章のうち 2 つが漏れた（こちらの案内の不備）。読んで見つけた誤った数が 1 つ。仕様書への質問は、重なりを除いて 22 | [M1b](../notes/m1b-trial-items.ja.md) |
 | 参照モデルを書く | 2026-12-19 | Claude、`claude-opus-5-5`、1 セッション | [model-1](PROMPT_MODEL.ja.md) | シミュレーションで設計と一致し、前のモデルの誤りを 1 つ示した | [M2](../notes/m2-trials.ja.md) |
 | 入れるバグを選ぶ | 2026-12-19 | Claude、`claude-opus-5-5`、1 セッション | [mutants-1](PROMPT_MUTANTS.ja.md) | 20 個。どれも RTL に入れられた。そのときの検査は 7 個を見逃した | [M2](../notes/m2-trials.ja.md) |
+| 検証計画の下書き | 2026-12-20 | Claude、`claude-opus-5-5`、1 セッション | [plan-1](PROMPT_PLAN.ja.md) | 検査のエラーは 0。すべてのブロックと検証項目に作業がある。RTL や前の実験と照らすと、違っていた点や空いていた点が 7 つ（どちらもセッションには渡していない）。仕事はチームの人日より 5.5 人日多く、セッションもそう報告した | [M1c](../notes/m1c-trial-plan.ja.md) |
