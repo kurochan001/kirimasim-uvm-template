@@ -1,0 +1,66 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# The checks of tools/local_ci.py on the pinned tools (section 13.2 of docs/PLAN.md).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      KIRIMA_TOOLS: ${{ github.workspace }}/work/tools
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # Pinned twice: the tag names the action, and the version names the release that it installs.
+      - uses: kurochan001/kirimasim/setup@v0.6.2
+        with:
+          version: 0.6.2
+
+      # dv.py doctor fails when this commit is not the one of tools.lock.json.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kurochan001/kirimasim-unr
+          ref: c29566a78510920cc439b3a1803522062d56a07e
+          path: work/tools/kirimasim-unr
+
+      # The key is the SHA-256 of the archive, which dv.py checks again after each restore.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: third_party/uvm/uvm-2020.3.2.tar.gz
+          key: uvm-4664ac015f23c72106dd785906aa874d70932ea63f74b85de1e32fa5339c15eb
+
+      - name: Fetch UVM
+        run: python3 scripts/dv.py fetch-uvm
+
+      - name: Compare the tools with tools.lock.json
+        run: python3 scripts/dv.py doctor
+
+      # The commits check needs an upstream branch, which a checkout of CI does not have.
+      - name: Run every check
+        run: python3 tools/local_ci.py --strict --only licence content docs tests trials
+
+      - name: Keep the logs of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: local-ci-logs
+          path: work/local_ci-*
+          if-no-files-found: ignore
