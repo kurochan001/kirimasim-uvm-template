@@ -35,7 +35,6 @@ Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim 0.6.2 refuses dyn
 ## Open questions for the maintainer
 
 - Whether to push M0, so that CI runs.
-- Whether to file gap G2 as an issue of kirimasim. It is a candidate with its cause found ([tool gaps](docs/notes/tool-gaps.md)).
 - The form of the formal source, if the experiment of M2 does not confirm the recommendation, and the formal scope of E1.
 - The specification of cmd_dma (at the end of M1a).
 - Small files saved with Word itself, for the tests of the extractor (M1a).

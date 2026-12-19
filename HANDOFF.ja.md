@@ -35,7 +35,6 @@ M0 を書きました。決まり（[CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)）�
 ## 保守者への質問
 
 - M0 を push して、CI を動かすか。
-- 不足 G2 を kirimasim の Issue にするか。原因まで分かっている候補です（[ツールの不足](docs/notes/tool-gaps.ja.md)）。
 - M2 の実験でおすすめを確かめられなかったときの、フォーマル用のソースの形。E1 のフォーマルの範囲。
 - cmd_dma の仕様（M1a の終わり）。
 - 取り出しの試験のため、Word 自身で保存した小さなファイル（M1a）。

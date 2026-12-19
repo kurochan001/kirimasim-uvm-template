@@ -7,7 +7,7 @@
 | 不足 | ツール | 状態 | Issue |
 | --- | --- | --- | --- |
 | G1 DPI-C のオープン配列に渡す動的配列とキュー | kirimasim 0.6.2 | 未解決 | [kirimasim #242](https://github.com/kurochan001/kirimasim/issues/242)。M0 の前から open |
-| G2 macOS 用アーカイブが `svdpi.h` の関数を公開していない | kirimasim 0.6.2 の macOS arm64 用アーカイブ | 未解決 | 2026-12-19 の検索では見つからず。未提出 |
+| G2 macOS 用アーカイブが `svdpi.h` の関数を公開していない | kirimasim 0.6.2 の macOS arm64 用アーカイブ | 未解決 | [kirimasim #289](https://github.com/kurochan001/kirimasim/issues/289)。2026-12-19 に提出 |
 
 ## G1 DPI-C のオープン配列に渡す動的配列とキュー
 
@@ -24,6 +24,7 @@
 
 - 起きること：`svdpi.h` の関数を呼ぶ DPI-C のライブラリを読み込めません。メッセージは `cannot load DPI library` と `symbol not found in flat namespace '_svGetArrElemPtr1'` で、終了値は 2 です。引数がスカラーだけのライブラリは動きます。
 - 再現例：macOS で `KIRIMASIM` にアーカイブの実行ファイルを設定し、`python3 docs/notes/m0-probes/run.py --out work/g2 --only dpi_arrays` を実行します。`nm -gU bin/kirimasim` には、`_sv` で始まる名前が 1 つも出ません。
-- 原因：kirimasim のリリースのワークフロー（`v0.6.2` の `.github/workflows/release.yml`）にある `strip` コマンドです。ここで `v0.6.2` のソースからビルドした実行ファイルは、この名前を 55 個公開します。`strip` の後は 0 個、`strip -x` の後は 55 個のままでした。Linux 用アーカイブの実行ファイルは、動的シンボル表にこれらの関数を持っています。ここでは動かしていません。
+- 原因：kirimasim のリリースのワークフロー（`v0.6.2` の `.github/workflows/release.yml`）にある `strip` コマンドです。ここで `v0.6.2` のソースからビルドした実行ファイルは、この名前を 55 個公開します。`strip` の後は 0 個、`strip -x` の後は 55 個のままでした。Linux 用アーカイブの実行ファイルは、動的シンボル表にこれらの関数を持っています。ここでは動かしていません。`v0.7.0` のワークフローにも同じ `strip` があります。2026-12-19 の時点ではアーカイブがまだなく、確かめていません。
+- Issue での提案：macOS では `strip -x` を使う。こう処理して署名し直した実行ファイルで、オープン配列の小さな例が動きました。
 - 影響：macOS では、参照モデルに必要なオープン配列を、リリースのアーカイブで動かせません。M2 からは、macOS での作業に回避策が要ります。
 - 回避策：`v0.6.2` のソースから kirimasim をビルドします。スクリプトは、アーカイブと同じ配置で、実行ファイルのディレクトリの隣に `include/svdpi.h` を探します。実行ファイルを `<ディレクトリ>/bin/` に、`svdpi.h` を `<ディレクトリ>/include/` にコピーしてください。この形のビルドで、すべての試行が通りました。
