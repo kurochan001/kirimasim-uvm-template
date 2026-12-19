@@ -2,7 +2,7 @@
 
 [日本語](m1b-layout-proposal.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-19. State: waits for the maintainer. This is the first step of M1b and a stop point of the [plan](../PLAN.md#15-milestones).
+2026-12-19. State: the maintainer approved all seven changes on 2026-12-19, and [section 6 of the plan](../PLAN.md#6-verification-item-table) has taken them in. This was the first step of M1b and a stop point of the [plan](../PLAN.md#15-milestones).
 
 The layout of section 6.1 of the plan was tried with sample rows on kirimasim-regress at `ee3f6af` and openpyxl 3.1.5. This note says what the trial showed and which changes it suggests. The sheets that are not named here stay as the plan has them.
 
@@ -65,4 +65,4 @@ As regress ends with 0, `dv.py vplan check` counts the items without a test, and
 
 ## After the approval
 
-The plan takes these changes over, and the commands `template`, `registers`, `check`, `diff` and `export` are written for them.
+The plan has taken these changes over, and the commands `template`, `registers`, `check`, `diff` and `export` of `dv.py vplan` are written for them. `diff` sets the Status of a row only with `--mark`, so that the changes can be read first.

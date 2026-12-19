@@ -2,7 +2,7 @@
 
 [日本語](PLAN.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Written 2026-12-19. Plan version 0.10. The maintainer approved version 0.9 on 2026-12-19. Claude Code and Codex implement the repository from this plan. Version 0.2 adds the block assessment that drafts the choice of methods (section 5.1), as the maintainer chose on 2026-12-19. Version 0.3 takes in the points of a review of 2026-12-19, each checked against its source first ([review record](notes/review-2026-12-19.md)). Version 0.4 adds the documents (section 14.2): a description of the environment, manuals, a guide to building an environment, a course for beginners, a FAQ and a glossary. Version 0.5 takes in a review of plan 0.4 ([review record](notes/review-2026-12-19-plan-0.4.md)): the equivalence example, the form of the formal properties, UVM's DPI, the merging of coverage, and several corrections. Version 0.6, at the maintainer's request, plans the verification plan as it is made in practice today (section 6): the specification comes as a Word file, the verification item table is kept in Excel, and the first draft of the table is often made with an AI assistant such as Claude, ChatGPT or Microsoft 365 Copilot. Version 0.7 adds, as parts of the template, a specification template in Word and an item table template in Excel, each with the example filled in: the specification of the example DUT, and the item table that Claude drafts from it (section 6.1). Version 0.8 adds the verification plan workbook, with the strategy, the completion criteria, the risks and the schedule, drafted with an AI assistant in the same way and checked by scripts (section 5.2). The item table is renamed `cmd_dma_items.xlsx`, and section 6 is called the verification item table. Version 0.9 lists the other work that an AI assistant can draft, with how each draft is checked and when it is tried (section 2.1), and gathers the prompts in `docs/ai/`. Version 0.10 records the approval, the choices of section 16 and the results of M0 (section 17). It changes no milestone and no acceptance criterion.
+Written 2026-12-19. Plan version 0.11. The maintainer approved version 0.9 on 2026-12-19. Claude Code and Codex implement the repository from this plan. Version 0.2 adds the block assessment that drafts the choice of methods (section 5.1), as the maintainer chose on 2026-12-19. Version 0.3 takes in the points of a review of 2026-12-19, each checked against its source first ([review record](notes/review-2026-12-19.md)). Version 0.4 adds the documents (section 14.2): a description of the environment, manuals, a guide to building an environment, a course for beginners, a FAQ and a glossary. Version 0.5 takes in a review of plan 0.4 ([review record](notes/review-2026-12-19-plan-0.4.md)): the equivalence example, the form of the formal properties, UVM's DPI, the merging of coverage, and several corrections. Version 0.6, at the maintainer's request, plans the verification plan as it is made in practice today (section 6): the specification comes as a Word file, the verification item table is kept in Excel, and the first draft of the table is often made with an AI assistant such as Claude, ChatGPT or Microsoft 365 Copilot. Version 0.7 adds, as parts of the template, a specification template in Word and an item table template in Excel, each with the example filled in: the specification of the example DUT, and the item table that Claude drafts from it (section 6.1). Version 0.8 adds the verification plan workbook, with the strategy, the completion criteria, the risks and the schedule, drafted with an AI assistant in the same way and checked by scripts (section 5.2). The item table is renamed `cmd_dma_items.xlsx`, and section 6 is called the verification item table. Version 0.9 lists the other work that an AI assistant can draft, with how each draft is checked and when it is tried (section 2.1), and gathers the prompts in `docs/ai/`. Version 0.10 records the approval, the choices of section 16 and the results of M0 (section 17). It changes no milestone and no acceptance criterion. Version 0.11 takes in the layout of the item table that the maintainer approved on 2026-12-19 ([proposal](notes/m1b-layout-proposal.md)), and describes the commands of section 6 as they are written.
 
 The plan builds a UVM verification environment that runs end to end on the tools of the kirimasim series alone. The finished repository is a template, copied for each new design under test (DUT).
 
@@ -277,39 +277,46 @@ Files of the example:
 
 | Sheet | One row per | Columns |
 | --- | --- | --- |
-| `requirements` | Requirement | Req ID, Section (number and heading), Quote (exact text from the specification), Kind (function, register, interface, error, reset, performance, configuration), Status (draft, reviewed, changed, out of scope), Drafted by, Reviewed by, Review date, Notes |
-| `plan` | Item and test, in the generic layout of kirimasim-regress | ID, Title, Priority, Refs (Req IDs), Coverage goals, the test columns, and at the right the columns that regress does not read: Method (simulation test, assertion, covergroup, formal property, equivalence, UNR, review), Scenario, Check, Status, Drafted by, Reviewed by |
-| `spec_notes` | Section or paragraph that states no requirement | Section, Paragraph (the start of its text, empty for a whole section), Reason (informative, figure only, stated again elsewhere and so on) |
+| `guide` | Column | What to write in each column of the other sheets, for people and for an assistant that sees the workbook alone |
+| `requirements` | Requirement | Req ID, Section (number and heading), Quote (exact text from the specification), Statement (what must hold, in one sentence), Kind (function, register, interface, error, reset, performance, configuration), Status (draft, reviewed, changed, out of scope), Drafted by, Reviewed by, Review date, Notes |
+| `plan` | Item and test, in the generic layout of kirimasim-regress | What is verified: ID, Title, Priority (1 for the first regression, 2 for the sign-off, 3 for wanted), Refs (Req IDs), Method (simulation, assertion, covergroup, formal property, equivalence, UNR, review), Scenario, Check, To cover. The review: Status, Drafted by, Reviewed by, Review date, Notes. How it runs, filled when the test exists: Test, Build, Script, Args, Seeds, Timeout, Tags, Coverage goals, Skip, Known issue |
+| `spec_notes` | Section or paragraph that states no requirement | Section, Paragraph (the start of its text, empty for a whole section), Reason (informative, figure only, stated again elsewhere and so on), Drafted by, Reviewed by |
 | `questions` | Point that the specification leaves open | ID, Section, Question, Raised by, Answer, Answered by |
 | `drafting` | Drafting session | Date, Assistant, Model and version, Sections, Prompt version, Run by |
-| `builds`, `defaults`, `about` | As kirimasim-regress reads them | `about` also holds the specification that the workbook was checked against, as `source.spec` and `source.spec_sha256`; regress accepts fields that start with `source.` |
+| `builds`, `defaults`, `about` | As kirimasim-regress reads them | `about` also holds the specification that the workbook was checked against, as `source.spec` and `source.spec_sha256`, and the register description as `source.registers`; regress accepts fields that start with `source.` |
 
-- kirimasim-regress reads the sheets `plan`, `builds`, `defaults`, `about`, `coverage` and `exclusions`. It names each column of `plan` that it does not know in a warning and keeps it for its report (`plan/read.py` at `ee3f6af`). Whether `plan export` writes those columns into the TOML copy, and whether a mapping can declare them, is not confirmed (section 18). `dv.py vplan export` writes what the TOML copy lacks.
+- kirimasim-regress reads the sheets `plan`, `builds`, `defaults`, `about`, `coverage` and `exclusions`. It finds a column by its heading, in any place. It names each column of `plan` that it does not know in a warning and keeps it for its report (`plan/read.py` at `ee3f6af`). `plan export` leaves those columns out of the TOML copy, and a mapping cannot declare them (tried, [proposal](notes/m1b-layout-proposal.md#what-the-trial-showed)). So `dv.py vplan export` writes every sheet with all its columns into a text copy of its own.
+- A quote has one passage on each line of its cell. A table row is written with its cells joined by `|`, and the check ignores the separators. A passage may be a part of a paragraph.
+- One item has one method. A requirement that is checked in two ways gets two items, each with its own result.
+- An ID is `RQ-ARB-01` for a requirement and `ARB-01` for an item, where the middle part names the area. A number is never changed or used again.
+- The allowed values are in English in the Japanese template too. Dates are text such as `2026-12-19`. In this repository the cells of people hold a role, such as `maintainer`, and no name (principle 7).
+- An item without a test ends a regression with the verdict `not run`, and `kirimasim-regress run` still exits with 0. So `dv.py vplan check` counts these items, and the sign-off refuses them. How an assertion or a covergroup, which many tests exercise, gives its item a result is decided in M4.
 - `dv.py vplan template --kind items` writes an empty workbook with these sheets as Excel tables, and with lists of the allowed values of Kind, Method, Priority and Status, so that people and assistants keep to them. The check does not rely on the lists.
-- Rows whose ID starts with `REG-` are written by `dv.py vplan registers` from the register description (section 7.3) and are not edited by hand.
+- `dv.py vplan registers` writes, from the register description (section 7.3), one requirement for each register (`RQ-REG-` and its name) and one for the limits on writes, and four items: reset values, access types, limits on writes, refused accesses (`REG-`). These rows are not edited by hand, but a person may add references to them.
 
 ### 6.2 Steps
 
 | Step | Who or what | With |
 | --- | --- | --- |
 | 1. Extract the text of a released specification, with tracked changes accepted | Script | `dv.py vplan extract docs/dut/cmd_dma_spec.docx` |
-| 2. The register items: the access type and reset value of each field | Script | `dv.py vplan registers` |
+| 2. The register rows: the access type, the reset value and the limits of each field | Script | `dv.py vplan registers` |
 | 3. Draft the other requirements, items and questions | An AI assistant, or a person | The Word file (or `spec.txt`), the empty workbook and `PROMPT_ITEMS.md` |
 | 4. Check the draft | Script | `dv.py vplan check` |
 | 5. A second opinion, if wanted | Another assistant, or a new session of the same one | `REVIEW.md`. The differences are listed for the person who approves |
 | 6. Review and approve each row | A person | Fills Reviewed by and the date, and sets Status to reviewed |
 | 7. Answer the questions | The authors of the specification | Answers go into `questions`. A changed specification goes to step 8 |
-| 8. A new version of the specification | Script, then steps 3 to 6 for the changed parts only | `dv.py vplan diff` lists the changed paragraphs, and the requirements and items that cite them, and sets their Status to changed |
+| 8. A new version of the specification | Script, then steps 3 to 6 for the changed parts only | `dv.py vplan diff` lists the changed paragraphs, and the requirements and items that cite them. With `--mark` it sets their Status to changed |
 
 ### 6.3 What the checks find, and what they cannot
 
 `dv.py vplan check` reads the workbook and `spec.json`, and first checks that `spec.json` was extracted from the Word file named in `about`. It reports each problem with its sheet and cell, as kirimasim-regress does.
 
 - A Quote that is not in the specification, after white space, line breaks and full-width and half-width characters are normalized (NFKC), or that is in another section than the one cited. This catches a paraphrase or an invented requirement.
-- A paragraph or table row that no requirement quotes and `spec_notes` does not cover. This catches an omission. A note can cover a whole section, such as the introduction.
+- A paragraph or table row that no requirement quotes and `spec_notes` does not cover. This catches an omission. A note can cover a whole section, such as the introduction. A sentence that is left out of a quoted paragraph is a warning.
 - A requirement with no item, unless its Status is out of scope with a reason; an item whose Refs name no requirement; an ID used twice.
-- A value outside the allowed lists; an empty Drafted by; a row not reviewed. Rows not reviewed do not stop a draft, but they stop the sign-off (section 10).
+- A value outside the allowed lists; an empty Drafted by; a row not reviewed. Rows not reviewed, items without a test and questions without an answer do not stop a draft, but they stop the sign-off (section 10): with `--signoff` they are errors.
 - A difference between the register table of the specification and the register description.
+- What `plan validate` of kirimasim-regress finds in the workbook.
 - From M2, the Method of each item against the candidates of `assess.py` (section 5.1), listed as differences to review, not as errors.
 - From M4, names in the plan that must exist: tests, covergroups, and assertion and cover labels.
 
@@ -318,7 +325,7 @@ The checks cannot tell whether an item really verifies its requirement, or find 
 ### 6.4 Using an assistant
 
 - Any assistant that reads a Word file and writes rows of a table can draft. For example, Microsoft has announced that Copilot in Excel can reference Word files in an organization's data, and Claude and ChatGPT read attached files. What each assistant can do changes often, so the template depends on none of them. The prompt, the columns and the checks are the fixed part.
-- The prompt asks for exact quotes; section numbers and headings; one testable statement per requirement; no requirement that the specification does not state (a question instead); a method from the list, with a reason; the assistant's name, model and date in Drafted by; and, for a long specification, one chapter at a time.
+- The prompt asks for exact quotes; section numbers and headings; one testable statement per requirement; no requirement that the specification does not state (a question instead); a method from the list, with a reason; the assistant's name and model in Drafted by, and the session with its date in `drafting`; and, for a long specification, one chapter at a time.
 - Nothing in `dv.py`, the scripts or CI calls an AI service. A draft differs from run to run. The reviewed workbook is the record.
 - A real specification is confidential. Use only an assistant that the organization approves for it. The example specification is invented, so any assistant can be tried on it. A real specification never goes into this repository or an issue (principle 7).
 
@@ -546,12 +553,12 @@ There is one entry point, `scripts/dv.py` (Python 3.11 or later). It uses the st
 | `dv.py doctor` | Compares the tools present and their versions with `tools.lock.json` |
 | `dv.py fetch-uvm [--archive <file>]` | Fetches UVM 2020.3.2 and checks its SHA-256. With `--archive` it takes an archive that the user downloaded, for an environment that cannot reach accellera.org, and checks the same SHA-256 |
 | `dv.py vplan extract <docx>` | Extracts the text of the specification into `vplan/spec.txt` and `spec.json`. Refuses a file with tracked changes, and reports comments |
-| `dv.py vplan template --kind items\|plan [--headings ja]` | Writes an empty item table (section 6.1) or plan workbook (section 5.2) |
-| `dv.py vplan registers` | Writes the register items from the register description |
-| `dv.py vplan check` | The checks of sections 5.2 and 6.3 |
-| `dv.py vplan diff <docx>` | Compares a new version of the specification with `spec.json`, and marks the requirements and items that cite a changed paragraph |
+| `dv.py vplan template --kind items\|plan --out <file> [--headings ja] [--check]` | Writes an empty item table (section 6.1) or plan workbook (section 5.2). With `--check` it compares a committed template with the one it would write |
+| `dv.py vplan registers` | Writes the register rows from the register description |
+| `dv.py vplan check [--signoff]` | The checks of sections 5.2 and 6.3 |
+| `dv.py vplan diff <docx> [--mark]` | Compares a new version of the specification with `spec.json`, and lists the requirements and items that cite a changed paragraph. With `--mark` it sets their Status to changed |
 | `dv.py vplan progress <regress output>` | Adds a snapshot of the progress to the plan workbook |
-| `dv.py vplan export` | Writes the text copies of the workbooks |
+| `dv.py vplan export [--check]` | Writes the text copies of the workbooks, or compares them |
 | `dv.py assess [--block <name>]` | Gathers the facts of section 5.1 and writes `assess.json` and `assess.md` |
 | `dv.py build` | Builds the DPI-C library and the saved SIR |
 | `dv.py sim --test <name> --seed <n> [--waves] [--cov]` | Runs one test |
@@ -566,6 +573,7 @@ There is one entry point, `scripts/dv.py` (Python 3.11 or later). It uses the st
 ├── README.md, README.ja.md, LICENSE
 ├── AGENTS.md, CLAUDE.md, HANDOFF.md (with .ja.md)
 ├── tools.lock.json            versions of the tools used
+├── requirements.txt          the Python packages of the workbook commands, pinned
 ├── docs/
 │   ├── README.md              map of the documents, by reader and task
 │   ├── PLAN.md                this plan
@@ -597,7 +605,7 @@ There is one entry point, `scripts/dv.py` (Python 3.11 or later). It uses the st
 ├── vplan/                     the plan workbook, the item table, their text copies, the extracted specification
 ├── regress/                   configuration and runners (the plan is in vplan/)
 ├── mutants/                   patches with planted bugs
-├── scripts/                   dv.py, toolchain.py, verdict.py, assess.py, vplan.py and generators
+├── scripts/                   dv.py, toolchain.py, verdict.py, assess.py, vplan.py, items.py and generators
 ├── tests/                     unit tests of the scripts (unittest), self-tests of the parts in simulation (sims/)
 ├── tools/                     local_ci.py (every check before a push), check_docs.py
 └── .github/workflows/
@@ -794,8 +802,7 @@ M0 ran with the kirimasim 0.6.2 release and UVM 2020.3.2, on macOS arm64 and in 
 | The widths at which E1 completes on the real checkers (the Z3 trial of section 17 used an encoding of its own) | Run the miter at 8, 16, 32 and 64 data bits on each checker, with the time limit recorded | M2 |
 | Whether the fork's CLI accepts a top with a child instance, and which SVA forms simulation and both checkers share | The shared-property experiment of section 8.1 | M2 |
 | Whether kirimasim-formal-native's `tools/replay.py` fits the blocks here | Replay one counterexample of a mutant with it | M6 |
-| Whether kirimasim-regress's `plan export` writes the columns it does not know into the TOML copy, and whether a mapping can declare them | Export a workbook with the columns of section 6.1 | M1b |
-| Whether openpyxl and kirimasim-regress keep the Excel tables and the lists of allowed values when they write a workbook or a copy for a report | Write a workbook with `dv.py vplan template`, read it back, and run `report` on a copy | M1b, M8 |
+| Whether Excel keeps the tables and the lists of allowed values of a workbook that `dv.py vplan template` wrote. openpyxl and the report of kirimasim-regress keep them | The maintainer saves the reviewed item table with Excel, then `dv.py vplan check` and `export` read it | M1b |
 | How cross-references and tables inside tables extract from a file that Word itself saved. Automatic heading numbers, the table of contents and plain tables extract correctly from the four files that the maintainer saved on 2026-12-19 | A small file that the maintainer saves with Word | M1a |
 | Whether the bars of the schedule and the chart of progress show the same in Excel and LibreOffice | Open the template and the example in both | M1c |
 | Whether an assistant fills the given workbook and keeps its sheets, headings, tables and lists, or writes a workbook of its own | The trial of section 6.5 | M1b |
