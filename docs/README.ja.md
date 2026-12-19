@@ -10,7 +10,7 @@
 | --- | --- |
 | このリポジトリが初めての人 | [README](../README.ja.md)、次に[ユーザーマニュアル](manual/USER_MANUAL.ja.md)でツールを用意 |
 | 検証が初めての人 | [用語集](GLOSSARY.ja.md)。初心者向けの講座は M3 で加わる |
-| 新しい設計の環境を作る人 | [計画](PLAN.ja.md)の 4 節から 10 節。手引きは M1a から M9 で加わる |
+| 新しい設計の環境を作る人 | [環境構築の手引き](guide/building.ja.md)（段階は M1a から M9 で加わる）、次に[計画](PLAN.ja.md)の 4 節から 10 節 |
 | 貢献する人 | [CONTRIBUTING.ja.md](../CONTRIBUTING.ja.md)、次に [HANDOFF.ja.md](../HANDOFF.ja.md) |
 | AI アシスタント | [AGENTS.ja.md](../AGENTS.ja.md)、次に [HANDOFF.ja.md](../HANDOFF.ja.md) と[計画](PLAN.ja.md) |
 
@@ -19,6 +19,11 @@
 | 作業 | 文書 |
 | --- | --- |
 | ツールを入れ、版を確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#導入) |
+| 仕様書を書く | Word のテンプレート。[日本語](templates/spec_template.ja.docx)と[英語](templates/spec_template.docx) |
+| 題材の設計の仕様書を読む | Word の [cmd_dma](dut/cmd_dma_spec.ja.docx)、英語版から取り出した[文章](../vplan/spec.txt)、[レジスタ](dut/registers.ja.md) |
+| 仕様書の文章を取り出す | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#仕様書の文章を取り出す) |
+| レジスタを変える | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#レジスタのファイルを生成する) |
+| ブロックごとの手段をどう下書きするかを見る | [評価の規則](strategy/assessment-rules.ja.md) |
 | 実行の合否を決める | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行を判定する) |
 | プッシュの前にすべてのチェックを実行する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#すべてのチェックを実行する) |
 | 用語を調べる | [用語集](GLOSSARY.ja.md) |
@@ -30,7 +35,6 @@
 
 | 文書 | マイルストーン |
 | --- | --- |
-| 環境構築の手引き `guide/building.md` | M1a |
 | 検証計画の手引き `guide/vplan.md`、リファレンス `manual/REFERENCE.md` | M1b |
 | AI アシスタントの手引き `guide/ai.md` | M2 |
 | 環境の説明 `guide/environment.md`、初心者向けの講座 `learn/` | M3 |

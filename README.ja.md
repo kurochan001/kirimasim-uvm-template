@@ -2,7 +2,7 @@
 
 [English](README.md) · [文書](docs/README.ja.md) · [開発計画](docs/PLAN.ja.md) · [引き継ぎ](HANDOFF.ja.md)
 
-[![Status: M0 foundations](https://img.shields.io/badge/status-M0%20foundations-875400)](docs/PLAN.ja.md#15-マイルストーン)
+[![Status: M1a specification](https://img.shields.io/badge/status-M1a%20specification-875400)](docs/PLAN.ja.md#15-マイルストーン)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
 kirimasim-uvm-template は、[kirimasim](https://github.com/kurochan001/kirimasim) シリーズのオープンソースのツールで動く UVM 検証環境のテンプレートになる予定です。新しい設計の検証を始めるときに、「Use this template」で複製して使います。
@@ -22,11 +22,12 @@ SoC のブロック検証の作業を、最初から最後まで扱います。
 
 ## 現状
 
-土台の部分（[開発計画](docs/PLAN.ja.md#15-マイルストーン)の M0）を書きました。題材の設計と検証環境はまだありません。この後のマイルストーンで、Claude Code と Codex が実装します。
+土台の部分（[開発計画](docs/PLAN.ja.md#15-マイルストーン)の M0）は終わりました。題材の設計の仕様書（M1a）を書き、保守者の承認を待っています。設計そのものはレジスタブロックだけがあり、検証環境はまだありません。この後のマイルストーンで、Claude Code と Codex が実装します。
 
 [ユーザーマニュアル](docs/manual/USER_MANUAL.ja.md)のとおりに準備すると、いまは次のものが動きます。
 
 - `scripts/dv.py doctor` は、手元のツールを固定した版と比べる。`scripts/dv.py fetch-uvm` は、UVM を取得して確かめる
+- `scripts/dv.py vplan extract` は、[Word の仕様書](docs/dut/cmd_dma_spec.ja.docx)の文章を取り出す。`scripts/gen_regs.py` は、1 つの記述から、レジスタブロック、レジスタモデル、[レジスタの表](docs/dut/registers.ja.md)を生成する
 - `scripts/verdict.py` は、UVM の実行の合否を決める
 - [M0 の試行](docs/notes/m0-probes.ja.md)は、最小の UVM 環境を kirimasim で動かし、故障のある 3 つの設計が不合格になることを示す
 - `tools/local_ci.py` は、すべての検査を動かす

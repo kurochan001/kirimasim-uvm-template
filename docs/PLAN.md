@@ -598,7 +598,7 @@ There is one entry point, `scripts/dv.py` (Python 3.11 or later). It uses the st
 ├── regress/                   configuration and runners (the plan is in vplan/)
 ├── mutants/                   patches with planted bugs
 ├── scripts/                   dv.py, toolchain.py, verdict.py, assess.py, vplan.py and generators
-├── tests/                     unit tests of the scripts (unittest)
+├── tests/                     unit tests of the scripts (unittest), self-tests of the parts in simulation (sims/)
 ├── tools/                     local_ci.py (every check before a push), check_docs.py
 └── .github/workflows/
 ```
@@ -791,7 +791,6 @@ M0 ran with the kirimasim 0.6.2 release and UVM 2020.3.2, on macOS arm64 and in 
 | When kirimasim-regress will read kirimasim coverage | Read regress's HANDOFF.md and plan | M7 |
 | The details of the M7 measurement format | Read regress's `docs/notes/m7-measurements-proposal.md` | M5 |
 | Whether kirimasim-vscode opens this repository's results | Open them with V1 | M7 |
-| How the DUT treats interleaved read data | Decided in the specification (section 4.5) | M1a |
 | The widths at which E1 completes on the real checkers (the Z3 trial of section 17 used an encoding of its own) | Run the miter at 8, 16, 32 and 64 data bits on each checker, with the time limit recorded | M2 |
 | Whether the fork's CLI accepts a top with a child instance, and which SVA forms simulation and both checkers share | The shared-property experiment of section 8.1 | M2 |
 | Whether kirimasim-formal-native's `tools/replay.py` fits the blocks here | Replay one counterexample of a mutant with it | M6 |

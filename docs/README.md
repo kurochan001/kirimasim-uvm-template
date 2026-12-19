@@ -10,7 +10,7 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | --- | --- |
 | New to the repository | The [README](../README.md), then the [user manual](manual/USER_MANUAL.md) to set up the tools |
 | New to verification | The [glossary](GLOSSARY.md). The course for beginners comes with M3 |
-| Building an environment for a new design | The [plan](PLAN.md), sections 4 to 10. The guides come with M1a to M9 |
+| Building an environment for a new design | The [guide to building an environment](guide/building.md), whose steps come with M1a to M9, then the [plan](PLAN.md), sections 4 to 10 |
 | Contributing | [CONTRIBUTING.md](../CONTRIBUTING.md), then [HANDOFF.md](../HANDOFF.md) |
 | An AI assistant | [AGENTS.md](../AGENTS.md), then [HANDOFF.md](../HANDOFF.md) and the [plan](PLAN.md) |
 
@@ -19,6 +19,11 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Task | Document |
 | --- | --- |
 | Install the tools and check their versions | [User manual](manual/USER_MANUAL.md#set-up) |
+| Write a specification | The template in Word, in [English](templates/spec_template.docx) and [Japanese](templates/spec_template.ja.docx) |
+| Read the specification of the example design | [cmd_dma](dut/cmd_dma_spec.docx) in Word, its [text](../vplan/spec.txt), its [registers](dut/registers.md) |
+| Extract the text of a specification | [User manual](manual/USER_MANUAL.md#extract-a-specification) |
+| Change a register | [User manual](manual/USER_MANUAL.md#generate-the-register-files) |
+| See how methods will be drafted for each block | [Rules of the assessment](strategy/assessment-rules.md) |
 | Decide whether a run passed | [User manual](manual/USER_MANUAL.md#judge-a-run) |
 | Run every check before a push | [User manual](manual/USER_MANUAL.md#run-every-check) |
 | Look up a term | [Glossary](GLOSSARY.md) |
@@ -30,7 +35,6 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 
 | Document | Milestone |
 | --- | --- |
-| Guide to building an environment, `guide/building.md` | M1a |
 | Guide to the verification plan, `guide/vplan.md`, and the reference, `manual/REFERENCE.md` | M1b |
 | Guide to AI assistants, `guide/ai.md` | M2 |
 | Description of the environment, `guide/environment.md`, and the course for beginners, `learn/` | M3 |

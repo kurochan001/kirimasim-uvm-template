@@ -4,7 +4,7 @@
 
 Checked with: kirimasim 0.6.2, UVM 2020.3.2.
 
-This is the first part, written in M0: setting up the tools, judging a run and running every check. Later milestones add their commands, and M8 completes the manual. The commands were run on macOS arm64. On Linux x86-64 the workflow of CI runs them; a command for Linux alone is marked as not run here.
+The first parts are written: setting up the tools, judging a run and running every check (M0), and extracting a specification and generating the register files (M1a). Later milestones add their commands, and M8 completes the manual. The commands were run on macOS arm64. On Linux x86-64 the workflow of CI runs them; a command for Linux alone is marked as not run here.
 
 ## Set up
 
@@ -116,6 +116,32 @@ python3 scripts/verdict.py --test t_regs --kind register --log run.log --result 
 
 It prints `PASS` or `FAIL` with every reason. The exit code is 0 for a pass and 1 for a failure. A missing summary, a missing result file and a missing count are failures. The criteria are in section 10 of the [plan](../PLAN.md#10-regression-and-reports).
 
+## Extract a specification
+
+```sh
+python3 scripts/dv.py vplan extract docs/dut/cmd_dma_spec.docx
+```
+
+It reads a specification in Word and writes its text to `vplan/spec.txt` and `vplan/spec.json`. Each paragraph and each table row gets an ID, such as `5.3#2` for the second one of section 5.3, and the JSON file adds a hash of each text.
+
+| Option | Meaning |
+| --- | --- |
+| `--out <directory>` | Another directory than `vplan` |
+| `--check` | Compare the files with the Word file and write nothing. The exit code is 1 when they differ |
+
+- The headings need the heading styles of Word or an outline level. Numbers that Word makes are computed, and typed numbers are read. A heading without a number gets one with `~`, such as `3~1`.
+- Paragraphs of the style `Guidance` and the table of contents are skipped.
+- What the text does not hold is counted: figures, text boxes, equations, hidden text. Comments are printed.
+- A file with tracked changes is refused. Accept or reject them first.
+
+## Generate the register files
+
+```sh
+python3 scripts/gen_regs.py rtl/regs/cmd_dma_regs.toml
+```
+
+It writes the RTL register block, the register model of UVM, a C header and the [register table](../dut/registers.md) in both languages. With `--check` it compares them and writes nothing. The [guide](../guide/building.md#step-2-the-register-description) explains the register description.
+
 ## Run every check
 
 ```sh
@@ -125,10 +151,12 @@ python3 tools/local_ci.py
 | Check | What it does |
 | --- | --- |
 | `licence` | The licence lines of the source files |
-| `content` | No path of one machine |
+| `content` | No path of one machine. No name of a person or a company in the properties, the comments and the changes of a Word or Excel file |
+| `generated` | The register files match the register description, and `vplan/` matches the Word file |
 | `commits` | Addresses, first lines and trailers of the commits that are not pushed yet |
 | `docs` | `tools/check_docs.py --run`: links, pairs of languages, glossary entries, and the marked commands |
 | `tests` | The unit tests |
+| `sims` | `tests/sims/run.py`: parts of the template, each simulated by itself |
 | `trials` | The [trials of M0](../notes/m0-probes.md) on kirimasim |
 
 `PART` in the summary means that something in the check was not run. The script lists what, and it is not a pass. With `--strict`, as in CI, it is a failure. `--only <check>` runs some of the checks. The logs of a failed run stay under `work/`.
@@ -140,6 +168,9 @@ python3 tools/local_ci.py
 | `kirimasim is not found` | Set `KIRIMASIM` to the executable, or put it on `PATH` |
 | `UVM is not found` | Run `dv.py fetch-uvm`, or correct `UVM_HOME` |
 | `the download failed` | Use `fetch-uvm --archive` |
+| `the file has ... tracked change(s)` | Accept or reject the changes in Word, save the file, and extract it again |
+| `it names a person or a company` | Word or Excel wrote a name into the file. Remove the personal information in Word and save it again |
+| `differs from the Word file` | Run `dv.py vplan extract` without `--check`, and commit the two files with the Word file |
 | `differs from the release` | A file of UVM was changed. Move the directory away and fetch again |
 | `gap G2: this kirimasim executable does not export the functions of svdpi.h` | Expected with the macOS archive of 0.6.2. See the [tool gaps](../notes/tool-gaps.md) |
 | `cannot open DPI library` | `-sv_lib` takes the name without its suffix. The file ends in `.so` on Linux and in `.dylib` on macOS |

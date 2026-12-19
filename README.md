@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md) · [Documents](docs/README.md) · [Development plan](docs/PLAN.md) · [Handoff](HANDOFF.md)
 
-[![Status: M0 foundations](https://img.shields.io/badge/status-M0%20foundations-875400)](docs/PLAN.md#15-milestones)
+[![Status: M1a specification](https://img.shields.io/badge/status-M1a%20specification-875400)](docs/PLAN.md#15-milestones)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
 kirimasim-uvm-template will be a template of a UVM verification environment that runs on the open-source tools of the [kirimasim](https://github.com/kurochan001/kirimasim) series. Copy it with "Use this template" when the verification of a new design starts.
@@ -22,11 +22,12 @@ The example design is a small DMA engine with command queues, a kind of block fo
 
 ## Status
 
-The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are written. The example design and its environment are not there yet; they come with the next milestones, which Claude Code and Codex implement.
+The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and waits for the maintainer's approval. Of the design itself only the register block exists, and the environment is not there yet; they come with the next milestones, which Claude Code and Codex implement.
 
 What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md):
 
 - `scripts/dv.py doctor` compares your tools with the pinned versions, and `scripts/dv.py fetch-uvm` fetches UVM and checks it,
+- `scripts/dv.py vplan extract` extracts the text of a [specification in Word](docs/dut/cmd_dma_spec.docx), and `scripts/gen_regs.py` generates the register block, the register model and the [register table](docs/dut/registers.md) from one description,
 - `scripts/verdict.py` decides whether a UVM run passed,
 - the [trials of M0](docs/notes/m0-probes.md) run a minimal UVM environment on kirimasim, and show that three faulty designs fail,
 - `tools/local_ci.py` runs every check.

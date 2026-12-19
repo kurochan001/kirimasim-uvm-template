@@ -4,7 +4,7 @@
 
 確認した版：kirimasim 0.6.2、UVM 2020.3.2。
 
-これは M0 で書いた最初の部分で、ツールの導入、実行の判定、すべてのチェックの実行を扱います。後のマイルストーンがそれぞれのコマンドを加え、M8 で完成します。コマンドは macOS arm64 で実行しました。Linux x86-64 では CI のワークフローが実行します。Linux だけのコマンドには、ここでは実行していないと書きます。
+最初の部分として、ツールの導入、実行の判定、すべてのチェックの実行（M0）と、仕様書の文章の取り出し、レジスタのファイルの生成（M1a）を書きました。後のマイルストーンがそれぞれのコマンドを加え、M8 で完成します。コマンドは macOS arm64 で実行しました。Linux x86-64 では CI のワークフローが実行します。Linux だけのコマンドには、ここでは実行していないと書きます。
 
 ## 導入
 
@@ -116,6 +116,32 @@ python3 scripts/verdict.py --test t_regs --kind register --log run.log --result 
 
 `PASS` か `FAIL` と、すべての理由を表示します。終了値は、合格なら0、不合格なら1です。サマリー、結果ファイル、件数のどれかがなければ不合格です。条件は[計画](../PLAN.ja.md)の 10 節にあります。
 
+## 仕様書の文章を取り出す
+
+```sh
+python3 scripts/dv.py vplan extract docs/dut/cmd_dma_spec.docx
+```
+
+Word の仕様書を読み、文章を `vplan/spec.txt` と `vplan/spec.json` に書きます。段落と表の行のそれぞれに ID を付けます。たとえば、5.3 節の 2 番目は `5.3#2` です。JSON ファイルには、各文章のハッシュも入ります。
+
+| オプション | 意味 |
+| --- | --- |
+| `--out <ディレクトリ>` | `vplan` 以外のディレクトリ |
+| `--check` | Word のファイルと比べるだけで、何も書かない。異なれば終了値は 1 |
+
+- 見出しには、Word の見出しスタイルかアウトラインレベルが必要です。Word が付ける番号は計算し、手で打った番号は読み取ります。番号のない見出しには、`3~1` のように `~` の付いた番号を付けます。
+- スタイルが `Guidance` の段落と目次は読み飛ばします。
+- 文章に入らないものは数を示します。図、テキストボックス、数式、隠し文字です。コメントは表示します。
+- 変更履歴の残ったファイルは受け付けません。先に承諾するか元に戻します。
+
+## レジスタのファイルを生成する
+
+```sh
+python3 scripts/gen_regs.py rtl/regs/cmd_dma_regs.toml
+```
+
+RTL のレジスタブロック、UVM のレジスタモデル、C のヘッダー、日英の[レジスタの表](../dut/registers.ja.md)を書きます。`--check` を付けると、比べるだけで何も書きません。レジスタ記述の説明は[手引き](../guide/building.ja.md#段階-2レジスタ記述)にあります。
+
 ## すべてのチェックを実行する
 
 ```sh
@@ -125,10 +151,12 @@ python3 tools/local_ci.py
 | チェック | 内容 |
 | --- | --- |
 | `licence` | ソースファイルのライセンスの2行 |
-| `content` | 特定のマシンのパスがないこと |
+| `content` | 特定のマシンのパスがないこと。Word と Excel のファイルのプロパティ、コメント、変更履歴に、人や会社の名前がないこと |
+| `generated` | レジスタのファイルがレジスタ記述と合い、`vplan/` が Word のファイルと合うこと |
 | `commits` | まだプッシュしていないコミットのアドレス、1行目、トレーラー |
 | `docs` | `tools/check_docs.py --run`: リンク、英日の対、用語集の項目、印を付けたコマンド |
 | `tests` | 単体試験 |
+| `sims` | `tests/sims/run.py`: テンプレートの部品を、それぞれ単独でシミュレーションする |
 | `trials` | kirimasim での [M0 の試行](../notes/m0-probes.ja.md) |
 
 まとめの `PART` は、そのチェックの一部を実行しなかったという意味です。何を実行しなかったかを表示し、合格とは扱いません。CI と同じ `--strict` を付けると不合格になります。`--only <チェック>` で一部だけを実行できます。不合格のときのログは `work/` に残ります。
@@ -140,6 +168,9 @@ python3 tools/local_ci.py
 | `kirimasim is not found` | `KIRIMASIM` に実行ファイルを設定するか、`PATH` に置く |
 | `UVM is not found` | `dv.py fetch-uvm` を実行するか、`UVM_HOME` を直す |
 | `the download failed` | `fetch-uvm --archive` を使う |
+| `the file has ... tracked change(s)` | Word で変更履歴を承諾するか元に戻し、保存してから取り出し直す |
+| `it names a person or a company` | Word か Excel がファイルに名前を書き込んでいる。Word で個人情報を削除して保存し直す |
+| `differs from the Word file` | `--check` なしで `dv.py vplan extract` を実行し、2 つのファイルを Word のファイルと一緒にコミットする |
 | `differs from the release` | UVM のファイルが変更されている。ディレクトリを移してから取得し直す |
 | `gap G2: this kirimasim executable does not export the functions of svdpi.h` | 0.6.2 の macOS 用アーカイブでは想定どおり。[ツールの不足](../notes/tool-gaps.ja.md)を参照 |
 | `cannot open DPI library` | `-sv_lib` には拡張子なしの名前を渡す。ファイルの拡張子は Linux が `.so`、macOS が `.dylib` |

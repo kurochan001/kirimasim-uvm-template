@@ -598,7 +598,7 @@ tb_top
 ├── regress/                   設定とランナー（計画は vplan/ にある）
 ├── mutants/                   バグを入れたパッチ
 ├── scripts/                   dv.py、toolchain.py、verdict.py、assess.py、vplan.py と生成器
-├── tests/                     スクリプトの単体試験（unittest）
+├── tests/                     スクリプトの単体試験（unittest）、部品ごとのシミュレーションの自己試験（sims/）
 ├── tools/                     local_ci.py（push の前のすべての検査）、check_docs.py
 └── .github/workflows/
 ```
@@ -791,7 +791,6 @@ M0 は、kirimasim 0.6.2 のリリースと UVM 2020.3.2 を使い、macOS arm64
 | kirimasim-regress が kirimasim のカバレッジを読めるようになる時期 | regress の HANDOFF.md と計画を確かめる | M7 |
 | M7 の測定値の形式の細部 | regress の `docs/notes/m7-measurements-proposal.md` を読む | M5 |
 | kirimasim-vscode がこのリポジトリの結果を開けるか | V1 で開いて確かめる | M7 |
-| 混ざった読み出しデータを DUT がどう扱うか | 仕様で決める（4.5 節） | M1a |
 | 実際の検査器で E1 が終わる幅（17 節の Z3 の試行は独自の符号化を使った） | 各検査器で、データ 8、16、32、64 ビットの miter を動かし、時間制限を記録する | M2 |
 | フォークの CLI が子のインスタンスを持つトップを受け付けるか。シミュレーションと 2 つの検査器が共通に受け付ける SVA の書き方 | 8.1 節の共通の性質の実験 | M2 |
 | kirimasim-formal-native の `tools/replay.py` がここのブロックに合うか | ミュータントの反例を 1 つ、それで再生する | M6 |
