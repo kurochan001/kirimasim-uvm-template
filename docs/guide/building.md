@@ -135,7 +135,7 @@ python3 scripts/dv.py vplan template --kind items --out docs/templates/items_tem
 
 ## Step 5: the verification plan
 
-The table says what to verify. The plan says how, by whom and until when. The plan of the example, [cmd_dma_plan.xlsx](../../vplan/cmd_dma_plan.xlsx), belongs to an imagined project. A new session of Claude drafted it, and it was corrected after that ([record](../notes/m1c-trial-plan.md)). It waits for its review.
+The table says what to verify. The plan says how, by whom and until when. The plan of the example, [cmd_dma_plan.xlsx](../../vplan/cmd_dma_plan.xlsx), belongs to an imagined project. A new session of Claude drafted it, and it was corrected after that ([record](../notes/m1c-trial-plan.md)). The maintainer has approved its strategy and its criteria. The schedule and eight risks wait for their review.
 
 ### What to do
 

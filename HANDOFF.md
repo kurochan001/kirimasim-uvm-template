@@ -6,7 +6,7 @@
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, and plan 0.14 the TOML copies of the two workbooks.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, and plan 0.15 the 24 weeks of the example.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS the trial of open arrays needs kirimasim built from source (G2).
 
@@ -25,9 +25,9 @@ Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim refuses dynamic a
 
 M1b is written and approved. Only one check is open: a save of the item table with Excel. The commands `template`, `registers`, `check`, `diff`, `export` and `restore` of `dv.py vplan` are written (`scripts/items.py`, `scripts/items_check.py`, `scripts/copies.py`), with the empty workbooks in `docs/templates/`, the [guide](docs/guide/vplan.md), the [reference](docs/manual/REFERENCE.md) and the [prompts](docs/ai/PROMPT_ITEMS.md). Two sessions of Claude tried the prompt ([record](docs/notes/m1b-trial-items.md)). The English draft, with small corrections, is `vplan/cmd_dma_items.xlsx`: 172 requirements, 117 items, 30 of them with the priority 1. The maintainer approved the whole table on 2026-12-20, without a change. Its 25 questions have answers, which the maintainer approved on 2026-12-19 and 2026-12-20 ([note](docs/notes/m1b-questions.md)). They made version 1.1 of both Word files, which the maintainer saved in Word and approved on 2026-12-20, as committed in `8bc0d16`. The workbooks need openpyxl, so run the checks with a Python that has the packages of `requirements.txt`.
 
-M1c is written, and its example waits for the maintainer. The maintainer approved the [layout](docs/notes/m1c-layout-proposal.md) of the plan workbook on 2026-12-20. The commands `template --kind plan`, `sources`, `assess`, `progress`, `check` and `export` of `dv.py vplan` handle it (`scripts/plan.py`, `scripts/plan_check.py`, `scripts/progress.py`), with the empty workbooks in `docs/templates/`, the [manual](docs/manual/USER_MANUAL.md#keep-the-verification-plan), the [reference](docs/manual/REFERENCE.md#verification-plan-workbook) and the [prompt](docs/ai/PROMPT_PLAN.md). A new session of Claude drafted the example on 2026-12-20 ([record](docs/notes/m1c-trial-plan.md)). Corrected after the RTL and the experiments of M2, it is `vplan/cmd_dma_plan.xlsx`: 19 rows of strategy, 18 criteria, 17 risks and 50 tasks, without an error in `vplan check` and with 18 warnings. All of them say that a role has too much work in a week: the plan has 159.5 person-days of work, and the team 150.
+M1c is written, and a part of its example waits for a review. The maintainer approved the [layout](docs/notes/m1c-layout-proposal.md) of the plan workbook on 2026-12-20. The commands `template --kind plan`, `sources`, `assess`, `progress`, `check` and `export` of `dv.py vplan` handle it (`scripts/plan.py`, `scripts/plan_check.py`, `scripts/progress.py`), with the empty workbooks in `docs/templates/`, the [manual](docs/manual/USER_MANUAL.md#keep-the-verification-plan), the [reference](docs/manual/REFERENCE.md#verification-plan-workbook) and the [prompt](docs/ai/PROMPT_PLAN.md). A new session of Claude drafted the example on 2026-12-20 ([record](docs/notes/m1c-trial-plan.md)). Corrected after the RTL and the experiments of M2, it is `vplan/cmd_dma_plan.xlsx`: 19 rows of strategy, 18 criteria, 17 risks and 50 tasks, without an error or a warning in `vplan check`. On 2026-12-20 the maintainer moved its sign-off from W20 to W24, because the work did not fit, and approved the sheets `strategy`, `criteria` and `risks`. The move changed eight risks after that approval. These eight and the new `schedule` are not reviewed.
 
-M2 is written as far as it needs no new dependency. It holds:
+M2 is done. It holds:
 
 - the RTL in `rtl/`, with the properties of the small blocks in their modules, and `scripts/gen_crc.py` for the two CRC modules;
 - the reference model in `tb/refmodel/`, written by a session that had not seen the RTL;
@@ -35,7 +35,7 @@ M2 is written as far as it needs no new dependency. It holds:
 - `dv.py assess` with the ports, the parameters and the instances of each block;
 - the [record of two trials](docs/notes/m2-trials.md), the [guide to AI assistants](docs/guide/ai.md), and steps 6 and 7 of the guide to building an environment.
 
-The experiments of M2 have run on both checkers, on macOS arm64 ([record](docs/notes/m2-formal.md)): both read the RTL files of the five formal targets and agree wherever both have an answer, E1 completes at 8 and 16 bits, and both give the bits of state. For the 64 bits of the CRC, the simulation begins with 97 fixed inputs, as the maintainer chose on 2026-12-20. Still open in M2: the review of the sheet `strategy` of the example. The checks of M2 pass on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50509656937) on ubuntu-24.04.
+The experiments of M2 have run on both checkers, on macOS arm64 ([record](docs/notes/m2-formal.md)): both read the RTL files of the five formal targets and agree wherever both have an answer, E1 completes at 8 and 16 bits, and both give the bits of state. For the 64 bits of the CRC, the simulation begins with 97 fixed inputs, as the maintainer chose on 2026-12-20. The maintainer approved the sheet `strategy` of the example on 2026-12-20, the last open point of M2. The checks of M2 pass on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50509656937) on ubuntu-24.04.
 
 ## First work
 
@@ -47,7 +47,7 @@ The experiments of M2 have run on both checkers, on macOS arm64 ([record](docs/n
 3. Close M1b (section 15 of the plan). One check waits for the maintainer: the item table saved once with Excel, to see that its tables and lists stay (section 18 of the plan).
    Never fill Reviewed by, Review date, Answer or Answered by for the maintainer without a clear word. A row that changes after the approval needs a new one. Write to the workbook only while Excel has it closed.
    After each change of the workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit the three files together.
-4. Close M1c. Two things wait for the maintainer: how the work of the example is made to fit, and the review of the four sheets `strategy`, `criteria`, `risks` and `schedule`. With the review of `strategy`, M2 is complete too. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
+4. Close M1c. One thing waits for the maintainer: the review of the sheet `schedule` and of the risks R-01, R-04, R-06, R-07, R-10, R-12, R-13 and R-15 in `vplan/cmd_dma_plan.xlsx`. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
 
 ## Where the tools are
 
@@ -59,7 +59,6 @@ The experiments of M2 have run on both checkers, on macOS arm64 ([record](docs/n
 
 ## Open questions for the maintainer
 
-- The example plan has more work than days. A later sign-off, less work, or work moved to the second engineer with more days.
 - CMD-09, LOG-06 and STAT-04 ask for a formal property on logic inside `cmd_dma_top`, which is no formal target. Before M6: modules of their own for this logic, or another method for the items.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.

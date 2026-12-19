@@ -2,7 +2,7 @@
 
 [日本語](m1c-trial-plan.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-20, for M1c ([plan](../PLAN.md#15-milestones), section 15). A new session of Claude drafted the [plan workbook](../manual/REFERENCE.md#verification-plan-workbook) of cmd_dma. The draft is kept [as it came](m1c-trial-plan/draft.xlsx). The example, [cmd_dma_plan.xlsx](../../vplan/cmd_dma_plan.xlsx), is this draft with the corrections below. Nobody has reviewed it yet.
+2026-12-20, for M1c ([plan](../PLAN.md#15-milestones), section 15). A new session of Claude drafted the [plan workbook](../manual/REFERENCE.md#verification-plan-workbook) of cmd_dma. The draft is kept [as it came](m1c-trial-plan/draft.xlsx). The example, [cmd_dma_plan.xlsx](../../vplan/cmd_dma_plan.xlsx), is this draft with the corrections below. Its review is [under way](#the-review).
 
 ## How it was done
 
@@ -61,7 +61,9 @@ The trial also found an error of ours: 52 priorities of the item table were stor
 
 The draft has 155.5 person-days of work, and the corrected plan 159.5. The team has 150. The prompt asks for such an overload to be left and reported, and the session did so.
 
-Verification engineer 1 alone has 107 days of work at 5 days a week. With the tasks moved and no estimate changed, a search over 4,000 orders found no schedule whose last work ends before W22. More days for verification engineer 2 do not help unless work moves too. The way out is open, for the maintainer to choose.
+Verification engineer 1 alone has 107 days of work at 5 days a week. With the tasks moved and no estimate changed, a search over 4,000 orders found no schedule whose last work ends before W22. More days for verification engineer 2 do not help unless work moves too.
+
+The maintainer chose on 2026-12-20 to move the sign-off from W20 to W24. The team then has 180 days. The tasks to W6, the tests of performance (W9 and W10) and the first regression (W11) stay where they were. All other work ends in W22, the final regression and the report are in W23, and no week has more work than days. No estimate was changed.
 
 Every estimate rests on the judgement of the session, because the brief has no figures. The session said so in each row.
 
@@ -77,6 +79,12 @@ Every estimate rests on the judgement of the session, because the brief has no f
 | `accepts.native` and the rule S1 in `assess.md` | The [rules of the assessment](../strategy/assessment-rules.md) are attached too |
 | Where a logic stands, and what the checkers take | The brief asks for what is already known about the blocks |
 
+## The review
+
+The maintainer approved the sheets `strategy`, `criteria` and `risks` on 2026-12-20, in the version before the sign-off moved. The approval was given for each sheet as a whole. It does not say that each row was read with the [checklist](../ai/REVIEW.md#checklist-for-the-plan).
+
+The move changed no row of `strategy` and `criteria`, so all 19 and 18 rows are marked as reviewed. It changed a week or the sign-off in eight risks: R-01, R-04, R-06, R-07, R-10, R-12, R-13 and R-15. These and the 50 rows of the new `schedule` wait for a review.
+
 ## Open points for later milestones
 
 CMD-09, LOG-06 and STAT-04 ask for a formal property on logic that stands inside `cmd_dma_top`, and the plan does not make this block a formal target. Either each of these parts gets a module of its own, or the method of the item changes. ACC-02 asks for one on `cmd_dma_regs`, which one of the two checkers refuses. M6 needs a decision on both.
@@ -85,4 +93,4 @@ CMD-09, LOG-06 and STAT-04 ask for a formal property on logic that stands inside
 
 - How far the estimates are from the days that the work takes. The project is imagined.
 - How another assistant does with the same files, and how version 2 of the prompt does.
-- Whether the plan is the right one. The review by the maintainer comes next.
+- Whether the plan is the right one. The approval changed no row, and the project is imagined.
