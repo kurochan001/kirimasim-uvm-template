@@ -1,0 +1,63 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+"""The CRC generator: its arithmetic, and the Verilog that it writes, evaluated here without a simulator."""
+
+import random
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import gen_crc  # noqa: E402
+
+
+def matrix_value(text: str, width: int, crc: int, data: int) -> int:
+    """What the XOR matrices give, read back from the text of the module."""
+    x = data ^ (crc & (1 << width) - 1)
+    result = 0
+    for out, terms in re.findall(r"assign crc_out\[(\d+)\] = ([^;]+);", text):
+        names = re.findall(r"(x|crc_in)\[(\d+)\]", terms)
+        result |= (sum((x if name == "x" else crc) >> int(index) & 1 for name, index in names) & 1) << int(out)
+    return result
+
+
+class CrcTest(unittest.TestCase):
+    def test_check_value(self):
+        self.assertEqual(gen_crc.crc32c(b"123456789"), 0xE3069283)
+        self.assertEqual(gen_crc.crc32c(b""), 0)
+
+    def test_matrices_equal_the_steps(self):
+        chosen = random.Random(1)
+        for width in gen_crc.WIDTHS:
+            text = gen_crc.matrix(width)
+            self.assertEqual(len(re.findall(r"assign crc_out\[", text)), 32)
+            for _ in range(50):
+                crc, data = chosen.getrandbits(32), chosen.getrandbits(width)
+                self.assertEqual(matrix_value(text, width, crc, data), gen_crc.advance(crc, data, width), f"{width} bits")
+
+    def test_reference_has_one_step_for_each_bit(self):
+        for width in gen_crc.WIDTHS:
+            steps = re.findall(r"wire \[31:0\] s(\d+) = \{1'b0, s(\d+)\[31:1\]\} \^ \(\{32\{s(\d+)\[0\] \^ data\[(\d+)\]\}\} & 32'h82f63b78\);",
+                               gen_crc.reference(width))
+            self.assertEqual([tuple(map(int, step)) for step in steps], [(k + 1, k, k, k) for k in range(width)])
+
+    def test_write_then_check(self):
+        with tempfile.TemporaryDirectory() as name:
+            def run(*arguments):
+                return subprocess.run([sys.executable, str(ROOT / "scripts/gen_crc.py"), "--width", "16", "--out", name, *arguments],
+                                      capture_output=True, text=True).returncode
+            self.assertEqual([run("--check"), run(), run("--check")], [1, 0, 0])
+            path = Path(name) / "crc32c_x16.v"
+            path.write_text(path.read_text().replace("x[3]", "x[4]", 1))
+            self.assertEqual(run("--check"), 1)
+            refused = subprocess.run([sys.executable, str(ROOT / "scripts/gen_crc.py"), "--width", "16"], capture_output=True, text=True)
+            self.assertEqual(refused.returncode, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
