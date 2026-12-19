@@ -29,7 +29,7 @@ An exact quote looks like extra work. It is what lets a script find an invented 
 | 5. A second opinion, if wanted | Another assistant with the [review prompt](../ai/REVIEW.md#prompt-for-a-second-opinion) | Points for the reviewer |
 | 6. Review and approve | A person, with the [checklist](../ai/REVIEW.md#checklist-for-the-person-who-approves) | Rows with the status `reviewed` |
 | 7. Answer the questions | The authors of the specification | Answers in `questions`, or a new version |
-| 8. Write the text copies and commit | `dv.py vplan export` | Three files in one commit |
+| 8. Write the TOML copies and commit | `dv.py vplan export` | Three files in one commit |
 
 Steps 3 and 6 are the work. The scripts of the others take seconds.
 

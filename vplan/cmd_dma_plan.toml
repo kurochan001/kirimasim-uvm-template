@@ -1,0 +1,1273 @@
+# Exported from vplan/cmd_dma_plan.xlsx by dv.py vplan export. Do not edit:
+# edit the workbook and run dv.py vplan export again.
+
+schema = "kirimasim-uvm-template.sheets/1"
+kind = "plan"
+headings = "en"
+
+[[overview]]
+field = "name"
+value = "cmd_dma"
+
+[[overview]]
+field = "version"
+value = "0.2"
+
+[[overview]]
+field = "source.spec"
+value = "docs/dut/cmd_dma_spec.docx"
+
+[[overview]]
+field = "source.spec_sha256"
+value = "a8d72809d68b9a103762e7582fbf85a3b351854d1fc775a2fe66c324a437a330"
+
+[[overview]]
+field = "source.items"
+value = "vplan/cmd_dma_items.xlsx"
+
+[[overview]]
+field = "source.items_sha256"
+value = "c56f1dab63439c2f4f087025b2ecec2bd1449944b10f9edab3aff1a5ce55c676"
+
+[[overview]]
+field = "scope.in"
+value = "The RTL of cmd_dma: the 12 blocks of the assessment, alone and together in cmd_dma_top, with NUM_SQ 1 to 4, against version 1.1 of the specification. All 117 items of the item table are in scope, because each of its 172 requirements is reviewed and none is marked out of scope. sync_fifo is in scope although no item names it, because the assessment lists it as a block of the design."
+
+[[overview]]
+field = "scope.out"
+value = "Synthesis, timing, power and the gate-level netlist, and the processor and the memory around the block: the brief leaves them out, and says that it is not known who verifies them (R-15). Behaviour after the environment breaks an assumption of chapter 9, and every value that the specification calls not specified: there is no expected result to compare with. For memories and settings other than those of section 7.1 no speed is judged, because the specification sets no limit there."
+
+[[overview]]
+field = "first_week"
+
+[[overview]]
+field = "signoff_week"
+value = 20
+
+[[strategy]]
+block_or_feature = "cmd_dma_top"
+methods = "simulation; assertion; covergroup; review"
+candidates = "simulation (S1)"
+open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
+reason = "Follows the candidate. Commands, data and errors run through all blocks in long sequences, which simulation with a reference model can follow. Assertions watch the ports and STATUS.BUSY in every cycle of every test. Covergroups show which combinations the random tests have reached. Review for the port list, the clock and the parameter, where a test cannot show that something is absent. No formal property on the whole design: the FIFO of the read data alone holds 4096 bits, and its rules are long sequences. The checks of a command, the error log and the counters stand in this block, and CMD-09, LOG-06 and STAT-04 ask for a formal property on each of them. For that they need a module of their own (R-17). No UNR: the tool works on the cover properties in the source of one block, and only the five formal targets have them."
+limits = "Simulation shows only the sequences that ran, and a number of seeds is no proof. Assertions say nothing about a case that no test reached. The reference model and the tests come from one reading of the specification, so an error of that reading can stay hidden."
+owner = "verification engineer 1"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "cmd_dma_regs"
+methods = "simulation; assertion; covergroup; formal property"
+candidates = "simulation (S1)"
+open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
+reason = "Follows the candidate for the reset values, the access types, the limits and the refusals: many registers, one access at a time, against a register model. Adds a formal property for the one rule that must hold in every cycle: a W1C bit that is set and cleared at once (ACC-02). The block holds the fields of the error log and of the counters, but the logic that fills them is in cmd_dma_top. No UNR: the tool works on the cover properties in the source of one block, and only the five formal targets have them."
+limits = "In a trial on 2026-12-20 kirimasim-formal took the block, and kirimasim-formal-native refused it because of its ports with two packed dimensions. So the result of ACC-02 comes from one checker, and no second one confirms it. A bounded result shows nothing beyond its depth. The tests of the block alone drive the events of the engine by hand, so they do not show that the engine sends these events at the right time. The tests on cmd_dma_top do that for the cases that they run."
+owner = "verification engineer 1"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "cmd_dma_arb"
+methods = "formal property; simulation; assertion; covergroup; UNR"
+candidates = "simulation (S1)"
+open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
+reason = "Goes beyond the candidate. The block is small control logic with 62 bits of state, and its rule must hold for every set of eligible queues, weight and queue chosen last. A start of the search with queue 0 among several eligible queues is hardly reached over APB (ARB-04). Both checkers read the block, and its 8 assertions have no counterexample within 16 samples. Simulation, as the candidate says, shows the order of the fetches in the whole engine, and a covergroup the states that were seen."
+limits = "A bounded result shows nothing beyond its depth, here 16 samples. The proof assumes free inputs and covers the arbiter alone, not the signals that tell it which queue is eligible. The block always looks at four queues, and one that does not exist is never eligible. So NUM_SQ 1 to 3 are shown by holding the inputs of the other queues at 0. The cycle of the choice is not specified, so a test accepts each order that section 5.3 allows."
+owner = "verification engineer 2"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "cmd_dma_fetch"
+methods = "simulation; assertion; covergroup"
+candidates = "simulation (S1)"
+open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
+reason = "Follows the candidate. The head, the tail, the two held commands and a fetch that is outstanding at a disable, a stop or a halt depend on the registers and on the memory around the block, which simulation of the whole engine brings together. Assertions check in every cycle when a fetch may start and how soon it must (ARB-05, ARB-06). No UNR: the tool works on the cover properties in the source of one block, and only the five formal targets have them."
+limits = "Only the sequences that ran are shown. The block arrives in W4, so no test of it runs before W5. A formal property is no way out later without a change of the RTL: kirimasim-formal-native refuses the block because of its ports with two packed dimensions."
+owner = "verification engineer 1"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "cmd_dma_burst"
+methods = "formal property; simulation; covergroup; UNR"
+candidates = "simulation (S1)"
+open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
+reason = "Goes beyond the candidate. The block is small control logic with 89 bits of state, and the length of each burst must be right for every pair of address and length, which tests can only sample (DATA-04). Both checkers read the block, and its 5 assertions have no counterexample within 16 samples. Simulation checks the same rule on the AXI ports (DATA-01), and a covergroup shows which limit set the length."
+limits = "A bounded result shows nothing beyond its depth, here 16 samples. A transfer of 4096 bytes needs up to 33 bursts, so this depth does not see the end of a long transfer. Two of the 5 assertions, the place and the total of the bursts, have an answer from kirimasim-formal alone: kirimasim-formal-native had none after 60 s for each query. The proof does not show that the blocks around it use the bursts as they should."
+owner = "verification engineer 2"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "cmd_dma_rd"
+methods = "simulation; assertion; covergroup"
+candidates = "simulation (S1)"
+open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
+reason = "Follows the candidate. The block moves data and depends on delays, order and interleaving of the read data, which the AXI memory model can vary. The expected data and CRC come from the reference model. No formal property: it carries 64-bit data, and its FIFO holds 4096 bits. No UNR: the tool works on the cover properties in the source of one block, and only the five formal targets have them."
+limits = "Only the delays, orders and data that ran are shown. The block arrives in W4. It contains a burst splitter, two FIFOs and crc32c_x64. The bytes of a short last beat are moved here before they enter crc32c_x64, so the equivalence of the two forms of the CRC says nothing about this step. T-19 checks it."
+owner = "verification engineer 1"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "cmd_dma_wr"
+methods = "simulation; assertion; covergroup"
+candidates = "simulation (S1)"
+open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
+reason = "Follows the candidate. The block moves data and depends on the waits of three AXI channels, also after an error. An assertion checks in every test that no byte outside the destination is written (DATA-03), and the reference model compares the memory. No UNR: the tool works on the cover properties in the source of one block, and only the five formal targets have them."
+limits = "Only the waits and data that ran are shown. The block arrives in W4. It contains a burst splitter and two FIFOs."
+owner = "verification engineer 1"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "crc32c_ref"
+methods = "equivalence; simulation"
+candidates = "simulation (S1)"
+open_facts = "accepts.unr; missed_covers"
+reason = "Goes beyond the candidate. The equivalence with crc32c_x64 compares two descriptions of one function (CRC-03). Simulation ties the pair to the specification by the check value 0xE3069283 (CRC-01) and to the bitwise reference model (CRC-02), because two equal descriptions can both be wrong."
+limits = "The design does not contain this block. It serves as the reference alone, so no test of the engine runs it, and its code coverage says nothing about the design."
+owner = "verification engineer 2"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "crc32c_x64"
+methods = "equivalence; simulation"
+candidates = "simulation (S1)"
+open_facts = "state_bits; state_bits of crc32c_ref; accepts.unr; missed_covers"
+reason = "Goes beyond the candidate. Two descriptions of one function ask for equivalence. At 8 and at 16 bits of data both checkers show the two forms equal for every input. At the 64 bits of the design neither has an answer within 120 s. There the equality rests on an argument, which the maintainer chose on 2026-12-20: both forms are built from XOR alone, so two forms that agree on 97 inputs (zero, and each of the 96 input bits alone) agree on all. The simulation of the block begins with these 97 inputs, and a unit test sees that the files hold nothing but XOR."
+limits = "At 64 bits no tool shows the equality. The argument rests on how the script writes the two files, and on the unit test that reads them. The block takes full beats alone. For a last beat of 1 to 7 bytes see cmd_dma_rd and T-19."
+owner = "verification engineer 2"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "cmd_dma_cq"
+methods = "formal property; simulation; assertion; covergroup; UNR"
+candidates = "simulation (S1)"
+open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
+reason = "Goes beyond the candidate. The pointers, the phase bit and the rule of the full queue are small control logic with 70 bits of state, and must be right for every order of events. So the block is a formal target, although no item asks for it. Both checkers read it, and its 7 assertions have no counterexample within 16 samples. Simulation shows the fields of an entry over many commands. Assertions check in every test that the entry comes after all data and that STATUS.CQ_FULL is right (CQ-03, CQ-07)."
+limits = "A bounded result shows nothing beyond its depth. The first sample is in reset, so 16 samples see the wrap of a small queue alone, not of one with 256 entries. No property says what the fields of an entry hold. A write of CQ_HEAD at the edge of full (CQ-06) is shown at the ports only in the cycles that the test steps through. The first cycle of STATUS.CQ_FULL depends on the pipeline of the design, so it is not checked exactly at the ports."
+owner = "verification engineer 1"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "cmd_dma_irq"
+methods = "formal property; simulation; assertion; covergroup; UNR"
+candidates = "simulation (S1)"
+open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
+reason = "Goes beyond the candidate. The block is small control logic with 67 bits of state, and the count and the timer must be right for every order of completions, enables and ends of the timer (INT-08). Both checkers read it, and its 5 assertions have no counterexample within 16 samples. Simulation checks the long waits up to 65535 cycles, and assertions check irq and the limit of 2 cycles in every test."
+limits = "A bounded result shows nothing beyond its depth, here 16 samples, so the timer is seen to end only for small values of TIMEOUT. Larger ones are shown only at the values that the tests use, up to 65535 in INT-05. At the pins a completion near the end of the timer has two correct results, so there a test cannot tell a wrong cycle inside this window."
+owner = "verification engineer 2"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "sync_fifo"
+methods = "formal property; simulation; UNR"
+candidates = "simulation (S1)"
+open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
+reason = "Goes beyond the candidate. Small control logic with 52 bits of state, whose rule, that no data is lost, repeated or reordered, must hold for every order of reads and writes. Both checkers read it, and its 3 assertions have no counterexample within 16 samples. Simulation runs it inside the engine. No item of the table names this block."
+limits = "A bounded result shows nothing beyond its depth. The checkers ran with 8 bits and 4 entries. The design uses other sizes: 175 bits by 2, 32 by 4, 64 by 64, 32 by 2 and 6 by 2. A result says nothing about another size until that one is run too."
+owner = "verification engineer 2"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "Rules of the APB4 and AXI4 ports"
+methods = "assertion; simulation; covergroup"
+reason = "A rule of signals must hold in every cycle of every test, the error tests included, so it is an assertion (APB-01, AXI-01, AXI-03, AXI-05 to AXI-07, RST-03). Simulation adds the cases that need a special memory: IDs, order of the beats, responses (AXI-02, AXI-04, AXI-08, AXI-09). Covergroups show the waits, the orders and the refused accesses that the tests have seen (AXI-10, ACC-06)."
+limits = "The assertions check the engine, not the memory model. The memory model is written by the same role, and no independent check of the protocol is at hand."
+owner = "verification engineer 1"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "Checks of a command (section 5.4.3)"
+methods = "formal property; simulation"
+reason = "Small logic with more values than tests can try: OPCODE, LEN, SRC and DST together (CMD-09). Simulation runs the first and the last legal value of each check and their order (CMD-07, CMD-08). The checks have a row of their own because they are a small part of cmd_dma_top that is proven alone."
+limits = "The proof covers the logic of the checks alone, and needs it in a module of its own (R-17). That no data is accessed after a failed check is shown only by the tests. The proof has priority 3 and comes last (T-43)."
+owner = "verification engineer 2"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "Two events in one cycle"
+methods = "simulation; formal property"
+reason = "The specification gives a rule for many pairs, such as a clear and an error in one cycle. The tests move one event step by step over the other: ACC-01, CQ-06, STAT-03, INT-06, INT-10, ERR-03, ERR-09, ERR-12, LOG-04, LOG-05. Where the logic is small, a formal property covers every order: ACC-02, INT-08, LOG-06."
+limits = "The tests step through the pairs that the items name. A pair that no item names, or three events in one cycle, is met only by chance in the random tests."
+owner = "verification engineer 1"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "Reset during the work"
+methods = "simulation; assertion"
+reason = "A reset must drop commands and bursts in every state. The tests place it in the states that RST-02 names, after RST-01 has checked the values of the table of chapter 3. An assertion checks the outputs after each reset edge (RST-03)."
+limits = "The reset is tested in the named states and at random, not in every state. Before the first reset nothing is checked, because the specification leaves it open."
+owner = "verification engineer 1"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "Recovery from errors (chapter 6)"
+methods = "simulation; assertion; covergroup"
+reason = "The recovery is a sequence of software and engine: stop, clear, enable, first new command. It crosses the registers, the fetch, the transfers and the completion queue. A covergroup shows the places and times of the errors (ERR-14), and an assertion checks that no new burst starts after an error (ERR-04)."
+limits = "The number of places and times of an error is far larger than the number of tests. The content of the destination after an error is not specified, so only the bytes around it are compared."
+owner = "verification engineer 1"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "Performance (chapter 7)"
+methods = "simulation"
+reason = "The three limits are numbers of cycles between two events of the whole engine, with a memory that section 7.1 describes. A monitor measures them and confirms the conditions (PERF-01 to PERF-03). It runs in W9 and W10, because a correction of the structure takes the design longer than a correction of a detail."
+limits = "The measures hold for the conditions of section 7.1 only. For slower memories or several queues the specification sets no limit, and the plan judges none."
+owner = "verification engineer 1"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "Parameter NUM_SQ"
+methods = "simulation; review"
+reason = "Each legal value gives another design, so the first regression runs in five builds (PAR-01), and the two illegal values next to the range must stop the elaboration (PAR-03). A review shows that there is no other parameter (PAR-02)."
+limits = "The tests of priority 2 run with every value only in the final regression. The five formal targets do not have this parameter, so their results hold for each value."
+owner = "verification engineer 2"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-01"
+criterion = "Each of the 106 items with the method simulation, assertion or covergroup passes in the final regression: 81, 17 and 8"
+measure = "regression"
+target = "106 items passed"
+source = "dv.py vplan progress: sheet progress, column Items passed"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-02"
+criterion = "The final regression runs on the version of the RTL that is signed off, in the five legal builds of NUM_SQ (1, 2, 3, 4 and no value), without a failure"
+measure = "regression"
+target = "0 failures"
+source = "Report of kirimasim-regress for the final regression (T-47)"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-03"
+criterion = "Regressions with new seeds on an unchanged RTL find no new failure. This shows that the rate of failures has gone down, and proves nothing"
+measure = "regression"
+target = "3 runs in a row with 0 failures"
+source = "Reports of kirimasim-regress for the last nightly runs"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-04"
+criterion = "Every failure that a regression or a checker found has a known cause and is corrected, and the test passes again"
+measure = "regression"
+target = "0 open"
+source = "dv.py vplan progress: sheet progress, column Open failures"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-05"
+criterion = "The three limits of section 7.2 hold with the conditions of section 7.1: 40, 640 and 7168 cycles (PERF-01 to PERF-03)"
+measure = "regression"
+target = "3 of 3 limits met"
+source = "Cycles in the logs of PERF-01, PERF-02 and PERF-03"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-06"
+criterion = "Every bin of the 8 covergroups is hit, or is excluded with a reason that a person has reviewed"
+measure = "functional coverage"
+target = "100 %"
+source = "dv.py vplan progress: sheet progress, column Functional coverage"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-07"
+criterion = "What the column To cover of the item table asks for has happened in at least one passing run of each item with the method simulation or assertion"
+measure = "functional coverage"
+target = "98 of 98 items"
+source = "Cover points of the tests and assertions in the merged coverage of the final regression"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-08"
+criterion = "Line, branch and toggle coverage of the blocks that cmd_dma_top contains, after the exclusions that a person has reviewed"
+measure = "code coverage"
+target = "100 %"
+source = "dv.py vplan progress: sheet progress, column Code coverage"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-09"
+criterion = "Each missed cover property of the five formal targets is hit, shown as not reachable, or accepted by a person with a reason. An answer \"not known\" of the tool leaves the point open"
+measure = "UNR"
+target = "0 open points"
+source = "Report of kirimasim-unr (T-42) and the list of the second review (T-45)"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-10"
+criterion = "No property of ACC-02, ARB-04, CMD-09, DATA-04, INT-08, LOG-06, STAT-04, cmd_dma_cq and sync_fifo fails, and each cover of these targets is reached"
+measure = "formal"
+target = "0 failures"
+source = "Reports of kirimasim-formal and kirimasim-formal-native (T-48)"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-11"
+criterion = "For each of these properties the report gives the depth of the result and the checkers that gave it, and a person has accepted the reason why the depth is enough. Both checkers give bounded results, which are no proof"
+measure = "formal"
+target = "0 open properties"
+source = "Reports of kirimasim-formal and kirimasim-formal-native (T-48)"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-12"
+criterion = "CRC-03, by a checker: the two forms of the CRC are equal for every input at 16 bits of data, the widest of 8, 16, 32 and 64 that both complete"
+measure = "formal"
+target = "2 of 2 checkers"
+source = "Reports of both checkers (T-06)"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-13"
+criterion = "Each planted bug of mutants/ makes the check fail that its patch names. This shows that the checks can fail, not that they find every error"
+measure = "mutants"
+target = "0 missed"
+source = "scripts/mutate.py (T-44)"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-14"
+criterion = "The three reviews of the RTL, PORT-02, CLK-01 and PAR-02, are done, and repeated for the files that changed after them"
+measure = "review"
+target = "3 of 3 items passed"
+source = "Records of the reviews (T-22)"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-15"
+criterion = "Every row of the sheets strategy, criteria, risks and schedule is approved by a person"
+measure = "review"
+target = "0 rows without a review"
+source = "cmd_dma_plan.xlsx, columns Reviewed by and Review date"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-16"
+criterion = "No question on the specification is open in the item table"
+measure = "questions"
+target = "0 open"
+source = "cmd_dma_items.xlsx, sheet questions; sheet progress, column Open questions"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-17"
+criterion = "No risk with the impact high is open in the sheet risks: each is closed, or accepted by the maintainer. No tool reports this"
+measure = "manual"
+target = "0 open"
+source = "cmd_dma_plan.xlsx, sheet risks"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[criteria]]
+id = "C-18"
+criterion = "CRC-03, at the 64 bits of the design: for each number of bytes from 1 to 8 the logic gives the result of the bitwise description on zero and on each of the 96 input bits alone. As the logic is XOR alone, this covers all inputs"
+measure = "regression"
+target = "8 of 8 numbers of bytes"
+source = "Log of the simulation of the CRC (T-06, T-19)"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-01"
+risk = "The work does not fit. The estimates add up to 159.5 person-days, and the team has 150 from W1 to W20. Verification engineer 1 has 107 days of work and 100 to give, and is above 5 days in W7 to W16. Verification engineer 2 has 52.5 and 50 to give, and is above 2.5 days in W11 to W18. No estimate rests on figures of the team"
+impact = "high"
+likelihood = "high"
+mitigation = "Before W1 the maintainer decides between a later sign-off, less work, and work that moves from verification engineer 1 to 2 with more days for 2. With the tasks moved and no estimate changed, the last work ends in W22 at the earliest, because verification engineer 1 alone has 107 days. The team writes down the days used for each task from W1 on. At T-27 (W11) it compares them with the estimates and plans again."
+owner = "verification engineer 1"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-02"
+risk = "cmd_dma_fetch, cmd_dma_rd, cmd_dma_wr and cmd_dma_top arrive later than W4, or arrive in W4 but do not work well enough to run a command. T-12 and everything after it moves"
+impact = "high"
+likelihood = "medium"
+mitigation = "W1 to W4 hold only work that does not need these blocks. In W3 ask the design for the state of the four blocks, and for an early version that only compiles. If they are not there at the end of W4, do T-15 before T-12, and tell the maintainer the new week of T-27."
+owner = "verification engineer 1"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-03"
+risk = "A result rests on one checker, or on none. kirimasim-formal-native refuses cmd_dma_regs and cmd_dma_fetch, and has no answer for two properties of cmd_dma_burst"
+impact = "medium"
+likelihood = "high"
+mitigation = "T-02 measures each target again in W1 and W2, at the versions of the sheet environment. The report (T-48) marks each result that one checker alone gave. For ACC-02 the same rule also runs as a bound assertion in the simulation (T-08). Each refusal is recorded with its reason."
+owner = "verification engineer 2"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-04"
+risk = "A result is bounded, and its depth is too small for the rule. 16 samples do not see the end of a transfer of 33 bursts (DATA-04), a timer with a large TIMEOUT (INT-08), or the turn after one with the weight 15 (ARB-04)"
+impact = "medium"
+likelihood = "high"
+mitigation = "In T-14, T-21, T-30 and T-50: measure the depth that each target reaches, use small values of TIMEOUT, start from any state where the rule allows it, and split by mode or by length. Write the depth beside each result. The maintainer accepts or refuses it in W19."
+owner = "verification engineer 2"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-05"
+risk = "No tool shows CRC-03 at the width of the design. Both checkers compare the two forms at 16 bits of data and have no answer at 64. The step that moves the bytes of a short last beat is in cmd_dma_rd, outside both forms"
+impact = "medium"
+likelihood = "high"
+mitigation = "T-06 (W3 and W4) keeps the comparison at 16 bits and begins the simulation at 64 bits with the 97 fixed inputs. T-19 (W7) does the same for each number of bytes from 1 to 7. If its logic is not XOR and moves of bytes alone, the argument does not hold, and the maintainer decides in W7 on another method. CRC-01 and CRC-02 run in any case."
+owner = "verification engineer 2"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-06"
+risk = "Two events that meet in one cycle are handled wrongly, and no test meets them: the clear of a W1C bit and its event, the end of the timer and a completion or an enable, the end of a fetch and a halt, errors of a read and a write"
+impact = "high"
+likelihood = "medium"
+mitigation = "T-09 builds the means to place a response in an exact cycle (W4 and W5). T-18, T-29, T-34 and T-40 step one event over the other (W7 to W17). T-08, T-30 and T-36 prove the small logic. T-35 looks in W14 for pairs that no item names."
+owner = "verification engineer 1"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-07"
+risk = "The specification permits several results: the cycle of the choice of the arbiter, a completion within 2 cycles of the end of the timer, and a fetch that starts in the first cycle after a disable. A model that is too strict gives false failures, and one that is too loose hides errors"
+impact = "medium"
+likelihood = "medium"
+mitigation = "T-15 keeps every permitted result until the pins show which one was taken, and logs the choice (W6 and W7). T-14 and T-30 check the exact rule inside the blocks. T-44 puts a mutant into the arbiter and the interrupt to see that the model is not too loose (W17 and W18)."
+owner = "verification engineer 1"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-08"
+risk = "The design hangs, and the test does not say so, or a slow but correct run is reported as a hang. The specification sets no limit for several steps (Q-10)"
+impact = "medium"
+likelihood = "medium"
+mitigation = "T-12 sets one limit for the environment, far above the longest wait that the memory model makes, and writes it into the setting of the regression (W5 and W6). T-20 checks it with a full completion queue and a memory with long delays."
+owner = "verification engineer 1"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-09"
+risk = "One of the three limits of section 7.2 is not met. A correction may change the pipeline, and then most tests run again"
+impact = "high"
+likelihood = "medium"
+mitigation = "T-24 measures the three values in W9 and W10, as soon as a COPY runs. Report the measured cycles to the design in the same week. The measures stay in every regression."
+owner = "verification engineer 1"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-10"
+risk = "Failures take more time than the 12 person-days of T-25, T-32, T-38 and T-41. The number of defects, the time that the design needs for a correction and the last date for a change of the RTL are not in the brief"
+impact = "high"
+likelihood = "medium"
+mitigation = "Before W1 ask for a role that corrects the RTL and for its days. Propose to freeze the RTL at the end of W17. From W9 on report the number of open failures each week, and plan again when more than 6 are open."
+owner = "verification engineer 1"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-11"
+risk = "The tools of simulation lack a construct that the environment needs, or the runs take too long. The files do not say what the simulator supports, how fast it is, or on which machines the regressions run"
+impact = "high"
+likelihood = "medium"
+mitigation = "T-01 tries each construct in W1 in a small UVM test. T-20 measures the time of the first regression. Long tests, such as a wait of 65535 cycles or 255 completions, get a tag and run only at night. Record each gap of a tool with the way around it."
+owner = "verification engineer 1"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-12"
+risk = "UNR helps with few of the missed points. The tool takes the cover properties of the five formal targets alone, and needs a small simulation for each. Only its first step, the scan of a toy block, has been tried here"
+impact = "medium"
+likelihood = "high"
+mitigation = "T-02 tries the tool on one target by W2. Every other missed point goes to T-45 in W18, where a person decides it with a written reason. A point without an answer is never counted as not reachable."
+owner = "verification engineer 2"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-13"
+risk = "The reference model, the tests and the assertions come from one role, so that a wrong reading of the specification passes everywhere"
+impact = "high"
+likelihood = "medium"
+mitigation = "T-03 and T-15 are written from the specification, without a look at the RTL. Verification engineer 2 writes the formal properties from the specification too, without a look at the model. Where the two differ, ask the authors of the specification. T-44 shows in W17 and W18 whether the checks can fail."
+owner = "verification engineer 1"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-14"
+risk = "One role is absent for some weeks. Verification engineer 1 alone holds all the simulation, and the brief says nothing on holidays or a deputy"
+impact = "high"
+likelihood = "low"
+mitigation = "Ask for the absences before W1 and write them into the sheet team. From T-16 (W7) on verification engineer 2 runs the regression too, so that both roles can start and read it."
+owner = "verification engineer 1"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-15"
+risk = "Nobody verifies synthesis, timing, power, the gate-level netlist, and the block together with the processor and the memory. The brief does not know who does it, and a pass of this plan may be read as more than it is"
+impact = "high"
+likelihood = "medium"
+mitigation = "The report (T-47, W19) repeats scope.out. The maintainer names a role for each of these parts by T-27 (W11), or accepts the risk."
+owner = "verification engineer 1"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-16"
+risk = "The specification or the item table changes after W1, and the plan, the model and the tests do not follow"
+impact = "medium"
+likelihood = "medium"
+mitigation = "The sheet overview holds the SHA-256 of both files. After each change compare them again, go through the items that refer to the changed section, and correct the tasks in the same week."
+owner = "verification engineer 1"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[risks]]
+id = "R-17"
+risk = "The checks of a command, the error log and the counters stand inside cmd_dma_top, which also contains blocks that the checkers refuse. CMD-09, LOG-06 and STAT-04 ask for a formal property on this logic alone"
+impact = "medium"
+likelihood = "high"
+mitigation = "T-13 (W5 and W6) asks the design to move each of the three into a module of its own, before T-36, T-37 and T-43 start. If the RTL does not change, the maintainer decides in W6 whether the method of these items becomes assertion, with counters that start near their end for STAT-04."
+owner = "verification engineer 2"
+status = "open"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[environment]]
+name = "python"
+version = "3.12"
+role = "runs the scripts"
+
+[[environment]]
+name = "kirimasim"
+version = "0.7.0"
+role = "simulator"
+
+[[environment]]
+name = "uvm"
+version = "2020.3.2"
+role = "UVM library"
+
+[[environment]]
+name = "openpyxl"
+version = "3.1.5"
+role = "reads and writes the workbooks"
+
+[[environment]]
+name = "et-xmlfile"
+version = "2.0.0"
+role = "dependency of openpyxl"
+
+[[environment]]
+name = "kirimasim-unr"
+version = "c29566a78510920cc439b3a1803522062d56a07e"
+role = "analysis of missed coverage"
+
+[[environment]]
+name = "kirimasim-formal"
+version = "5cca4536bf33f9ae9902353e4c453a467b581f0f"
+role = "formal checker"
+
+[[environment]]
+name = "kirimasim-formal-native"
+version = "1cecfc1441c5ddbf17314d57e6d51d0dad388bf1"
+role = "formal checker"
+
+[[environment]]
+name = "kirimasim-regress"
+version = "ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13"
+role = "regressions and reports"
+
+[[environment]]
+name = "kirimasim-vscode"
+version = "19292db81765d0c51d40a5f28ec0f3e3831fe345"
+role = "viewer of results"
+
+[[team]]
+owner = "verification engineer 1"
+notes = "Figures of the brief: 5 person-days in each week from W1 to W20. Holidays and absences are not in the brief. Simulation, assertions, reference model and coverage."
+days = { W1 = 5, W2 = 5, W3 = 5, W4 = 5, W5 = 5, W6 = 5, W7 = 5, W8 = 5, W9 = 5, W10 = 5, W11 = 5, W12 = 5, W13 = 5, W14 = 5, W15 = 5, W16 = 5, W17 = 5, W18 = 5, W19 = 5, W20 = 5 }
+
+[[team]]
+owner = "verification engineer 2"
+notes = "Figures of the brief: 2.5 person-days in each week from W1 to W20. Holidays and absences are not in the brief. Formal targets, equivalence, UNR, covergroups, reviews of the RTL and mutants."
+days = { W1 = 2.5, W2 = 2.5, W3 = 2.5, W4 = 2.5, W5 = 2.5, W6 = 2.5, W7 = 2.5, W8 = 2.5, W9 = 2.5, W10 = 2.5, W11 = 2.5, W12 = 2.5, W13 = 2.5, W14 = 2.5, W15 = 2.5, W16 = 2.5, W17 = 2.5, W18 = 2.5, W19 = 2.5, W20 = 2.5 }
+
+[[schedule]]
+id = "T-01"
+task = "Install the simulator, the UVM library and the regression runner at the versions of the sheet environment. Write the builds for NUM_SQ. Try one small UVM test that uses each construct the environment needs (covergroup with a cross, bound assertion, register model)"
+effort = 3
+basis = "Estimate, judgement alone. Assumes half a day for each tool and one day for the trial of the constructs"
+owner = "verification engineer 1"
+start_week = 1
+end_week = 1
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-02"
+task = "Build the two formal checkers and the UNR tool, and run them on the eight blocks that are there in W1, with one simple property each. Record which blocks each tool accepts, the bits of state and the depth that it reaches, so that the open facts of the sheet strategy can be filled"
+effort = 4
+basis = "Estimate, judgement alone. Assumes half a day to build each of three tools, 0.25 person-days for each of eight blocks, and half a day for the record"
+owner = "verification engineer 2"
+start_week = 1
+end_week = 2
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-03"
+task = "Reference model, part 1: queues, commands with their checks, data, CRC and completion entries. Written from the specification, without a look at the RTL"
+effort = 6
+basis = "Estimate, judgement alone. Assumes about 1 person-day for each of six parts: queues, checks, data, CRC, completion entries, scoreboard"
+owner = "verification engineer 1"
+start_week = 1
+end_week = 4
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-04"
+task = "APB agent and register model with the limits and the refusals of sections 4.1 and 4.3"
+depends_on = "T-01"
+effort = 4
+basis = "Estimate, judgement alone. Assumes 1.5 person-days for the agent and 2.5 for the 24 registers with their limits"
+owner = "verification engineer 1"
+start_week = 2
+end_week = 3
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-05"
+task = "AXI4 subordinate with memory, part 1: all four kinds of burst, delays on every channel, and the memory of section 7.1"
+depends_on = "T-01"
+effort = 3
+basis = "Estimate, judgement alone. Assumes one data width and one burst type, as section 2.3 fixes them"
+owner = "verification engineer 1"
+start_week = 2
+end_week = 3
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-06"
+task = "Equivalence of crc32c_x64 and crc32c_ref for one beat of 8 bytes: with both checkers at 16 bits of data, and at 64 bits by a simulation that begins with the 97 fixed inputs. A unit test sees that both files hold nothing but XOR"
+covers = "crc32c_ref; crc32c_x64; CRC-03"
+depends_on = "T-02"
+effort = 2
+basis = "Estimate, judgement alone. Assumes one day for the checkers, and one for the simulation and the unit test"
+owner = "verification engineer 2"
+start_week = 3
+end_week = 4
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-07"
+task = "Formal properties of sync_fifo: order of the data, full, empty, no loss. The first use of the checker on a real rule"
+covers = "sync_fifo"
+depends_on = "T-02"
+effort = 2
+basis = "Estimate, judgement alone. A formal target whose rule looks at one step or at a small state: 2 person-days"
+owner = "verification engineer 2"
+start_week = 3
+end_week = 4
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-08"
+task = "Formal property: a W1C bit that is set and cleared in one cycle. The same rule also runs as a bound assertion in the simulation, as one of the two checkers refuses the block"
+covers = "cmd_dma_regs; ACC-02"
+depends_on = "T-02"
+effort = 2
+basis = "Estimate, judgement alone. A formal target whose rule looks at one step: 2 person-days"
+owner = "verification engineer 2"
+start_week = 3
+end_week = 6
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-09"
+task = "AXI4 subordinate, part 2: errors on a chosen beat or burst, order and interleaving of the two IDs, and responses placed in an exact cycle"
+depends_on = "T-05"
+effort = 4
+basis = "Estimate, judgement alone. Assumes 1.5 person-days for errors, 1 for order and 1.5 for the exact cycle"
+owner = "verification engineer 1"
+start_week = 4
+end_week = 5
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-10"
+task = "Tests of cmd_dma_regs alone, part 1: reset values, access types, limits, refusals, reserved bits. Repeated on cmd_dma_top in each regression"
+covers = "cmd_dma_regs; REG-*; ACC-03; ACC-05"
+depends_on = "T-04"
+effort = 3
+basis = "Estimate, judgement alone. Simulation items at 0.5 person-days each, and 1 where two events must meet in one cycle: 6 × 0.5"
+owner = "verification engineer 1"
+start_week = 4
+end_week = 6
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-11"
+task = "Milestone: the RTL of cmd_dma_fetch, cmd_dma_rd, cmd_dma_wr and cmd_dma_top has arrived and compiles"
+effort = 0
+basis = "Milestone. The brief says W4"
+owner = "verification engineer 1"
+start_week = 4
+end_week = 4
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-12"
+task = "Bring up the environment on cmd_dma_top: agents, reference model, sequences that set up the queues, and the limit of cycles after which a test reports a hang"
+covers = "cmd_dma_top"
+depends_on = "T-03; T-04; T-05; T-11"
+effort = 4
+basis = "Estimate, judgement alone. Assumes that the first commands run after 2 person-days, and 2 more for the sequences and the hang limit"
+owner = "verification engineer 1"
+start_week = 5
+end_week = 6
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-13"
+task = "With the design, put four parts into a form that can be checked alone: the checks of section 5.4.3, the error log and the counters, which are in cmd_dma_top, and the move of the bytes of a last beat, which is in cmd_dma_rd. Run the checkers on each"
+depends_on = "T-02; T-11"
+effort = 1
+basis = "Estimate, judgement alone. 0.25 person-days for each of four parts. The change of the RTL is work of the design and is not counted"
+owner = "verification engineer 2"
+start_week = 5
+end_week = 6
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-14"
+task = "Formal properties of the arbiter in both modes, for every state and every set of eligible queues"
+covers = "cmd_dma_arb; ARB-04"
+depends_on = "T-02; T-07"
+effort = 4
+basis = "Estimate, judgement alone. A formal target whose rule looks at a sequence of events: 4 person-days"
+owner = "verification engineer 2"
+start_week = 5
+end_week = 7
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-15"
+task = "Reference model, part 2: arbitration with every choice that section 5.3 allows, errors, error log, interrupt with the window of the timer, statistics"
+depends_on = "T-03"
+effort = 4
+basis = "Estimate, judgement alone. Assumes about 1 person-day for each of four parts"
+owner = "verification engineer 1"
+start_week = 6
+end_week = 7
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-16"
+task = "Tests of priority 1, part 1: ports, reset, disable, queues, commands, splitting, CRC"
+covers = "cmd_dma_fetch; cmd_dma_rd; cmd_dma_wr; cmd_dma_top; PORT-01; RST-01; EN-04; SQ-01; CMD-01; CMD-05; CMD-07; DATA-01; CRC-01"
+depends_on = "T-09; T-12"
+effort = 4.5
+basis = "Estimate, judgement alone. Simulation items at 0.5 person-days each, and 1 where two events must meet in one cycle: 9 × 0.5"
+owner = "verification engineer 1"
+start_week = 7
+end_week = 8
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-17"
+task = "Assertions at the ports: APB4, AXI4, outputs after a reset, irq"
+covers = "APB-01; RST-03; AXI-01; AXI-03; AXI-05; AXI-06; AXI-07; INT-01"
+depends_on = "T-12"
+effort = 4
+basis = "Estimate, judgement alone. Assertions at 0.5 person-days each: 8 × 0.5"
+owner = "verification engineer 1"
+start_week = 7
+end_week = 9
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-18"
+task = "Tests of cmd_dma_regs alone, part 2: cycle of a read and of a write, set and clear in one cycle, STATUS.BUSY that changes during an access"
+covers = "cmd_dma_regs; APB-02; ACC-01; ACC-04"
+depends_on = "T-10"
+effort = 3
+basis = "Estimate, judgement alone. Simulation items at 0.5 person-days each, and 1 where two events must meet in one cycle: 3 × 1"
+owner = "verification engineer 1"
+start_week = 7
+end_week = 9
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-19"
+task = "CRC of a last beat of 1 to 7 bytes: the logic in cmd_dma_rd against the bitwise description, with the 97 fixed inputs for each number of bytes"
+covers = "cmd_dma_rd; CRC-03"
+depends_on = "T-06; T-13"
+effort = 1
+basis = "Estimate, judgement alone. Assumes that the simulation of T-06 can be used again"
+owner = "verification engineer 2"
+start_week = 7
+end_week = 7
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-20"
+task = "Tests of priority 1, part 2: enable, arbitration, completion queue, interrupt, statistics, errors, error log"
+covers = "cmd_dma_arb; cmd_dma_cq; cmd_dma_irq; EN-01; ARB-01; ARB-02; CQ-01; CQ-02; CQ-05; INT-02; INT-04; INT-05; STAT-01; ERR-01; ERR-02; ERR-06; ERR-10; LOG-01"
+depends_on = "T-09; T-12; T-15"
+effort = 7.5
+basis = "Estimate, judgement alone. Simulation items at 0.5 person-days each, and 1 where two events must meet in one cycle: 15 × 0.5"
+owner = "verification engineer 1"
+start_week = 8
+end_week = 10
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-21"
+task = "Formal properties of the burst splitter for every address and length"
+covers = "cmd_dma_burst; DATA-04"
+depends_on = "T-02; T-07"
+effort = 4
+basis = "Estimate, judgement alone. A formal target whose rule looks at a sequence of events: 4 person-days"
+owner = "verification engineer 2"
+start_week = 8
+end_week = 10
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-22"
+task = "Reviews of the RTL: ports, clock and reset of every process, parameters"
+covers = "PORT-02; CLK-01; PAR-02"
+depends_on = "T-11"
+effort = 1.5
+basis = "Estimate, judgement alone. Reviews at 0.5 person-days each: 3 × 0.5"
+owner = "verification engineer 2"
+start_week = 8
+end_week = 10
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-23"
+task = "Covergroups, part 1: refused accesses, AXI channels, queues, commands"
+covers = "ACC-06; AXI-10; SQ-05; CMD-12"
+depends_on = "T-04; T-05; T-12"
+effort = 2
+basis = "Estimate, judgement alone. Covergroups at 0.5 person-days each: 4 × 0.5. To fill them is in T-28, T-35 and T-45"
+owner = "verification engineer 2"
+start_week = 8
+end_week = 11
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-24"
+task = "Performance: the three measures of section 7.2, with a monitor of the conditions of section 7.1"
+covers = "PERF-*"
+depends_on = "T-12; T-16"
+effort = 1.5
+basis = "Estimate, judgement alone. Simulation items at 0.5 person-days each, and 1 where two events must meet in one cycle: 3 × 0.5"
+owner = "verification engineer 1"
+start_week = 9
+end_week = 10
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-25"
+task = "Failures of the regression, round 1: find the cause, report it, test the correction"
+depends_on = "T-16"
+effort = 3
+basis = "Estimate, judgement alone. Assumes 6 failures at half a day each. The number of defects is not known"
+owner = "verification engineer 1"
+start_week = 9
+end_week = 11
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-26"
+task = "Assertions bound to the block: start of a fetch, STATUS.BUSY, completion queue, range of data writes, time of INT_STATUS, errors, edge at which the registers change"
+covers = "ARB-05; ARB-06; EN-05; CQ-03; CQ-07; DATA-03; INT-03; ERR-04; ACC-07"
+depends_on = "T-12; T-15; T-17"
+effort = 7
+basis = "Estimate, judgement alone. Assertions at 0.5 person-days each, and 1 where a model of the state of the engine is needed (ARB-05, ARB-06, EN-05, CQ-07, ACC-07): 4 × 0.5 + 5 × 1"
+owner = "verification engineer 1"
+start_week = 10
+end_week = 12
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-27"
+task = "Milestone: first regression. Every item of priority 1 has a test or an assertion that has run. Compare the effort used until now with the estimates, and plan again"
+depends_on = "T-10; T-16; T-17; T-20"
+effort = 0
+basis = "Milestone"
+owner = "verification engineer 1"
+start_week = 11
+end_week = 11
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-28"
+task = "Random tests with legal commands, settings, delays and errors, steered by the covergroups, and their nightly runs"
+covers = "ACC-06; AXI-10; SQ-05; ARB-08; CMD-12; DATA-06; INT-09; ERR-14"
+depends_on = "T-20"
+effort = 5
+basis = "Estimate, judgement alone. Assumes 3 person-days for the sequences and 2 to steer them to the bins"
+owner = "verification engineer 1"
+start_week = 11
+end_week = 13
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-29"
+task = "Tests of priority 2: reset during the work, enable, queues, arbitration"
+covers = "RST-02; EN-02; EN-03; EN-06; SQ-02; SQ-03; SQ-04; ARB-03; ARB-07; ARB-09"
+depends_on = "T-20"
+effort = 5.5
+basis = "Estimate, judgement alone. Simulation items at 0.5 person-days each, and 1 where two events must meet in one cycle: 9 × 0.5 + 1 × 1 (ARB-09)"
+owner = "verification engineer 1"
+start_week = 11
+end_week = 13
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-30"
+task = "Formal properties of the count and the timer of the interrupt"
+covers = "cmd_dma_irq; INT-08"
+depends_on = "T-02; T-07"
+effort = 4
+basis = "Estimate, judgement alone. A formal target whose rule looks at a sequence of events: 4 person-days"
+owner = "verification engineer 2"
+start_week = 11
+end_week = 13
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-31"
+task = "Covergroups, part 2: arbiter, addresses and lengths, interrupt, errors"
+covers = "ARB-08; DATA-06; INT-09; ERR-14"
+depends_on = "T-09; T-15"
+effort = 2
+basis = "Estimate, judgement alone. Covergroups at 0.5 person-days each: 4 × 0.5. To fill them is in T-28, T-35 and T-45"
+owner = "verification engineer 2"
+start_week = 11
+end_week = 13
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-32"
+task = "Failures of the regression, round 2: find the cause, report it, test the correction"
+depends_on = "T-25; T-27"
+effort = 3
+basis = "Estimate, judgement alone. Assumes 6 failures at half a day each. The number of defects is not known"
+owner = "verification engineer 1"
+start_week = 12
+end_week = 14
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-33"
+task = "Builds with NUM_SQ 1 to 4, without a value, and with 0 and 5. Run the first regression in the five legal builds"
+covers = "PAR-01; PAR-03"
+depends_on = "T-20"
+effort = 1
+basis = "Estimate, judgement alone. Simulation items at 0.5 person-days each, and 1 where two events must meet in one cycle: 2 × 0.5"
+owner = "verification engineer 2"
+start_week = 12
+end_week = 13
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-34"
+task = "Tests of priority 2: errors, recovery, error log"
+covers = "ERR-03; ERR-05; ERR-07; ERR-08; ERR-09; ERR-11; ERR-12; ERR-13; LOG-02; LOG-03; LOG-04; LOG-05"
+depends_on = "T-20"
+effort = 8.5
+basis = "Estimate, judgement alone. Simulation items at 0.5 person-days each, and 1 where two events must meet in one cycle: 7 × 0.5 + 5 × 1 (ERR-03, ERR-09, ERR-12, LOG-04, LOG-05)"
+owner = "verification engineer 1"
+start_week = 13
+end_week = 16
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-35"
+task = "First review of the coverage: merge the runs, sort the missed points into missing stimulus, missing test and perhaps not reachable"
+depends_on = "T-23; T-26; T-28; T-29; T-31"
+effort = 3
+basis = "Estimate, judgement alone. Assumes 0.25 person-days for each of the 12 blocks"
+owner = "verification engineer 1"
+start_week = 14
+end_week = 14
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-36"
+task = "Formal properties of the error log for every order of errors and clears"
+covers = "cmd_dma_top; LOG-06"
+depends_on = "T-08; T-13"
+effort = 4
+basis = "Estimate, judgement alone. A formal target whose rule looks at a sequence of events: 4 person-days. Assumes that T-13 has put the log into a module of its own"
+owner = "verification engineer 2"
+start_week = 14
+end_week = 16
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-37"
+task = "Formal property: wrap and clear of the three statistics counters"
+covers = "cmd_dma_top; STAT-04"
+depends_on = "T-08; T-13"
+effort = 2
+basis = "Estimate, judgement alone. A formal target whose rule looks at one step: 2 person-days. Assumes that T-13 has put the counters into a module of their own"
+owner = "verification engineer 2"
+start_week = 14
+end_week = 15
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-38"
+task = "Failures of the formal targets, and new runs of the proofs after each correction of a block"
+depends_on = "T-14; T-21; T-30; T-50"
+effort = 3
+basis = "Estimate, judgement alone. Assumes 6 failures or new runs at half a day each. The number of defects is not known"
+owner = "verification engineer 2"
+start_week = 14
+end_week = 18
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-39"
+task = "Tests of priority 2: commands, data, CRC, AXI IDs, order and responses"
+covers = "CMD-02; CMD-03; CMD-04; CMD-06; CMD-08; CMD-10; CMD-11; DATA-02; DATA-05; CRC-02; AXI-02; AXI-04; AXI-08; AXI-09"
+depends_on = "T-20"
+effort = 7
+basis = "Estimate, judgement alone. Simulation items at 0.5 person-days each, and 1 where two events must meet in one cycle: 14 × 0.5"
+owner = "verification engineer 1"
+start_week = 15
+end_week = 17
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-40"
+task = "Tests of priority 2: completion queue, interrupt, statistics"
+covers = "CQ-04; CQ-06; INT-06; INT-07; INT-10; STAT-02; STAT-03"
+depends_on = "T-20"
+effort = 5.5
+basis = "Estimate, judgement alone. Simulation items at 0.5 person-days each, and 1 where two events must meet in one cycle: 3 × 0.5 + 4 × 1 (CQ-06, INT-06, INT-10, STAT-03)"
+owner = "verification engineer 1"
+start_week = 15
+end_week = 17
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-41"
+task = "Failures of the regression, round 3: find the cause, report it, test the correction"
+depends_on = "T-32"
+effort = 3
+basis = "Estimate, judgement alone. Assumes 6 failures at half a day each. The number of defects is not known"
+owner = "verification engineer 1"
+start_week = 15
+end_week = 18
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-42"
+task = "UNR: decide for the missed cover properties of the five formal targets whether they can be reached"
+covers = "sync_fifo; cmd_dma_arb; cmd_dma_burst; cmd_dma_cq; cmd_dma_irq"
+depends_on = "T-02; T-35"
+effort = 3
+basis = "Estimate, judgement alone. Assumes 0.6 person-days for each of five blocks, with the small simulation that the tool needs for each"
+owner = "verification engineer 2"
+start_week = 15
+end_week = 17
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-43"
+task = "Formal property: the checks of a command for every value of its fields"
+covers = "cmd_dma_top; CMD-09"
+depends_on = "T-13"
+effort = 2
+basis = "Estimate, judgement alone. A formal target whose rule looks at one step: 2 person-days. Assumes that T-13 has put the checks into a module of their own. The item has priority 3"
+owner = "verification engineer 2"
+start_week = 16
+end_week = 18
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-44"
+task = "Planted bugs: write a patch for each check that has none yet, run scripts/mutate.py, and see that the check named in each patch fails"
+depends_on = "T-26; T-28; T-34"
+effort = 3
+basis = "Estimate, judgement alone. Assumes 12 new patches at 0.25 person-days each"
+owner = "verification engineer 2"
+start_week = 17
+end_week = 18
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-45"
+task = "Second review of the coverage: close or justify each point that is still missed, with the answers of T-42"
+depends_on = "T-34; T-35; T-39; T-40; T-42"
+effort = 3
+basis = "Estimate, judgement alone. Assumes the same effort as T-35"
+owner = "verification engineer 1"
+start_week = 18
+end_week = 18
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-46"
+task = "Milestone: every item of the methods simulation, assertion, covergroup and review has been run or done once"
+depends_on = "T-17; T-18; T-22; T-24; T-26; T-28; T-29; T-31; T-33; T-34; T-39; T-40"
+effort = 0
+basis = "Milestone"
+owner = "verification engineer 1"
+start_week = 18
+end_week = 18
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-47"
+task = "Final regression on the version of the RTL that is signed off, and the report: the result of each item, each criterion and each risk"
+depends_on = "T-41; T-44; T-45; T-46"
+effort = 2
+basis = "Estimate, judgement alone. Assumes 1 person-day to compare 117 items with their results and 1 for the text"
+owner = "verification engineer 1"
+start_week = 19
+end_week = 19
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-48"
+task = "Part of the report on the formal targets, the equivalence, UNR and the mutants, with the depth of each bounded result"
+depends_on = "T-06; T-19; T-22; T-36; T-37; T-38; T-42; T-43; T-44"
+effort = 1
+basis = "Estimate, judgement alone"
+owner = "verification engineer 2"
+start_week = 19
+end_week = 19
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-49"
+task = "Milestone: sign-off"
+depends_on = "T-47; T-48"
+effort = 0
+basis = "Milestone. The brief says W20"
+owner = "verification engineer 1"
+start_week = 20
+end_week = 20
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[schedule]]
+id = "T-50"
+task = "Formal properties of the completion queue: pointers, phase bit and the rule of the full queue"
+covers = "cmd_dma_cq"
+depends_on = "T-02; T-07"
+effort = 4
+basis = "Estimate, judgement alone. A formal target whose rule looks at a sequence of events: 4 person-days"
+owner = "verification engineer 2"
+start_week = 11
+end_week = 13
+status = "planned"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[drafting]]
+date = "2026-12-20"
+assistant = "Claude"
+model_and_version = "claude-opus-5-5"
+sections = "overview, strategy, criteria, risks, team, schedule"
+prompt_version = "plan-1"
+run_by = "maintainer"
+
+[[drafting]]
+date = "2026-12-20"
+assistant = "Claude Code"
+model_and_version = "claude-opus-5-5"
+sections = "Corrections in overview, strategy, criteria, risks and schedule, after the RTL and the experiments of M2 were read"
+prompt_version = "none"
+run_by = "maintainer"

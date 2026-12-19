@@ -127,7 +127,7 @@ def generated(_: Path) -> Outcome:
 
 
 def item_table(_: Path) -> Outcome:
-    """The verification item table against the specification, and its text copies."""
+    """The verification item table against the specification, the plan, and their TOML copies."""
     if not list((ROOT / "vplan").glob("*_items.xlsx")):
         return Outcome(PASS, "")
     return _together([["scripts/dv.py", "vplan", "check"], ["scripts/dv.py", "vplan", "export", "--check"]])
@@ -189,7 +189,7 @@ CHECKS: dict[str, tuple[Callable[[Path], Outcome], str]] = {
     "licence": (licence, "the licence lines of the source files"),
     "content": (content, "no path of one machine, no person in a Word or Excel file"),
     "generated": (generated, "the generated files and the templates match their sources"),
-    "items": (item_table, "the verification item table against the specification, and its text copies"),
+    "items": (item_table, "the item table against the specification, the plan, and their TOML copies"),
     "commits": (commits, "addresses, first lines and trailers of the commits to push"),
     "docs": (docs, "links, pairs of languages, glossary entries, marked commands"),
     "tests": (tests, "unit tests of the scripts"),

@@ -249,13 +249,23 @@ python3 scripts/dv.py vplan check
 
 `diff` lists each changed, moved, removed and added text, with the requirements that quote it and the items that cite them. With `--mark` it sets the Status of those rows to `changed` and writes the new version into `about`. After `extract`, `check` shows the quotes to correct and the new texts without a requirement.
 
-### Write the text copies
+### Write the TOML copies
 
 ```sh
 python3 scripts/dv.py vplan export
 ```
 
-It writes a `.txt` and a `.toml` file beside the workbook, so that git shows what changed. Commit the three files together. `--check` compares them and writes nothing.
+The workbook is the master. The command writes copies of it beside it, so that git shows what changed and a script can read the rows without Excel. Commit them together with the workbook, and do not edit them. `--check` compares them and writes nothing. The [reference](REFERENCE.md#toml-copies-of-the-workbooks) has their form.
+
+### Get a workbook back
+
+Take a lost or broken workbook from git first: that brings back its look too. When git has none, write a new one from its copy:
+
+```sh
+python3 scripts/dv.py vplan restore vplan/my_block_items.sheets.toml --out work/my_block_items.xlsx
+```
+
+The plan has its copy in `vplan/my_block_plan.toml`. The new workbook has the content of every cell of the template's columns, and the look of the template. Colours and widths given by hand, comments, and sheets or columns of your own are not in a copy. `export` names such sheets and columns in a warning. The command does not write over a file. After you put a new item table in place, run `dv.py vplan sources`, because the plan keeps the SHA-256 of the table.
 
 ## Keep the verification plan
 

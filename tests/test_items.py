@@ -420,16 +420,17 @@ class CommandTest(Base):
             dv._check_regress(self.path, report)
         self.assertEqual(report.problems, [("error", "plan!O2", "kirimasim-regress: the build 'b' is not defined")])
 
-    def test_the_text_copy(self):
+    def test_the_copy_of_every_sheet(self):
         self.book()
         done = mock.Mock(returncode=0, stdout="", stderr="")
         with mock.patch.object(toolchain, "run_regress", lambda arguments: done):
             self.assertEqual(self.command("export", "--workbook", self.path, "--check")[0], 1)
             self.assertEqual(self.command("export", "--workbook", self.path)[0], 0)
             self.assertEqual(self.command("export", "--workbook", self.path, "--check")[0], 0)
-        text = self.path.with_suffix(".txt").read_text(encoding="utf-8")
-        self.assertIn("\nReq ID: RQ-Q-01\nSection: 3.1 Queue\nQuote: A full queue takes no entry. The writer waits.\n    The first entry leaves first\n", text)
-        self.assertNotIn(str(self.work), text)
+            self.change("plan", "Q-ORDER", notes="New")
+            code, said = self.command("export", "--workbook", self.path, "--check")
+            self.assertEqual((code, "toy_items.sheets.toml: differs from the workbook" in said), (1, True))
+        self.assertNotIn(str(self.work), self.path.with_suffix(".sheets.toml").read_text(encoding="utf-8"))
 
     def test_the_one_item_table_of_a_directory(self):
         with self.assertRaisesRegex(toolchain.ToolError, "0 files"):

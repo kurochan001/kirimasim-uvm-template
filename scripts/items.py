@@ -196,6 +196,7 @@ class Book:
         except Exception as error:  # openpyxl raises many kinds of errors for a damaged file
             raise ToolError(f"{path.name} cannot be read as a workbook: {error}") from error
         self.problems: list[tuple[str, str, str]] = []
+        self.unread: list[str] = []  # the columns and cells whose content no row has
         self.columns: dict[str, dict[str, int]] = {}
         self.rows: dict[str, list[Row]] = {name: self._sheet(name) for name in self.layout}
         sheet, key = self.marker
@@ -206,10 +207,6 @@ class Book:
     def beside(self, sheet: str, heading: str) -> bool:
         """Whether a column that is not in the layout belongs there. Nobody reads its cells."""
         return False
-
-    def more_text(self, row: Row) -> list[str]:
-        """What the text copy says about a row besides the columns of the layout."""
-        return []
 
     def _sheet(self, name: str) -> list[Row]:
         if name not in self.workbook:
@@ -226,6 +223,7 @@ class Book:
                 places[found[0]] = cell.column
             elif heading and not self.beside(name, heading):
                 self.problems.append(("warning", f"{name}!{cell.coordinate}", f"the column {heading} is not one of the template"))
+                self.unread.append(f"{name}!{cell.coordinate}, the column {heading}")
         self.columns[name] = places
         for column in self.layout[name]:
             if column.key not in places:
@@ -241,6 +239,7 @@ class Book:
                 row.letters[key] = cell.column_letter
                 if cell.data_type == "f":
                     self.problems.append(("error", f"{name}!{cell.coordinate}", "a formula. Write its value"))
+                    self.unread.append(f"{name}!{cell.coordinate}, a formula")
                     continue
                 text = _text(cell.value)
                 if text:
@@ -288,6 +287,13 @@ class Book:
         number = rows[-1].number + 1 if rows else 2
         self.put(sheet, number, values)
         rows.append(Row(sheet, number, {key: _text(value) for key, value in values.items() if _text(value)}))
+
+    def empty(self, sheet: str) -> None:
+        """Take out every row of a sheet."""
+        for row in self.rows[sheet]:
+            for place in self.columns[sheet].values():
+                self.workbook[sheet].cell(row.number, place).value = None
+        self.rows[sheet] = []
 
     def set_about(self, name: str, value: str) -> bool:
         for row in self.rows[self.pairs]:
@@ -495,24 +501,7 @@ def write_registers(book: Book, block: gen_regs.Block, spec: dict[str, Any]) -> 
     return done
 
 
-# The text copy --------------------------------------------------------------------------------------------------
-
-def as_text(book: Book, source: str) -> str:
-    """Every sheet as text, so that git shows what changed in the workbook. The headings are the English ones."""
-    out = [f"Exported from {source} by dv.py vplan export. Do not edit."]
-    for title, columns in book.layout.items():
-        if title == "guide":
-            continue
-        out += ["", f"== {title}"]
-        for row in book.rows[title]:
-            out.append("")
-            for column in columns:
-                lines = row.get(column.key).splitlines()
-                if lines:
-                    out += [f"{column.en}: {lines[0]}", *(f"    {line}" for line in lines[1:])]
-            out += book.more_text(row)
-    return "\n".join(out) + "\n"
-
+# Finding the workbook ------------------------------------------------------------------------------------------
 
 def workbooks(directory: Path, pattern: str) -> list[Path]:
     """The workbooks that match, without the files ~$... that Excel keeps beside an open workbook."""

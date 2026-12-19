@@ -125,9 +125,14 @@ class Plan(items.Book):
             _end_charts(self.workbook["progress"], rows[-1].number if rows else 2)
         super().save()
 
-    def more_text(self, row: items.Row) -> list[str]:
-        days = self.days.get(row.get("owner"), {}) if row.sheet == "team" else {}
-        return ["Days: " + ", ".join(f"W{week} {value:g}" for week, value in sorted(days.items()))] if days else []
+    def put_days(self, number: int, days: dict[str, float]) -> None:
+        """Write the person-days of a row of the sheet team under the headings W1, W2 and so on."""
+        sheet = self.workbook["team"]
+        places = {items._text(cell.value): cell.column for cell in sheet[1]}
+        for week, value in days.items():
+            if week_number(week, "W") is None or week not in places:
+                raise ToolError(f"{self.path.name}: the sheet team has no week {week}")
+            sheet.cell(number, places[week]).value = value
 
     def _days(self) -> dict[str, dict[int, float]]:
         """The person-days of each owner in each week."""

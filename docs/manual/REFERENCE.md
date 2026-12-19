@@ -157,14 +157,25 @@ A share is rounded down to one decimal, so `100.0 %` means every one. An empty c
 
 The kinds are `paragraph`, `list`, `caption`, `footnote`, `title`, `header` and `row`. The number in an `id` changes when a text is added before it, so cite the section and the words, not the `id`.
 
-## Text copies of the workbooks
+## TOML copies of the workbooks
 
 | File | Content |
 | --- | --- |
-| `<workbook>.txt` | Every row of every sheet but `guide`, one line for each cell, with English headings. Written by `dv.py vplan export` |
-| `<workbook>.toml` | Of the item table alone: the plan as kirimasim-regress reads it, without the columns that only this template has. Written by `kirimasim-regress plan export`, which the same command calls |
+| `<name>_plan.toml` | Every row of every sheet of the plan but `guide`. Written by `dv.py vplan export` |
+| `<name>_items.sheets.toml` | The same for the item table |
+| `<name>_items.toml` | The items as kirimasim-regress reads them, without the columns that only this template has. Written by `kirimasim-regress plan export`, which the same command calls |
 
-Both are for git and for readers. The workbook is the master.
+They are for git and for scripts. The workbook is the master. The first two have this form (schema `kirimasim-uvm-template.sheets/1`):
+
+| Part | Meaning |
+| --- | --- |
+| `schema`, `kind`, `headings` | The form of the file, `items` or `plan`, and the language of the headings of the workbook, `en` or `ja` |
+| `[[<sheet>]]` | One row, in the order of the sheet |
+| Keys | The English heading in small letters, with `_` for each space: `id`, `depends_on`, `reviewed_by`. This holds for a workbook with Japanese headings too. An empty cell has no key |
+| Values | A number where the cell holds a number, else a text. Values separated by `;` stay one text |
+| `days` in `[[team]]` | The person-days of each week, such as `{ W1 = 5, W2 = 2.5 }` |
+
+The dates beside the schedule are formulas, and the template has them.
 
 ## Head of a mutant
 

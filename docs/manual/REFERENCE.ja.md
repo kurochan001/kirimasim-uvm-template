@@ -157,14 +157,25 @@ Excel のブックです。空のブックは `dv.py vplan template --kind items
 
 種類は `paragraph`、`list`、`caption`、`footnote`、`title`、`header`、`row` です。前に文章が足されると `id` の番号は変わるので、`id` ではなく、節と文を引用します。
 
-## ブックのテキストの写し
+## ブックの TOML の写し
 
 | ファイル | 内容 |
 | --- | --- |
-| `<ブック>.txt` | `guide` 以外のすべてのシートのすべての行。1 つのセルを 1 行に、英語の見出しで書く。`dv.py vplan export` が書く |
-| `<ブック>.toml` | 検証項目表だけ。kirimasim-regress が読む形の計画。このテンプレートだけの列は入らない。同じコマンドが呼ぶ `kirimasim-regress plan export` が書く |
+| `<名前>_plan.toml` | 計画の、`guide` 以外のすべてのシートのすべての行。`dv.py vplan export` が書く |
+| `<名前>_items.sheets.toml` | 検証項目表について、同じもの |
+| `<名前>_items.toml` | kirimasim-regress が読む形の検証項目。このテンプレートだけの列は入らない。同じコマンドが呼ぶ `kirimasim-regress plan export` が書く |
 
-どちらも git と読む人のためのものです。正本はブックです。
+git とスクリプトのためのものです。正本はブックです。初めの 2 つは、次の形です（スキーマは `kirimasim-uvm-template.sheets/1`）。
+
+| 部分 | 意味 |
+| --- | --- |
+| `schema`、`kind`、`headings` | ファイルの形、`items` か `plan` か、ブックの見出しの言語（`en` か `ja`） |
+| `[[<シート>]]` | 1 つの行。シートの順に並ぶ |
+| キー | 英語の見出しを小文字にし、空白を `_` にしたもの。例：`id`、`depends_on`、`reviewed_by`。見出しが日本語のブックでも同じ。空のセルにはキーがない |
+| 値 | セルが数値なら数値、ほかは文字列。`;` で区切った値は 1 つの文字列のまま |
+| `[[team]]` の `days` | 各週の人日。例：`{ W1 = 5, W2 = 2.5 }` |
+
+スケジュールの横の日付は数式なので、テンプレートが持っています。
 
 ## ミュータントの先頭
 

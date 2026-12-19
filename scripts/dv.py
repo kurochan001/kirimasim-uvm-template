@@ -10,6 +10,7 @@
     python3 scripts/dv.py vplan check [--signoff]
     python3 scripts/dv.py vplan diff <file.docx> [--mark]
     python3 scripts/dv.py vplan export [--check]
+    python3 scripts/dv.py vplan restore <copy.toml> --out <file.xlsx>
     python3 scripts/dv.py assess [--block <name> ...] [--out <directory>]
 
 Later milestones add the other commands of section 12 of docs/PLAN.md. Exit codes: 0 done,
@@ -32,6 +33,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 import assess
+import copies
 import gen_regs
 import items
 import items_check
@@ -360,23 +362,35 @@ def vplan_diff(docx: Path, workbook: Path, spec_file: Path, mark: bool) -> int:
     return 0
 
 
-def vplan_export(workbook: Path, check: bool) -> int:
-    """Write the text copies: every sheet as text, and the plan as kirimasim-regress reads it."""
-    text = items.as_text(items.Book(workbook), _source(workbook))
-    copy, plan = workbook.with_suffix(".txt"), workbook.with_suffix(".toml")
-    differs = not copy.is_file() or copy.read_text(encoding="utf-8") != text
+def _export(book: items.Book, check: bool) -> bool:
+    """Write the copy of every sheet, or compare it. Gives whether the copy is as the workbook."""
+    text, copy = copies.as_toml(book, _source(book.path)), copies.copy_path(book)
+    for part in copies.left_out(book):
+        print(f"{copy}: warning: not in the copy: {part}")
     if check:
-        print(f"{copy}: {'differs from the workbook' if differs else 'as the workbook'}")
-        done = toolchain.run_regress(["plan", "check", str(workbook), str(plan)])
-    else:
-        copy.write_text(text, encoding="utf-8")
-        print(f"wrote {copy}")
-        done = toolchain.run_regress(["plan", "export", str(workbook), "--out", str(plan)])
+        same = copy.is_file() and copy.read_text(encoding="utf-8") == text
+        print(f"{copy}: {'as the workbook' if same else 'differs from the workbook'}")
+        return same
+    copy.write_text(text, encoding="utf-8")
+    print(f"wrote {copy}")
+    return True
+
+
+def vplan_export(workbook: Path, check: bool) -> int:
+    """Write the TOML copies: every sheet, and the plan as kirimasim-regress reads it."""
+    same, regress = _export(items.Book(workbook), check), workbook.with_suffix(".toml")
+    done = toolchain.run_regress(["plan", "check", str(workbook), str(regress)] if check else ["plan", "export", str(workbook), "--out", str(regress)])
     if done.returncode != 0:
         print("\n".join(line for line in (done.stdout + done.stderr).splitlines() if ": warning: " not in line))
     else:
-        print(f"{plan}: as the workbook" if check else f"wrote {plan}")
-    return 1 if done.returncode != 0 or (check and differs) else 0
+        print(f"{regress}: as the workbook" if check else f"wrote {regress}")
+    return 1 if done.returncode != 0 or not same else 0
+
+
+def vplan_restore(copy: Path, out: Path) -> int:
+    """Write a new workbook from a copy. Only the content comes back."""
+    print(f"wrote {out} with {copies.restore(copy, out)} rows. A look given by hand, comments and other sheets are not in a copy")
+    return 0
 
 
 # The plan workbook (section 5.2 of docs/PLAN.md) ---------------------------------------------------------------
@@ -458,15 +472,7 @@ def plan_progress(directory: Path, book_file: Path, workbook: Path, coverage: Pa
 
 
 def plan_export(book_file: Path, check: bool) -> int:
-    book = plan.Plan(book_file)
-    text, copy = items.as_text(book, _source(book_file)), book_file.with_suffix(".txt")
-    differs = not copy.is_file() or copy.read_text(encoding="utf-8") != text
-    if check:
-        print(f"{copy}: {'differs from the workbook' if differs else 'as the workbook'}")
-        return 1 if differs else 0
-    copy.write_text(text, encoding="utf-8")
-    print(f"wrote {copy}")
-    return 0
+    return 0 if _export(plan.Plan(book_file), check) else 1
 
 
 def _load_blocks(path: Path) -> list[dict[str, Any]]:
@@ -525,8 +531,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     diff = steps.add_parser("diff", help="list what a new version of the specification changes")
     diff.add_argument("docx", type=Path, help="the new version, a .docx file without tracked changes")
     diff.add_argument("--mark", action="store_true", help="set the status of the rows that rest on a changed text to changed")
-    export = steps.add_parser("export", help="write the text copies of the item table and of the plan")
+    export = steps.add_parser("export", help="write the TOML copies of the item table and of the plan")
     export.add_argument("--check", action="store_true", help="compare the copies with the workbooks and write nothing")
+    restored = steps.add_parser("restore", help="write a new workbook from the TOML copy of every sheet")
+    restored.add_argument("copy", type=Path, help="vplan/<name>_plan.toml or vplan/<name>_items.sheets.toml")
+    restored.add_argument("--out", type=Path, required=True, help="the workbook to write; it must not exist yet")
     sources = steps.add_parser("sources", help="write the specification, the item table and the versions of the tools into the plan")
     drafted = steps.add_parser("assess", help="copy the candidates of dv.py assess into the strategy of the plan")
     drafted.add_argument("--assessment", type=Path, default=Path("work/assess/assess.json"), help="the output of dv.py assess (default: work/assess/assess.json)")
@@ -556,6 +565,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return fetch_uvm(options.archive)
         if options.step == "extract":
             return vplan_extract(options.docx, options.out, options.check)
+        if options.step == "restore":
+            return vplan_restore(options.copy, options.out)
         if options.step == "template":
             return vplan_template(options.kind, options.out, options.headings == "ja", options.name, options.check)
         book_file = _plan_file(options) if "plan" in options else None
