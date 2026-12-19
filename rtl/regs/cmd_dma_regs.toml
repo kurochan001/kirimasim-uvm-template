@@ -1,0 +1,246 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# The registers of cmd_dma. scripts/gen_regs.py makes the files of [outputs] from this one.
+#
+# access     RW, RO, W1C (hardware sets, software writes 1 to clear; a set in the same cycle wins)
+#            or WO (a doorbell: a strobe and a value, nothing is stored)
+# constant   an RO field that is always its reset value
+# min, max   the values that a write may have
+# less_than  the field that a written value must stay below, of the same queue
+# writable   the condition of [conditions] under which a write is accepted
+# set_when   the condition under which a write may change a field of one bit from 0 to 1
+#
+# A write that one of these limits refuses completes with PSLVERR and changes nothing. A register
+# with a limit on its values, with set_when or with a doorbell stays out of UVM's bit-bash sequence.
+
+schema = "kirimasim-uvm-template.regs/1"
+
+[block]
+name = "cmd_dma_regs"
+address_width = 12
+
+[outputs]
+rtl = "rtl/regs/cmd_dma_regs.sv"
+uvm = "tb/ral/cmd_dma_reg_pkg.sv"
+header = "rtl/regs/cmd_dma_regs.h"
+document = "docs/dut/registers.md"
+document_ja = "docs/dut/registers.ja.md"
+
+[parameters.NUM_SQ]
+default = 2
+min = 1
+max = 4
+
+# A condition holds when every field of all_zero is 0, or when a field of any_one is 1.
+[conditions.idle]
+all_zero = ["CTRL.ENABLE", "STATUS.BUSY"]
+text = "while CTRL.ENABLE and STATUS.BUSY are 0"
+text_ja = "CTRL.ENABLE と STATUS.BUSY がどちらも 0 の間"
+
+[conditions.enabled]
+any_one = ["CTRL.ENABLE"]
+text = "while CTRL.ENABLE is 1"
+text_ja = "CTRL.ENABLE が 1 の間"
+
+[conditions.active]
+any_one = ["CTRL.ENABLE", "STATUS.BUSY"]
+text = "while CTRL.ENABLE or STATUS.BUSY is 1"
+text_ja = "CTRL.ENABLE または STATUS.BUSY が 1 の間"
+
+[[register]]
+name = "ID"
+offset = 0x000
+field = [
+  { name = "DEVICE", bits = "31:16", access = "RO", constant = true, reset = 0xCDA0, text = "Identifies the block.", text_ja = "このブロックを表す値。" },
+  { name = "MAJOR", bits = "15:8", access = "RO", constant = true, reset = 1, text = "Major version of the specification.", text_ja = "仕様のメジャー版。" },
+  { name = "MINOR", bits = "7:0", access = "RO", constant = true, reset = 0, text = "Minor version of the specification.", text_ja = "仕様のマイナー版。" },
+]
+
+[[register]]
+name = "CTRL"
+offset = 0x004
+field = [
+  { name = "ENABLE", bits = "0", access = "RW", reset = 0, set_when = "idle", text = "1 lets the engine fetch commands. A change from 0 to 1 empties every queue.", text_ja = "1 のとき、エンジンはコマンドを読み出す。0 から 1 への変化で、すべてのキューが空になる。" },
+]
+
+[[register]]
+name = "STATUS"
+offset = 0x008
+field = [
+  { name = "BUSY", bits = "0", access = "RO", reset = 0, text = "1 while the engine has work, as section 5.1 defines.", text_ja = "5.1 節の定義で、エンジンに仕事がある間 1。" },
+  { name = "CQ_FULL", bits = "1", access = "RO", reset = 0, text = "1 while a completion waits for room in the completion queue.", text_ja = "完了キューの空きを待つ完了がある間 1。" },
+  { name = "HALTED", bits = "2", access = "RO", reset = 0, text = "1 after an error on a write to the completion queue, until CTRL.ENABLE goes from 0 to 1.", text_ja = "完了キューへの書き込みのエラーの後、CTRL.ENABLE が 0 から 1 になるまで 1。" },
+]
+
+[[register]]
+name = "ARB"
+offset = 0x00C
+field = [
+  { name = "MODE", bits = "0", access = "RW", reset = 0, writable = "idle", text = "0 is round robin, 1 is weighted round robin.", text_ja = "0 はラウンドロビン、1 は重み付きラウンドロビン。" },
+]
+
+[[register]]
+name = "INT_STATUS"
+offset = 0x010
+field = [
+  { name = "CPL", bits = "0", access = "W1C", reset = 0, text = "Completions are ready, after coalescing.", text_ja = "まとめた完了の通知がある。" },
+  { name = "CMD_ERR", bits = "1", access = "W1C", reset = 0, text = "A command completed with a status other than OK.", text_ja = "OK 以外のステータスで完了したコマンドがある。" },
+  { name = "FETCH_ERR", bits = "2", access = "W1C", reset = 0, text = "A submission queue stopped on an error of a command fetch.", text_ja = "コマンドの読み出しのエラーで止まった投入キューがある。" },
+  { name = "CQ_ERR", bits = "3", access = "W1C", reset = 0, text = "The engine halted on an error of a write to the completion queue.", text_ja = "完了キューへの書き込みのエラーで、エンジンが止まった。" },
+]
+
+[[register]]
+name = "INT_ENABLE"
+offset = 0x014
+field = [
+  { name = "CPL", bits = "0", access = "RW", reset = 0, text = "Lets INT_STATUS.CPL raise irq.", text_ja = "INT_STATUS.CPL で irq を 1 にする。" },
+  { name = "CMD_ERR", bits = "1", access = "RW", reset = 0, text = "Lets INT_STATUS.CMD_ERR raise irq.", text_ja = "INT_STATUS.CMD_ERR で irq を 1 にする。" },
+  { name = "FETCH_ERR", bits = "2", access = "RW", reset = 0, text = "Lets INT_STATUS.FETCH_ERR raise irq.", text_ja = "INT_STATUS.FETCH_ERR で irq を 1 にする。" },
+  { name = "CQ_ERR", bits = "3", access = "RW", reset = 0, text = "Lets INT_STATUS.CQ_ERR raise irq.", text_ja = "INT_STATUS.CQ_ERR で irq を 1 にする。" },
+]
+
+[[register]]
+name = "INT_COALESCE"
+offset = 0x018
+field = [
+  { name = "COUNT", bits = "7:0", access = "RW", reset = 1, min = 1, max = 255, writable = "idle", text = "Number of completions that sets INT_STATUS.CPL.", text_ja = "INT_STATUS.CPL を 1 にする完了の数。" },
+  { name = "TIMEOUT", bits = "31:16", access = "RW", reset = 0, writable = "idle", text = "Clock cycles after which a pending completion sets INT_STATUS.CPL. 0 means no timeout.", text_ja = "保留中の完了が INT_STATUS.CPL を 1 にするまでのクロック数。0 は時間による通知なし。" },
+]
+
+[[register]]
+name = "ERR_INFO"
+offset = 0x020
+field = [
+  { name = "VALID", bits = "0", access = "W1C", reset = 0, text = "The error log holds an error.", text_ja = "エラーログにエラーがある。" },
+  { name = "OVERFLOW", bits = "1", access = "W1C", reset = 0, text = "Another error came while VALID was 1.", text_ja = "VALID が 1 の間に、別のエラーが起きた。" },
+  { name = "PLACE", bits = "5:4", access = "RO", reset = 0, text = "0 is a command fetch, 1 a data read, 2 a data write, 3 a completion write.", text_ja = "0 はコマンドの読み出し、1 はデータの読み出し、2 はデータの書き込み、3 は完了の書き込み。" },
+  { name = "RESP", bits = "9:8", access = "RO", reset = 0, text = "The AXI response: 2 is SLVERR, 3 is DECERR.", text_ja = "AXI の応答。2 は SLVERR、3 は DECERR。" },
+  { name = "SQ", bits = "13:12", access = "RO", reset = 0, text = "Number of the submission queue of the command.", text_ja = "コマンドの投入キューの番号。" },
+]
+
+[[register]]
+name = "ERR_ADDR"
+offset = 0x024
+field = [
+  { name = "ADDR", bits = "31:0", access = "RO", reset = 0, text = "Start address of the burst that had the error.", text_ja = "エラーになったバーストの先頭アドレス。" },
+]
+
+[[register]]
+name = "STAT_CPL"
+offset = 0x030
+field = [
+  { name = "COUNT", bits = "31:0", access = "RO", reset = 0, text = "Completions written without an error.", text_ja = "エラーなしで書き込んだ完了の数。" },
+]
+
+[[register]]
+name = "STAT_BYTES"
+offset = 0x034
+field = [
+  { name = "COUNT", bits = "31:0", access = "RO", reset = 0, text = "Sum of LEN of the COPY, FILL and CRC commands that completed with OK.", text_ja = "OK で完了した COPY、FILL、CRC の LEN の合計。" },
+]
+
+[[register]]
+name = "STAT_CYCLES"
+offset = 0x038
+field = [
+  { name = "COUNT", bits = "31:0", access = "RO", reset = 0, text = "Clock cycles in which STATUS.BUSY was 1.", text_ja = "STATUS.BUSY が 1 だったクロック数。" },
+]
+
+[[register]]
+name = "STAT_CLEAR"
+offset = 0x03C
+field = [
+  { name = "CLEAR", bits = "0", access = "WO", text = "Writing 1 sets the three statistics registers to 0.", text_ja = "1 を書くと、3 つの統計レジスタが 0 になる。" },
+]
+
+[[register]]
+name = "CQ_BASE"
+offset = 0x040
+field = [
+  { name = "ADDR", bits = "31:4", access = "RW", reset = 0, writable = "idle", text = "Bits 31 to 4 of the address of the completion queue.", text_ja = "完了キューのアドレスのビット 31 から 4。" },
+]
+
+[[register]]
+name = "CQ_SIZE"
+offset = 0x044
+field = [
+  { name = "ENTRIES", bits = "8:0", access = "RW", reset = 2, min = 2, max = 256, writable = "idle", text = "Number of entries of the completion queue.", text_ja = "完了キューのエントリ数。" },
+]
+
+[[register]]
+name = "CQ_HEAD"
+offset = 0x048
+field = [
+  { name = "INDEX", bits = "7:0", access = "WO", less_than = "CQ_SIZE.ENTRIES", writable = "active", text = "Doorbell: the next entry that software will read.", text_ja = "ドアベル。ソフトウェアが次に読むエントリ。" },
+]
+
+[[register]]
+name = "CQ_TAIL"
+offset = 0x04C
+field = [
+  { name = "INDEX", bits = "7:0", access = "RO", reset = 0, text = "The next entry that the engine will write.", text_ja = "エンジンが次に書くエントリ。" },
+]
+
+[[register]]
+name = "SQ_BASE"
+offset = 0x100
+count = "NUM_SQ"
+stride = 0x20
+field = [
+  { name = "ADDR", bits = "31:5", access = "RW", reset = 0, writable = "idle", text = "Bits 31 to 5 of the address of the submission queue.", text_ja = "投入キューのアドレスのビット 31 から 5。" },
+]
+
+[[register]]
+name = "SQ_SIZE"
+offset = 0x104
+count = "NUM_SQ"
+stride = 0x20
+field = [
+  { name = "ENTRIES", bits = "8:0", access = "RW", reset = 2, min = 2, max = 256, writable = "idle", text = "Number of entries of the submission queue.", text_ja = "投入キューのエントリ数。" },
+]
+
+[[register]]
+name = "SQ_CTRL"
+offset = 0x108
+count = "NUM_SQ"
+stride = 0x20
+field = [
+  { name = "ENABLE", bits = "0", access = "RW", reset = 0, text = "1 lets the engine fetch commands of this queue. A change from 0 to 1 clears SQ_STATUS.STOPPED.", text_ja = "1 のとき、エンジンはこのキューのコマンドを読み出す。0 から 1 への変化で SQ_STATUS.STOPPED が 0 になる。" },
+]
+
+[[register]]
+name = "SQ_WEIGHT"
+offset = 0x10C
+count = "NUM_SQ"
+stride = 0x20
+field = [
+  { name = "WEIGHT", bits = "3:0", access = "RW", reset = 1, min = 1, max = 15, writable = "idle", text = "Commands of this queue in one turn of weighted round robin.", text_ja = "重み付きラウンドロビンの 1 回の順番で、このキューから取るコマンドの数。" },
+]
+
+[[register]]
+name = "SQ_TAIL"
+offset = 0x110
+count = "NUM_SQ"
+stride = 0x20
+field = [
+  { name = "INDEX", bits = "7:0", access = "WO", less_than = "SQ_SIZE.ENTRIES", writable = "enabled", text = "Doorbell: the entry after the last command that software wrote.", text_ja = "ドアベル。ソフトウェアが最後に書いたコマンドの次のエントリ。" },
+]
+
+[[register]]
+name = "SQ_HEAD"
+offset = 0x114
+count = "NUM_SQ"
+stride = 0x20
+field = [
+  { name = "INDEX", bits = "7:0", access = "RO", reset = 0, text = "The entry after the last command that the engine fetched.", text_ja = "エンジンが最後に読み出したコマンドの次のエントリ。" },
+]
+
+[[register]]
+name = "SQ_STATUS"
+offset = 0x118
+count = "NUM_SQ"
+stride = 0x20
+field = [
+  { name = "STOPPED", bits = "0", access = "RO", reset = 0, text = "1 after an error of a command fetch of this queue.", text_ja = "このキューのコマンドの読み出しのエラーの後 1。" },
+]
