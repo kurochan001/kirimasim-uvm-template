@@ -23,9 +23,9 @@ Word が保存したファイルから `dv.py vplan extract` が読み取る文�
 
 [ツールの不足](docs/notes/tool-gaps.ja.md)が 2 つ見つかりました。kirimasim は DPI-C の動的配列とキューを拒否します（G1。0.7.0 でも未解決）。0.6.2 の macOS 用アーカイブは `svdpi.h` の関数を公開していませんでした（G2。0.7.0 のアーカイブで解消）。固定する版は、保守者の依頼で 2026-12-19 に 0.6.2 から 0.7.0 に上げました。
 
-M1b はレビュー待ちです。`dv.py vplan` の `template`、`registers`、`check`、`diff`、`export`（`scripts/items.py`、`scripts/items_check.py`）、`docs/templates/` の空のブック、[手引き](docs/guide/vplan.ja.md)、[リファレンス](docs/manual/REFERENCE.ja.md)、[プロンプト](docs/ai/PROMPT_ITEMS.ja.md)を書きました。Claude の 2 つのセッションでプロンプトを試しました（[記録](docs/notes/m1b-trial-items.ja.md)）。英語の下書きを少し直したものが `vplan/cmd_dma_items.xlsx` です。要求 172、検証項目 117（うち優先度 1 は 30）で、レビュー済みの行はありません。25 の質問には、保守者が 2026-12-19 と 2026-12-20 に承認した回答が入っています（[ノート](docs/notes/m1b-questions.ja.md)）。回答を入れた両方の Word ファイルの 1.1 版は、まだ承認されていません。保守者は 2026-12-20 に両方のファイルを Word で開いて保存し、取り出した文章は前と同じでした。ブックには openpyxl が要るので、検査は `requirements.txt` のパッケージを入れた Python で動かします。
+M1b は、仕様書の 1.1 版の承認を待っています。`dv.py vplan` の `template`、`registers`、`check`、`diff`、`export`（`scripts/items.py`、`scripts/items_check.py`）、`docs/templates/` の空のブック、[手引き](docs/guide/vplan.ja.md)、[リファレンス](docs/manual/REFERENCE.ja.md)、[プロンプト](docs/ai/PROMPT_ITEMS.ja.md)を書きました。Claude の 2 つのセッションでプロンプトを試しました（[記録](docs/notes/m1b-trial-items.ja.md)）。英語の下書きを少し直したものが `vplan/cmd_dma_items.xlsx` です。要求 172、検証項目 117（うち優先度 1 は 30）です。保守者は 2026-12-20 に表全体を承認し、変えた行はありません。25 の質問には、保守者が 2026-12-19 と 2026-12-20 に承認した回答が入っています（[ノート](docs/notes/m1b-questions.ja.md)）。回答を入れた両方の Word ファイルの 1.1 版は、まだ承認されていません。保守者は 2026-12-20 に両方のファイルを Word で開いて保存し、取り出した文章は前と同じでした。ブックには openpyxl が要るので、検査は `requirements.txt` のパッケージを入れた Python で動かします。
 
-M1c は、記入例の手前まで書きました。計画のブックの[レイアウト](docs/notes/m1c-layout-proposal.ja.md)は、保守者が 2026-12-20 に承認しました。`dv.py vplan` の `template --kind plan`、`sources`、`assess`、`progress`、`check`、`export` がこれを扱います（`scripts/plan.py`、`scripts/plan_check.py`、`scripts/progress.py`）。`docs/templates/` の空のブック、[マニュアル](docs/manual/USER_MANUAL.ja.md#検証計画を管理する)、[リファレンス](docs/manual/REFERENCE.ja.md#検証計画のブック)、[プロンプト](docs/ai/PROMPT_PLAN.ja.md)もあります。プロンプトはまだ試していません。記入例 `vplan/cmd_dma_plan.xlsx` とプロンプトの試行は、検証項目表のレビューを待っています。
+M1c は、記入例の手前まで書きました。計画のブックの[レイアウト](docs/notes/m1c-layout-proposal.ja.md)は、保守者が 2026-12-20 に承認しました。`dv.py vplan` の `template --kind plan`、`sources`、`assess`、`progress`、`check`、`export` がこれを扱います（`scripts/plan.py`、`scripts/plan_check.py`、`scripts/progress.py`）。`docs/templates/` の空のブック、[マニュアル](docs/manual/USER_MANUAL.ja.md#検証計画を管理する)、[リファレンス](docs/manual/REFERENCE.ja.md#検証計画のブック)、[プロンプト](docs/ai/PROMPT_PLAN.ja.md)もあります。プロンプトはまだ試していません。記入例 `vplan/cmd_dma_plan.xlsx` とプロンプトの試行は、これから行います。
 
 M2 は、新しい依存が要らないところまで書きました。できているものは次のとおりです。
 
@@ -46,10 +46,10 @@ M2 の実験は、2 つの検査器の両方で、macOS arm64 で行いました
    保守者が求めた変更は、日英両方の Word ファイルに入れます。レジスタに関わるときは、レジスタ記述にも入れます。`tests/docx_writer.py` でファイルを作り直してはいけません。
 3. M1b（計画の 15 節）を閉じます。保守者を待っているものは次のとおりです。
    - 仕様書の 1.1 版の、はっきりした言葉での承認。両方の Word ファイルは保存済みで、`diff`、`extract`、`export` も動かした。
-   - [チェックリスト](docs/ai/REVIEW.ja.md)による検証項目表のレビュー。はっきりした言葉がないまま、保守者の代わりにレビュー、レビュー日、回答、回答者の欄を埋めてはいけない。レビューで変えたことは、試行の記録に書く。
    - Excel で一度保存したブック。テーブルと入力規則が残ることを確かめる（計画の 18 節）。
+   はっきりした言葉がないまま、保守者の代わりにレビュー、レビュー日、回答、回答者の欄を埋めてはいけません。承認の後に変えた行には、新しい承認が要ります。ブックに書き込むのは、Excel で閉じられているときだけにします。
    ブックを変えるたびに `dv.py vplan check` と `dv.py vplan export` を動かし、3 つのファイルを一緒にコミットします。
-4. 検証項目表のレビューが済んだら、M1c を閉じます。新しいセッションで、[プロンプト](docs/ai/PROMPT_PLAN.ja.md)と、2 人の技術者による 20 週（1 人は半分の時間）という前提の説明から、記入例の計画を下書きします。その `strategy` のシートができれば、M2 も終わります。RTL を変えた後は、`mutants/` のパッチがまだ当たることを確かめます。当たらないものは `scripts/mutate.py` が拒否します。
+4. M1c を閉じます。新しいセッションで、[プロンプト](docs/ai/PROMPT_PLAN.ja.md)と、2 人の技術者による 20 週（1 人は半分の時間）という前提の説明から、記入例の計画を下書きします。その `strategy` のシートができれば、M2 も終わります。RTL を変えた後は、`mutants/` のパッチがまだ当たることを確かめます。当たらないものは `scripts/mutate.py` が拒否します。
 
 ## ツールの入手先
 
@@ -61,7 +61,7 @@ M2 の実験は、2 つの検査器の両方で、macOS arm64 で行いました
 
 ## 保守者への質問
 
-- 仕様書の 1.1 版の承認。検証項目表のレビュー。
+- 仕様書の 1.1 版の承認。
 - 取り出しの試験のため、Word 自身で保存した小さなファイル。相互参照と、表の中の表。
 - どの新しい依存を認めるか（使う直前に 1 つずつ）。
 

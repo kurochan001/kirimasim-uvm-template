@@ -9,16 +9,20 @@ Quote: 0x000 | ID | DEVICE | 31:16 | RO | 0xCDA0 | Identifies the block.
     0x000 | ID | MINOR | 7:0 | RO | 0x1 | Minor version of the specification.
 Statement: ID has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-CTRL
 Section: 4.2 Register table
 Quote: 0x004 | CTRL | ENABLE | 0 | RW | 0x0 | 1 lets the engine fetch commands. A change from 0 to 1 empties every queue.
 Statement: CTRL has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-STATUS
 Section: 4.2 Register table
@@ -27,16 +31,20 @@ Quote: 0x008 | STATUS | BUSY | 0 | RO | 0x0 | 1 while the engine has work, as se
     0x008 | STATUS | HALTED | 2 | RO | 0x0 | 1 after an error on a write to the completion queue, until CTRL.ENABLE goes from 0 to 1.
 Statement: STATUS has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-ARB
 Section: 4.2 Register table
 Quote: 0x00C | ARB | MODE | 0 | RW | 0x0 | 0 is round robin, 1 is weighted round robin.
 Statement: ARB has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-INT_STATUS
 Section: 4.2 Register table
@@ -46,8 +54,10 @@ Quote: 0x010 | INT_STATUS | CPL | 0 | W1C | 0x0 | Completions are ready, after c
     0x010 | INT_STATUS | CQ_ERR | 3 | W1C | 0x0 | The engine halted on an error of a write to the completion queue.
 Statement: INT_STATUS has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-INT_ENABLE
 Section: 4.2 Register table
@@ -57,8 +67,10 @@ Quote: 0x014 | INT_ENABLE | CPL | 0 | RW | 0x0 | Lets INT_STATUS.CPL raise irq.
     0x014 | INT_ENABLE | CQ_ERR | 3 | RW | 0x0 | Lets INT_STATUS.CQ_ERR raise irq.
 Statement: INT_ENABLE has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-INT_COALESCE
 Section: 4.2 Register table
@@ -66,8 +78,10 @@ Quote: 0x018 | INT_COALESCE | COUNT | 7:0 | RW | 0x1 | Number of completions tha
     0x018 | INT_COALESCE | TIMEOUT | 31:16 | RW | 0x0 | Clock cycles after which a pending completion sets INT_STATUS.CPL. 0 means no timeout.
 Statement: INT_COALESCE has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-ERR_INFO
 Section: 4.2 Register table
@@ -78,136 +92,170 @@ Quote: 0x020 | ERR_INFO | VALID | 0 | W1C | 0x0 | The error log holds an error.
     0x020 | ERR_INFO | SQ | 13:12 | RO | 0x0 | Number of the submission queue of the command.
 Statement: ERR_INFO has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-ERR_ADDR
 Section: 4.2 Register table
 Quote: 0x024 | ERR_ADDR | ADDR | 31:0 | RO | 0x0 | Start address of the burst that had the error.
 Statement: ERR_ADDR has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-STAT_CPL
 Section: 4.2 Register table
 Quote: 0x030 | STAT_CPL | COUNT | 31:0 | RO | 0x0 | Completions written without an error.
 Statement: STAT_CPL has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-STAT_BYTES
 Section: 4.2 Register table
 Quote: 0x034 | STAT_BYTES | COUNT | 31:0 | RO | 0x0 | Sum of LEN of the COPY, FILL and CRC commands that completed with OK.
 Statement: STAT_BYTES has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-STAT_CYCLES
 Section: 4.2 Register table
 Quote: 0x038 | STAT_CYCLES | COUNT | 31:0 | RO | 0x0 | Clock cycles in which STATUS.BUSY was 1.
 Statement: STAT_CYCLES has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-STAT_CLEAR
 Section: 4.2 Register table
 Quote: 0x03C | STAT_CLEAR | CLEAR | 0 | WO | - | Writing 1 sets the three statistics registers to 0.
 Statement: STAT_CLEAR has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-CQ_BASE
 Section: 4.2 Register table
 Quote: 0x040 | CQ_BASE | ADDR | 31:4 | RW | 0x0 | Bits 31 to 4 of the address of the completion queue.
 Statement: CQ_BASE has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-CQ_SIZE
 Section: 4.2 Register table
 Quote: 0x044 | CQ_SIZE | ENTRIES | 8:0 | RW | 0x2 | Number of entries of the completion queue.
 Statement: CQ_SIZE has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-CQ_HEAD
 Section: 4.2 Register table
 Quote: 0x048 | CQ_HEAD | INDEX | 7:0 | WO | - | Doorbell: the next entry that software will read.
 Statement: CQ_HEAD has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-CQ_TAIL
 Section: 4.2 Register table
 Quote: 0x04C | CQ_TAIL | INDEX | 7:0 | RO | 0x0 | The next entry that the engine will write.
 Statement: CQ_TAIL has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-SQ_BASE
 Section: 4.2 Register table
 Quote: 0x100 + 0x20 × n | SQ_BASE[n] | ADDR | 31:5 | RW | 0x0 | Bits 31 to 5 of the address of the submission queue.
 Statement: SQ_BASE[n] has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-SQ_SIZE
 Section: 4.2 Register table
 Quote: 0x104 + 0x20 × n | SQ_SIZE[n] | ENTRIES | 8:0 | RW | 0x2 | Number of entries of the submission queue.
 Statement: SQ_SIZE[n] has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-SQ_CTRL
 Section: 4.2 Register table
 Quote: 0x108 + 0x20 × n | SQ_CTRL[n] | ENABLE | 0 | RW | 0x0 | 1 lets the engine fetch commands of this queue. A change from 0 to 1 clears SQ_STATUS.STOPPED.
 Statement: SQ_CTRL[n] has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-SQ_WEIGHT
 Section: 4.2 Register table
 Quote: 0x10C + 0x20 × n | SQ_WEIGHT[n] | WEIGHT | 3:0 | RW | 0x1 | Commands of this queue in one turn of weighted round robin.
 Statement: SQ_WEIGHT[n] has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-SQ_TAIL
 Section: 4.2 Register table
 Quote: 0x110 + 0x20 × n | SQ_TAIL[n] | INDEX | 7:0 | WO | - | Doorbell: the entry after the last command that software wrote.
 Statement: SQ_TAIL[n] has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-SQ_HEAD
 Section: 4.2 Register table
 Quote: 0x114 + 0x20 × n | SQ_HEAD[n] | INDEX | 7:0 | RO | 0x0 | The entry after the last command that the engine fetched.
 Statement: SQ_HEAD[n] has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-SQ_STATUS
 Section: 4.2 Register table
 Quote: 0x118 + 0x20 × n | SQ_STATUS[n] | STOPPED | 0 | RO | 0x0 | 1 after an error of a command fetch of this queue.
 Statement: SQ_STATUS[n] has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-REG-LIMITS
 Section: 4.3 Limits on writes
@@ -224,16 +272,20 @@ Quote: CTRL.ENABLE | Any | A change from 0 to 1: while CTRL.ENABLE and STATUS.BU
     SQ_TAIL[n].INDEX | 0 to SQ_SIZE[n].ENTRIES - 1 | While CTRL.ENABLE is 1
 Statement: A write outside these values and times ends with PSLVERR and changes nothing.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-01
 Section: 1.1 Purpose
 Quote: cmd_dma is a DMA engine that software controls through queues in host memory. Software writes commands into submission queues. The engine fetches each command, copies memory, fills memory or computes a CRC, and writes one completion entry into a completion queue.
 Statement: The engine fetches each command of a submission queue, does its operation and writes one completion entry for it into the completion queue.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Sections 3, 6.3 and 6.4 name the cases without an entry: a reset, an error of a fetch and an error of a completion write.
 
 Req ID: RQ-CMD-02
@@ -241,8 +293,10 @@ Section: 1.4 Terms
 Quote: A number that starts with 0x is hexadecimal. Bit 0 is the least significant bit. Values in host memory are little-endian: the lowest byte is at the lowest address.
 Statement: Values in host memory are little-endian, with the lowest byte at the lowest address.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The first two sentences are conventions of notation. They are quoted because the paragraph is quoted whole.
 
 Req ID: RQ-PORT-01
@@ -252,8 +306,10 @@ Quote: clk | Input | 1 | - | Clock
     irq | Output | 1 | clk | Interrupt, active high, level
 Statement: The block has the ports clk, rst_n and irq with the directions, widths and clocks of these rows.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-PORT-02
 Section: 2.1 Ports
@@ -268,8 +324,10 @@ Quote: paddr | Input | 12 | clk | APB address, in bytes
     pslverr | Output | 1 | clk | APB error
 Statement: The block has the APB ports with the directions, widths and clocks of these rows.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-PORT-03
 Section: 2.1 Ports
@@ -290,8 +348,10 @@ Quote: m_axi_arid | Output | 1 | clk | Read address: ID
     m_axi_rready | Output | 1 | clk | Read data: ready
 Statement: The block has the ports of the AXI read address and read data channels with the directions, widths and clocks of these rows.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-PORT-04
 Section: 2.1 Ports
@@ -315,24 +375,30 @@ Quote: m_axi_awid | Output | 1 | clk | Write address: ID
     m_axi_bready | Output | 1 | clk | Write response: ready
 Statement: The block has the ports of the AXI write address, write data and write response channels with the directions, widths and clocks of these rows.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-PORT-05
 Section: 2.1 Ports
 Quote: The block has no ports for PPROT of APB, or for the lock, QoS, region and user signals of AXI4.
 Statement: The block has no port for PPROT of APB or for the lock, QoS, region and user signals of AXI4.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-APB-01
 Section: 2.2 APB4
 Quote: PREADY is always 1. Each access therefore takes two cycles, the setup phase and the access phase.
 Statement: PREADY is always 1, so that each access takes two cycles.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Section 3 leaves the outputs open before the first reset.
 
 Req ID: RQ-APB-02
@@ -340,32 +406,40 @@ Section: 2.2 APB4
 Quote: A read returns the value that the register has during the access phase.
 Statement: A read returns the value that the register has during the access phase.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-APB-03
 Section: 2.2 APB4
 Quote: A write takes effect at the rising edge of clk that ends the access phase.
 Statement: A write takes effect at the rising edge of clk that ends its access phase.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-APB-04
 Section: 2.2 APB4
 Quote: PSLVERR is 1 in the access phase of a refused access and 0 at every other time. Section 4.1 says which accesses are refused.
 Statement: PSLVERR is 1 in the access phase of a refused access and 0 at every other time.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-APB-05
 Section: 2.2 APB4
 Quote: PRDATA is 0 except in the access phase of a read that is not refused.
 Statement: PRDATA is 0 at every time other than the access phase of a read that is not refused.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-AXI-01
 Section: 2.3 AXI4
@@ -376,8 +450,10 @@ Quote: The engine drives these signals with fixed values while the valid signal 
     ARPROT, AWPROT | 2 | Unprivileged, non-secure, data
 Statement: While ARVALID or AWVALID is 1, the size is 3, the burst type 1, the cache attributes 3 and the protection 2 on that channel.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-AXI-02
 Section: 2.3 AXI4
@@ -388,8 +464,10 @@ Quote: The engine drives these signals with fixed values while the valid signal 
     AWID | 1 | Data write
 Statement: ARID is 0 for a command fetch and 1 for a data read, and AWID is 0 for a completion entry and 1 for a data write, while the valid signal of the channel is 1.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The first sentence is quoted in RQ-AXI-01 too, because the rows make sense only with it.
 
 Req ID: RQ-AXI-03
@@ -397,8 +475,10 @@ Section: 2.3 AXI4
 Quote: When the engine sets ARVALID, AWVALID or WVALID to 1, it keeps the signal at 1 and the signals of that channel unchanged until the handshake.
 Statement: Once ARVALID, AWVALID or WVALID is 1, it stays 1 and the signals of its channel do not change until the handshake.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: WDATA in the byte lanes whose WSTRB is 0 is one of these signals (Q-19).
 
 Req ID: RQ-AXI-04
@@ -406,72 +486,90 @@ Section: 2.3 AXI4
 Quote: The engine does not wait for AWREADY before it sets WVALID. It does not set WVALID for a burst before it sets AWVALID for that burst.
 Statement: The engine sets WVALID of a burst without waiting for AWREADY, and not before it sets AWVALID of that burst.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-AXI-05
 Section: 2.3 AXI4
 Quote: Each burst starts at a multiple of 8, has 1 to 16 beats, and stays within one aligned block of 4 KiB.
 Statement: Each burst starts at a multiple of 8, has 1 to 16 beats and stays within one aligned block of 4 KiB.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-AXI-06
 Section: 2.3 AXI4
 Quote: At most 4 read bursts are outstanding, the fetch included. A read burst is outstanding from the cycle in which ARVALID becomes 1 to the cycle of the handshake of its last beat, both included.
 Statement: At most 4 read bursts, the fetch included, are outstanding, each from the cycle in which its ARVALID becomes 1 to the cycle of the handshake of its last beat.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-AXI-07
 Section: 2.3 AXI4
 Quote: At most 2 write bursts are outstanding. A write burst is outstanding from the cycle in which AWVALID becomes 1 to the cycle of the handshake of its response, both included.
 Statement: At most 2 write bursts are outstanding, each from the cycle in which its AWVALID becomes 1 to the cycle of the handshake of its response.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-AXI-08
 Section: 2.3 AXI4
 Quote: The read data of the two IDs may arrive in any order, also interleaved beat by beat. The engine takes each beat by its RID.
 Statement: The engine assigns each beat of read data by its RID, also when the beats of the two IDs arrive in any order or interleaved.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-AXI-09
 Section: 2.3 AXI4
 Quote: The responses OKAY and EXOKAY are success. SLVERR and DECERR are errors.
 Statement: The engine treats the responses OKAY and EXOKAY as success and SLVERR and DECERR as errors.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CLK-01
 Section: 3 Clocks and reset
 Quote: The block has one clock, clk. All of its state changes at the rising edge of clk only.
 Statement: All state of the block changes only at the rising edge of its one clock, clk.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-RST-01
 Section: 3 Clocks and reset
 Quote: The reset is synchronous. The block is reset at each rising edge of clk at which rst_n is 0. One such edge is enough.
 Statement: One rising edge of clk at which rst_n is 0 resets the block.
 Kind: reset
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-RST-02
 Section: 3 Clocks and reset
 Quote: A reset drops every command and every AXI burst. The engine writes no completion entry for the dropped commands.
 Statement: A reset drops every command and every AXI burst, and the engine writes no completion entry for the dropped commands.
 Kind: reset
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-RST-03
 Section: 3 Clocks and reset
@@ -481,8 +579,10 @@ Quote: After a reset the block is in this state:
     PREADY | 1
 Statement: After a reset ARVALID, AWVALID, WVALID, irq, PSLVERR and PRDATA are 0 and PREADY is 1.
 Kind: reset
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The values of RREADY and BREADY after a reset are not specified.
 
 Req ID: RQ-RST-04
@@ -494,8 +594,10 @@ Quote: After a reset the block is in this state:
     Queues | Every head and every tail is 0
 Statement: After a reset the registers have their reset values, no command is held, no burst is outstanding, no completion is pending and every head and tail is 0.
 Kind: reset
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The first sentence is quoted in RQ-RST-03 too, because the rows make sense only with it.
 
 Req ID: RQ-ACC-01
@@ -503,48 +605,60 @@ Section: 4.1 Access rules
 Quote: RO | A read returns the value. A write is ignored, without an error
 Statement: A read of an RO field returns its value, and a write to it is ignored without an error.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ACC-02
 Section: 4.1 Access rules
 Quote: RW | A read returns the value. A write changes it
 Statement: A read of an RW field returns its value, and a write changes it.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ACC-03
 Section: 4.1 Access rules
 Quote: W1C | A read returns the value. The engine sets the bit to 1. A write of 1 sets it to 0, and a write of 0 changes nothing
 Statement: A W1C bit is set by the engine, is read with its value, becomes 0 by a write of 1 and does not change by a write of 0.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ACC-04
 Section: 4.1 Access rules
 Quote: WO | A write starts an action and stores nothing. A read returns 0
 Statement: A write to a WO field starts its action and stores nothing, and a read returns 0.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ACC-05
 Section: 4.1 Access rules
 Quote: If the engine sets a W1C bit in the same cycle in which a write of 1 takes effect, the bit is 1.
 Statement: A W1C bit that the engine sets in the cycle in which a write of 1 takes effect is 1 afterwards.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ACC-06
 Section: 4.1 Access rules
 Quote: Bits that the table of section 4.2 does not list are reserved. They read as 0, and a write to them is ignored.
 Statement: Bits that the table of section 4.2 does not list read as 0, and a write to them is ignored.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ACC-07
 Section: 4.1 Access rules
@@ -552,8 +666,10 @@ Quote: The block refuses these accesses:
     A read or a write at an offset that the table of section 4.2 does not list. This includes an offset that is not a multiple of 4, and the registers of a queue that NUM_SQ leaves out
 Statement: The block refuses a read or a write at an offset that the table of section 4.2 does not list, which includes offsets that are not a multiple of 4 and the registers of a queue that NUM_SQ leaves out.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ACC-08
 Section: 4.1 Access rules
@@ -561,8 +677,10 @@ Quote: The block refuses these accesses:
     A write with PSTRB other than 0xF. This includes a write to an RO register
 Statement: The block refuses a write with PSTRB other than 0xF, to an RO register too.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ACC-09
 Section: 4.1 Access rules
@@ -570,8 +688,10 @@ Quote: The block refuses these accesses:
     A write outside the limits of section 4.3
 Statement: The block refuses a write outside the limits of section 4.3.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: RQ-REG-LIMITS quotes the limits.
 
 Req ID: RQ-ACC-10
@@ -579,16 +699,20 @@ Section: 4.1 Access rules
 Quote: A refused access ends with PSLVERR and changes nothing. A refused read returns 0.
 Statement: A refused access ends with PSLVERR and changes nothing, and a refused read returns 0.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ACC-11
 Section: 4.3 Limits on writes
 Quote: If one field of a register is outside its limits, the block refuses the whole write.
 Statement: If one field of a register is outside its limits, the block refuses the whole write.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-EN-01
 Section: 5.1 Enable, disable and busy
@@ -597,8 +721,10 @@ Quote: When CTRL.ENABLE changes from 0 to 1, the engine takes this state:
     Head and tail of the completion queue | 0
 Statement: When CTRL.ENABLE changes from 0 to 1, the head and the tail of every submission queue and of the completion queue become 0.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-EN-02
 Section: 5.1 Enable, disable and busy
@@ -606,8 +732,10 @@ Quote: When CTRL.ENABLE changes from 0 to 1, the engine takes this state:
     Phase bit of the next completion entry | 1
 Statement: When CTRL.ENABLE changes from 0 to 1, the phase bit of the next completion entry becomes 1.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-EN-03
 Section: 5.1 Enable, disable and busy
@@ -615,8 +743,10 @@ Quote: When CTRL.ENABLE changes from 0 to 1, the engine takes this state:
     Pending completions (section 5.8) | 0
 Statement: When CTRL.ENABLE changes from 0 to 1, the count of pending completions becomes 0.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: RQ-INT-13 holds for a timer that ends in the same cycle.
 
 Req ID: RQ-EN-04
@@ -625,8 +755,10 @@ Quote: When CTRL.ENABLE changes from 0 to 1, the engine takes this state:
     SQ_STATUS[n].STOPPED of every queue, STATUS.HALTED | 0
 Statement: When CTRL.ENABLE changes from 0 to 1, SQ_STATUS[n].STOPPED of every queue and STATUS.HALTED become 0.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-EN-05
 Section: 5.1 Enable, disable and busy
@@ -634,24 +766,30 @@ Quote: When CTRL.ENABLE changes from 0 to 1, the engine takes this state:
     Queue with which the arbiter starts its search | 0
 Statement: After CTRL.ENABLE has changed from 0 to 1, the arbiter starts its search with queue 0.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-EN-06
 Section: 5.1 Enable, disable and busy
 Quote: This change leaves INT_STATUS, the error log and the statistics as they are.
 Statement: A change of CTRL.ENABLE from 0 to 1 does not change INT_STATUS, the error log or the statistics.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-EN-07
 Section: 5.1 Enable, disable and busy
 Quote: When CTRL.ENABLE changes from 1 to 0, the engine starts no further fetch (section 5.3 gives the first cycle). It completes the commands that it holds and a command whose fetch is outstanding.
 Statement: After CTRL.ENABLE has changed from 1 to 0, the engine starts no further fetch and completes the commands that it holds and a command whose fetch is outstanding.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: RQ-ARB-08 gives the first cycle without a new fetch.
 
 Req ID: RQ-EN-08
@@ -662,8 +800,10 @@ Quote: STATUS.BUSY is 1 in each cycle in which at least one of these statements 
     An AXI burst is outstanding
 Statement: STATUS.BUSY is 1 in exactly those cycles in which an enabled engine that is not halted has an eligible queue, the engine holds a command, or an AXI burst is outstanding.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: RQ-AXI-06 and RQ-AXI-07 give the last cycle of an outstanding burst.
 
 Req ID: RQ-SQ-01
@@ -671,48 +811,60 @@ Section: 5.2 Submission queues
 Quote: Submission queue n is a ring of SQ_SIZE[n].ENTRIES entries of 32 bytes. Entry i is at the address SQ_BASE[n] + 32 × i.
 Statement: Entry i of submission queue n, a ring of SQ_SIZE[n].ENTRIES entries of 32 bytes, is at the address SQ_BASE[n] + 32 × i.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-SQ-02
 Section: 5.2 Submission queues
 Quote: The index after ENTRIES - 1 is 0, in submission queues and in the completion queue.
 Statement: In submission queues and in the completion queue, the index after ENTRIES - 1 is 0.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-SQ-03
 Section: 5.2 Submission queues
 Quote: Software writes commands into the entries from the tail on, and then writes the index after the last of them to SQ_TAIL[n].INDEX. This write sets the tail of the queue.
 Statement: A write to SQ_TAIL[n].INDEX sets the tail of submission queue n to the index written.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-SQ-04
 Section: 5.2 Submission queues
 Quote: The queue is empty when its head and its tail are equal. A queue therefore holds at most ENTRIES - 1 commands.
 Statement: A submission queue is empty when its head and its tail are equal, and so holds at most ENTRIES - 1 commands.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-SQ-05
 Section: 5.2 Submission queues
 Quote: The head is in SQ_HEAD[n].INDEX. It moves to the next index when a fetch from the queue ends without an error. From then on software may use that entry again.
 Statement: SQ_HEAD[n].INDEX moves to the next index when a fetch from queue n ends without an error, and from then on software may use that entry again.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-SQ-06
 Section: 5.2 Submission queues
 Quote: While SQ_CTRL[n].ENABLE is 0, the engine starts no fetch from queue n (section 5.3 gives the first cycle). A fetch that is outstanding and the commands that the engine holds go on.
 Statement: While SQ_CTRL[n].ENABLE is 0, the engine starts no fetch from queue n, and an outstanding fetch and the held commands go on.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: RQ-ARB-08 gives the first cycle without a new fetch.
 
 Req ID: RQ-SQ-07
@@ -720,24 +872,30 @@ Section: 5.2 Submission queues
 Quote: The engine accepts SQ_TAIL[n] also while SQ_CTRL[n].ENABLE is 0.
 Statement: The engine accepts a write to SQ_TAIL[n] also while SQ_CTRL[n].ENABLE is 0.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-SQ-08
 Section: 5.2 Submission queues
 Quote: When SQ_CTRL[n].ENABLE changes from 0 to 1, SQ_STATUS[n].STOPPED becomes 0. The head and the tail of the queue do not change.
 Statement: When SQ_CTRL[n].ENABLE changes from 0 to 1, SQ_STATUS[n].STOPPED becomes 0 and the head and the tail of queue n do not change.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ARB-01
 Section: 5.3 Arbitration
 Quote: Queue n is eligible when SQ_CTRL[n].ENABLE is 1, SQ_STATUS[n].STOPPED is 0 and the queue is not empty.
 Statement: Queue n is eligible when SQ_CTRL[n].ENABLE is 1, SQ_STATUS[n].STOPPED is 0 and the queue is not empty.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ARB-02
 Section: 5.3 Arbitration
@@ -749,16 +907,20 @@ Quote: The engine starts a fetch when all of these statements are true:
     Fewer than 4 read bursts are outstanding
 Statement: The engine starts a fetch when it is enabled and not halted, a queue is eligible, no fetch is outstanding, it holds fewer than two commands and fewer than 4 read bursts are outstanding.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ARB-03
 Section: 5.3 Arbitration
 Quote: The engine sets ARVALID for the fetch at most 4 cycles after these statements have become true. If ARVALID is 1 for another burst in this time, the 4 cycles start again at the handshake of that burst.
 Statement: The engine sets ARVALID for the fetch at most 4 cycles after the statements for a fetch have become true, or after the handshake of another burst whose ARVALID was 1 in this time.
 Kind: performance
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: RQ-PERF-02 quotes how cycles are counted.
 
 Req ID: RQ-ARB-04
@@ -766,16 +928,20 @@ Section: 5.3 Arbitration
 Quote: For each fetch the arbiter chooses one eligible queue. A fetch reads the entry at the head of that queue, in one burst of 4 beats.
 Statement: Each fetch reads the entry at the head of one eligible queue, chosen by the arbiter, in one burst of 4 beats.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ARB-05
 Section: 5.3 Arbitration
 Quote: When ARB.MODE is 0, the arbiter works in round robin. It searches the queues in increasing order of their numbers, from the queue after the one chosen last, with queue 0 after the last queue. It chooses the first eligible queue.
 Statement: When ARB.MODE is 0, the arbiter chooses the first eligible queue in increasing order of the numbers, from the queue after the one chosen last, with queue 0 after the last queue.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: RQ-ARB-09 gives the cycle in which the arbiter chooses.
 
 Req ID: RQ-ARB-06
@@ -783,8 +949,10 @@ Section: 5.3 Arbitration
 Quote: When ARB.MODE is 1, the arbiter works in weighted round robin. It chooses the same queue again until it has chosen that queue SQ_WEIGHT[n].WEIGHT times in a row, or until the queue is not eligible when the arbiter chooses. This is the turn of the queue. Then it searches as in round robin, and a new turn starts.
 Statement: When ARB.MODE is 1, the arbiter chooses the same queue until it has chosen it SQ_WEIGHT[n].WEIGHT times in a row or the queue is not eligible when it chooses, and then searches as in round robin and starts a new turn.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: RQ-ARB-09 gives the cycle in which the arbiter chooses.
 
 Req ID: RQ-ARB-07
@@ -792,8 +960,10 @@ Section: 5.3 Arbitration
 Quote: What is left of a turn that ends early is lost.
 Statement: A queue does not get back the choices that were left when its turn ended early.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-03
 Section: 5.4.1 Format
@@ -806,8 +976,10 @@ Quote: A command has 32 bytes. The table gives them as words of 32 bits.
     0x1C | 31:0 | PATTERN[63:32] | High half of the pattern of FILL
 Statement: The engine takes OPCODE, LEN, SRC, DST and PATTERN from the offsets and the bits of these rows in the 32 bytes of a command.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-04
 Section: 5.4.1 Format
@@ -817,112 +989,140 @@ Quote: 0x00 | 15:8 | Reserved | Ignored
     0x14 | 31:0 | Reserved | Ignored
 Statement: The engine ignores the reserved bits of a command.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-05
 Section: 5.4.1 Format
 Quote: 0x00 | 31:16 | CID | A command ID that software chooses. The engine copies it to the completion entry and does not check it
 Statement: The engine copies the CID of bits 31:16 of the word at 0x00 to the completion entry and does not check it.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-06
 Section: 5.4.2 Operations
 Quote: 0x00 | NOP | None. The engine accesses no data | CID
 Statement: For a command with OPCODE 0x00 (NOP) the engine accesses no data.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-07
 Section: 5.4.2 Operations
 Quote: 0x01 | COPY | Reads LEN bytes from SRC and writes them to DST | CID, LEN, SRC, DST
 Statement: For a command with OPCODE 0x01 (COPY) the engine reads LEN bytes from SRC and writes them to DST.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-08
 Section: 5.4.2 Operations
 Quote: 0x02 | FILL | Writes LEN bytes to DST. Byte k of the range is byte k mod 8 of PATTERN | CID, LEN, DST, PATTERN
 Statement: For a command with OPCODE 0x02 (FILL) the engine writes LEN bytes to DST, and byte k of the range is byte k mod 8 of PATTERN.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-09
 Section: 5.4.2 Operations
 Quote: 0x03 | CRC | Reads LEN bytes from SRC and computes their CRC | CID, LEN, SRC
 Statement: For a command with OPCODE 0x03 (CRC) the engine reads LEN bytes from SRC and computes their CRC.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-10
 Section: 5.4.3 Checks
 Quote: The engine checks each command before it accesses data, in the order of this table. The first check that fails gives the status of the command. The engine then accesses no data for it.
 Statement: The first check that fails, in the order of the table, gives the status of the command, and the engine then accesses no data for it.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-11
 Section: 5.4.3 Checks
 Quote: 1 | OPCODE is none of the values of section 5.4.2 | INVALID_OPCODE
 Statement: A command whose OPCODE is none of the values of section 5.4.2 fails check 1 with the status INVALID_OPCODE.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-12
 Section: 5.4.3 Checks
 Quote: 2 | The command uses LEN, and LEN is 0 or greater than 4096 | INVALID_LENGTH
 Statement: A command that uses LEN and has a LEN of 0 or greater than 4096 fails check 2 with the status INVALID_LENGTH.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-13
 Section: 5.4.3 Checks
 Quote: 3 | The command uses SRC or DST, and that address is not a multiple of 8 | INVALID_ADDRESS
 Statement: A command that uses SRC or DST and has there an address that is not a multiple of 8 fails check 3 with the status INVALID_ADDRESS.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-14
 Section: 5.4.3 Checks
 Quote: 4 | The command uses SRC or DST, and that address + LEN is greater than 0x1_0000_0000 | INVALID_ADDRESS
 Statement: A command that uses SRC or DST and for which that address + LEN is greater than 0x1_0000_0000 fails check 4 with the status INVALID_ADDRESS.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-15
 Section: 5.4.3 Checks
 Quote: The engine does not check a field that the command does not use.
 Statement: A value in a field that the command does not use fails no check.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-16
 Section: 5.4.4 Order of execution
 Quote: The engine executes the commands one at a time, in the order of their fetches. It starts the first data burst of a command after the command before it is completed.
 Statement: The engine executes the commands one at a time in the order of their fetches, and starts the first data burst of a command after the command before it is completed.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CMD-17
 Section: 5.4.4 Order of execution
 Quote: A command therefore reads the data that all commands before it have written. When several commands write to the same address, the data of the last one stays. This also holds for commands of different queues.
 Statement: A command reads the data that all commands before it have written, and at an address that several commands write the data of the last one stays, also across queues.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-DATA-01
 Section: 5.5 Data transfers
@@ -932,40 +1132,50 @@ Quote: The engine splits a transfer of LEN bytes into bursts. The first burst st
     The beats up to the next multiple of 4096 bytes
 Statement: The bursts of a transfer start at SRC or DST, follow each other without a gap, and each has the smallest of 16 beats, the beats left of the transfer and the beats up to the next multiple of 4096 bytes.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-DATA-02
 Section: 5.5 Data transfers
 Quote: A transfer of LEN bytes has LEN / 8 beats, rounded up.
 Statement: A transfer of LEN bytes has LEN / 8 beats, rounded up.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-DATA-03
 Section: 5.5 Data transfers
 Quote: When LEN is not a multiple of 8, the last beat of a read brings bytes after the end of the source. The engine ignores them.
 Statement: When LEN is not a multiple of 8, the engine ignores the bytes after the end of the source in the last beat of the read.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-DATA-04
 Section: 5.5 Data transfers
 Quote: WSTRB is 0xFF in each beat of a data write, with one exception. When LEN is not a multiple of 8, the last beat of the transfer has 1 in the low LEN mod 8 bits of WSTRB and 0 in the others.
 Statement: WSTRB is 0xFF in each beat of a data write, except that the last beat of a transfer whose LEN is not a multiple of 8 has 1 in only the low LEN mod 8 bits.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-DATA-05
 Section: 5.5 Data transfers
 Quote: The engine writes no byte outside the range from DST to DST + LEN - 1.
 Statement: The engine writes no byte outside the range from DST to DST + LEN - 1.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The data writes of a command. Completion entries go to the completion queue.
 
 Req ID: RQ-DATA-06
@@ -973,8 +1183,10 @@ Section: 5.5 Data transfers
 Quote: When the source and the destination of a COPY overlap, the content of the destination and the CRC are not specified. The engine does not report the overlap. It completes the command like any other.
 Statement: The engine completes a COPY whose source and destination overlap like any other command and does not report the overlap.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CRC-01
 Section: 5.6 CRC
@@ -986,32 +1198,40 @@ Quote: The CRC of a command is the CRC-32C of the LEN bytes read from SRC, in in
     Final XOR | 0xFFFFFFFF
 Statement: The CRC of a command is the CRC-32C, with the parameters of these rows, of the LEN bytes read from SRC in increasing order of their addresses.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CRC-02
 Section: 5.6 CRC
 Quote: Check value, for the nine ASCII characters 123456789 | 0xE3069283
 Statement: The CRC of the nine ASCII characters 123456789 is 0xE3069283.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CQ-01
 Section: 5.7 Completion queue
 Quote: All submission queues share one completion queue. It is a ring of CQ_SIZE.ENTRIES entries of 16 bytes. Entry i is at the address CQ_BASE + 16 × i.
 Statement: The entries for all submission queues go to one completion queue, a ring of CQ_SIZE.ENTRIES entries of 16 bytes with entry i at the address CQ_BASE + 16 × i.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CQ-02
 Section: 5.7 Completion queue
 Quote: 0x0 | 31:0 | CRC | The CRC of section 5.6 for a COPY or a CRC command whose status is OK, otherwise 0
 Statement: The word at 0x0 of an entry holds the CRC of section 5.6 for a COPY or a CRC command whose status is OK, and 0 otherwise.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CQ-03
 Section: 5.7 Completion queue
@@ -1020,8 +1240,10 @@ Quote: 0x8 | 7:0 | SQ_HEAD | The index after the entry of this command in its su
     0xC | 15:0 | CID | The CID of the command
 Statement: An entry holds the index after the entry of its command in the submission queue, the number of that queue and the CID of the command, in the bits of these rows.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CQ-04
 Section: 5.7 Completion queue
@@ -1031,8 +1253,10 @@ Quote: 0x4 | 31:0 | Reserved | 0
     0xC | 23:17 | Reserved | 0
 Statement: The reserved bits of a completion entry are 0.
 Kind: interface
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CQ-05
 Section: 5.7 Completion queue
@@ -1040,8 +1264,10 @@ Quote: 0xC | 16 | PHASE | The phase bit
     The phase bit of the entries is inverted each time CQ_TAIL.INDEX moves to 0. Software finds new entries by it.
 Statement: Bit 16 of the word at 0xC of an entry is the phase bit, which is inverted each time CQ_TAIL.INDEX moves to 0.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CQ-06
 Section: 5.7 Completion queue
@@ -1054,16 +1280,20 @@ Quote: 0xC | 31:24 | STATUS | The status of the command
     5 | WRITE_ERROR | A data write had an error and no data read had one
 Statement: Bits 31:24 of the word at 0xC of an entry hold the status of the command, with the values and the meanings of these rows.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CQ-07
 Section: 5.7 Completion queue
 Quote: The engine writes each entry at CQ_TAIL.INDEX, in one burst of 2 beats with WSTRB 0xFF.
 Statement: The engine writes each entry at CQ_TAIL.INDEX in one burst of 2 beats with WSTRB 0xFF.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The rest of the paragraph is in RQ-CQ-08.
 
 Req ID: RQ-CQ-08
@@ -1071,8 +1301,10 @@ Section: 5.7 Completion queue
 Quote: It sets AWVALID for this burst after the last beat of every data read and the response of every data write of the command.
 Statement: The engine sets AWVALID for the completion entry after the last beat of every data read and the response of every data write of the command.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The start of the paragraph is in RQ-CQ-07.
 
 Req ID: RQ-CQ-09
@@ -1080,24 +1312,30 @@ Section: 5.7 Completion queue
 Quote: When the response of this burst arrives without an error, the command is completed and CQ_TAIL.INDEX moves to the next index.
 Statement: When the response of the burst of an entry arrives without an error, the command is completed and CQ_TAIL.INDEX moves to the next index.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CQ-10
 Section: 5.7 Completion queue
 Quote: Software writes the index of the next entry that it will read to CQ_HEAD.INDEX. This write sets the head of the queue and frees the entries before it.
 Statement: A write to CQ_HEAD.INDEX sets the head of the completion queue and frees the entries before it.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-CQ-11
 Section: 5.7 Completion queue
 Quote: The completion queue is full when the index after CQ_TAIL.INDEX is equal to its head. The engine then waits with the next entry and drops nothing. It goes on when software writes CQ_HEAD.
 Statement: While the index after CQ_TAIL.INDEX is equal to the head, the engine waits with the next entry and drops nothing, and it goes on when software writes CQ_HEAD.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The specification sets no limit on the time within which it goes on (Q-10).
 
 Req ID: RQ-CQ-12
@@ -1105,64 +1343,80 @@ Section: 5.7 Completion queue
 Quote: STATUS.CQ_FULL is 1 in each cycle in which an entry waits because the queue is full, and 0 in every other cycle. An entry waits from the cycle in which the engine would set AWVALID for it if the queue had room. When a write of CQ_HEAD frees an entry, STATUS.CQ_FULL is 0 from the first cycle after the edge at which the write takes effect.
 Statement: STATUS.CQ_FULL is 1 in exactly those cycles in which an entry waits because the completion queue is full, from the cycle in which the engine would set AWVALID for it if there were room, until the edge at which a write of CQ_HEAD frees an entry.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-INT-01
 Section: 5.8 Interrupt
 Quote: irq is 1 in each cycle in which a bit of INT_STATUS and the same bit of INT_ENABLE are both 1. It is 0 in every other cycle.
 Statement: irq is 1 in exactly those cycles in which a bit of INT_STATUS and the same bit of INT_ENABLE are both 1.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-INT-02
 Section: 5.8 Interrupt
 Quote: The engine sets the bits of INT_STATUS whatever the value of INT_ENABLE is.
 Statement: The engine sets the bits of INT_STATUS whatever the value of INT_ENABLE is.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-INT-03
 Section: 5.8 Interrupt
 Quote: INT_STATUS.CMD_ERR | A command is completed with a status other than OK
 Statement: The engine sets INT_STATUS.CMD_ERR when a command is completed with a status other than OK.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-INT-04
 Section: 5.8 Interrupt
 Quote: INT_STATUS.FETCH_ERR | A fetch ends with an error
 Statement: The engine sets INT_STATUS.FETCH_ERR when a fetch ends with an error.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-INT-05
 Section: 5.8 Interrupt
 Quote: INT_STATUS.CQ_ERR | The write of a completion entry ends with an error
 Statement: The engine sets INT_STATUS.CQ_ERR when the write of a completion entry ends with an error.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-INT-06
 Section: 5.8 Interrupt
 Quote: The bit is 1 at most 2 cycles after the handshake that brings the event.
 Statement: A bit of INT_STATUS is 1 at most 2 cycles after the handshake that brings its event.
 Kind: performance
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-INT-07
 Section: 5.8 Interrupt
 Quote: The engine counts the pending completions. Each completed command adds 1, whatever its status is.
 Statement: Each completed command adds 1 to the count of pending completions, whatever its status is.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-INT-08
 Section: 5.8 Interrupt
@@ -1170,8 +1424,10 @@ Quote: INT_STATUS.CPL | The count or the timeout below is reached
     When the count reaches INT_COALESCE.COUNT, the engine sets INT_STATUS.CPL to 1 and the count to 0.
 Statement: When the count of pending completions reaches INT_COALESCE.COUNT, the engine sets INT_STATUS.CPL to 1 and the count to 0.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-INT-09
 Section: 5.8 Interrupt
@@ -1179,8 +1435,10 @@ Quote: INT_STATUS.CPL | The count or the timeout below is reached
     When INT_COALESCE.TIMEOUT is not 0, a timer starts at the completion that changes the count from 0 to 1. If the count has not returned to 0 after TIMEOUT cycles, the engine sets INT_STATUS.CPL to 1 and the count to 0. The bit is 1 not earlier than TIMEOUT cycles and not later than TIMEOUT + 2 cycles after the handshake of that completion.
 Statement: When INT_COALESCE.TIMEOUT is not 0 and the count has not returned to 0, INT_STATUS.CPL becomes 1 and the count 0 between TIMEOUT and TIMEOUT + 2 cycles after the handshake of the completion that changed the count from 0 to 1.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The row of INT_STATUS.CPL is quoted in RQ-INT-08 too, because it names both causes.
 
 Req ID: RQ-INT-10
@@ -1188,8 +1446,10 @@ Section: 5.8 Interrupt
 Quote: A completion in the cycle in which the timer sets the count to 0 is not lost: the count is then 1, and the timer starts again.
 Statement: After a completion in the cycle in which the timer sets the count to 0, the count is 1 and the timer starts again.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: This also holds for a completion that would bring the count to INT_COALESCE.COUNT (Q-11).
 
 Req ID: RQ-INT-11
@@ -1197,8 +1457,10 @@ Section: 5.8 Interrupt
 Quote: When INT_COALESCE.TIMEOUT is 0, completions below the count set no bit.
 Statement: When INT_COALESCE.TIMEOUT is 0, completions below INT_COALESCE.COUNT set no bit.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The bit meant is INT_STATUS.CPL. A completion with an error still sets CMD_ERR (RQ-INT-03).
 
 Req ID: RQ-INT-12
@@ -1206,48 +1468,60 @@ Section: 5.8 Interrupt
 Quote: The count and the timer go on after CTRL.ENABLE has changed to 0, and while STATUS.HALTED is 1.
 Statement: The count of pending completions and the timer go on after CTRL.ENABLE has changed to 0 and while STATUS.HALTED is 1.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-STAT-01
 Section: 5.9 Statistics
 Quote: STAT_CPL | Adds 1 for each completed command, whatever its status is
 Statement: STAT_CPL adds 1 for each completed command, whatever its status is.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-STAT-02
 Section: 5.9 Statistics
 Quote: STAT_BYTES | Adds LEN for each COPY, FILL or CRC command completed with the status OK
 Statement: STAT_BYTES adds LEN for each COPY, FILL or CRC command completed with the status OK.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-STAT-03
 Section: 5.9 Statistics
 Quote: STAT_CYCLES | Adds 1 in each cycle in which STATUS.BUSY is 1
 Statement: STAT_CYCLES adds 1 in each cycle in which STATUS.BUSY is 1.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-STAT-04
 Section: 5.9 Statistics
 Quote: The counters have 32 bits and wrap around: they count modulo 2 to the power of 32.
 Statement: The three counters count modulo 2 to the power of 32.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-STAT-05
 Section: 5.9 Statistics
 Quote: A write of 1 to STAT_CLEAR.CLEAR sets the three counters to 0. What would be added in the same cycle is lost. A write of 0 changes nothing.
 Statement: A write of 1 to STAT_CLEAR.CLEAR sets the three counters to 0 and loses what would be added in the same cycle, and a write of 0 changes nothing.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: RQ-ACC-12 gives the cycle in which STAT_CPL and STAT_BYTES add.
 
 Req ID: RQ-ERR-01
@@ -1255,16 +1529,20 @@ Section: 6.1 Summary
 Quote: The engine never repeats an AXI burst on its own after an error.
 Statement: The engine never repeats an AXI burst on its own after an error.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ERR-02
 Section: 6.2 Errors of data reads and data writes
 Quote: After an error of a data burst the engine sets ARVALID or AWVALID for no new data burst of the command. This holds from the second cycle after the handshake at which the engine takes the error (section 6.5).
 Statement: From the second cycle after the handshake at which the engine takes an error of a data burst, it sets ARVALID or AWVALID for no new data burst of the command.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: RQ-LOG-01 says at which handshake the engine takes an error.
 
 Req ID: RQ-ERR-03
@@ -1272,48 +1550,60 @@ Section: 6.2 Errors of data reads and data writes
 Quote: Bursts that are outstanding run to their end. The engine takes all of their read data, sends all of their write data and takes their responses.
 Statement: After an error of a data burst the engine takes all read data, sends all write data and takes the responses of the bursts that are outstanding.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ERR-04
 Section: 6.2 Errors of data reads and data writes
 Quote: The command is completed with the status READ_ERROR if one of its data reads had an error, also when a data write had one. Otherwise the status is WRITE_ERROR.
 Statement: A command with an error of a data burst is completed with READ_ERROR if one of its data reads had an error, and with WRITE_ERROR otherwise.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ERR-05
 Section: 6.2 Errors of data reads and data writes
 Quote: After one of these errors the content of the destination range is not specified. Bytes outside the range do not change.
 Statement: After an error of a data read or a data write the bytes outside the destination range do not change.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ERR-06
 Section: 6.2 Errors of data reads and data writes
 Quote: The engine executes the next command as usual.
 Statement: After a command with an error of a data read or a data write the engine executes the next command as usual.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ERR-07
 Section: 6.3 Errors of fetches
 Quote: When a fetch ends with an error, the engine discards the data of the fetch. It writes no completion entry, because the CID is not known. SQ_HEAD[n].INDEX does not change.
 Statement: When a fetch ends with an error, the engine discards its data, writes no completion entry and does not change SQ_HEAD[n].INDEX.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ERR-08
 Section: 6.3 Errors of fetches
 Quote: The engine sets SQ_STATUS[n].STOPPED to 1 and starts no fetch from queue n while it is 1 (section 5.3 gives the first cycle). The other queues go on.
 Statement: When a fetch from queue n ends with an error, the engine sets SQ_STATUS[n].STOPPED to 1 and starts no fetch from queue n while it is 1, and the other queues go on.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: RQ-ARB-08 gives the first cycle without a new fetch.
 
 Req ID: RQ-ERR-09
@@ -1321,24 +1611,30 @@ Section: 6.3 Errors of fetches
 Quote: After SQ_CTRL[n].ENABLE has changed from 0 to 1, the next fetch from the queue reads the same entry again.
 Statement: After an error of a fetch and a change of SQ_CTRL[n].ENABLE from 0 to 1, the next fetch from the queue reads the same entry again.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ERR-10
 Section: 6.3 Errors of fetches
 Quote: If a fetch of queue n ends with an error in the cycle in which SQ_CTRL[n].ENABLE changes from 0 to 1, SQ_STATUS[n].STOPPED is 1.
 Statement: SQ_STATUS[n].STOPPED is 1 after a fetch of queue n ends with an error in the cycle in which SQ_CTRL[n].ENABLE changes from 0 to 1.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ERR-11
 Section: 6.4 Errors of completion writes
 Quote: When the write of a completion entry ends with an error, the engine treats the entry as not written. CQ_TAIL.INDEX, the phase bit, the statistics of completions and bytes and the count of pending completions do not change.
 Statement: When the write of a completion entry ends with an error, the engine treats the entry as not written, without a change of CQ_TAIL.INDEX, the phase bit, the statistics of completions and bytes and the count of pending completions.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The statistics meant are STAT_CPL and STAT_BYTES.
 
 Req ID: RQ-ERR-12
@@ -1346,8 +1642,10 @@ Section: 6.4 Errors of completion writes
 Quote: The engine sets STATUS.HALTED to 1. While it is 1, the engine starts no fetch (section 5.3 gives the first cycle) and executes no command.
 Statement: When the write of a completion entry ends with an error, the engine sets STATUS.HALTED to 1 and, while it is 1, starts no fetch and executes no command.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: RQ-ARB-08 gives the first cycle without a new fetch.
 
 Req ID: RQ-ERR-13
@@ -1355,72 +1653,90 @@ Section: 6.4 Errors of completion writes
 Quote: The engine drops the commands that it holds. It writes no completion entry for them, and it has not accessed data for a command that was waiting behind the failed one.
 Statement: When the write of a completion entry ends with an error, the engine drops the commands that it holds without a completion entry and has accessed no data for a command that waited behind the failed one.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ERR-14
 Section: 6.4 Errors of completion writes
 Quote: A fetch that is outstanding runs to its end. If it ends without an error, the engine drops the command and SQ_HEAD[n].INDEX does not change. If it ends with an error, section 6.3 holds. A fetch whose last beat arrives in the cycle in which the write of the completion entry ends with an error counts as outstanding here.
 Statement: A fetch that is outstanding when the engine halts, or whose last beat arrives in that cycle, runs to its end, and the engine then drops its command without a change of SQ_HEAD[n].INDEX or, after an error of the fetch, acts as section 6.3 says.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ERR-15
 Section: 6.4 Errors of completion writes
 Quote: STATUS.HALTED stays 1 until CTRL.ENABLE changes from 0 to 1.
 Statement: STATUS.HALTED stays 1 until CTRL.ENABLE changes from 0 to 1.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-LOG-01
 Section: 6.5 Error log
 Quote: ERR_INFO and ERR_ADDR are the error log. An AXI burst with at least one error response is one error. The engine takes the error of a read at the handshake of the last beat of the burst, and the error of a write at the handshake of its response.
 Statement: The error log takes an AXI burst with at least one error response as one error, at the handshake of the last beat of a read or of the response of a write.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-LOG-02
 Section: 6.5 Error log
 Quote: When ERR_INFO.VALID is 0, the engine writes PLACE, RESP and SQ of ERR_INFO and ERR_ADDR for the error, and sets VALID to 1. RESP is the response of the first beat with an error.
 Statement: An error taken while ERR_INFO.VALID is 0 writes PLACE, RESP, SQ and ERR_ADDR for that error, with the response of the first beat with an error in RESP, and sets VALID to 1.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-LOG-03
 Section: 6.5 Error log
 Quote: When ERR_INFO.VALID is 1, the engine sets ERR_INFO.OVERFLOW to 1 and leaves the rest of the log as it is.
 Statement: An error taken while ERR_INFO.VALID is 1 sets ERR_INFO.OVERFLOW to 1 and leaves the rest of the log as it is.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-LOG-04
 Section: 6.5 Error log
 Quote: If the write that clears VALID takes effect in the cycle in which the engine takes an error, the engine logs this error. VALID stays 1, and this error does not set OVERFLOW.
 Statement: An error taken in the cycle in which the write that clears VALID takes effect is logged, with VALID at 1 and without setting OVERFLOW.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-LOG-05
 Section: 6.5 Error log
 Quote: If the engine takes the error of a read and the error of a write in the same cycle, it takes the read first. The error of the write then sets OVERFLOW.
 Statement: Of the errors of a read and of a write in the same cycle, the engine takes the read first, and the error of the write sets OVERFLOW.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-LOG-06
 Section: 6.5 Error log
 Quote: When software clears VALID, PLACE, RESP and SQ of ERR_INFO and ERR_ADDR keep their values until the next error. OVERFLOW stays 1 until software clears it, also when the engine logs the next error.
 Statement: After software has cleared VALID, PLACE, RESP, SQ and ERR_ADDR keep their values until the next error, and OVERFLOW stays 1 until software clears it, also at the next error.
 Kind: error
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-PERF-01
 Section: 7.1 Conditions
@@ -1432,8 +1748,10 @@ Quote: The limits of section 7.2 hold with a memory and a setting as follows:
     One submission queue is in use, and the completion queue does not become full
 Statement: The limits of section 7.2 hold with the memory and the setting of these lines.
 Kind: performance
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Conditions on the environment, cited with each limit. The limits are in RQ-PERF-02 to RQ-PERF-04.
 
 Req ID: RQ-PERF-02
@@ -1442,8 +1760,10 @@ Quote: The cycles between two events are the rising edges of clk after the first
     Latency: one NOP, with STATUS.BUSY at 0 before it | The edge at which the write of SQ_TAIL takes effect | The handshake of the response of the completion entry | At most 40 cycles
 Statement: From the edge at which the write of SQ_TAIL for one NOP takes effect, with STATUS.BUSY at 0 before it, to the handshake of the response of its completion entry there are at most 40 cycles.
 Kind: performance
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-PERF-03
 Section: 7.2 Limits
@@ -1451,8 +1771,10 @@ Quote: The cycles between two events are the rising edges of clk after the first
     Throughput of one transfer: a COPY of 4096 bytes, with SRC and DST multiples of 4096 | The handshake of the first address of a data read | The handshake of the last response of a data write | At most 640 cycles, which is 6.4 bytes per cycle or more
 Statement: For a COPY of 4096 bytes with SRC and DST multiples of 4096 there are at most 640 cycles from the handshake of the first address of a data read to the handshake of the last response of a data write.
 Kind: performance
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-PERF-04
 Section: 7.2 Limits
@@ -1460,16 +1782,20 @@ Quote: The cycles between two events are the rising edges of clk after the first
     Throughput of a stream: 64 COPY commands of 512 bytes, announced by one doorbell, with SRC and DST multiples of 512 | The handshake of the address of the first fetch | The handshake of the response of the last completion entry | At most 7168 cycles, which is 112 cycles per command
 Statement: For 64 COPY commands of 512 bytes, announced by one doorbell, with SRC and DST multiples of 512, there are at most 7168 cycles from the handshake of the address of the first fetch to the handshake of the response of the last completion entry.
 Kind: performance
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-PAR-01
 Section: 8 Parameters
 Quote: NUM_SQ | Number of submission queues | 1 to 4 | 2
 Statement: The parameter NUM_SQ sets the number of submission queues in the range 1 to 4, with the default 2.
 Kind: configuration
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: RQ-PAR-03 says what happens outside the range.
 
 Req ID: RQ-PAR-02
@@ -1477,64 +1803,80 @@ Section: 8 Parameters
 Quote: All other sizes and widths are fixed.
 Statement: NUM_SQ is the only size or width of the block that can be set.
 Kind: configuration
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ACC-12
 Section: 4.1 Access rules
 Quote: When an AXI handshake changes SQ_HEAD[n], SQ_STATUS[n], CQ_TAIL, STATUS.HALTED, STAT_CPL, STAT_BYTES, ERR_INFO or ERR_ADDR, the change takes effect at the edge of that handshake. A bit of INT_STATUS may become 1 later (section 5.8).
 Statement: A change of SQ_HEAD[n], SQ_STATUS[n], CQ_TAIL, STATUS.HALTED, STAT_CPL, STAT_BYTES, ERR_INFO or ERR_ADDR by an AXI handshake takes effect at the edge of that handshake.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ACC-13
 Section: 4.3 Limits on writes
 Quote: The block judges the column When in the access phase, with the values that CTRL.ENABLE and STATUS.BUSY have in that cycle.
 Statement: Whether a write comes at the time that the column When allows depends on the values of CTRL.ENABLE and STATUS.BUSY in its access phase.
 Kind: register
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ARB-08
 Section: 5.3 Arbitration
 Quote: After CTRL.ENABLE or SQ_CTRL[n].ENABLE has changed to 0, or STATUS.HALTED or SQ_STATUS[n].STOPPED to 1, ARVALID does not become 1 for a fetch that this change forbids. This holds from the second cycle after the edge at which the change takes effect. A fetch whose ARVALID becomes 1 in the first cycle is treated like one that was outstanding at the change.
 Statement: From the second cycle after the edge at which a disable of the engine or of the queue, a halt or a stop takes effect, ARVALID does not become 1 for a fetch that this change forbids, and a fetch whose ARVALID becomes 1 in the first cycle is treated as outstanding at the change.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ARB-09
 Section: 5.3 Arbitration
 Quote: The arbiter makes this choice in one cycle, among the queues that are eligible in that cycle. It is one of the cycles from the first in which the statements above are true to the last before ARVALID becomes 1. Which of them it is, is not specified.
 Statement: The arbiter chooses among the queues that are eligible in one cycle, which lies between the first in which the statements for a fetch are true and the last before ARVALID becomes 1.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-ARB-10
 Section: 5.3 Arbitration
 Quote: The arbiter chooses only when at least one queue is eligible. A turn therefore does not end while no queue is eligible. If its queue is eligible at the next choice, the turn goes on with what is left of it.
 Statement: A turn does not end while no queue is eligible, and goes on with what is left of it if its queue is eligible at the next choice.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-INT-13
 Section: 5.8 Interrupt
 Quote: If the timer sets the count to 0 in the cycle in which CTRL.ENABLE changes from 0 to 1, the engine still sets INT_STATUS.CPL to 1. The count is 0 after this cycle.
 Statement: If the timer sets the count to 0 in the cycle in which CTRL.ENABLE changes from 0 to 1, the engine sets INT_STATUS.CPL to 1, and the count is 0 after this cycle.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-PAR-03
 Section: 8 Parameters
 Quote: When NUM_SQ is outside its range, the elaboration of the block stops with an error.
 Statement: The elaboration of the block stops with an error when NUM_SQ is outside 1 to 4.
 Kind: configuration
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 Req ID: RQ-INT-14
 Section: 5.8 Interrupt
@@ -1542,8 +1884,10 @@ Quote: The pins do not show in which cycle the timer sets the count to 0.
     So, for a completion whose handshake comes TIMEOUT to TIMEOUT + 2 cycles after the handshake of the completion that started the timer, both results are correct: it is counted before the timer sets the count to 0, or it is the first one counted after that.
 Statement: A completion whose handshake comes TIMEOUT to TIMEOUT + 2 cycles after the handshake of the completion that started the timer is counted either before the timer sets the count to 0 or as the first one after that.
 Kind: function
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: It permits two results, so a check at the pins has to accept both (Q-25). RQ-INT-10 still holds: in neither case is the completion lost.
 
 == plan
@@ -1556,8 +1900,10 @@ Method: simulation
 Scenario: Read every register after a reset, and again after a reset that follows writes.
 Check: Each field reads its reset value, and each reserved bit reads 0.
 To cover: Every register is read after both resets.
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: REG-ACCESS
 Title: Access type of every field
@@ -1567,8 +1913,10 @@ Method: simulation
 Scenario: Write and read every register with both values of each bit, within its limits.
 Check: The values read and the PSLVERR of each access are those of the register model.
 To cover: Each writable bit is written with 0 and with 1. Each W1C bit is cleared while it is 1.
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: REG-LIMITS
 Title: Limits on writes
@@ -1578,8 +1926,10 @@ Method: simulation
 Scenario: Write the first and the last legal value and the values just outside them, in and out of the time in which a write is accepted.
 Check: A legal write changes the field. Any other ends with PSLVERR and changes nothing.
 To cover: Each limit is met from both sides.
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: REG-REFUSED
 Title: Refused accesses
@@ -1589,8 +1939,10 @@ Method: simulation
 Scenario: Read and write offsets without a register, and write with each PSTRB other than 0xF.
 Check: The access ends with PSLVERR, a read returns 0, and no register changes.
 To cover: Offsets between the registers, after the last one, and of a queue that is left out.
-Status: draft
+Status: reviewed
 Drafted by: dv.py vplan registers
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: PORT-01
 Title: Names and widths of the ports
@@ -1600,8 +1952,10 @@ Method: simulation
 Scenario: Connect every port of the table of section 2.1 by name in the top of the testbench, and compare the width of each port with the table at time 0.
 Check: The design elaborates with every name of the table, and each width is the one of its row.
 To cover: All 45 ports are compared.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: PORT-02
 Title: Directions, clock of the ports, and no other ports
@@ -1611,8 +1965,10 @@ Method: review
 Scenario: Read the port list of the top module beside the table of section 2.1.
 Check: Each direction is that of the table, each port belongs to clk, and the module has no port that the table does not list, in particular none for PPROT, lock, QoS, region or user signals.
 To cover: Every port of the module is ticked off against a row.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Review: an extra port that nothing connects does not make a test fail.
 
 ID: CLK-01
@@ -1623,8 +1979,10 @@ Method: review
 Scenario: Read every process of the design that holds state, and the clock of each instance.
 Check: Each is triggered by the rising edge of clk alone. There is no latch, no falling edge, no other clock and no asynchronous reset.
 To cover: Every process with state is read.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Review: a simulation can miss a state element that uses another edge.
 
 ID: APB-01
@@ -1635,8 +1993,10 @@ Method: assertion
 Scenario: Runs in every test, from the first reset on.
 Check: PREADY is 1. PSLVERR is 1 only with PSEL and PENABLE at 1 and an access that the model of the registers refuses. PRDATA is 0 outside the access phase of a read that is not refused.
 To cover: A refused read, a refused write, an accepted read of a value other than 0, a setup phase and an idle cycle have occurred.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: a rule of signals that must hold in every test. Off before the first reset, where section 3 leaves the outputs open.
 
 ID: APB-02
@@ -1647,8 +2007,10 @@ Method: simulation
 Scenario: Write INT_ENABLE and read it in the next transfer without an idle cycle, with values 0x0, 0x5 and 0xF. Read STATUS, SQ_HEAD[0] and CQ_TAIL in transfers without a gap while commands run, so that a value changes in the setup phase, in the access phase and just after it.
 Check: Each transfer takes two cycles. The read returns the value of the register in the access phase. The value written is there in the first cycle after the access phase and not before.
 To cover: A status changed between the setup phase and the access phase of a read. A write and a read of the same register followed each other without an idle cycle.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ACC-01
 Title: W1C bit that is set and cleared in the same cycle
@@ -1658,8 +2020,10 @@ Method: simulation
 Scenario: For each bit of INT_STATUS and for ERR_INFO.OVERFLOW, write 1 to the bit so that the write takes effect one cycle before, in, and one cycle after the cycle in which the engine sets it. Write 0 to the bit in the same three cycles.
 Check: The bit is 1 after a write in the same cycle or before it, and 0 after the write that comes one cycle later. A write of 0 changes nothing.
 To cover: Each of the five bits was set and cleared in the same cycle, once with the old value 0 and once with 1.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: ERR_INFO.VALID has a rule of its own, see LOG-04.
 
 ID: ACC-02
@@ -1670,8 +2034,10 @@ Method: formal property
 Scenario: The register block alone, with free inputs for the events of the engine and for the APB transfers.
 Check: In every state, an event in the cycle of a write of 1 leaves the bit at 1. Without an event a write of 1 gives 0 and a write of 0 keeps the value.
 To cover: The case of an event and a write of 1 in the same cycle is reachable for each bit.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Formal property: a small block whose rule must hold for every pair of cycles, which a test meets only by exact timing.
 
 ID: ACC-03
@@ -1682,8 +2048,10 @@ Method: simulation
 Scenario: Write every writable register with a legal value in its fields and 1 in all reserved bits, for example 0xFFFF_FE02 to SQ_SIZE[0] and 0xFFFF_FFFF to CTRL. Then write the same fields with 0 in the reserved bits. Read back after each.
 Check: No PSLVERR. The fields have the value written, and the reserved bits read 0.
 To cover: Every writable register with reserved bits was written with them at 1.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ACC-04
 Title: One illegal field refuses the whole write
@@ -1693,8 +2061,10 @@ Method: simulation
 Scenario: Write INT_COALESCE with COUNT 0 and a new TIMEOUT of 100, then with COUNT 1 and with COUNT 255 and TIMEOUT 0xFFFF. Repeat the legal write while CTRL.ENABLE is 1, and while CTRL.ENABLE is 0 and STATUS.BUSY is still 1. Let STATUS.BUSY go to 0 in the setup phase of a legal write, in its access phase and in the cycle after it.
 Check: The write with COUNT 0 and the writes outside the time end with PSLVERR, and neither COUNT nor TIMEOUT changes. The legal writes change both. The values of CTRL.ENABLE and STATUS.BUSY in the access phase decide.
 To cover: A refused write had one legal field with a new value. A write was refused only because of STATUS.BUSY. STATUS.BUSY changed between the setup phase and the access phase.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ACC-05
 Title: Offsets and strobes that are refused
@@ -1704,8 +2074,10 @@ Method: simulation
 Scenario: Read and write 0x001, 0x002, 0x003, 0x01C, 0x028, 0x02C, 0x050, 0x0FC, 0x11C, 0xFFC and the first offset of queue NUM_SQ. Write RW, W1C, RO and WO registers with each of the 15 values of PSTRB other than 0xF, in an idle and in a busy engine.
 Check: PSLVERR is 1 in the access phase, a read returns 0, no register changes and no action starts: no doorbell, no clear of the statistics.
 To cover: Each reason of a refusal occurred for a write, and the reason of the offset for a read too. A refused write of SQ_TAIL, CQ_HEAD and STAT_CLEAR occurred.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Adds the actions of the WO registers to REG-REFUSED.
 
 ID: ACC-06
@@ -1716,8 +2088,10 @@ Method: covergroup
 Scenario: Sampled at each APB access phase of every test.
 Check: Every bin is hit, with no PSLVERR error in the tests that hit it.
 To cover: Cross of read or write, access type of the register, and reason: none, offset not listed, offset not a multiple of 4, queue left out, PSTRB, value below the range, value above the range, wrong time.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Covergroup: combinations that the random tests must have seen.
 
 ID: RST-01
@@ -1728,8 +2102,10 @@ Method: simulation
 Scenario: Change every RW register and make heads, tails, statistics, error log and pending completions other than 0. Then hold rst_n at 0 for exactly one rising edge of clk. Repeat with 2 and with 10 edges. Also pulse rst_n to 0 between two rising edges without covering one.
 Check: After one edge ARVALID, AWVALID, WVALID, irq, PSLVERR and PRDATA are 0, PREADY is 1 and every register reads its reset value. After CTRL.ENABLE goes to 1, no completion from before counts. The pulse without an edge changes nothing.
 To cover: Every item of the table had another value before the reset, where it can have one.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: RST-02
 Title: Reset in the middle of the work
@@ -1739,8 +2115,10 @@ Method: simulation
 Scenario: Reset the block and its environment during a fetch, during the read bursts and the write bursts of a COPY of 4096 bytes, between AWVALID and the response of a completion entry, with an entry waiting on a full completion queue, with two commands held, and with a timer running. Then set up the queues again and run 4 commands.
 Check: No valid signal is 1 after the reset, no completion entry of a dropped command is ever written, and the new commands complete from entry 0 with PHASE 1.
 To cover: The reset hit each of the named states. ARVALID, AWVALID and WVALID were each 1 without ready at the reset.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The subordinate drops its outstanding responses at the same reset, as section 9.1 assumes.
 
 ID: RST-03
@@ -1751,8 +2129,10 @@ Method: assertion
 Scenario: Runs in every test.
 Check: In the cycle after each rising edge of clk with rst_n at 0, ARVALID, AWVALID, WVALID, irq and PSLVERR are 0, PRDATA is 0 and PREADY is 1.
 To cover: A reset came while each of these outputs, except PREADY, was 1 or not 0.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: a rule of signals that must hold at every reset. RREADY and BREADY are left out, because section 3 does not specify them.
 
 ID: AXI-01
@@ -1763,8 +2143,10 @@ Method: assertion
 Scenario: Runs in every test.
 Check: While ARVALID is 1, ARSIZE is 3, ARBURST 1, ARCACHE 3 and ARPROT 2. While AWVALID is 1, the same holds for the AW signals.
 To cover: A fetch, a data read, a data write and a completion entry have occurred.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: a rule of signals that must hold in every test.
 
 ID: AXI-02
@@ -1775,8 +2157,10 @@ Method: simulation
 Scenario: Run NOP, COPY, FILL and CRC with the queues, the sources and the destinations in separate address ranges, so that the address tells the kind of each burst.
 Check: A burst in a submission queue has ARID 0, in a source ARID 1, in a destination AWID 1 and in the completion queue AWID 0.
 To cover: Each of the four kinds occurred, also a fetch while data reads were outstanding.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: AXI-03
 Title: Valid and its signals stay until the handshake
@@ -1786,8 +2170,10 @@ Method: assertion
 Scenario: Runs in every test. Some tests hold ARREADY, AWREADY and WREADY at 0 for 1 to 20 cycles at random.
 Check: After a cycle with valid 1 and ready 0 and no reset, valid is 1 and every signal of the channel has the same value. This includes WDATA in the byte lanes whose WSTRB is 0.
 To cover: Each of the three channels waited for at least 1 and for at least 10 cycles. A beat with a WSTRB other than 0xFF waited.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: a rule of signals that must hold in every test.
 
 ID: AXI-04
@@ -1798,8 +2184,10 @@ Method: simulation
 Scenario: Hold AWREADY at 0 from the start of a data write, and in another run from the start of a completion entry, until WVALID has been 1.
 Check: WVALID becomes 1 while AWREADY is still 0, and the burst ends correctly after AWREADY goes to 1.
 To cover: WVALID was 1 before the address handshake, for a data write and for a completion entry.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The specification sets no limit on the wait (Q-10). The test uses the limit of the environment.
 
 ID: AXI-05
@@ -1810,8 +2198,10 @@ Method: assertion
 Scenario: Runs in every test, with AWREADY at random and both write bursts in use.
 Check: WVALID is 1 for a beat of burst k only if AWVALID for burst k is 1 in that cycle or was 1 before it.
 To cover: WVALID became 1 in the same cycle as its AWVALID or later, and the data of one burst was sent while the address of the next was waiting.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: a rule of signals that must hold in every test.
 
 ID: AXI-06
@@ -1822,8 +2212,10 @@ Method: assertion
 Scenario: Runs in every test.
 Check: Each address is a multiple of 8, the length is 1 to 16 beats, the first and the last byte are in the same aligned block of 4 KiB, and WLAST is 1 at exactly the last beat.
 To cover: Bursts of 1 and of 16 beats, and a burst that ends at the last byte of a block of 4 KiB, for reads and for writes.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: a rule of signals that must hold in every test.
 
 ID: AXI-07
@@ -1834,8 +2226,10 @@ Method: assertion
 Scenario: Runs in every test. Some tests delay the read data and the write responses by 50 to 200 cycles.
 Check: The number of read bursts between ARVALID and the last beat is never above 4, the fetch included. The number of write bursts between AWVALID and the response is never above 2. The cycle in which the valid signal becomes 1 and the cycle of the last handshake both count.
 To cover: The numbers 4 and 2 were reached, the 4 both with and without a fetch among them.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: a rule of signals that must hold in every test.
 
 ID: AXI-08
@@ -1846,8 +2240,10 @@ Method: simulation
 Scenario: While a COPY of 4096 bytes runs, let the next fetch be outstanding with its data reads. Return the beats of RID 0 before, after and between the beats of RID 1: beat by beat in turn, all of the fetch in the middle of a data burst, and at random.
 Check: The destination, the CRC and the next command are correct.
 To cover: A change of RID from beat to beat in both directions, and a fetch that ended before and after a data burst that started earlier.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: RREADY may be 0 in any cycle, for the beats of a fetch too.
 
 ID: AXI-09
@@ -1858,8 +2254,10 @@ Method: simulation
 Scenario: Return each of OKAY, EXOKAY, SLVERR and DECERR on a fetch, a data read, a data write and a completion entry, one at a time.
 Check: OKAY and EXOKAY give the normal result without a mark in INT_STATUS or the error log. SLVERR and DECERR give the result of chapter 6 for that kind of burst.
 To cover: All 16 pairs of response and kind of burst.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: AXI-10
 Title: Back-pressure and delays that the tests have seen
@@ -1869,8 +2267,10 @@ Method: covergroup
 Scenario: Sampled at each handshake of the five AXI channels in every test.
 Check: Every bin is hit.
 To cover: Cross of channel and cycles of wait (0, 1, 2 to 10, more than 10). Number of outstanding reads 1 to 4 crossed with a fetch among them. Number of outstanding writes 1 and 2. Order of the ends of two reads of different IDs.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Covergroup: combinations that the random tests must have seen.
 
 ID: EN-01
@@ -1881,8 +2281,10 @@ Method: simulation
 Scenario: Run 3 commands in each queue with CQ_SIZE 4, so that heads and tails are not 0 and the phase bit has changed. Stop queue 1 with an error of a fetch and halt the engine with an error of a completion write. Disable, wait for STATUS.BUSY 0 and enable. Wait 100 cycles, then submit one command in each queue.
 Check: SQ_HEAD of every queue and CQ_TAIL read 0, STOPPED and HALTED read 0, and no fetch starts before a doorbell. The next fetch reads entry 0, and the first completion entry is at index 0 with PHASE 1.
 To cover: Before the change the heads, CQ_TAIL, STOPPED and HALTED were not 0 and the next phase bit was 0. A queue with commands left was emptied.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: EN-02
 Title: Pending completions are dropped at an enable
@@ -1892,8 +2294,10 @@ Method: simulation
 Scenario: Set INT_COALESCE.COUNT to 4 and TIMEOUT to 0. Complete 3 commands, disable, wait for STATUS.BUSY 0, enable, and complete 4 commands one by one. Repeat with TIMEOUT 1000 and an enable 100 cycles after the first completion.
 Check: INT_STATUS.CPL stays 0 until the fourth completion after the enable. In the second run the old timer sets no bit.
 To cover: The count was 3 at the first enable, and a timer was running at the second.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The enable does not fall into the cycle in which the timer ends. INT-10 has that case.
 
 ID: EN-03
@@ -1904,8 +2308,10 @@ Method: simulation
 Scenario: Make all four bits of INT_STATUS 1, VALID and OVERFLOW 1 and the three statistics other than 0. Disable, wait for STATUS.BUSY 0, read them, enable without a command and read them again.
 Check: INT_STATUS, ERR_INFO, ERR_ADDR and the three statistics read the same before and after the enable.
 To cover: Each of the fields was other than 0 at the enable.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: EN-04
 Title: Disable in the middle of the work
@@ -1915,8 +2321,10 @@ Method: simulation
 Scenario: With 5 commands in each queue, write 0 to CTRL.ENABLE while a fetch is outstanding and one command is held, while two commands are held, during the data of a COPY, and while an entry waits on a full completion queue. In the last case write CQ_HEAD after the disable.
 Check: No new fetch starts from the second cycle after the write takes effect. The held commands and the command of the outstanding fetch complete, and no other. STATUS.BUSY then goes to 0 and stays 0 although commands are left in the queues.
 To cover: The disable hit each of the four cases. CQ_HEAD was written with CTRL.ENABLE 0 and STATUS.BUSY 1. A fetch started in the first cycle after the write, if the design does so.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: EN-05
 Title: STATUS.BUSY in every cycle
@@ -1926,8 +2334,10 @@ Method: assertion
 Scenario: Runs in every test, bound to the block.
 Check: In each cycle STATUS.BUSY equals: enabled, not halted and a queue eligible, or a command held, or an AXI burst outstanding, as a model works them out from the bus and the registers. A burst counts up to and including the cycle of its last handshake.
 To cover: Each of the three statements was the only true one in some cycle. STATUS.BUSY went to 0 and to 1 at least 10 times.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: an exact rule for each cycle in every test. Reads over APB see only some cycles.
 
 ID: EN-06
@@ -1938,8 +2348,10 @@ Method: simulation
 Scenario: Write 0 and at once 1 to CTRL.ENABLE during a COPY of 4096 bytes, then write 1 again after STATUS.BUSY has gone to 0.
 Check: The first write of 1 ends with PSLVERR and CTRL.ENABLE stays 0. The running command completes. The second write of 1 succeeds.
 To cover: The write of 1 came with CTRL.ENABLE 0 and STATUS.BUSY 1.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The limit itself is in RQ-REG-LIMITS and REG-LIMITS.
 
 ID: SQ-01
@@ -1950,8 +2362,10 @@ Method: simulation
 Scenario: For each queue, with SQ_SIZE 2, 3, 16 and 256 and SQ_BASE 0x0, 0x20, 0x1FE0 and the last base whose queue ends at 0xFFFF_FFFF, submit 2 × ENTRIES + 1 commands, in doorbells of 1 command and of as many as fit.
 Check: Each fetch reads SQ_BASE[n] + 32 × head, the index after ENTRIES - 1 is 0, SQ_HEAD[n] follows each fetch, and each command is fetched once.
 To cover: Each size wrapped at least twice. A doorbell had a tail below the old tail. The last byte of the address space was read.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: SQ-02
 Title: Empty and full submission queue
@@ -1961,8 +2375,10 @@ Method: simulation
 Scenario: Fill a queue with ENTRIES - 1 commands by one doorbell, with SQ_SIZE 2, 3 and 256 and the head at 0 and at ENTRIES - 1. Then write the tail again with the value that it has, in an empty queue.
 Check: Exactly ENTRIES - 1 commands are fetched and completed, then no more. The doorbell without new commands starts no fetch, and STATUS.BUSY stays 0.
 To cover: A full queue with a tail below the head. An empty queue at index 0 and at ENTRIES - 1.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: SQ-03
 Title: An entry is free when the head has passed it
@@ -1972,8 +2388,10 @@ Method: simulation
 Scenario: With SQ_SIZE 2, poll SQ_HEAD[0]. As soon as it has moved, overwrite the entry with another command and ring the doorbell, while the first command still waits or runs.
 Check: The first command runs with its old contents and the second with the new ones. SQ_HEAD moves once for each fetch that ends without an error, not earlier than its last beat.
 To cover: The entry was overwritten while the command read from it was held and not completed.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: SQ-04
 Title: Disable and enable one queue
@@ -1983,8 +2401,10 @@ Method: simulation
 Scenario: With commands in two queues, write 0 to SQ_CTRL[1].ENABLE while a fetch from queue 1 is outstanding and while commands of queue 1 are held. Write SQ_TAIL[1] with 2 more commands, wait 500 cycles and write 1 to SQ_CTRL[1].ENABLE.
 Check: The outstanding fetch and the held commands complete. No fetch from queue 1 starts from the second cycle after the queue is turned off, and queue 0 goes on. SQ_TAIL[1] is accepted. After the enable the fetches go on at the old head, and no command is lost or repeated.
 To cover: The write of 0 came during a fetch of the queue and with a held command of the queue. The doorbell came while the queue was off.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: STOPPED is tested in ERR-08.
 
 ID: SQ-05
@@ -1995,8 +2415,10 @@ Method: covergroup
 Scenario: Sampled at each fetch, each doorbell and each completion entry.
 Check: Every bin is hit.
 To cover: Queue number crossed with the size (2, 3, 4 to 255, 256) and with the index (0, middle, ENTRIES - 1). Number of commands in the queue at a doorbell: 0, 1, middle, ENTRIES - 1. The same sizes and indexes for the completion queue.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Covergroup: combinations that the random tests must have seen.
 
 ID: ARB-01
@@ -2007,8 +2429,10 @@ Method: simulation
 Scenario: With NUM_SQ 4 and ARB.MODE 0, keep all queues filled for 40 commands. Then fill only queues 0 and 2, then only queue 3. Then let queue 1 become eligible again while the others stay filled. Give each queue another SQ_WEIGHT.
 Check: The order of the queues in the fetches is the one of the rule: 0, 1, 2, 3, 0 and so on with all queues, 0, 2, 0, 2 with two, and 3, 3 with one. The weights have no effect.
 To cover: The search went past the last queue to queue 0, past 1, 2 and 3 queues that were not eligible, and back to the same queue.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The queues become eligible well before a choice, so that the order does not depend on the cycle of the choice. ARB-09 has the other case.
 
 ID: ARB-02
@@ -2019,8 +2443,10 @@ Method: simulation
 Scenario: With NUM_SQ 4, ARB.MODE 1 and the weights 1, 2, 5 and 15, keep all queues filled for 100 commands. Then give queue 2 only 2 commands, so that its turn ends early, and fill it again during the turn of queue 3. Run with all weights 1 and all 15 too.
 Check: The fetches come in runs of 1, 2, 5 and 15. The turn of 2 fetches ends early, and the next turn of queue 2 has 5 fetches and not 8.
 To cover: A turn ended by the weight and one ended early. The weights 1 and 15 were used to the end. A queue alone had two turns in a row.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The queues become eligible well before a choice, so that the order does not depend on the cycle of the choice. ARB-09 has the other case.
 
 ID: ARB-03
@@ -2031,8 +2457,10 @@ Method: simulation
 Scenario: With ARB.MODE 1 and a weight of 8 for queue 0, write 0 to SQ_CTRL[0].ENABLE after 3 fetches of its turn, and 1 again during the turn of queue 1. In another run let the fourth fetch of the turn end with an error. In a third run let queue 0 become empty after 3 fetches while no other queue is eligible, wait 50 cycles, and ring the doorbells of queues 0 and 1 so that both are eligible at the next choice.
 Check: The arbiter goes on with queue 1. The next turn of queue 0 has 8 fetches. In the third run queue 0 goes on with the 5 fetches that are left, and then queue 1 follows.
 To cover: A turn ended early for each of the three reasons: queue off, queue stopped, queue empty (ARB-02). A pause without an eligible queue in the middle of a turn.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ARB-04
 Title: Choice of the arbiter in every state
@@ -2042,8 +2470,10 @@ Method: formal property
 Scenario: The arbiter alone, with free eligible bits, weights of 1 to 15 and mode, for NUM_SQ 1 to 4.
 Check: The queue chosen is eligible and is the one that the rule of the mode names, from the queue chosen last and the number of choices in the turn. After a change of CTRL.ENABLE from 0 to 1 the search starts with queue 0 and a new turn. An eligible queue is chosen after a bounded number of choices. A turn goes on over cycles in which no queue is eligible.
 To cover: Each mode, each queue as the one chosen last, and a turn ended by the weight and by the loss of eligibility are reachable.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Formal property: a small block with control logic. The start with queue 0 shows only when several queues are eligible at the first choice, which writes over APB hardly reach.
 
 ID: ARB-05
@@ -2054,8 +2484,10 @@ Method: assertion
 Scenario: Runs in every test.
 Check: ARVALID becomes 1 with ARID 0 only after a cycle in which the five statements were true and the queue of the address was eligible, and not from the second cycle after a change that forbids the fetch. No other fetch is then outstanding, fewer than two commands are held and fewer than 4 other read bursts are outstanding.
 To cover: Each of the five statements was the only false one for at least 10 cycles.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: a rule that must hold in every test.
 
 ID: ARB-06
@@ -2066,8 +2498,10 @@ Method: assertion
 Scenario: Runs in every test, with ARREADY at 1 and with delays.
 Check: When the five statements are true and ARVALID is not 1 for another burst, ARVALID for a fetch is 1 at most 4 cycles later. The 4 cycles start again at the handshake of another burst.
 To cover: The statements became true by a doorbell, by the enable of a queue, by the end of a fetch, by the completion of a command and by the end of a read burst.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: a limit in cycles that must hold in every test. Cycles are counted as section 7.2 says.
 
 ID: ARB-07
@@ -2078,8 +2512,10 @@ Method: simulation
 Scenario: Fetch from every queue, with the entry at the start, in the middle and at the end of a block of 4 KiB.
 Check: Each fetch is one burst with ARLEN 3 at the address of the entry at the head.
 To cover: Every queue, and an entry that ends at a multiple of 4096.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ARB-08
 Title: States of the arbiter that the tests have seen
@@ -2089,8 +2525,10 @@ Method: covergroup
 Scenario: Sampled at each fetch.
 Check: Every bin is hit.
 To cover: Mode crossed with the set of eligible queues and the queue chosen last. Weight (1, 2 to 14, 15) crossed with the end of the turn: by the weight, queue empty, queue off, queue stopped.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Covergroup: combinations that the random tests must have seen.
 
 ID: CMD-01
@@ -2101,8 +2539,10 @@ Method: simulation
 Scenario: Submit NOP, COPY, FILL and CRC with LEN 64, SRC 0x1_0000 and DST 0x2_0000, with a PATTERN of eight different bytes and a source of random bytes.
 Check: Each command gives exactly one completion entry with STATUS 0. The destination has the bytes of the source or of PATTERN, the CRC entry has the expected CRC, and NOP and CRC write nothing to a destination.
 To cover: All four operations completed.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The smoke test of the first regression.
 
 ID: CMD-02
@@ -2113,8 +2553,10 @@ Method: simulation
 Scenario: Write commands byte by byte into memory with a different byte in each place: CID 0xA1B2, SRC 0x0102_0300, DST 0x0405_0600, LEN 0x0708, PATTERN 0x8877_6655_4433_2211.
 Check: The engine takes the fields with the lowest byte at the lowest address, the bytes of a FILL start with 0x11, and the completion entry has CID byte 0xB2 at 0xC and 0xA1 at 0xD.
 To cover: A FILL and a COPY with these values completed.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: CMD-03
 Title: Reserved bits and unused fields
@@ -2124,8 +2566,10 @@ Method: simulation
 Scenario: Run each operation with all reserved bits 1 and then random. Give the fields that the operation does not use values that would fail a check: NOP with LEN 0, SRC 0x1 and DST 0x3, FILL with SRC 0x7, CRC with DST 0xFFFF_FFFF, and a PATTERN of random bits.
 Check: Every command completes with STATUS 0 and the same result as with 0 in these bits.
 To cover: Each reserved field was not 0 for each operation. LEN, SRC and DST were each illegal and unused.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: CMD-04
 Title: CID is copied and not checked
@@ -2135,8 +2579,10 @@ Method: simulation
 Scenario: Submit commands with CID 0x0000, 0xFFFF, 0x8000 and 0x0001, the same CID twice in one queue and the same CID in two queues at the same time.
 Check: Each completion entry has the CID of its command, and equal CIDs change nothing.
 To cover: Each bit of CID was 0 and 1. Two held commands had the same CID.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: CMD-05
 Title: COPY and CRC with every kind of length
@@ -2146,8 +2592,10 @@ Method: simulation
 Scenario: Run COPY and CRC with LEN 1, 7, 8, 9, 15, 16, 127, 128, 129, 4095 and 4096 and with random lengths.
 Check: The destination of COPY equals the source for LEN bytes, and both operations report the CRC of these bytes. The number of beats is LEN / 8, rounded up.
 To cover: Each remainder of LEN by 8, and the lengths 1 and 4096, for both operations.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: CMD-06
 Title: FILL with every kind of length
@@ -2157,8 +2605,10 @@ Method: simulation
 Scenario: Run FILL with LEN 1, 7, 8, 9, 100, 4095 and 4096 and a PATTERN of eight different bytes, with DST at 0, 8 and 4088 from the start of a block of 4 KiB.
 Check: Byte k of the range is byte k mod 8 of PATTERN, and no data read occurs.
 To cover: Each remainder of LEN by 8. A FILL across a boundary of 4 KiB.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: CMD-07
 Title: First and last legal value of each check
@@ -2168,8 +2618,10 @@ Method: simulation
 Scenario: Submit OPCODE 0x03, 0x04, 0x80 and 0xFF. LEN 0, 1, 4096, 4097 and 8191. SRC and DST at a multiple of 8 plus 0, 1, 4 and 7. SRC or DST 0xFFFF_FFF8 with LEN 8 and 9, 0xFFFF_F000 with LEN 4096, and 0xFFFF_F008 with LEN 4088 and 4089. Each with every operation that uses the field.
 Check: The values at the limit complete with STATUS 0. The values just outside give 1, 2 or 3 as the table says.
 To cover: Each check failed and passed at its limit, for SRC alone, for DST alone and for both.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: An address + LEN of exactly 0x1_0000_0000 is legal.
 
 ID: CMD-08
@@ -2180,8 +2632,10 @@ Method: simulation
 Scenario: Submit commands that fail two or more checks: a bad OPCODE with LEN 0 and SRC 0x1, LEN 0 with SRC 0x1, LEN 4097 with DST 0xFFFF_FFF8, and SRC 0xFFFF_FFF9. Put a correct command after each.
 Check: The status is that of the first check that fails. No data burst starts for the command, its CRC field is 0, and the next command runs.
 To cover: Each pair of checks that can fail together.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: CMD-09
 Title: Checks for every command word
@@ -2191,8 +2645,10 @@ Method: formal property
 Scenario: The logic of the checks alone, with free OPCODE, LEN, SRC and DST.
 Check: The status equals that of a short description of the table of section 5.4.3, for every value.
 To cover: Each status is reachable.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Formal property: small logic with more values than tests can try.
 
 ID: CMD-10
@@ -2203,8 +2659,10 @@ Method: simulation
 Scenario: Fill two queues with a random mix of all operations, NOP and invalid commands included, and delay the responses of the completion entries by 0 to 100 cycles.
 Check: The completion entries come in the order of the fetches, one for each command. The first data burst of a command starts after the handshake that completes the command before it.
 To cover: Two commands were held while the response of the first was delayed. A NOP and an invalid command followed a COPY, and the other way round.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: CMD-11
 Title: Commands that depend on each other
@@ -2214,8 +2672,10 @@ Method: simulation
 Scenario: FILL a range, COPY it to a second range and take the CRC of that range, at once in one queue. Write one range with three commands of two queues. Use lengths of 8, 100 and 4096 bytes and a slow write response.
 Check: Each command reads what the commands before it wrote. The range written three times has the data of the command that was fetched last.
 To cover: A read of a range that the command just before wrote, in the same queue and from another queue. Ranges that overlap in part.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: CMD-12
 Title: Commands that the tests have seen
@@ -2225,8 +2685,10 @@ Method: covergroup
 Scenario: Sampled at each completion.
 Check: Every bin is hit, with a correct result in the tests that hit it.
 To cover: Operation crossed with the status that it can have. Operation crossed with LEN (1, 2 to 7, 8, 9 to 4095, 4096) and with LEN mod 8. Pairs of operations that follow each other.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Covergroup: combinations that the random tests must have seen.
 
 ID: DATA-01
@@ -2237,8 +2699,10 @@ Method: simulation
 Scenario: Run COPY with LEN 8, 120, 128, 136, 2048 and 4096, with SRC and DST at 0, 8, 2048, 3968, 3976 and 4088 from the start of a block of 4 KiB, with different distances for SRC and DST.
 Check: The addresses and the lengths of the read bursts and of the write bursts are exactly those of the rule, in this order.
 To cover: Each of the three limits alone gave the length of a burst, and two of them at the same time. SRC crossed a boundary where DST did not, and the other way round.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: DATA-02
 Title: Last beat and bytes around the range
@@ -2248,8 +2712,10 @@ Method: simulation
 Scenario: Run COPY, FILL and CRC with each LEN mod 8 from 0 to 7. Put random bytes after the end of the source, different in two runs, and known bytes before and after the destination.
 Check: WSTRB is 0xFF except in the last beat, which has the low LEN mod 8 bits at 1. The bytes around the destination do not change. The CRC is the same in both runs.
 To cover: Each remainder with transfers of one beat and of more than one burst.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: DATA-03
 Title: WSTRB and range of every data write
@@ -2259,8 +2725,10 @@ Method: assertion
 Scenario: Runs in every test.
 Check: Each beat of a write with AWID 1 has the WSTRB of the rule, and each byte with WSTRB 1 is between DST and DST + LEN - 1 of the command that runs.
 To cover: The last beat had each of the 8 possible values of WSTRB.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: a rule that must hold in every test, the error tests included.
 
 ID: DATA-04
@@ -2271,8 +2739,10 @@ Method: formal property
 Scenario: The logic that splits a transfer alone, with a free address that is a multiple of 8, a free LEN of 1 to 4096 and free ready signals.
 Check: Every burst has 1 to 16 beats and stays in one block of 4 KiB, the bursts follow each other without a gap, and their beats add up to LEN / 8, rounded up.
 To cover: A transfer with each number of bursts from 1 to 33 is reachable.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Formal property: a small block with control logic, whose rule must hold for all pairs of address and length.
 
 ID: DATA-05
@@ -2283,8 +2753,10 @@ Method: simulation
 Scenario: Run COPY with DST equal to SRC, SRC + 8, SRC - 8 and SRC + LEN - 8, and with DST equal to SRC + LEN as the case without overlap. Put a NOP after each.
 Check: Each command gives one completion entry with STATUS 0, no bit of an error is set, the bytes outside the destination do not change and the NOP completes. Destination and CRC are compared only in the case without overlap.
 To cover: Overlap at the start, at the end and of the whole range.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: DATA-06
 Title: Addresses and lengths that the tests have seen
@@ -2294,8 +2766,10 @@ Method: covergroup
 Scenario: Sampled at each data burst and each command.
 Check: Every bin is hit.
 To cover: Beats of a burst 1 to 16, for reads and for writes. The limit that set the length of the burst. Position of SRC crossed with that of DST in the block of 4 KiB (0, 8, middle, 4088). Boundaries crossed by SRC and DST: none, one of them, both.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Covergroup: combinations that the random tests must have seen.
 
 ID: CRC-01
@@ -2306,8 +2780,10 @@ Method: simulation
 Scenario: Run CRC and COPY with LEN 9 over the ASCII characters 123456789.
 Check: The CRC field of both completion entries is 0xE3069283.
 To cover: Both operations.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: CRC-02
 Title: CRC of random data
@@ -2317,8 +2793,10 @@ Method: simulation
 Scenario: Run CRC and COPY over random bytes, all 0x00 and all 0xFF, with LEN 1 to 16, 4095 and 4096, several commands in a row, and with a slow and interleaved memory.
 Check: The CRC field equals that of a model that works bit by bit with the parameters of section 5.6.
 To cover: Each LEN mod 8. A command after one with another CRC, so that a value left over would show.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: CRC-03
 Title: CRC logic against the bitwise description
@@ -2328,8 +2806,10 @@ Method: equivalence
 Scenario: Compare the logic that updates the CRC with a beat of 1 to 8 bytes with a description of the same step bit by bit.
 Check: Both give the same next value for every state, all data and each number of bytes.
 To cover: All 8 numbers of bytes are compared.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Equivalence: two descriptions of one function.
 
 ID: CQ-01
@@ -2340,8 +2820,10 @@ Method: simulation
 Scenario: Complete commands of every queue and every operation with each status from 0 to 5, with the last entry of a submission queue among them. Set the memory of the entry to 0xFF before.
 Check: All 128 bits are as expected: CRC, or 0 for NOP, FILL and every status other than OK, SQ_HEAD with 0 after the last entry, SQ, CID, PHASE, STATUS, and 0 in the reserved bits.
 To cover: Each status, each queue, and an SQ_HEAD of 0 after a wrap. A COPY and a CRC with a status other than OK.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Software sets the entries to 0 before an enable (section 9.2). The test writes 0xFF after it, in an entry that is free.
 
 ID: CQ-02
@@ -2352,8 +2834,10 @@ Method: simulation
 Scenario: With CQ_SIZE 2, 3, 16 and 256 and CQ_BASE 0x0, 0x10, 0xFF0 and the last base whose queue ends at 0xFFFF_FFFF, complete 3 × ENTRIES + 1 commands from all queues and move CQ_HEAD after each.
 Check: Entry i is at CQ_BASE + 16 × i, in one burst of 2 beats with WSTRB 0xFF. PHASE is 1 in the first round, 0 in the second and 1 in the third. CQ_TAIL moves by one after each response and goes from ENTRIES - 1 to 0.
 To cover: Three rounds for each size, with commands of at least two submission queues.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: CQ-03
 Title: Completion entry after all data
@@ -2363,8 +2847,10 @@ Method: assertion
 Scenario: Runs in every test, with random delays of the read data and of the write responses.
 Check: When AWVALID becomes 1 with AWID 0, no data read and no data write of the command is outstanding or still to come.
 To cover: The last event before the entry was the end of a read (CRC) and the response of a write (COPY, FILL), each with a delay of more than 10 cycles.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: a rule that must hold in every test.
 
 ID: CQ-04
@@ -2375,8 +2861,10 @@ Method: simulation
 Scenario: Delay the response of a completion entry by 0, 1 and 100 cycles and watch CQ_TAIL, STAT_CPL and the next command.
 Check: CQ_TAIL, the statistics and INT_STATUS.CPL do not change and no data burst of the next command starts before the handshake of the response.
 To cover: The write data was accepted at least 100 cycles before the response.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: CQ-05
 Title: Full completion queue
@@ -2386,8 +2874,10 @@ Method: simulation
 Scenario: With CQ_SIZE 2, 3 and 256, submit ENTRIES + 2 commands and leave CQ_HEAD alone for 500 cycles. Then move it by one, and later over all entries that were written. Let the full queue have its head at 0 and at another index.
 Check: Exactly ENTRIES - 1 entries are written, and then none. STATUS.CQ_FULL is 1 during the wait, and 0 from the first cycle after a write of CQ_HEAD that frees an entry takes effect. After each write of CQ_HEAD as many entries follow as were freed. No command is lost, repeated or out of order.
 To cover: The queue was full at each size, also across the wrap. CQ_HEAD freed one entry and several entries.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The specification sets no limit on the time until the engine goes on (Q-10).
 
 ID: CQ-06
@@ -2398,8 +2888,10 @@ Method: simulation
 Scenario: With CQ_SIZE 3, let the write of CQ_HEAD take effect in the cycles around the response that would fill the queue and around the cycle in which the next entry is ready: from 3 before to 3 after.
 Check: Every command gets one entry at the right index. No entry is written over one that is not freed. STATUS.CQ_FULL is 0 in every cycle with a free entry.
 To cover: The write of CQ_HEAD and the move of CQ_TAIL in the same cycle.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: CQ-07
 Title: STATUS.CQ_FULL only when the queue is full
@@ -2409,8 +2901,10 @@ Method: assertion
 Scenario: Runs in every test, bound to the block.
 Check: While STATUS.CQ_FULL is 1, the index after CQ_TAIL equals the head and a command is held. While the queue is full, AWVALID with AWID 0 does not become 1. STATUS.CQ_FULL is 0 in the first cycle after the edge at which a write of CQ_HEAD frees an entry.
 To cover: STATUS.CQ_FULL was 1 for 1 cycle and for more than 100. The queue was full without an entry that waited.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: a rule that must hold in every test. The first cycle of the wait depends on the pipeline of the design, so that no exact rule for it is checked at the ports.
 
 ID: INT-01
@@ -2421,8 +2915,10 @@ Method: assertion
 Scenario: Runs in every test, bound to the block. Some tests change INT_ENABLE and clear INT_STATUS at random.
 Check: In each cycle irq equals the OR of the four bits of INT_STATUS AND INT_ENABLE.
 To cover: Each bit alone raised irq. irq went to 0 by a clear of INT_STATUS and by a write of INT_ENABLE. A bit was 1 in INT_STATUS and 0 in INT_ENABLE.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: a rule of signals that must hold in every test.
 
 ID: INT-02
@@ -2433,8 +2929,10 @@ Method: simulation
 Scenario: With INT_ENABLE 0x0, cause in turn a completion with COUNT 1, an invalid command, an error of a data read, an error of a data write, an error of a fetch and an error of a completion write. Clear the bits after each. Then write 0xF to INT_ENABLE with a bit still 1. Repeat with INT_ENABLE 0xF.
 Check: Each event sets its own bit and no other, except that a command with an error also counts as a completion. irq stays 0 with INT_ENABLE 0x0 and rises at the write of 0xF.
 To cover: Each of the events with both values of INT_ENABLE. An error of a completion write for a command with an error, after which CMD_ERR stays 0.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: INT-03
 Title: INT_STATUS within 2 cycles of the event
@@ -2444,8 +2942,10 @@ Method: assertion
 Scenario: Runs in every test.
 Check: The bit is 1 at most 2 cycles after the handshake: of the response of the completion entry for CMD_ERR, for CQ_ERR and for CPL by the count, and of the last beat of the fetch for FETCH_ERR.
 To cover: Each of the four events, from the old value 0.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: a limit in cycles that must hold in every test. The end of the timer has its own limit, see INT-05.
 
 ID: INT-04
@@ -2456,8 +2956,10 @@ Method: simulation
 Scenario: With TIMEOUT 0 and COUNT 1, 2, 3 and 255, complete 2 × COUNT + 1 commands of every status. Clear CPL after it is set, and in another run leave it at 1. Wait 70000 cycles with COUNT - 1 pending.
 Check: CPL is set at the completions COUNT and 2 × COUNT and at no other, whatever the status is. It stays 0 during the wait.
 To cover: COUNT 1 and 255. A completion with each status 0 to 5 was counted. CPL was still 1 when the count was reached again.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: INT-05
 Title: Coalescing by time
@@ -2467,8 +2969,10 @@ Method: simulation
 Scenario: With COUNT 255 and TIMEOUT 1, 2, 100 and 65535, complete one command and wait. Then complete three commands with 20 cycles between them and TIMEOUT 100. Then use COUNT 2 and complete the second command before the timer ends.
 Check: CPL becomes 1 between TIMEOUT and TIMEOUT + 2 cycles after the handshake of the first completion, and the later ones do not move it. When the count is reached first, CPL is set then and the timer does not set it again.
 To cover: TIMEOUT 1 and 65535. A timer ended with 1 and with more than 1 pending. The count went to 0 before the timer ended, and a new timer started.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: INT-06
 Title: Completion in the cycle in which the timer ends
@@ -2478,8 +2982,10 @@ Method: simulation
 Scenario: With COUNT 255, then with COUNT 2, and with TIMEOUT 50, let the handshake of a second completion fall into each cycle from 3 before to 3 after the cycle in which the timer sets the count to 0. Wait for the next end of the timer.
 Check: No completion is lost. A second one whose handshake comes less than 50 cycles after the first is part of the first event. One that comes more than 52 cycles after it causes a second CPL between 50 and 52 cycles after its own handshake. In between, either result is right.
 To cover: The completion fell into exactly the cycle in which the timer set the count to 0, for both values of COUNT.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: With COUNT 2 the completion would also reach the count. In the cycle in which the timer ends, the count is then 1 (Q-11).
 
 ID: INT-07
@@ -2490,8 +2996,10 @@ Method: simulation
 Scenario: With COUNT 3 and TIMEOUT 500, disable the engine while a fetch is outstanding and one command is held, after one completion. In another run disable with one completion pending and nothing else to do. In a third run let the write of a completion entry fail with one completion pending.
 Check: The completions after the disable are counted and set CPL at the third. In the other run the timer sets CPL between 500 and 502 cycles after the completion, with CTRL.ENABLE at 0. In the third run the timer sets CPL in the same time, with STATUS.HALTED at 1.
 To cover: The count was reached, and the timer ended, with CTRL.ENABLE at 0. The timer ended with STATUS.BUSY at 0. The timer ended with STATUS.HALTED at 1.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: INT_COALESCE is not written while completions are pending, because section 5.8 does not specify the result.
 
 ID: INT-08
@@ -2502,8 +3010,10 @@ Method: formal property
 Scenario: The logic of the count and the timer alone, with free completions, a free enable, COUNT from 1 to 255 and small values of TIMEOUT, 0 included.
 Check: The count is always below COUNT. No completion stays pending longer than TIMEOUT + 2 cycles when TIMEOUT is not 0. CPL is set only by a count that is reached or a timer that ends. An enable sets the count to 0 and does not hide a timer that ends in the same cycle.
 To cover: A completion in the cycle in which the timer ends, and a count that is reached in the cycle before it, are reachable.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Formal property: a small block with control logic, whose rule must hold for every order of events.
 
 ID: INT-09
@@ -2514,8 +3024,10 @@ Method: covergroup
 Scenario: Sampled when a bit of INT_STATUS is set.
 Check: Every bin is hit.
 To cover: Bit crossed with its old value and with INT_ENABLE. Cause of CPL (count, timer) crossed with COUNT (1, 2 to 254, 255) and TIMEOUT (0, 1, 2 to 65534, 65535). Two bits set in the same cycle.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Covergroup: combinations that the random tests must have seen.
 
 ID: STAT-01
@@ -2526,8 +3038,10 @@ Method: simulation
 Scenario: Complete each operation with the status OK, with LEN 1, 100 and 4096, a NOP with LEN 100, and commands with each status from 1 to 5.
 Check: STAT_CPL adds 1 for each completion entry, whatever its status is. STAT_BYTES adds LEN for COPY, FILL and CRC with OK only, and nothing for a NOP or a command with an error.
 To cover: Each operation and each status.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: STAT-02
 Title: Busy cycles
@@ -2537,8 +3051,10 @@ Method: simulation
 Scenario: Run single commands with pauses between them, a stream of 20 commands, a wait on a full completion queue and a disable with work left. Read STAT_CYCLES after each.
 Check: STAT_CYCLES equals the number of cycles in which the monitor saw STATUS.BUSY at 1.
 To cover: A pause between two busy times. A wait on a full queue was counted.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The test compares the two signals with each other. EN-05 checks STATUS.BUSY itself.
 
 ID: STAT-03
@@ -2549,8 +3065,10 @@ Method: simulation
 Scenario: Write 1 and then 0 to STAT_CLEAR with counters other than 0, when idle and during a stream. Let the write of 1 take effect in each cycle from 2 before to 2 after the completion of a COPY.
 Check: A write of 1 sets the three counters to 0, and what would be added in that cycle is lost. A write of 0 changes nothing. Later events count from 0. STAT_CPL and STAT_BYTES add at the edge of the handshake that completes the command.
 To cover: The clear fell into the cycle in which each of the three counters would add.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: STAT-04
 Title: Wrap of the counters
@@ -2560,8 +3078,10 @@ Method: formal property
 Scenario: The three counters alone, from any value.
 Check: The next value is the old value plus what is added, modulo 2 to the power of 32, or 0 after a clear.
 To cover: Each counter goes from 0xFFFF_FFFF to 0, and STAT_BYTES wraps with a LEN of 4096 to a value other than 0.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Formal property: a simulation from reset would need more than 4000 million cycles or completions to reach the wrap.
 
 ID: ERR-01
@@ -2572,8 +3092,10 @@ Method: simulation
 Scenario: Run COPY and CRC with LEN 4096. Give SLVERR or DECERR on the first, a middle and the last beat of the first, the fifth and the last read burst. Put a correct COPY after each, in the same queue.
 Check: STATUS is 4 and the CRC field 0, INT_STATUS.CMD_ERR is set, no read is repeated, the bytes around the destination do not change, and the next command completes with OK.
 To cover: Each place of the error for both operations. Other read bursts and write bursts were outstanding at the error.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ERR-02
 Title: Error of a data write in each place
@@ -2583,8 +3105,10 @@ Method: simulation
 Scenario: Run COPY and FILL with LEN 4096 and an error response on the first, the fifth and the last write burst, and with LEN 8 and its only burst. Put a correct command after each.
 Check: STATUS is 5 and the CRC field 0, INT_STATUS.CMD_ERR is set, no write is repeated, the bytes around the destination do not change, and the next command completes with OK.
 To cover: Each place of the error for both operations. Another write burst was outstanding at the error.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ERR-03
 Title: Errors of a read and of a write in one command
@@ -2594,8 +3118,10 @@ Method: simulation
 Scenario: In a COPY of 4096 bytes give an error to a read burst first and then to a write burst that is outstanding, and in another run to a write burst first and then to a read burst that is outstanding. Let both come in the same cycle too.
 Check: STATUS is 4 in all runs, and the command has one completion entry.
 To cover: Each of the two orders and the same cycle.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ERR-04
 Title: No new data burst after an error
@@ -2605,8 +3131,10 @@ Method: assertion
 Scenario: Runs in every test.
 Check: From the second cycle after the handshake at which the engine takes an error of a data burst, the last beat of a read or the response of a write, until the completion entry of the command, neither ARVALID with ARID 1 nor AWVALID with AWID 1 becomes 1.
 To cover: An error came while beats of the transfer were left, for a read and for a write. A new burst started in the first cycle after the handshake, if the design does so.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: a rule of signals that must hold in every test.
 
 ID: ERR-05
@@ -2617,8 +3145,10 @@ Method: simulation
 Scenario: In a COPY of 4096 bytes give an error to a burst while 3 other reads and 2 writes are outstanding, with ARREADY, AWREADY and WREADY at 0 for some of them and the other responses 200 cycles later.
 Check: All beats of the outstanding reads are taken, all write data is sent with the right number of beats and WLAST, all responses are taken, and the completion entry comes only after them.
 To cover: An address waited for its ready at the error. The write data of a burst was not yet sent, or only in part, at the error.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ERR-06
 Title: Error of a fetch
@@ -2628,8 +3158,10 @@ Method: simulation
 Scenario: With commands in all queues, give SLVERR or DECERR on beat 1, 2, 3 and 4 of a fetch from queue 1, while a command of queue 0 runs.
 Check: SQ_STATUS[1].STOPPED is 1 and SQ_HEAD[1] does not change. There is no completion entry for the command, no data burst from its contents and no more fetch from queue 1. INT_STATUS.FETCH_ERR is 1. The commands of the other queues complete.
 To cover: An error on each beat. The other queues had commands before and after the error. A doorbell of the stopped queue was accepted.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ERR-07
 Title: Error of a fetch after a disable
@@ -2639,8 +3171,10 @@ Method: simulation
 Scenario: Write 0 to CTRL.ENABLE, and in another run to SQ_CTRL[0].ENABLE, while a fetch from queue 0 is outstanding, and then end the fetch with an error.
 Check: SQ_STATUS[0].STOPPED is 1, INT_STATUS.FETCH_ERR is 1, no completion entry is written for the command and STATUS.BUSY goes to 0.
 To cover: The error came with CTRL.ENABLE at 0 and with SQ_CTRL[0].ENABLE at 0.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ERR-08
 Title: Recovery from an error of a fetch
@@ -2650,8 +3184,10 @@ Method: simulation
 Scenario: After an error of a fetch from entry k of queue 1, with k of 0, a middle index and ENTRIES - 1, write 1 to SQ_CTRL[1].ENABLE, which is already 1. Then write 0 and 1.
 Check: The write of 1 over 1 changes nothing. After 0 and 1, STOPPED is 0, the head and the tail are as before, the next fetch from queue 1 reads entry k again, and all its commands complete in order.
 To cover: The three values of k. Two errors in a row on the same entry.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ERR-09
 Title: Error of a fetch in the cycle of the enable
@@ -2661,8 +3197,10 @@ Method: simulation
 Scenario: With a fetch of queue 0 outstanding, write 0 and then 1 to SQ_CTRL[0].ENABLE, and let the last beat with an error come in each cycle from 2 before to 2 after the one in which the write of 1 takes effect.
 Check: STOPPED is 1 when the error comes in the same cycle or later, and 0 when it comes before.
 To cover: The error and the change from 0 to 1 in the same cycle.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ERR-10
 Title: Error of a completion write
@@ -2672,8 +3210,10 @@ Method: simulation
 Scenario: Give SLVERR or DECERR on the response of a completion entry at index 0, at a middle index and at ENTRIES - 1, for a command with STATUS 0 and for one with STATUS 1. Have 5 commands more in the queues, and COUNT 2 with one completion pending. Write SQ_TAIL and SQ_CTRL after it.
 Check: STATUS.HALTED and INT_STATUS.CQ_ERR are 1. CQ_TAIL, STAT_CPL, STAT_BYTES and CPL do not change, and CMD_ERR is not set. The entry is not written again, no fetch and no data burst starts, and HALTED stays 1 after a write of 0 to CTRL.ENABLE. STATUS.BUSY goes to 0.
 To cover: Each of the three indexes. Commands were left in the queues. HALTED was read with CTRL.ENABLE 1 and 0.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: TIMEOUT is 0 here. INT-07 has the timer while the engine is halted.
 
 ID: ERR-11
@@ -2684,8 +3224,10 @@ Method: simulation
 Scenario: Let the completion write of a first command fail while a second command, a COPY with its own ranges, is held.
 Check: No data burst for the second command occurs before or after the error, neither command gets a completion entry, and STATUS.BUSY goes to 0.
 To cover: A second command was held at the error.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ERR-12
 Title: Fetch that is outstanding at a halt
@@ -2695,8 +3237,10 @@ Method: simulation
 Scenario: Let the completion write of a command fail while a fetch from queue 1 is outstanding. End the fetch 1 and 100 cycles later, without an error and with an error. Let the last beat of the fetch come in the cycle of the failed response too.
 Check: Without an error SQ_HEAD[1] does not change, the command is dropped and STOPPED stays 0. With an error STOPPED and FETCH_ERR are 1 and SQ_HEAD[1] does not change. STATUS.BUSY is 1 until the fetch ends. The same holds when both come in the same cycle.
 To cover: Both ends of the fetch. The end of the fetch and the failed response in the same cycle.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ERR-13
 Title: Recovery from a halt
@@ -2706,8 +3250,10 @@ Method: simulation
 Scenario: After an error of a completion write, write 0 to CTRL.ENABLE, wait until STATUS.BUSY is 0, set the entries of the completion queue to 0, set up the queues with other bases and sizes, write 1 to CTRL.ENABLE and submit 10 commands.
 Check: STATUS.HALTED is 1 until the write of 1 takes effect and 0 after it. The 10 commands complete from index 0 with PHASE 1.
 To cover: The halt came at an index other than 0 and in a round with PHASE 0.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: ERR-14
 Title: Places and times of errors that the tests have seen
@@ -2717,8 +3263,10 @@ Method: covergroup
 Scenario: Sampled at each error response.
 Check: Every bin is hit.
 To cover: Kind of burst crossed with SLVERR and DECERR, and for reads with the beat (first, middle, last, several). Number of other bursts that are outstanding. Two errors in one command. An error after a disable.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Covergroup: combinations that the random tests must have seen.
 
 ID: LOG-01
@@ -2729,8 +3277,10 @@ Method: simulation
 Scenario: With VALID 0, cause one error for each of the four kinds of burst, with SLVERR and with DECERR, from each queue. For a read burst of 16 beats give OKAY, then SLVERR, then DECERR on later beats, and the other way round.
 Check: VALID is 1, and OVERFLOW 0 also after a burst with several beats with an error. PLACE, SQ and ERR_ADDR, the start address of the burst, name the burst. RESP is the response of the first beat with an error. The log changes at the last beat of the read and at the response of the write.
 To cover: The four values of PLACE, the two of RESP and each queue. Two different errors in one burst. An address other than SRC or DST, from a burst that is not the first.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: LOG-02
 Title: Error while the log is full
@@ -2740,8 +3290,10 @@ Method: simulation
 Scenario: Cause a second and a third error of another kind, queue and address while VALID is 1. Then clear OVERFLOW alone and cause a fourth.
 Check: OVERFLOW becomes 1 at the second error. PLACE, RESP, SQ, ERR_ADDR and VALID stay those of the first error. After the clear OVERFLOW becomes 1 again at the fourth.
 To cover: The second error had other values for PLACE, RESP, SQ and ERR_ADDR.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: LOG-03
 Title: Log after VALID is cleared
@@ -2751,8 +3303,10 @@ Method: simulation
 Scenario: After an error write 1 to VALID, read the log, wait 100 cycles and read it again. Then cause another error. Repeat with OVERFLOW at 1, clearing VALID alone, and clear OVERFLOW after the next error.
 Check: VALID is 0, and PLACE, RESP, SQ and ERR_ADDR keep their values until the next error, which replaces them and sets VALID. OVERFLOW stays 1 through the clear of VALID and the next error, until it is cleared.
 To cover: The next error had other values in every field. OVERFLOW was 1 when VALID alone was cleared.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: LOG-04
 Title: Error in the cycle in which VALID is cleared
@@ -2762,8 +3316,10 @@ Method: simulation
 Scenario: With VALID 1 and OVERFLOW 0, let the write of 1 to VALID take effect in each cycle from 2 before to 2 after the one in which the engine takes a second error. Repeat for a read and for a write.
 Check: In the same cycle and when the clear comes first, the log has the second error, VALID is 1 and OVERFLOW 0. When the error comes first, OVERFLOW is 1 and VALID is 0.
 To cover: The clear and the error in the same cycle, for an error of a read and of a write.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: LOG-05
 Title: Errors of a read and of a write in the same cycle
@@ -2773,8 +3329,10 @@ Method: simulation
 Scenario: In a COPY of 4096 bytes let the last beat of a read burst with an error and the response of a write burst with an error come in the same cycle, with VALID 0 and with VALID 1. Do the same for a fetch and a completion write. Let VALID be cleared in that cycle too.
 Check: With VALID 0 the log has the read, with PLACE 1 or 0, and OVERFLOW is 1. With VALID 1 the rest of the log does not change and OVERFLOW is 1. With VALID cleared in that cycle the log has the read, and VALID and OVERFLOW are 1.
 To cover: Both pairs of bursts in the same cycle, with each value of VALID and with the clear.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: LOG-06
 Title: Log for every order of errors and clears
@@ -2784,8 +3342,10 @@ Method: formal property
 Scenario: The logic of the error log alone, with free errors of reads and writes and free writes of ERR_INFO.
 Check: The log equals that of a model with the rules of section 6.5 after every cycle.
 To cover: An error of a read, an error of a write and a clear of VALID in the same cycle are reachable together.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Formal property: a small block, whose rule must hold for every order of events.
 
 ID: PERF-01
@@ -2796,8 +3356,10 @@ Method: simulation
 Scenario: With the memory of section 7.1 and one queue in use, submit one NOP with STATUS.BUSY at 0. Repeat 10 times, with the entry at different indexes.
 Check: From the edge at which the write of SQ_TAIL takes effect to the handshake of the response of the completion entry there are at most 40 cycles.
 To cover: The monitor confirms the conditions of section 7.1 in each measured run.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: PERF-02
 Title: Throughput of one COPY of 4096 bytes
@@ -2807,8 +3369,10 @@ Method: simulation
 Scenario: With the memory of section 7.1, run one COPY of 4096 bytes with SRC and DST multiples of 4096.
 Check: From the handshake of the first address of a data read to the handshake of the last response of a data write there are at most 640 cycles.
 To cover: The monitor confirms the conditions of section 7.1 in the measured run.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 
 ID: PERF-03
 Title: Throughput of 64 COPY commands of 512 bytes
@@ -2818,8 +3382,10 @@ Method: simulation
 Scenario: With the memory of section 7.1, SQ_SIZE 128 and CQ_SIZE 128, submit 64 COPY commands of 512 bytes by one doorbell, with SRC and DST multiples of 512.
 Check: From the handshake of the address of the first fetch to the handshake of the response of the last completion entry there are at most 7168 cycles.
 To cover: The monitor confirms the conditions of section 7.1. The completion queue was never full.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Both queues need at least 65 entries for 64 commands.
 
 ID: PAR-01
@@ -2830,8 +3396,10 @@ Method: simulation
 Scenario: Run the tests of the first regression in four builds, with NUM_SQ 1, 2, 3 and 4, and one build that does not set NUM_SQ. In each, submit commands in every queue and access the registers of the queues from NUM_SQ to 3.
 Check: Each queue below NUM_SQ works. The registers of the others are refused. The build without a value has two queues.
 To cover: The four values and the default.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: PAR-03 has the values outside 1 to 4.
 
 ID: PAR-02
@@ -2842,8 +3410,10 @@ Method: review
 Scenario: Read the parameters of the top module.
 Check: NUM_SQ is the only parameter that a user of the block can set.
 To cover: The list of parameters is read.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Review: a test cannot show that a parameter does not exist.
 
 ID: ACC-07
@@ -2854,8 +3424,10 @@ Method: assertion
 Scenario: Runs in every test, bound to the block.
 Check: In the first cycle after an AXI handshake, SQ_HEAD[n], SQ_STATUS[n], CQ_TAIL, STATUS.HALTED, STAT_CPL, STAT_BYTES, ERR_INFO and ERR_ADDR have the values that the event of this handshake gives them, and no earlier.
 To cover: Each of the registers changed by a handshake.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: Assertion: an exact rule for each cycle in every test. It looks at registers inside the block, because reads over APB see only some cycles.
 
 ID: ARB-09
@@ -2866,8 +3438,10 @@ Method: simulation
 Scenario: In both modes, with one queue eligible, let the doorbell of another queue, its enable and its disable take effect in each cycle from 2 before to 5 after the one in which the statements for a fetch become true.
 Check: The queue of the fetch is the one that the rule of the mode names for the eligible queues of at least one of the cycles that section 5.3 allows for the choice.
 To cover: A queue became eligible, and another stopped being eligible, between the first cycle of the statements and ARVALID.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The model keeps every choice that one of these cycles allows, until the address of the fetch shows which one was made.
 
 ID: INT-10
@@ -2878,8 +3452,10 @@ Method: simulation
 Scenario: With COUNT 255 and TIMEOUT 500, leave one completion pending, disable, wait for STATUS.BUSY 0 and let the write of 1 to CTRL.ENABLE take effect in each cycle from 3 before to 3 after the one in which the timer sets the count to 0.
 Check: INT_STATUS.CPL becomes 1 when the enable comes in this cycle or later, and stays 0 when it comes earlier. After the enable the count is 0: the next CPL needs new completions.
 To cover: The enable in exactly the cycle in which the timer set the count to 0.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: The test takes that cycle from the count inside the block.
 
 ID: PAR-03
@@ -2890,8 +3466,10 @@ Method: simulation
 Scenario: Build the block with NUM_SQ 0 and with NUM_SQ 5.
 Check: Each build stops in the elaboration with an error, and no simulation starts.
 To cover: Both values.
-Status: draft
+Status: reviewed
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
+Review date: 2026-12-20
 Notes: kirimasim 0.7.0 accepts such a check in a small trial. Not confirmed: that the formal tools accept it. M2 tries them.
 
 == spec_notes
@@ -2900,162 +3478,195 @@ Section: 0
 Paragraph: Version 1.1, 2026-12-19
 Reason: The version of the document. It stands before chapter 1, so that no section can be named.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 0
 Paragraph: This document defines the block cmd_dma completely.
 Reason: About the document and its two languages. It stands before chapter 1, so that no section can be named.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 1.1 Purpose
 Paragraph: The block follows no published standard
 Reason: A remark for readers. It asks for nothing.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 1.2 Block diagram
 Reason: A figure and its introduction. The text calls the division into parts informative, and sections 2 and 5 state the interfaces, IDs and burst lengths that the figure shows.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 1.3 Features
 Reason: A summary. Sections 2.2, 2.3, 4, 5.3 to 5.9, 6.5 and 8 state each feature again in full.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 1.4 Terms
 Paragraph: Host memory | The memory that the engine reaches
 Reason: The definition of a term. The sections of chapter 5 use it.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 1.4 Terms
 Paragraph: SQ, CQ | Submission queue, completion queue.
 Reason: The definition of a term. The sections of chapter 5 use it.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 1.4 Terms
 Paragraph: Index | The number of an entry in its queue, from 0
 Reason: The definition of a term. The sections of chapter 5 use it.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 1.4 Terms
 Paragraph: Doorbell | A register to which software writes an index
 Reason: The definition of a term. The sections of chapter 5 use it.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 1.4 Terms
 Paragraph: Fetch | The AXI read burst that brings one command
 Reason: The definition of a term. The sections of chapter 5 use it.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 1.4 Terms
 Paragraph: Completed | Said of a command when
 Reason: The definition of a term. Section 5.7 states again when a command is completed.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 1.4 Terms
 Paragraph: Held command | A command whose fetch ended without an error
 Reason: The definition of a term. Sections 5.1, 5.3 and 6.4 state what the engine does with held commands.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 1.4 Terms
 Paragraph: Cycle | One period of clk
 Reason: The definition of a term.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 2.1 Ports
 Paragraph: In this document, signal names in capitals
 Reason: A convention of notation.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 2.3 AXI4
 Paragraph: RREADY and BREADY may be 0 in any cycle.
 Reason: A permission, not an obligation. No check may depend on when they are 1. The limits are in RQ-PERF-02 to RQ-PERF-04.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 2.3 AXI4
 Paragraph: Chapter 5 says which bursts the engine starts
 Reason: A pointer to chapters 5 and 6.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 3 Clocks and reset
 Paragraph: Before the first reset, the state and the outputs
 Reason: It leaves the behaviour open. Checks start after the first reset.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 4.1 Access rules
 Paragraph: Every register has 32 bits. Its offset is a multiple of 4.
 Reason: A property of the table of section 4.2, which the RQ-REG- rows quote row by row. Refused offsets are in RQ-ACC-07.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 4.2 Register table
 Paragraph: The letter n stands for the number of a submission queue
 Reason: A convention of notation for the table. RQ-ACC-07 and RQ-PAR-01 hold the effect of NUM_SQ.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 5.5 Data transfers
 Paragraph: The value of WDATA in a byte lane whose WSTRB is 0
 Reason: It leaves the value open. The checks of write data compare only the lanes whose WSTRB is 1.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 6.1 Summary
 Paragraph: Refused register access | The rules of section 4.1
 Reason: Stated again in sections 2.2 and 4.1.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 6.1 Summary
 Paragraph: Invalid command | The checks of section 5.4.3
 Reason: Stated again in sections 5.4.3, 5.7 and 5.8.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 6.1 Summary
 Paragraph: Error of a data read | RRESP, with RID 1
 Reason: Stated again in sections 5.8, 6.2 and 6.5.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 6.1 Summary
 Paragraph: Error of a data write | BRESP, with BID 1
 Reason: Stated again in sections 5.8, 6.2 and 6.5.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 6.1 Summary
 Paragraph: Error of a fetch | RRESP, with RID 0
 Reason: Stated again in sections 5.2, 5.8, 6.3 and 6.5. Item ERR-08 uses its recovery.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 6.1 Summary
 Paragraph: Error of a completion write | BRESP, with BID 0
 Reason: Stated again in sections 4.3, 5.1, 5.8, 6.4 and 6.5. Item ERR-13 uses its recovery.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 6.4 Errors of completion writes
 Paragraph: The content of the failed entry in host memory is not specified.
 Reason: It leaves the content open. The checks compare neither the failed entry nor the destination of the failed command.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 7.2 Limits
 Paragraph: The second measure leaves out the fetch
 Reason: An explanation of the events in the table.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 7.2 Limits
 Paragraph: For other memories and settings this document sets no limit.
 Reason: It says that there is no requirement. The environment sets a limit of its own to find a hang (Q-10).
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 9 Assumptions about the environment
 Reason: Assumptions about the APB requester, the AXI subordinate, the reset and the software, not behaviour of the block. The stimulus keeps them. Without them the behaviour is not specified.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 10 Open points and revision history
 Reason: About the document. It names no open point and lists its versions.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 3 Clocks and reset
 Paragraph: RREADY, BREADY | Not specified
 Reason: It leaves the values open. The checks of the state after a reset leave the two signals out.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 Section: 5.8 Interrupt
 Paragraph: If software writes INT_COALESCE while completions are pending
 Reason: It leaves the behaviour open. No test writes INT_COALESCE while completions are pending and then checks INT_STATUS.CPL.
 Drafted by: Claude, claude-opus-5-5
+Reviewed by: maintainer
 
 == questions
 

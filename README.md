@@ -22,7 +22,7 @@ The example design is a small DMA engine with command queues, a kind of block fo
 
 ## Status
 
-The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and approved. The item table of M1b waits for its review. The RTL and the reference model of M2 exist and pass a directed test, and both formal checkers have [read the small blocks](docs/notes/m2-formal.md). The UVM environment is not there yet. It comes with the next milestones, which Claude Code and Codex implement.
+The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and approved. The maintainer has approved the item table of M1b. The RTL and the reference model of M2 exist and pass a directed test, and both formal checkers have [read the small blocks](docs/notes/m2-formal.md). The UVM environment is not there yet. It comes with the next milestones, which Claude Code and Codex implement.
 
 What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md):
 

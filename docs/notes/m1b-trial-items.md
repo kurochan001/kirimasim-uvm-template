@@ -32,7 +32,7 @@ The four errors have one cause, and it was ours. Two lines stand before the firs
 
 ## What reading the English draft found
 
-The maintainer has not reviewed the rows yet. Claude Code, which wrote the specification and the prompt, read all requirements and items of the English draft against the specification. The Japanese draft was measured, and only its questions and the titles of its items were read.
+This reading was done before the maintainer's review. Claude Code, which wrote the specification and the prompt, read all requirements and items of the English draft against the specification. The Japanese draft was measured, and only its questions and the titles of its items were read.
 
 - One false statement: the item PORT-01 names 42 ports, and the table of section 2.1 has 45. No check can find this.
 - 74 of the 109 items have the priority 1, "needed for the first regression". That is too many to set an order of work. The prompt gave no measure for it, and version 2 gives one.
@@ -63,13 +63,15 @@ That makes 22. The note has 23, because one question of the Japanese session ask
 
 ## What changed after the trial
 
-The maintainer has not reviewed the rows yet. Two decisions of 2026-12-19 changed the English draft:
+Two decisions of 2026-12-19 changed the English draft:
 
 - The maintainer approved the [answers](m1b-questions.md) to all questions. 20 of them changed the specification, and with it the rows that rest on it.
 - Priority 1 now stands for the basic case of each function: 30 of 117 items, instead of 78 of 113.
+
+The maintainer approved the table on 2026-12-20 and changed no row. The approval was given for the table as a whole. It does not say that each row was read with the [checklist](../ai/REVIEW.md).
 
 ## What this does not show
 
 - How another assistant, or the Claude app, does with the same files.
 - How it goes with a specification that is not as regular as this one. The specification was written from a template that asks for short sentences and tables.
-- Whether the items are the right ones. The review of the maintainer decides that, and its changes will be added here.
+- Whether the items are the right ones. The approval changed none, so this trial cannot say what a review row by row would find. The tests and the planted bugs of the later milestones will show what is missing.
