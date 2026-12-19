@@ -30,7 +30,7 @@ Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim refuses dynamic a
    - add the small files saved by Word to the tests of the extractor, and remove the row on them from section 18 of the plan;
    - after each change of a Word file, run `dv.py vplan extract docs/dut/cmd_dma_spec.docx` and `tools/local_ci.py`. Its check `content` refuses a Word file that names a person.
    A change that the maintainer asks for goes into the Word files of both languages, and into the register description when it touches a register. Do not build the files again with `tests/docx_writer.py`.
-3. When the maintainer says to go on, do M1b (section 15 of the plan). Its first step is a short proposal of the layout of the workbook, which is a stop point.
+3. Do M1b (section 15 of the plan), which the maintainer started on 2026-12-19. Its first step, the [proposal of the layout](docs/notes/m1b-layout-proposal.md), is written and is a stop point. Write no command before the maintainer has answered it. Then take the approved changes into section 6 of the plan, with the two rows of section 18 that the proposal answers.
 
 ## Where the tools are
 
@@ -43,6 +43,7 @@ Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim refuses dynamic a
 ## Open questions for the maintainer
 
 - The form of the formal source, if the experiment of M2 does not confirm the recommendation, and the formal scope of E1.
+- The layout of the item table: the seven changes of the [proposal](docs/notes/m1b-layout-proposal.md).
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.
 
