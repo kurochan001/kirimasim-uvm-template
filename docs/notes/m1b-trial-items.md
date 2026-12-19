@@ -9,7 +9,7 @@
 | Point | Value |
 | --- | --- |
 | Assistant and model | Claude, `claude-opus-5-5`, as two subagents of Claude Code, at the same time |
-| Files given | The specification in Word (version 1.0), the workbook with the register rows of `dv.py vplan registers`, and the [prompt](../ai/PROMPT_ITEMS.md), version items-1, in the language of the specification |
+| Files given | The specification in Word (version 1.0), the workbook with the register rows of `dv.py vplan registers`, and the [prompt](../ai/PROMPT_ITEMS.md), version items-1, in the language of the specification. The page has version 2 now, with the changes below |
 | Time | 11 minutes for the English draft, 13 for the Japanese |
 | Tools of the sessions | Python with openpyxl. Both typed the rows themselves, wrote them with a script, and compared their quotes with the specification before they saved |
 
@@ -35,7 +35,7 @@ The four errors have one cause, and it was ours. Two lines stand before the firs
 The maintainer has not reviewed the rows yet. Claude Code, which wrote the specification and the prompt, read all requirements and items of the English draft against the specification. The Japanese draft was measured, and only its questions and the titles of its items were read.
 
 - One false statement: the item PORT-01 names 42 ports, and the table of section 2.1 has 45. No check can find this.
-- 74 of the 109 items have the priority 1, "needed for the first regression". That is too many to set an order of work. The prompt gives no measure for it.
+- 74 of the 109 items have the priority 1, "needed for the first regression". That is too many to set an order of work. The prompt gave no measure for it, and version 2 gives one.
 - No requirement was found that the specification does not state. Where it leaves something open, the draft has a question and the item avoids the case.
 
 ## The questions
@@ -48,7 +48,7 @@ Each session found gaps in a specification that had been reviewed and approved.
 | The English session alone | 7 |
 | The Japanese session alone | 4 |
 
-A second draft found gaps that the first one missed. The questions with recommended answers are in a [proposal](m1b-questions.md).
+That makes 22. The proposal has 23, because one question of the Japanese session asks more than its counterpart and was split. A second draft found gaps that the first one missed. The questions with recommended answers are in a [proposal](m1b-questions.md).
 
 ## What was unclear to the sessions
 

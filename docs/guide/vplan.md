@@ -86,4 +86,4 @@ Nothing marks an item whose requirement kept its words while the meaning around 
 - The table and the plan for kirimasim-regress are one workbook, so that an item and its tests cannot drift apart. The columns of the tests stay empty until the tests exist.
 - One requirement for each register and four items for all of them come from the [register description](building.md#step-2-the-register-description). Written by hand, 39 fields invite copying errors.
 - A table without an error does not need every row reviewed. The sign-off does. Otherwise nobody could save a draft without breaking CI.
-- The trial of the prompt on the example is recorded in the [notes](../notes/m1b-trial-items.md).
+- The trial of the prompt on the example is recorded in the [notes](../notes/m1b-trial-items.md). Two drafts of the same specification raised 22 different questions, and only 11 of them in both. A second draft is worth its price for the questions alone.

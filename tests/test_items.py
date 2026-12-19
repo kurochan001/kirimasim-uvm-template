@@ -66,7 +66,7 @@ def specification(japanese=False, change=None):
     counts = {}
     for section, kind, text in entries:
         counts[section] = counts.get(section, 0) + 1
-        item = vplan.Item(f"{section}#{counts[section]}", kind, section, text if isinstance(text, str) else "")
+        item = vplan.Item(f"{section or 0}#{counts[section]}", kind, section, text if isinstance(text, str) else "")
         if kind == "row":
             item.table, item.cells, item.header, item.text = 1, list(text[0]), list(text[1]), " | ".join(text[0])
         elif kind == "header":
@@ -305,6 +305,13 @@ class CheckTest(Base):
         self.book()
         found = self.errors(self.change("plan", "Q-ORDER", status="out of scope", notes="Not now"))
         self.assertEqual([error.partition(": ")[2] for error in found], ["no item verifies RQ-Q-01", "no item verifies RQ-Q-02"])
+
+    def test_the_text_before_the_first_heading_is_section_0(self):
+        spec = specification(change=lambda entries: entries.insert(0, ("", "paragraph", "Version 1.")))
+        rows = [("requirements", REQUIREMENT), ("requirements", SECOND), ("plan", ITEM), ("spec_notes", NOTE)]
+        self.assertEqual([error.partition(":")[0] for error in self.errors(self.book(spec, rows=rows), spec)], ["[0#1]"])
+        self.assertEqual(self.errors(self.book(spec, rows=[*rows, ("spec_notes", {**NOTE, "section": "0"})]), spec), [])
+        self.assertTrue(any("has the section 0" in error for error in self.errors(self.book(spec, rows=[*rows, ("spec_notes", {**NOTE, "section": None, "paragraph": "Version"})]), spec)))
 
     def test_one_item_with_two_tests(self):
         rows = [("requirements", REQUIREMENT), ("requirements", SECOND), ("plan", {**ITEM, "test": "t_order"}), ("plan", {"test": "t_order_2"}), ("spec_notes", NOTE)]

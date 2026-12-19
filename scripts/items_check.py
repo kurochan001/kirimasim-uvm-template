@@ -90,7 +90,7 @@ class Text:
         number, _, title = squash(cited).partition(" ")
         number = number.rstrip(".") or ""
         if number not in self.titles:
-            return None, f"the specification has no section {number}" if number else "the section is empty"
+            return None, f"the specification has no section {number}" if number else "the section is empty. The text before the first heading has the section 0"
         if title and title.casefold() != squash(self.titles[number]).casefold():
             return number, f"section {number} has the heading {self.titles[number]!r}"
         return number, ""
