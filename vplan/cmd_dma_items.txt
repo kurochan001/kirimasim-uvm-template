@@ -6,7 +6,7 @@ Req ID: RQ-REG-ID
 Section: 4.2 Register table
 Quote: 0x000 | ID | DEVICE | 31:16 | RO | 0xCDA0 | Identifies the block.
     0x000 | ID | MAJOR | 15:8 | RO | 0x1 | Major version of the specification.
-    0x000 | ID | MINOR | 7:0 | RO | 0x0 | Minor version of the specification.
+    0x000 | ID | MINOR | 7:0 | RO | 0x1 | Minor version of the specification.
 Statement: ID has the offset, the fields, the access types and the reset values of these rows.
 Kind: register
 Status: draft
@@ -1536,6 +1536,16 @@ Kind: configuration
 Status: draft
 Drafted by: Claude, claude-opus-5-5
 
+Req ID: RQ-INT-14
+Section: 5.8 Interrupt
+Quote: The pins do not show in which cycle the timer sets the count to 0.
+    So, for a completion whose handshake comes TIMEOUT to TIMEOUT + 2 cycles after the handshake of the completion that started the timer, both results are correct: it is counted before the timer sets the count to 0, or it is the first one counted after that.
+Statement: A completion whose handshake comes TIMEOUT to TIMEOUT + 2 cycles after the handshake of the completion that started the timer is counted either before the timer sets the count to 0 or as the first one after that.
+Kind: function
+Status: draft
+Drafted by: Claude, claude-opus-5-5
+Notes: It permits two results, so a check at the pins has to accept both (Q-25). RQ-INT-10 still holds: in neither case is the completion lost.
+
 == plan
 
 ID: REG-RESET
@@ -2463,10 +2473,10 @@ Drafted by: Claude, claude-opus-5-5
 ID: INT-06
 Title: Completion in the cycle in which the timer ends
 Priority: 2
-Refs: RQ-INT-10; RQ-INT-09
+Refs: RQ-INT-10; RQ-INT-09; RQ-INT-14
 Method: simulation
 Scenario: With COUNT 255, then with COUNT 2, and with TIMEOUT 50, let the handshake of a second completion fall into each cycle from 3 before to 3 after the cycle in which the timer sets the count to 0. Wait for the next end of the timer.
-Check: No completion is lost: the second one is either part of the first event or causes a second CPL between 50 and 52 cycles after its own handshake.
+Check: No completion is lost. A second one whose handshake comes less than 50 cycles after the first is part of the first event. One that comes more than 52 cycles after it causes a second CPL between 50 and 52 cycles after its own handshake. In between, either result is right.
 To cover: The completion fell into exactly the cycle in which the timer set the count to 0, for both values of COUNT.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
@@ -3210,6 +3220,20 @@ Raised by: Claude, claude-opus-5-5 (Japanese draft)
 Answer: Yes, and an event "a signal becomes 1" is the first edge at which the 1 is sampled. In the specification from version 1.1.
 Answered by: maintainer
 
+ID: Q-24
+Section: 4.2 Register table
+Question: The specification is version 1.1, and the field ID.MINOR, the minor version of the specification, reads 0. Should it read 1?
+Raised by: Claude, claude-opus-5-5
+Answer: Yes. In the specification from version 1.1.
+Answered by: maintainer
+
+ID: Q-25
+Section: 5.8 Interrupt
+Question: INT_STATUS.CPL may become 1 from TIMEOUT to TIMEOUT + 2 cycles after the first completion, so nobody can see at the pins in which cycle the timer sets the count to 0. May a completion in this window still belong to those that the timer ends?
+Raised by: Claude, claude-opus-5-5
+Answer: Yes, both results are correct. In the specification from version 1.1.
+Answered by: maintainer
+
 == drafting
 
 Date: 2026-12-19
@@ -3232,7 +3256,7 @@ Field: source.spec
 Value: docs/dut/cmd_dma_spec.docx
 
 Field: source.spec_sha256
-Value: 4eafe9ff5cf3c38c3adf944c26180c2dfb42ee6c3831a873fa6848595fccd59a
+Value: 2697d942353ca87730755b68f3acd2ef485c908329546a23d2fbfc1d9fbe0da6
 
 Field: source.registers
 Value: rtl/regs/cmd_dma_regs.toml

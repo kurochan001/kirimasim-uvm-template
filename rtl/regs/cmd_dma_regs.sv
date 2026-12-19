@@ -212,7 +212,7 @@ module cmd_dma_regs #(
     rdata = 32'h0;
     if (sel_id) rdata[31:16] = 16'hcda0;
     if (sel_id) rdata[15:8] = 8'h1;
-    if (sel_id) rdata[7:0] = 8'h0;
+    if (sel_id) rdata[7:0] = 8'h1;
     if (sel_ctrl) rdata[0] = ctrl_enable_q;
     if (sel_status) rdata[0] = status_busy_i;
     if (sel_status) rdata[1] = status_cq_full_i;

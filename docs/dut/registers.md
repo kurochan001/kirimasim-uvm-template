@@ -12,7 +12,7 @@ n is a number from 0. NUM_SQ is 1 to 4, 2 by default.
 | --- | --- | --- | --- | --- | --- | --- |
 | 0x000 | ID | DEVICE | 31:16 | RO | 0xCDA0 | Identifies the block. |
 | 0x000 | ID | MAJOR | 15:8 | RO | 0x1 | Major version of the specification. |
-| 0x000 | ID | MINOR | 7:0 | RO | 0x0 | Minor version of the specification. |
+| 0x000 | ID | MINOR | 7:0 | RO | 0x1 | Minor version of the specification. |
 | 0x004 | CTRL | ENABLE | 0 | RW | 0x0 | 1 lets the engine fetch commands. A change from 0 to 1 empties every queue. |
 | 0x008 | STATUS | BUSY | 0 | RO | 0x0 | 1 while the engine has work, as section 5.1 defines. |
 | 0x008 | STATUS | CQ_FULL | 1 | RO | 0x0 | 1 while a completion waits for room in the completion queue. |

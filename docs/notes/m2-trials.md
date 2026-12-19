@@ -31,7 +31,7 @@ The one difference was an error of the first model. Section 5.7 of the specifica
 
 The session asked seven questions. Six are about the interface, such as what `entry` does with a queue number above 3, and the header could answer them. One is about the specification: byte 0 of PATTERN is taken as its bits 7:0. Outside the model it noticed one more thing:
 
-- The specification is version 1.1, and the register field `ID.MINOR`, "Minor version of the specification", still reads 0. The maintainer has to decide this.
+- The specification is version 1.1, and the register field `ID.MINOR`, "Minor version of the specification", still reads 0. It reads 1 since the maintainer's decision of 2026-12-20.
 
 ## The bugs
 
@@ -56,6 +56,8 @@ The checks of that time found 16 of the 17 bugs that the session of the RTL had 
 With these checks the good design passes and all 35 mutants are found: 16 from the session of the RTL and 19 from this list. One of the first 17, which left a term out of the CRC, was replaced by number 11, which is the same kind of bug and harder to see.
 
 ## Questions for the maintainer
+
+The maintainer approved both recommended answers on 2026-12-20. They are in version 1.1 of the specification, and in the sheet `questions` of the item table as Q-24 and Q-25.
 
 | Question | Recommended answer |
 | --- | --- |

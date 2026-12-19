@@ -82,7 +82,7 @@ module tb;
     repeat (2) @(negedge clk);
     rst_n = 1'b1;
     // Reset values, constants, inputs, and reserved bits that read as 0
-    see("ID", 12'h000, 32'hcda0_0100);
+    see("ID", 12'h000, 32'hcda0_0101);
     see("CTRL after reset", 12'h004, 32'h0);
     see("STATUS", 12'h008, 32'h4);
     see("INT_COALESCE after reset", 12'h018, 32'h1);
@@ -93,7 +93,7 @@ module tb;
     see("SQ_STATUS[1]", 12'h138, 32'h1);
     // A write to an RO register and to reserved bits is ignored without an error
     put("write of ID", 12'h000, 32'hffff_ffff);
-    see("ID after a write", 12'h000, 32'hcda0_0100);
+    see("ID after a write", 12'h000, 32'hcda0_0101);
     put("ARB", 12'h00c, 32'hffff_ffff);
     see("ARB after a write", 12'h00c, 32'h1);
     // Limits on values

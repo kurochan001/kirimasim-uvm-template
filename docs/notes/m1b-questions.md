@@ -43,6 +43,8 @@ The recommendations follow three rules: say it once and use it everywhere, prefe
 
 ## What followed
 
+Two more questions came from the [trials of M2](m2-trials.md#questions-for-the-maintainer): Q-24 on `ID.MINOR` and Q-25 on the cycle of the timer. Their answers are in version 1.1 too.
+
 1. The answers went into both Word files as version 1.1. 16 texts and cells changed, and 8 paragraphs and 2 table rows were added. The maintainer still has to open, save and approve the files.
 2. `dv.py vplan diff --mark` marked 16 requirements and 26 items, which were read again and corrected. 7 requirements, 4 items and 2 notes are new. The sheet `questions` has the answers, with the role `maintainer`.
 3. The notes of the items that avoided a case because of an open question are gone, and their checks are exact. `diff` does not find these items when their own requirements did not change, so they were found by the IDs of the questions in their notes.

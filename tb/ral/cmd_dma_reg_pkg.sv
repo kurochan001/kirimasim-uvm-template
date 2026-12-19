@@ -17,7 +17,7 @@ package cmd_dma_reg_pkg;
       MAJOR = uvm_reg_field::type_id::create("MAJOR");
       MAJOR.configure(this, 8, 8, "RO", 0, 8'h1, 1, 0, 0);
       MINOR = uvm_reg_field::type_id::create("MINOR");
-      MINOR.configure(this, 8, 0, "RO", 0, 8'h0, 1, 0, 0);
+      MINOR.configure(this, 8, 0, "RO", 0, 8'h1, 1, 0, 0);
     endfunction
   endclass
 

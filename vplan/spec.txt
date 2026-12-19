@@ -1,5 +1,5 @@
 Extracted from docs/dut/cmd_dma_spec.docx by dv.py vplan extract. Do not edit.
-SHA-256 4eafe9ff5cf3c38c3adf944c26180c2dfb42ee6c3831a873fa6848595fccd59a
+SHA-256 2697d942353ca87730755b68f3acd2ef485c908329546a23d2fbfc1d9fbe0da6
 Left out: 1 figures
   [0#1] (title) cmd_dma specification
   [0#2] Version 1.1, 2026-12-19
@@ -156,7 +156,7 @@ Left out: 1 figures
   [4.2#2] (header) Offset | Register | Field | Bits | Access | Reset | Description
   [4.2#3] (row) 0x000 | ID | DEVICE | 31:16 | RO | 0xCDA0 | Identifies the block.
   [4.2#4] (row) 0x000 | ID | MAJOR | 15:8 | RO | 0x1 | Major version of the specification.
-  [4.2#5] (row) 0x000 | ID | MINOR | 7:0 | RO | 0x0 | Minor version of the specification.
+  [4.2#5] (row) 0x000 | ID | MINOR | 7:0 | RO | 0x1 | Minor version of the specification.
   [4.2#6] (row) 0x004 | CTRL | ENABLE | 0 | RW | 0x0 | 1 lets the engine fetch commands. A change from 0 to 1 empties every queue.
   [4.2#7] (row) 0x008 | STATUS | BUSY | 0 | RO | 0x0 | 1 while the engine has work, as section 5.1 defines.
   [4.2#8] (row) 0x008 | STATUS | CQ_FULL | 1 | RO | 0x0 | 1 while a completion waits for room in the completion queue.
@@ -353,7 +353,7 @@ Left out: 1 figures
   [5.8#9] The engine counts the pending completions. Each completed command adds 1, whatever its status is.
   [5.8#10] When the count reaches INT_COALESCE.COUNT, the engine sets INT_STATUS.CPL to 1 and the count to 0.
   [5.8#11] When INT_COALESCE.TIMEOUT is not 0, a timer starts at the completion that changes the count from 0 to 1. If the count has not returned to 0 after TIMEOUT cycles, the engine sets INT_STATUS.CPL to 1 and the count to 0. The bit is 1 not earlier than TIMEOUT cycles and not later than TIMEOUT + 2 cycles after the handshake of that completion.
-  [5.8#12] A completion in the cycle in which the timer sets the count to 0 is not lost: the count is then 1, and the timer starts again.
+  [5.8#12] A completion in the cycle in which the timer sets the count to 0 is not lost: the count is then 1, and the timer starts again. The pins do not show in which cycle the timer sets the count to 0. So, for a completion whose handshake comes TIMEOUT to TIMEOUT + 2 cycles after the handshake of the completion that started the timer, both results are correct: it is counted before the timer sets the count to 0, or it is the first one counted after that.
   [5.8#13] When INT_COALESCE.TIMEOUT is 0, completions below the count set no bit.
   [5.8#14] The count and the timer go on after CTRL.ENABLE has changed to 0, and while STATUS.HALTED is 1.
   [5.8#15] If the timer sets the count to 0 in the cycle in which CTRL.ENABLE changes from 0 to 1, the engine still sets INT_STATUS.CPL to 1. The count is 0 after this cycle.
@@ -457,4 +457,4 @@ Left out: 1 figures
 10.2 Revision history
   [10.2#1] (header) Version | Date | Change
   [10.2#2] (row) 1.0 | 2026-12-19 | First version
-  [10.2#3] (row) 1.1 | 2026-12-19 | Answers to 20 points that version 1.0 left open or unclear: sections 2.3, 3, 4.1, 4.3, 5.1 to 5.3, 5.7, 5.8, 6.2 to 6.5, 7.2 and 8
+  [10.2#3] (row) 1.1 | 2026-12-19 | Answers to 21 points that version 1.0 left open or unclear, and the value of ID.MINOR: sections 2.3, 3, 4.1 to 4.3, 5.1 to 5.3, 5.7, 5.8, 6.2 to 6.5, 7.2 and 8
