@@ -785,7 +785,7 @@ M0 ran with the kirimasim 0.6.2 release and UVM 2020.3.2, on macOS arm64 and in 
 | DPI-C with open arrays | Arrays of fixed size work in both directions, from source and from saved SIR. Dynamic arrays and queues are refused, and the macOS archive does not export the functions of `svdpi.h` ([tool gaps](notes/tool-gaps.md) G1 and G2). The passing runs used the Linux archive, and kirimasim built from source on macOS |
 | Input form of kirimasim-unr | `scan` sorted 1 hit and 3 missed covers of a toy block. It refused a run with `--timescale` |
 
-M2 has run so far with the kirimasim 0.7.0 archive on macOS arm64. The experiments on the checkers are still to come:
+M2 has run so far with the kirimasim 0.7.0 archives, on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50501886197) on ubuntu-24.04. The experiments on the checkers are still to come:
 
 | Trial of M2 | Result |
 | --- | --- |

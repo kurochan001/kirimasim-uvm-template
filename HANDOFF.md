@@ -35,7 +35,7 @@ M2 is written as far as it needs no new dependency. It holds:
 - `dv.py assess` with the ports, the parameters and the instances of each block;
 - the [record of two trials](docs/notes/m2-trials.md), the [guide to AI assistants](docs/guide/ai.md), and steps 6 and 7 of the guide to building an environment.
 
-Still open in M2: the three experiments on the formal checkers (sections 8.1, 8.2 and 18 of the plan), which need Rust for kirimasim-formal, and slang and Z3 for kirimasim-formal-native, and the sheet `strategy`, which needs the workbook of M1c. The checks of M2 ran on macOS arm64. CI has not run them yet.
+Still open in M2: the three experiments on the formal checkers (sections 8.1, 8.2 and 18 of the plan), which need Rust for kirimasim-formal, and slang and Z3 for kirimasim-formal-native, and the sheet `strategy`, which needs the workbook of M1c. The checks of M2 pass on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50501886197) on ubuntu-24.04.
 
 ## First work
 

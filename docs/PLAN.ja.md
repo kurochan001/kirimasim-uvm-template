@@ -785,7 +785,7 @@ M0 は、kirimasim 0.6.2 のリリースと UVM 2020.3.2 を使い、macOS arm64
 | DPI-C のオープン配列 | 固定長の配列は、入力も出力も、ソースからも保存 SIR からも動く。動的配列とキューは拒否され、macOS 用アーカイブは `svdpi.h` の関数を公開していない（[ツールの不足](notes/tool-gaps.ja.md)の G1 と G2）。通った実行には、Linux 用アーカイブと、macOS ではソースからビルドした kirimasim を使った |
 | kirimasim-unr の入力の形 | `scan` が、小さなブロックのカバーを、到達 1 件と未到達 3 件に分けた。`--timescale` を付けた実行は拒否した |
 
-M2 は、ここまで、macOS arm64 で kirimasim 0.7.0 のアーカイブを使って動かしました。検査器の実験はこれからです。
+M2 は、ここまで、kirimasim 0.7.0 のアーカイブを使って、macOS arm64 と、ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50501886197) で動かしました。検査器の実験はこれからです。
 
 | M2 の試行 | 結果 |
 | --- | --- |

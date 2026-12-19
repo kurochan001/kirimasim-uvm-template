@@ -35,7 +35,7 @@ M2 は、新しい依存が要らないところまで書きました。でき�
 - `dv.py assess`。各ブロックのポート、パラメータ、インスタンスを集める
 - [2 つの試行の記録](docs/notes/m2-trials.ja.md)、[AI アシスタントの手引き](docs/guide/ai.ja.md)、環境構築の手引きの段階 6 と 7
 
-M2 で残っているのは、フォーマルの検査器の 3 つの実験（計画の 8.1 節、8.2 節、18 節）と、`strategy` のシートです。実験には、kirimasim-formal のための Rust と、kirimasim-formal-native のための slang と Z3 が要ります。シートには M1c のブックが要ります。M2 の検査は macOS arm64 で動かしました。CI ではまだ動かしていません。
+M2 で残っているのは、フォーマルの検査器の 3 つの実験（計画の 8.1 節、8.2 節、18 節）と、`strategy` のシートです。実験には、kirimasim-formal のための Rust と、kirimasim-formal-native のための slang と Z3 が要ります。シートには M1c のブックが要ります。M2 の検査は、macOS arm64 と、ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50501886197) で通ります。
 
 ## 最初の作業
 
