@@ -1,0 +1,15 @@
+What: A push into an empty FIFO goes to the wrong place
+Block: sync_fifo
+Check: blocks
+Expects: ap_order
+--- a/rtl/common/sync_fifo.sv
++++ b/rtl/common/sync_fifo.sv
+@@ -36,7 +36,7 @@
+   assign rdata   = mem[rptr_q];
+   assign count   = count_q;
+ 
+-  always_ff @(posedge clk) if (do_push) mem[wptr_q] <= wdata;
++  always_ff @(posedge clk) if (do_push) mem[empty ? '0 : wptr_q] <= wdata;
+ 
+   always_ff @(posedge clk) begin
+     if (!rst_n || clear) begin

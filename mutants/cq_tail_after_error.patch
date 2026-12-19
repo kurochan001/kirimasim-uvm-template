@@ -1,0 +1,15 @@
+What: The tail moves also when the write of an entry ends with an error
+Block: cmd_dma_cq
+Check: blocks
+Expects: CQ_TAIL
+--- a/rtl/cmd_dma_cq.sv
++++ b/rtl/cmd_dma_cq.sv
+@@ -90,7 +90,7 @@
+     end else begin
+       if (head_we) head_q <= head;
+       if (fail) halted_q <= 1'b1;
+-      if (done) begin
++      if (done || fail) begin
+         tail_q <= after;
+         if (after == 8'd0) phase_q <= !phase_q;
+       end

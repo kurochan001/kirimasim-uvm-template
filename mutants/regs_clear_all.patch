@@ -1,0 +1,15 @@
+What: A write of 1 to one bit of INT_STATUS clears CMD_ERR too
+Block: cmd_dma_regs
+Check: dma_2
+Expects: INT_STATUS keeps CMD_ERR
+--- a/rtl/regs/cmd_dma_regs.sv
++++ b/rtl/regs/cmd_dma_regs.sv
+@@ -280,7 +280,7 @@
+       if (int_status_cpl_set_i) int_status_cpl_q <= 1'b1;
+       else if (write && sel_int_status && pwdata[0]) int_status_cpl_q <= 1'b0;
+       if (int_status_cmd_err_set_i) int_status_cmd_err_q <= 1'b1;
+-      else if (write && sel_int_status && pwdata[1]) int_status_cmd_err_q <= 1'b0;
++      else if (write && sel_int_status && |pwdata[3:0]) int_status_cmd_err_q <= 1'b0;
+       if (int_status_fetch_err_set_i) int_status_fetch_err_q <= 1'b1;
+       else if (write && sel_int_status && pwdata[2]) int_status_fetch_err_q <= 1'b0;
+       if (int_status_cq_err_set_i) int_status_cq_err_q <= 1'b1;

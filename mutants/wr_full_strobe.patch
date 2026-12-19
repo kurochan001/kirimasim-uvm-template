@@ -1,0 +1,15 @@
+What: A last beat of 7 bytes is written with all strobes
+Block: cmd_dma_wr
+Check: dma_2
+Expects: that no command writes
+--- a/rtl/cmd_dma_wr.sv
++++ b/rtl/cmd_dma_wr.sv
+@@ -108,7 +108,7 @@
+       3'd4:    lanes = 8'h0f;
+       3'd5:    lanes = 8'h1f;
+       3'd6:    lanes = 8'h3f;
+-      3'd7:    lanes = 8'h7f;
++      3'd7:    lanes = 8'hff;
+       default: lanes = 8'hff;
+     endcase
+   end

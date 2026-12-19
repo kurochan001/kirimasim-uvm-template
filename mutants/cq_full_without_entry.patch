@@ -1,0 +1,15 @@
+What: CQ_FULL is 1 for a full queue also when no entry waits
+Block: cmd_dma_cq
+Check: dma_2
+Expects: CQ_FULL is 0
+--- a/rtl/cmd_dma_cq.sv
++++ b/rtl/cmd_dma_cq.sv
+@@ -44,7 +44,7 @@
+   assign after       = {1'b0, tail_q} == entries - 9'd1 ? 8'd0 : tail_q + 8'd1;
+   assign full        = after == head_q;
+   assign begin_burst = req && !b_q && !full;
+-  assign waits       = req && !b_q && full;
++  assign waits       = full;
+   assign active      = begin_burst | b_q;
+ 
+   // The address goes out in the first cycle, and the data from the second on.

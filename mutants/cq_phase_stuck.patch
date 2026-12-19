@@ -1,0 +1,14 @@
+What: The phase bit does not change when the queue wraps
+Block: cmd_dma_cq
+Check: blocks
+Expects: CQ_ENTRY
+--- a/rtl/cmd_dma_cq.sv
++++ b/rtl/cmd_dma_cq.sv
+@@ -92,7 +92,6 @@
+       if (fail) halted_q <= 1'b1;
+       if (done) begin
+         tail_q <= after;
+-        if (after == 8'd0) phase_q <= !phase_q;
+       end
+     end
+   end

@@ -1,0 +1,13 @@
+What: Bit 31 of the CRC leaves out bit 63 of the data
+Block: crc32c_x64
+Check: blocks
+Expects: CRC_EQUAL
+--- a/rtl/crc/crc32c_x64.v
++++ b/rtl/crc/crc32c_x64.v
+@@ -129,5 +129,5 @@
+   assign crc_out[31] = x[1] ^ x[4] ^ x[9] ^ x[10] ^ x[12] ^ x[15] ^ x[16] ^ x[17] ^ x[18] ^ x[20]
+     ^ x[21] ^ x[26] ^ x[27] ^ x[28] ^ x[32] ^ x[33] ^ x[35] ^ x[36] ^ x[37] ^ x[38]
+     ^ x[40] ^ x[42] ^ x[45] ^ x[46] ^ x[47] ^ x[51] ^ x[54] ^ x[55] ^ x[56] ^ x[57]
+-    ^ x[58] ^ x[59] ^ x[63];
++    ^ x[58] ^ x[59];
+ endmodule

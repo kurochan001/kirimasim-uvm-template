@@ -1,0 +1,15 @@
+What: A completion in the cycle of the timeout is not counted
+Block: cmd_dma_irq
+Check: blocks
+Expects: ap_kept
+--- a/rtl/cmd_dma_irq.sv
++++ b/rtl/cmd_dma_irq.sv
+@@ -24,7 +24,7 @@
+ 
+   always_ff @(posedge clk) begin
+     if (!rst_n || clear) pending_q <= 8'd0;
+-    else if (by_time)    pending_q <= cpl ? 8'd1 : 8'd0;  // a completion of this cycle is the next one to wait
++    else if (by_time)    pending_q <= 8'd0;  // a completion of this cycle is the next one to wait
+     else if (by_count)   pending_q <= 8'd0;
+     else if (cpl)        pending_q <= pending_q + 8'd1;
+   end

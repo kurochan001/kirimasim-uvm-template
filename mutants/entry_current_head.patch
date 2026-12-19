@@ -1,0 +1,15 @@
+What: SQ_HEAD of an entry is the present head of the queue, not the index after the command
+Block: cmd_dma_top
+Check: dma_2
+Expects: word 2 of the entry
+--- a/rtl/cmd_dma_top.sv
++++ b/rtl/cmd_dma_top.sv
+@@ -277,7 +277,7 @@
+ 
+   cmd_dma_cq u_cq (
+     .clk, .rst_n, .clear(enable_rise), .base(cq_base), .entries(cq_entries), .head_we(cq_head_we), .head(cq_head),
+-    .req(state_q == ENTRY), .sq, .sq_head(sq_head_after), .cid, .status(status_q), .crc(status_q == OK && reads_data ? crc : 32'd0),
++    .req(state_q == ENTRY), .sq, .sq_head(sq_head[sq]), .cid, .status(status_q), .crc(status_q == OK && reads_data ? crc : 32'd0),
+     .done(entry_done), .fail(entry_fail), .waits(entry_waits), .active(cq_active), .halted, .tail(cq_tail),
+     .awvalid(cq_awvalid), .awready(m_axi_awready), .awaddr(cq_awaddr),
+     .wvalid(cq_wvalid), .wready(m_axi_wready), .wdata(cq_wdata), .wlast(cq_wlast),

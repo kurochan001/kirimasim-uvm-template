@@ -1,0 +1,15 @@
+What: A turn ends when no queue is eligible, and does not go on afterwards
+Block: cmd_dma_arb
+Check: blocks
+Expects: ap_turn_kept
+--- a/rtl/cmd_dma_arb.sv
++++ b/rtl/cmd_dma_arb.sv
+@@ -61,6 +61,8 @@
+       if (!wrr)       left_q <= 4'd0;
+       else if (go_on) left_q <= left_q - 4'd1;
+       else            left_q <= weight - 4'd1;
++    end else if (!valid) begin
++      left_q <= 4'd0;
+     end
+   end
+ 

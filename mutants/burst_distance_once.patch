@@ -1,0 +1,25 @@
+What: The distance to the next multiple of 4096 is taken from the start of the transfer for every burst
+Block: cmd_dma_burst
+Check: blocks
+Expects: ap_boundary
+--- a/rtl/cmd_dma_burst.sv
++++ b/rtl/cmd_dma_burst.sv
+@@ -21,8 +21,9 @@
+   logic [9:0] left_q;
+   logic [9:0] room;   // the beats up to the next multiple of 4096 bytes
+   logic [9:0] limit;
++  logic [8:0] first_q;
+ 
+-  assign room  = 10'd512 - {1'b0, addr_q[8:0]};
++  assign room  = 10'd512 - {1'b0, first_q};
+   assign limit = room < 10'd16 ? room : 10'd16;
+   assign valid = left_q != 10'd0;
+   assign last  = left_q <= limit;
+@@ -34,6 +35,7 @@
+       left_q <= 10'd0;
+     end else if (start) begin
+       addr_q <= start_addr;
++      first_q <= start_addr[8:0];
+       left_q <= start_beats;
+     end else if (next && valid) begin
+       addr_q <= addr_q + {24'd0, beats};

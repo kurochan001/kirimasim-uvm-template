@@ -1,0 +1,15 @@
+What: The status is that of the first error, also when a read error follows a write error
+Block: cmd_dma_top
+Check: dma_2
+Expects: word 3 of the entry
+--- a/rtl/cmd_dma_top.sv
++++ b/rtl/cmd_dma_top.sv
+@@ -232,7 +232,7 @@
+           state_q  <= begin_rd || begin_wr ? RUN : ENTRY;
+         end
+         RUN: begin
+-          if (rd_error) rd_bad_q <= 1'b1;
++          if (rd_error && !wr_bad_q) rd_bad_q <= 1'b1;
+           if (wr_error) wr_bad_q <= 1'b1;
+           if (rd_idle && wr_idle) begin
+             status_q <= rd_bad_q ? READ_ERROR : wr_bad_q ? WRITE_ERROR : OK;

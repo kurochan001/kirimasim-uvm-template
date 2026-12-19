@@ -1,0 +1,15 @@
+What: Bursts have at most 8 beats, which is legal on the bus and slow
+Block: cmd_dma_burst
+Check: blocks
+Expects: ap_longest
+--- a/rtl/cmd_dma_burst.sv
++++ b/rtl/cmd_dma_burst.sv
+@@ -23,7 +23,7 @@
+   logic [9:0] limit;
+ 
+   assign room  = 10'd512 - {1'b0, addr_q[8:0]};
+-  assign limit = room < 10'd16 ? room : 10'd16;
++  assign limit = room < 10'd8 ? room : 10'd8;
+   assign valid = left_q != 10'd0;
+   assign last  = left_q <= limit;
+   assign beats = last ? left_q[4:0] : limit[4:0];

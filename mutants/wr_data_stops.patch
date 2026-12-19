@@ -1,0 +1,15 @@
+What: After an error the data of the burst that is already announced is not sent
+Block: cmd_dma_wr
+Check: dma_2
+Expects: every command is completed
+--- a/rtl/cmd_dma_wr.sv
++++ b/rtl/cmd_dma_wr.sv
+@@ -96,7 +96,7 @@
+     .clk, .rst_n, .clear(1'b0), .push(go), .wdata({burst_last, burst_beats}), .pop(send && ends),
+     .rdata({final_burst, beats}), .count(), .empty(none), .full());
+ 
+-  assign send     = !none && (!wvalid || wready) && (fill_q || data_valid);
++  assign send     = !none && !stop && (!wvalid || wready) && (fill_q || data_valid);
+   assign ends     = sent_q + 5'd1 == beats;
+   assign data_pop = send && !fill_q;
+ 

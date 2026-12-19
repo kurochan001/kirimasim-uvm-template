@@ -1,0 +1,56 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+"""The mutants: each patch says what it breaks, and a report is traced to the label of its property."""
+
+import re
+import sys
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import mutate  # noqa: E402
+
+HEAD = "What: a bug\nBlock: b\nCheck: blocks\nExpects: ap_x\n"
+
+
+class MutantsTest(unittest.TestCase):
+    def test_every_block_has_a_mutant(self):
+        blocks = tomllib.loads((ROOT / "docs/strategy/blocks.toml").read_text(encoding="utf-8"))["block"]
+        files = {block["name"]: block["sources"][-1] for block in blocks}
+        mutants = [mutate.read_mutant(path) for path in sorted((ROOT / "mutants").glob("*.patch"))]
+        # the reference of the CRC has none: its matrices are compared with it
+        self.assertEqual({mutant.block for mutant in mutants}, set(files) - {"crc32c_ref"})
+        simulations = (ROOT / "tests/sims/run.py").read_text(encoding="utf-8")
+        for mutant in mutants:
+            with self.subTest(mutant=mutant.name):
+                changed = re.findall(r"^\+\+\+ b/(\S+)$", mutant.path.read_text(encoding="utf-8"), re.MULTILINE)
+                self.assertEqual(changed, [files[mutant.block]])
+                self.assertIn(f'"{mutant.check}":', simulations)
+
+    def test_wrong_heads(self):
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / "m.patch"
+            path.write_text(HEAD + "--- a/x\n+++ b/x\n")
+            self.assertEqual(mutate.read_mutant(path).expects, "ap_x")
+            for text in (HEAD.replace("Expects: ap_x\n", ""), HEAD + "Other: 1\n", HEAD + "What: again\n", HEAD.replace("a bug", " ")):
+                path.write_text(text + "--- a/x\n+++ b/x\n")
+                with self.subTest(text=text), self.assertRaises(mutate.MutantError):
+                    mutate.read_mutant(path)
+
+    def test_reports(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            (root / "a.sv").write_text("  ap_one: assert property (@(posedge clk) a);\n  ap_two: assert property (@(posedge clk) a\n"
+                                       "                           |-> b);\n  cp_x: cover property (@(posedge clk) a);\n")
+            log = "a.sv:1: error: Assertion failed [tb @ 1ps]\ntb.sv:9: error: CQ_TAIL: 1, expected 2 [tb @ 2ps]\nMEASURED error\n"
+            self.assertEqual(mutate.reported(log, root), {"Assertion failed [tb @ 1ps]", "ap_one", "CQ_TAIL: 1, expected 2 [tb @ 2ps]"})
+            self.assertIn("ap_two", mutate.reported("a.sv:3: error: Assertion failed [tb @ 1ps]", root))
+            self.assertEqual(mutate.reported("a.sv:4: error: Assertion failed [tb @ 1ps]", root), {"Assertion failed [tb @ 1ps]"})
+
+
+if __name__ == "__main__":
+    unittest.main()

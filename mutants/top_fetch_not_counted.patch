@@ -1,0 +1,15 @@
+What: The limit of 4 outstanding reads leaves out the fetch
+Block: cmd_dma_top
+Check: dma_2
+Expects: are outstanding
+--- a/rtl/cmd_dma_top.sv
++++ b/rtl/cmd_dma_top.sv
+@@ -164,7 +164,7 @@
+   // burst that is already there.
+   assign ar_free  = !m_axi_arvalid || m_axi_arready;
+   assign fetch_go = ar_free && reads < 3'd4 && enable && !halted && any_eligible && !fetch_active && held < 2'd2;
+-  assign data_go  = ar_free && reads < 3'd4 && data_req && !fetch_go;
++  assign data_go  = ar_free && reads < 3'd4 + {2'd0, fetch_active} && data_req && !fetch_go;
+ 
+   always_ff @(posedge clk) begin
+     if (!rst_n) begin

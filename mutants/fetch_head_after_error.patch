@@ -1,0 +1,15 @@
+What: The head of a queue moves also when the fetch ends with an error
+Block: cmd_dma_fetch
+Check: dma_2
+Expects: SQ_HEAD stays
+--- a/rtl/cmd_dma_fetch.sv
++++ b/rtl/cmd_dma_fetch.sv
+@@ -111,7 +111,7 @@
+         stopped_q[n] <= 1'b0;
+       end else begin
+         if (tail_we[n]) tail_q[n] <= tail;
+-        if (cmd_valid && sq_q == 2'(n)) head_q[n] <= after;
++        if (ends && !drop && sq_q == 2'(n)) head_q[n] <= after;
+         if (error && sq_q == 2'(n)) stopped_q[n] <= 1'b1;  // it wins over sq_rise
+         else if (sq_rise[n]) stopped_q[n] <= 1'b0;
+       end

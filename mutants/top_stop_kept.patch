@@ -1,0 +1,24 @@
+What: The flag of an error is still 1 when the next command begins, whose transfer is then lost. The RTL had this bug before its first commit
+Block: cmd_dma_top
+Check: dma_2
+Expects: am_start
+--- a/rtl/cmd_dma_top.sv
++++ b/rtl/cmd_dma_top.sv
+@@ -228,6 +228,8 @@
+     end else begin
+       case (state_q)
+         IDLE: if (begin_cmd) begin
++          rd_bad_q <= 1'b0;
++          wr_bad_q <= 1'b0;
+           status_q <= check;
+           state_q  <= begin_rd || begin_wr ? RUN : ENTRY;
+         end
+@@ -237,8 +239,6 @@
+           if (rd_idle && wr_idle) begin
+             status_q <= rd_bad_q ? READ_ERROR : wr_bad_q ? WRITE_ERROR : OK;
+             state_q  <= ENTRY;
+-            rd_bad_q <= 1'b0;  // before the next command begins, as they stop its bursts
+-            wr_bad_q <= 1'b0;
+           end
+         end
+         default: if (entry_done || entry_fail) state_q <= IDLE;

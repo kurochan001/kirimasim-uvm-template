@@ -1,0 +1,35 @@
+What: After a turn that ended early, the next turn of that queue has only what was left
+Block: cmd_dma_arb
+Check: blocks
+Expects: ap_turn_kept
+--- a/rtl/cmd_dma_arb.sv
++++ b/rtl/cmd_dma_arb.sv
+@@ -21,6 +21,8 @@
+   logic [1:0] steps, found;
+   logic [3:0] weight;
+   logic go_on;
++  logic [3:0] rest0_q, rest1_q, rest2_q, rest3_q, rest;   // what each queue left of its turn
++  assign rest = choice == 2'd0 ? rest0_q : choice == 2'd1 ? rest1_q : choice == 2'd2 ? rest2_q : rest3_q;
+ 
+   always_comb begin
+     case (last_q)
+@@ -56,11 +58,18 @@
+     if (!rst_n || clear) begin
+       last_q <= 2'd3;
+       left_q <= 4'd0;
++      {rest0_q, rest1_q, rest2_q, rest3_q} <= 16'd0;
+     end else if (choose && valid) begin
+       last_q <= choice;
+       if (!wrr)       left_q <= 4'd0;
+       else if (go_on) left_q <= left_q - 4'd1;
+-      else            left_q <= weight - 4'd1;
++      else begin
++        left_q <= (rest != 4'd0 ? rest : weight) - 4'd1;
++        if (last_q == 2'd0) rest0_q <= left_q;
++        if (last_q == 2'd1) rest1_q <= left_q;
++        if (last_q == 2'd2) rest2_q <= left_q;
++        if (last_q == 2'd3) rest3_q <= left_q;
++      end
+     end
+   end
+ 

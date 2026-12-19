@@ -1,0 +1,15 @@
+What: A full completion queue does not hold back the next entry
+Block: cmd_dma_cq
+Check: blocks
+Expects: ap_no_overwrite
+--- a/rtl/cmd_dma_cq.sv
++++ b/rtl/cmd_dma_cq.sv
+@@ -42,7 +42,7 @@
+   logic full, begin_burst, aw_done, w_done;
+ 
+   assign after       = {1'b0, tail_q} == entries - 9'd1 ? 8'd0 : tail_q + 8'd1;
+-  assign full        = after == head_q;
++  assign full        = 1'b0;
+   assign begin_burst = req && !b_q && !full;
+   assign waits       = req && !b_q && full;
+   assign active      = begin_burst | b_q;

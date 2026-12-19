@@ -1,0 +1,15 @@
+What: The timer runs on after the count has set the bit, and sets it a second time
+Block: cmd_dma_irq
+Check: blocks
+Expects: ap_not_early
+--- a/rtl/cmd_dma_irq.sv
++++ b/rtl/cmd_dma_irq.sv
+@@ -17,7 +17,7 @@
+   logic [15:0] timer_q;   // the cycles that are left
+   logic by_time, by_count;
+ 
+-  assign by_time  = pending_q != 8'd0 && timeout != 16'd0 && timer_q <= 16'd1;
++  assign by_time  = timeout != 16'd0 && timer_q == 16'd1;
+   assign by_count = cpl && {1'b0, pending_q} + 9'd1 >= {1'b0, count};
+   assign set      = by_time | by_count;
+   assign pending  = pending_q;

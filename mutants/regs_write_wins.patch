@@ -1,0 +1,17 @@
+What: A write of 1 wins over an error that comes in the same cycle
+Block: cmd_dma_regs
+Check: regs_access
+Expects: the set wins for each bit
+--- a/rtl/regs/cmd_dma_regs.sv
++++ b/rtl/regs/cmd_dma_regs.sv
+@@ -279,8 +279,8 @@
+       if (write && sel_arb) arb_mode_q <= pwdata[0];
+       if (int_status_cpl_set_i) int_status_cpl_q <= 1'b1;
+       else if (write && sel_int_status && pwdata[0]) int_status_cpl_q <= 1'b0;
+-      if (int_status_cmd_err_set_i) int_status_cmd_err_q <= 1'b1;
+-      else if (write && sel_int_status && pwdata[1]) int_status_cmd_err_q <= 1'b0;
++      if (write && sel_int_status && pwdata[1]) int_status_cmd_err_q <= 1'b0;
++      else if (int_status_cmd_err_set_i) int_status_cmd_err_q <= 1'b1;
+       if (int_status_fetch_err_set_i) int_status_fetch_err_q <= 1'b1;
+       else if (write && sel_int_status && pwdata[2]) int_status_fetch_err_q <= 1'b0;
+       if (int_status_cq_err_set_i) int_status_cq_err_q <= 1'b1;

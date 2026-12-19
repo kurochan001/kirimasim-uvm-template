@@ -1,0 +1,15 @@
+What: The next command starts when the data of the entry is sent, before its response
+Block: cmd_dma_cq
+Check: blocks
+Expects: am_req
+--- a/rtl/cmd_dma_cq.sv
++++ b/rtl/cmd_dma_cq.sv
+@@ -56,7 +56,7 @@
+   assign aw_done = awvalid && awready;
+   assign w_done  = wvalid && wready && wlast;
+ 
+-  assign done   = b_q && bvalid && !berror;
++  assign done   = w_done;
+   assign fail   = b_q && bvalid && berror;
+   assign halted = halted_q;
+   assign tail   = tail_q;

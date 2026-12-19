@@ -1,0 +1,14 @@
+What: CTRL.ENABLE can be set while the engine is still busy
+Block: cmd_dma_regs
+Check: regs_access
+Expects: ENABLE while busy
+--- a/rtl/regs/cmd_dma_regs.sv
++++ b/rtl/regs/cmd_dma_regs.sv
+@@ -188,7 +188,6 @@
+   // Every byte of a register is written at once.
+   always_comb begin
+     refused = !known || (pwrite && pstrb != 4'hf);
+-    if (pwrite && sel_ctrl && ((pwdata[0] && !ctrl_enable_q && !cond_idle))) refused = 1'b1;
+     if (pwrite && sel_arb && (!cond_idle)) refused = 1'b1;
+     if (pwrite && sel_int_coalesce && (!cond_idle || 32'(pwdata[7:0]) < 32'd1)) refused = 1'b1;
+     if (pwrite && sel_cq_base && (!cond_idle)) refused = 1'b1;

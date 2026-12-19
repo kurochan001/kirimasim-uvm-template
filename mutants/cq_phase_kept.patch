@@ -1,0 +1,15 @@
+What: Enabling the engine again does not set the phase bit back
+Block: cmd_dma_cq
+Check: blocks
+Expects: CQ_ENTRY
+--- a/rtl/cmd_dma_cq.sv
++++ b/rtl/cmd_dma_cq.sv
+@@ -85,7 +85,7 @@
+     if (!rst_n || clear) begin
+       tail_q   <= 8'd0;
+       head_q   <= 8'd0;
+-      phase_q  <= 1'b1;
++      if (!rst_n) phase_q <= 1'b1;
+       halted_q <= 1'b0;
+     end else begin
+       if (head_we) head_q <= head;

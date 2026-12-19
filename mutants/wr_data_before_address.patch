@@ -1,0 +1,41 @@
+What: The data of the next burst begins before its address is announced
+Block: cmd_dma_wr
+Check: dma_2
+Expects: WVALID before the AWVALID
+--- a/rtl/cmd_dma_wr.sv
++++ b/rtl/cmd_dma_wr.sv
+@@ -55,8 +55,11 @@
+   logic [2:0] rest_q;        // the bytes of the last beat, 0 for all 8
+   logic [9:0] covered_q;     // the beats whose reads have been asked for, and that no burst has taken
+   logic [1:0] bursts;        // outstanding
++  logic later_q;             // an address waits behind the one on the bus
++  logic [31:0] later_addr_q;
++  logic [7:0] later_len_q;
+ 
+-  assign go     = burst_valid && !stop && (!awvalid || awready) && bursts < 2'd2 && (fill_q || covered_q >= {5'd0, burst_beats});
++  assign go     = burst_valid && !stop && bursts < 2'd2 && (fill_q || covered_q >= {5'd0, burst_beats});
+   assign active = bursts != 2'd0;
+   assign idle   = !burst_valid && !active;
+ 
+@@ -69,9 +72,20 @@
+     if (!rst_n || start) covered_q <= 10'd0;
+     else covered_q <= covered_q + (read_take ? {5'd0, read_beats} : 10'd0) - (go && !fill_q ? {5'd0, burst_beats} : 10'd0);
+     if (!rst_n) awvalid <= 1'b0;
+-    else if (go) awvalid <= 1'b1;
++    else if (go || later_q) awvalid <= 1'b1;
+     else if (awready) awvalid <= 1'b0;
++    if (!rst_n) later_q <= 1'b0;
++    else if (go && awvalid && !awready) later_q <= 1'b1;
++    else if (awready) later_q <= 1'b0;
+     if (go) begin
++      later_addr_q <= {burst_addr, 3'd0};
++      later_len_q  <= {3'd0, burst_beats} - 8'd1;
++    end
++    if (later_q && awready) begin
++      awaddr <= later_addr_q;
++      awlen  <= later_len_q;
++    end
++    if (go && (!awvalid || awready)) begin
+       awaddr <= {burst_addr, 3'd0};
+       awlen  <= {3'd0, burst_beats} - 8'd1;
+     end

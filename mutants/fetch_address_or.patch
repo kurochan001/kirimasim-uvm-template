@@ -1,0 +1,15 @@
+What: The index is put into the low bits of the base address instead of added
+Block: cmd_dma_fetch
+Check: dma_2
+Expects: of the entry of CID
+--- a/rtl/cmd_dma_fetch.sv
++++ b/rtl/cmd_dma_fetch.sv
+@@ -60,7 +60,7 @@
+   assign head      = head_q;
+   assign stopped   = stopped_q;
+   assign active    = active_q;
+-  assign take_addr = {sq_base[take_sq], 5'd0} + {19'd0, head_q[take_sq], 5'd0};
++  assign take_addr = {sq_base[take_sq], 5'd0} | {19'd0, head_q[take_sq], 5'd0};
+   assign after     = {1'b0, head_q[sq_q]} == sq_entries[sq_q] - 9'd1 ? 8'd0 : head_q[sq_q] + 8'd1;
+ 
+   assign bad       = bad_q | rresp[1];

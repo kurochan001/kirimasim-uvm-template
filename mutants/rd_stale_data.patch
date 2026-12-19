@@ -1,0 +1,15 @@
+What: Data that a failed COPY left in the FIFO goes into the next COPY
+Block: cmd_dma_rd
+Check: dma_2
+Expects: byte at
+--- a/rtl/cmd_dma_rd.sv
++++ b/rtl/cmd_dma_rd.sv
+@@ -72,7 +72,7 @@
+   logic empty;
+ 
+   sync_fifo #(.WIDTH(64), .DEPTH(64)) u_data (
+-    .clk, .rst_n, .clear(start), .push(rvalid && store_q), .wdata(rdata), .pop(data_pop),
++    .clk, .rst_n, .clear(1'b0), .push(rvalid && store_q), .wdata(rdata), .pop(data_pop),
+     .rdata(data), .count(), .empty, .full());
+ 
+   assign data_valid = !empty;

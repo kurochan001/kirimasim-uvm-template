@@ -1,0 +1,19 @@
+What: The CRC does not start again after a command with an error
+Block: cmd_dma_rd
+Check: dma_2
+Expects: word 0 of the entry
+--- a/rtl/cmd_dma_rd.sv
++++ b/rtl/cmd_dma_rd.sv
+@@ -117,8 +117,11 @@
+ 
+   crc32c_x64 u_crc (.crc_in, .data(crc_data), .crc_out);
+ 
++  logic failed_q;
+   always_ff @(posedge clk) begin
+-    if (start) crc_q <= 32'hffff_ffff;
++    if (!rst_n || start) failed_q <= 1'b0;
++    else if (stop) failed_q <= 1'b1;
++    if (start && !failed_q) crc_q <= 32'hffff_ffff;
+     else if (rvalid) crc_q <= crc_out ^ kept;
+   end
+   assign crc = ~crc_q;
