@@ -796,7 +796,7 @@ M0 ran with the kirimasim 0.6.2 release and UVM 2020.3.2, on macOS arm64 and in 
 | Whether kirimasim-formal-native's `tools/replay.py` fits the blocks here | Replay one counterexample of a mutant with it | M6 |
 | Whether kirimasim-regress's `plan export` writes the columns it does not know into the TOML copy, and whether a mapping can declare them | Export a workbook with the columns of section 6.1 | M1b |
 | Whether openpyxl and kirimasim-regress keep the Excel tables and the lists of allowed values when they write a workbook or a copy for a report | Write a workbook with `dv.py vplan template`, read it back, and run `report` on a copy | M1b, M8 |
-| How Word files saved by Word itself extract: automatic heading numbers, fields, runs split inside words, tables inside tables | Small files that the maintainer saves with Word | M1a |
+| How cross-references and tables inside tables extract from a file that Word itself saved. Automatic heading numbers, the table of contents and plain tables extract correctly from the four files that the maintainer saved on 2026-12-19 | A small file that the maintainer saves with Word | M1a |
 | Whether the bars of the schedule and the chart of progress show the same in Excel and LibreOffice | Open the template and the example in both | M1c |
 | Whether an assistant fills the given workbook and keeps its sheets, headings, tables and lists, or writes a workbook of its own | The trial of section 6.5 | M1b |
 | How well an assistant does each work of section 2.1 | The trials recorded in `docs/ai/TRIALS.md` | M1a to M9 |
