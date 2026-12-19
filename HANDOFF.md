@@ -8,21 +8,22 @@
 
 The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this.
 
-M0 is written. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). On macOS arm64 the checks and the trials pass with UVM 2020.3.2. CI has not run yet, as nothing was pushed, so the acceptance of M0 on ubuntu-24.04 is open.
+M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS the trial of open arrays needs kirimasim built from source (G2).
+
+The maintainer said on 2026-12-19 to go on with M1a.
 
 Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim 0.6.2 refuses dynamic arrays and queues in DPI-C (G1), and its macOS archive does not export the functions of `svdpi.h` (G2).
 
 ## First work
 
 1. Read [AGENTS.md](AGENTS.md) and the whole [plan](docs/PLAN.md).
-2. Close M0. When the maintainer says so, push, read the first run of CI on ubuntu-24.04, and correct what it finds. Then remove the row on Linux from section 18 of the plan and from the [record](docs/notes/m0-probes.md#not-confirmed).
-3. When the maintainer says to go on, do M1a (section 15 of the plan):
+2. Do M1a (section 15 of the plan):
    - the specification template in Word with its Japanese version, and from it the specification of cmd_dma in both languages, with the decisions of section 4.5 of the plan. The small writer in `tests/` builds the first versions;
    - the register description and `scripts/gen_regs.py`;
    - `dv.py vplan extract`, with tests;
    - the design of the assessment: the block list, the schema of `assess.json` and the first rules;
    - the first part of `docs/guide/building.md`, with its Japanese version.
-4. Stop when the Word files are ready. The maintainer opens them in Word, saves them, and approves the specification.
+3. Stop when the Word files are ready. The maintainer opens them in Word, saves them, and approves the specification.
 
 ## Where the tools are
 
@@ -34,7 +35,7 @@ Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim 0.6.2 refuses dyn
 
 ## Open questions for the maintainer
 
-- Whether to push M0, so that CI runs.
+- Whether to move the pin of kirimasim from 0.6.2 to 0.7.0, released on 2026-12-19. Its notes name no fix of G1 or G2.
 - The form of the formal source, if the experiment of M2 does not confirm the recommendation, and the formal scope of E1.
 - The specification of cmd_dma (at the end of M1a).
 - Small files saved with Word itself, for the tests of the extractor (M1a).

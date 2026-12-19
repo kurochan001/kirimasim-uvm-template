@@ -28,7 +28,7 @@ shasum -a 256 -c --ignore-missing kirimasim-0.6.2-SHA256SUMS
 tar -xzf kirimasim-0.6.2-macos-arm64.tar.gz
 ```
 
-On Linux the archive is `kirimasim-0.6.2-linux-x86_64.tar.gz`, and the command for the sums is `sha256sum -c --ignore-missing` (not run here).
+On Linux the archive is `kirimasim-0.6.2-linux-x86_64.tar.gz`, and the command for the sums is `sha256sum -c --ignore-missing` (not run here; CI installs the archive with kirimasim's own action).
 
 Then name the executable. The scripts read `KIRIMASIM`, and without it they look for `kirimasim` on `PATH`:
 

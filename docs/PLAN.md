@@ -767,21 +767,20 @@ Environment: Ubuntu 24.04.5 LTS (x86-64, 2 vCPUs, glibc 2.39), the kirimasim 0.6
 | Merging covergroups (review of plan 0.4) | `tools/merge_coverage.py` of `v0.6.2` matches instances by type and construction order. Two runs that constructed objects of two classes in different orders merged correctly. A run that constructed one more object of a class first put its hits on another instance: the merge showed two instances at 50% where one monitor had seen both values |
 | Feasibility of E1 (review of plan 0.4) | With Z3 5.5.0 (the `z3-solver` package, MIT), outside the checkers, a CRC-32C XOR matrix against a bit-serial form was proved equal in 0.03 s for 8 data bits and in about 11 s for 16, and had no answer in 60 s for 24. A planted fault at 8 bits was found in 0.01 s |
 
-M0 ran on macOS arm64 with the kirimasim 0.6.2 release and UVM 2020.3.2 ([record](notes/m0-probes.md)):
+M0 ran with the kirimasim 0.6.2 release and UVM 2020.3.2, on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04 ([record](notes/m0-probes.md)):
 
 | Trial of M0 | Result |
 | --- | --- |
 | UVM 2020.3.2 | The register test passed. Three faulty designs (a write ignored once, PSLVERR once, X in one read) each failed for the intended reason, all with exit code 0 |
 | Choice of tests and UVM's DPI | `+UVM_TESTNAME` chose each of two tests, from source and from saved SIR. With `--uvm-dpi` there was no warning, with `UVM_NO_DPI` there were 2, and the time was the same. `--uvm-dpi` is the default |
 | Constrained random | With the 4 impossible bins excluded, 200 random calls gave 75.6% to 100% over four seeds, and 9 directed values closed the rest |
-| DPI-C with open arrays | Arrays of fixed size work in both directions, from source and from saved SIR. Dynamic arrays and queues are refused, and the macOS archive does not export the functions of `svdpi.h` ([tool gaps](notes/tool-gaps.md) G1 and G2). The passing runs used kirimasim built from source |
+| DPI-C with open arrays | Arrays of fixed size work in both directions, from source and from saved SIR. Dynamic arrays and queues are refused, and the macOS archive does not export the functions of `svdpi.h` ([tool gaps](notes/tool-gaps.md) G1 and G2). The passing runs used the Linux archive, and kirimasim built from source on macOS |
 | Input form of kirimasim-unr | `scan` sorted 1 hit and 3 missed covers of a toy block. It refused a run with `--timescale` |
 
 ## 18. Not confirmed, and how to check
 
 | Not confirmed | How to check | When |
 | --- | --- | --- |
-| Whether the checks and trials of M0 pass on Linux x86-64 (M0 ran on macOS) | The first run of `ci.yml`, after a push | M0 |
 | How the reference model takes data whose length varies, as kirimasim 0.6.2 refuses dynamic arrays and queues in DPI-C | Try a fixed-size array of the largest size with the length as an argument | M2 |
 | HDL access through UVM's DPI with UVM 2020.3.2 | A test with `uvm_hdl_read`, if the environment needs it | M4 |
 | How kirimasim's solver spreads values among solutions (FLUSH, which allows one length, came 97 times in 200), and whether that matters for coverage closure | Measure the coverage that seeds reach in M4; record in `docs/notes/tool-gaps.md` if the spread forces `dist` or directed values | M4 |

@@ -13,6 +13,7 @@
 - オープン配列だけは、[不足 G2](tool-gaps.ja.md#g2-macos-用アーカイブが-svdpih-の関数を公開していない) のため、`v0.6.2` のソースからプリセット `release` でビルドした kirimasim も使用。
 - accellera.org から取得した UVM 2020.3.2。SHA-256 は kirimasim-uvm-tests に記録された値と一致。
 - `c29566a` の kirimasim-unr。
+- Linux x86-64：ubuntu-24.04 での [CI の最初の実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326)。kirimasim 0.6.2 の Linux 用アーカイブと Python 3.12 を使用。`tools/local_ci.py --strict` が通ったので、すべての試行が動いて合格した。下の数値は macOS のもの。
 
 [ユーザーマニュアル](../manual/USER_MANUAL.ja.md#導入)のとおりにツールを用意すると、次のコマンドで、すべての試行を動かして結果を確かめられます。
 
@@ -22,14 +23,14 @@ python3 docs/notes/m0-probes/run.py --out work/m0
 
 ## 結果
 
-| 試行 | アーカイブ | ソースからのビルド |
-| --- | --- | --- |
-| `registers`：レジスタテストと、故障のある 3 つの設計 | 合格 | 合格 |
-| `selection`：`+UVM_TESTNAME` で選ぶ 2 つのテスト。UVM の DPI あり・なし | 合格 | 合格 |
-| `randomize`：bin ごとの件数、起こりえない bin、直接指定した値 | 合格 | 合格 |
-| `bind_dpi`：`bind`、SVA、カバレッジ、スカラーの DPI-C 関数 | 合格 | 合格 |
-| `dpi_arrays`：DPI-C のオープン配列 | 未実行（不足 G2） | 固定長の配列で合格 |
-| `unr_scan`：kirimasim-unr の入力形式 | 合格 | 合格 |
+| 試行 | macOS のアーカイブ | macOS でソースからビルド | Linux のアーカイブ（CI） |
+| --- | --- | --- | --- |
+| `registers`：レジスタテストと、故障のある 3 つの設計 | 合格 | 合格 | 合格 |
+| `selection`：`+UVM_TESTNAME` で選ぶ 2 つのテスト。UVM の DPI あり・なし | 合格 | 合格 | 合格 |
+| `randomize`：bin ごとの件数、起こりえない bin、直接指定した値 | 合格 | 合格 | 合格 |
+| `bind_dpi`：`bind`、SVA、カバレッジ、スカラーの DPI-C 関数 | 合格 | 合格 | 合格 |
+| `dpi_arrays`：DPI-C のオープン配列 | 未実行（不足 G2） | 固定長の配列で合格 | 固定長の配列で合格 |
+| `unr_scan`：kirimasim-unr の入力形式 | 合格 | 合格 | 合格 |
 
 ## レジスタテスト
 
@@ -79,7 +80,7 @@ python3 docs/notes/m0-probes/run.py --out work/m0
 
 ## DPI-C のオープン配列
 
-ソースからビルドした kirimasim で、ソースからと保存 SIR からの両方を動かしました。
+macOS でソースからビルドした kirimasim と Linux 用アーカイブで、ソースからと保存 SIR からの両方を動かしました。
 
 - `input byte unsigned data[]` は、添字が昇順の固定長の配列も降順のものも読み、どちらも `e3069283` になりました。
 - `output byte unsigned data[]` は、4096 バイトの固定長の配列を埋め、誤った要素はありませんでした。
@@ -104,5 +105,4 @@ python3 docs/notes/m0-probes/run.py --out work/m0
 
 ## 未確認
 
-- Linux x86-64：今回の試行では何も動かしていません。CI のワークフローがすべてを動かしますが、最初の実行にはプッシュが要ります。
 - UVM の DPI のうち、HDL アクセスと正規表現。確かめ方：環境で必要になったときに、`uvm_hdl_read` を使うテストを動かす。

@@ -28,7 +28,7 @@ shasum -a 256 -c --ignore-missing kirimasim-0.6.2-SHA256SUMS
 tar -xzf kirimasim-0.6.2-macos-arm64.tar.gz
 ```
 
-Linux では、アーカイブは `kirimasim-0.6.2-linux-x86_64.tar.gz`、照合のコマンドは `sha256sum -c --ignore-missing` です（ここでは実行していません）。
+Linux では、アーカイブは `kirimasim-0.6.2-linux-x86_64.tar.gz`、照合のコマンドは `sha256sum -c --ignore-missing` です（ここでは実行していません。CI は kirimasim のアクションでアーカイブを入れます）。
 
 次に、実行ファイルを指定します。スクリプトは `KIRIMASIM` を読み、なければ `PATH` から `kirimasim` を探します。
 

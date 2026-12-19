@@ -8,21 +8,22 @@
 
 保守者は 2026-12-19 に計画 0.9 を承認し、[計画](docs/PLAN.ja.md)の 16 節のすべての行でおすすめを選びました。計画 0.10 にこれを記録しています。
 
-M0 を書きました。決まり（[CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)）、[tools.lock.json](tools.lock.json)、`scripts/dv.py`（`doctor` と `fetch-uvm`）、`scripts/verdict.py`、`scripts/toolchain.py`、`tools/check_docs.py`、`tools/local_ci.py`、CI のワークフロー、単体試験、最初の文書（[案内](docs/README.ja.md)）、[M0 の試行](docs/notes/m0-probes.ja.md)があります。macOS arm64 では、UVM 2020.3.2 で検査と試行が通ります。まだ何も push していないので、CI は動いていません。M0 の受け入れの条件のうち、ubuntu-24.04 の分は残っています。
+M0 は終わりました。決まり（[CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)）、[tools.lock.json](tools.lock.json)、`scripts/dv.py`（`doctor` と `fetch-uvm`）、`scripts/verdict.py`、`scripts/toolchain.py`、`tools/check_docs.py`、`tools/local_ci.py`、CI のワークフロー、単体試験、最初の文書（[案内](docs/README.ja.md)）、[M0 の試行](docs/notes/m0-probes.ja.md)があります。検査と試行は、UVM 2020.3.2 を使って、macOS arm64 と ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) で通ります。macOS では、オープン配列の試行に、ソースからビルドした kirimasim が要ります（G2）。
+
+保守者は 2026-12-19 に、M1a に進むよう言いました。
 
 [ツールの不足](docs/notes/tool-gaps.ja.md)が 2 つ見つかりました。kirimasim 0.6.2 は DPI-C の動的配列とキューを拒否します（G1）。macOS 用アーカイブは `svdpi.h` の関数を公開していません（G2）。
 
 ## 最初の作業
 
 1. [AGENTS.md](AGENTS.ja.md) と[計画](docs/PLAN.ja.md)の全体を読みます。
-2. M0 を閉じます。保守者が言ったら push し、ubuntu-24.04 での CI の最初の実行を読み、見つかったことを直します。その後、計画の 18 節と[記録](docs/notes/m0-probes.ja.md#未確認)から、Linux の項目を消します。
-3. 保守者が進めてよいと言ったら、M1a（計画の 15 節）を進めます。
+2. M1a（計画の 15 節）を進めます。
    - Word の仕様書のテンプレートとその日本語版を作る。そこから、計画の 4.5 節の決定を入れた cmd_dma の仕様書を、英語と日本語で作る。最初の版は `tests/` の小さな書き出し部で作る。
    - レジスタの記述と `scripts/gen_regs.py`。
    - `dv.py vplan extract` とその試験。
    - ブロック評価の設計。ブロックの一覧、`assess.json` のスキーマ、最初の規則。
    - `docs/guide/building.md` の最初の部分と、その日本語版。
-4. Word のファイルができたら止まります。保守者が Word で開いて保存し、仕様を承認します。
+3. Word のファイルができたら止まります。保守者が Word で開いて保存し、仕様を承認します。
 
 ## ツールの入手先
 
@@ -34,7 +35,7 @@ M0 を書きました。決まり（[CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)）�
 
 ## 保守者への質問
 
-- M0 を push して、CI を動かすか。
+- 固定する kirimasim を、0.6.2 から、2026-12-19 に出た 0.7.0 に上げるか。0.7.0 のリリースノートに、G1 と G2 の修正はありません。
 - M2 の実験でおすすめを確かめられなかったときの、フォーマル用のソースの形。E1 のフォーマルの範囲。
 - cmd_dma の仕様（M1a の終わり）。
 - 取り出しの試験のため、Word 自身で保存した小さなファイル（M1a）。

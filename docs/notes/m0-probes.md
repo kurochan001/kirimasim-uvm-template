@@ -13,6 +13,7 @@ The [trials before the plan](probes-2026-12-19/README.md), done again with UVM 2
 - For the open arrays, kirimasim built from the source of `v0.6.2` with the preset `release`, because of [gap G2](tool-gaps.md#g2-the-macos-archive-does-not-export-the-functions-of-svdpih).
 - UVM 2020.3.2 from accellera.org. Its SHA-256 matched the value that kirimasim-uvm-tests records.
 - kirimasim-unr at `c29566a`.
+- Linux x86-64: the [first run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04, with the Linux archive of kirimasim 0.6.2 and Python 3.12. `tools/local_ci.py --strict` passed there, so every trial ran and passed. The figures below are from macOS.
 
 The tools are set up as the [user manual](../manual/USER_MANUAL.md#set-up) says. Then one command runs every trial and checks its results:
 
@@ -22,14 +23,14 @@ python3 docs/notes/m0-probes/run.py --out work/m0
 
 ## Results
 
-| Trial | With the archive | With the source build |
-| --- | --- | --- |
-| `registers`: the register test and three faulty designs | Pass | Pass |
-| `selection`: two tests by `+UVM_TESTNAME`, with and without UVM's DPI | Pass | Pass |
-| `randomize`: counts per bin, impossible bins, directed values | Pass | Pass |
-| `bind_dpi`: `bind`, SVA, coverage, a scalar DPI-C function | Pass | Pass |
-| `dpi_arrays`: DPI-C with open arrays | Not run, gap G2 | Pass for arrays of fixed size |
-| `unr_scan`: the input form of kirimasim-unr | Pass | Pass |
+| Trial | macOS archive | macOS source build | Linux archive, in CI |
+| --- | --- | --- | --- |
+| `registers`: the register test and three faulty designs | Pass | Pass | Pass |
+| `selection`: two tests by `+UVM_TESTNAME`, with and without UVM's DPI | Pass | Pass | Pass |
+| `randomize`: counts per bin, impossible bins, directed values | Pass | Pass | Pass |
+| `bind_dpi`: `bind`, SVA, coverage, a scalar DPI-C function | Pass | Pass | Pass |
+| `dpi_arrays`: DPI-C with open arrays | Not run, gap G2 | Pass for arrays of fixed size | Pass for arrays of fixed size |
+| `unr_scan`: the input form of kirimasim-unr | Pass | Pass | Pass |
 
 ## The register test
 
@@ -79,7 +80,7 @@ A checker attached with `bind` ran, and its covers were counted: `c_grant` hit 4
 
 ## DPI-C with open arrays
 
-With the source build, from source and from saved SIR:
+With the source build on macOS and with the Linux archive, from source and from saved SIR:
 
 - `input byte unsigned data[]` read a fixed-size array with a rising and with a falling index range, and gave `e3069283` for both.
 - `output byte unsigned data[]` filled a fixed-size array of 4096 bytes, with no wrong element.
@@ -104,5 +105,4 @@ Two gaps were found, and both are in the [tool gaps](tool-gaps.md):
 
 ## Not confirmed
 
-- Linux x86-64: nothing was run there in these trials. The workflow of CI runs them all; its first run needs a push.
 - HDL access and the regular expressions of UVM's DPI. Check: a test that uses `uvm_hdl_read`, when the environment needs it.
