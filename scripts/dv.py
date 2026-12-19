@@ -35,6 +35,9 @@ import assess
 import gen_regs
 import items
 import items_check
+import plan
+import plan_check
+import progress
 import toolchain
 import vplan
 from toolchain import NotRun, ToolError
@@ -239,14 +242,16 @@ def _load_registers(path: Path) -> gen_regs.Block:
         raise ToolError(f"{path.name}: {error}") from error
 
 
-def vplan_template(out: Path, japanese: bool, name: str, check: bool) -> int:
-    workbook = items.new_workbook(japanese, name)
+def vplan_template(kind: str, out: Path, japanese: bool, name: str, check: bool) -> int:
+    layout = {"items": items, "plan": plan}[kind]
+    workbook = layout.new_workbook(japanese, name)
     if check:
-        differing, report = items.template_differs(out, workbook), items_check.Report()
+        differing, report = items.template_differs(out, workbook, layout.content), items_check.Report()
         print(f"{out}: {len(differing)} difference(s) from the template")
         for line in differing:
             print(f"  {line}")
-        _check_regress(out, report)
+        if kind == "items":
+            _check_regress(out, report)
         for level, place, message in report.problems:
             print(f"  {place}: {level}: {message}")
         return 1 if differing or report.count("error") else 0
@@ -374,12 +379,98 @@ def vplan_export(workbook: Path, check: bool) -> int:
     return 1 if done.returncode != 0 or (check and differs) else 0
 
 
-def run_assess(names: list[str] | None, blocks_file: Path, out: Path, seconds: int) -> int:
-    """Write assess.json and assess.md. A fact that kirimasim should give and did not is a problem."""
+# The plan workbook (section 5.2 of docs/PLAN.md) ---------------------------------------------------------------
+
+def _plan_sources(workbook: Path, spec: dict[str, Any]) -> dict[str, str]:
+    """What the sheet overview says about the files that the plan rests on."""
+    return {"source.spec": spec["source"], "source.spec_sha256": spec["source_sha256"],
+            "source.items": _source(workbook), "source.items_sha256": toolchain.sha256_file(workbook)}
+
+
+def plan_sources(book_file: Path, workbook: Path, spec_file: Path) -> int:
+    """Write the specification, the item table and the versions of the tools into the plan."""
+    book = plan.Plan(book_file)
+    done = [f"overview: {name} is {value}" for name, value in _plan_sources(workbook, _load_spec(spec_file)).items() if book.set_about(name, value)]
+    done += plan.write_tools(book, toolchain.load_lock())
+    if done:
+        book.save()
+    print("\n".join([*done, f"{book_file}: {len(done)} change(s)"]))
+    return 0
+
+
+def plan_assess(book_file: Path, assessment: Path) -> int:
+    """Copy the candidates and the open facts of assess.json into the strategy."""
+    if not assessment.is_file():
+        raise ToolError(f"there is no {assessment}. Run dv.py assess")
+    data = json.loads(assessment.read_text(encoding="utf-8"))
+    if data.get("schema") != assess.SCHEMA:
+        raise ToolError(f"{assessment.name}: the schema is {data.get('schema')!r}, not {assess.SCHEMA!r}")
+    book = plan.Plan(book_file)
+    done = plan.write_candidates(book, data)
+    if done:
+        book.save()
+    print("\n".join([*done, f"{book_file}: {len(done)} change(s)"]))
+    return 0
+
+
+def plan_checked(book_file: Path, workbook: Path, spec_file: Path, blocks_file: Path, signoff: bool) -> int:
+    book = plan.Plan(book_file)
+    item_ids = [item.row.get("id") for item in items.Book(workbook).items()[0] if item.row.get("status") != "out of scope"]
+    report = plan_check.check(book, [block["name"] for block in _load_blocks(blocks_file)], item_ids, toolchain.load_lock(), signoff)
+    for name, wanted in _plan_sources(workbook, _load_spec(spec_file)).items():
+        if book.about.get(name) and book.about[name] != wanted:
+            report.error("overview", f"{name} is {book.about[name]}, and the current one is {wanted}. Read what changed, then run dv.py vplan sources")
+    for level, place, message in report.problems:
+        print(f"{place}: {level}: {message}")
+    print("\n".join([*report.summary, f"{book_file}: {report.count('error')} error(s), {report.count('warning')} warning(s)"]))
+    return 1 if report.count("error") else 0
+
+
+def plan_progress(directory: Path, book_file: Path, workbook: Path, coverage: Path | None, week: int | None) -> int:
+    """Add a row to the sheet progress. kirimasim-regress judges each item."""
+    if not (directory / "regression.json").is_file():
+        raise ToolError(f"{directory} has no regression.json. Name the directory of a regression of kirimasim-regress")
+    book, table = plan.Plan(book_file), items.Book(workbook)
+    with tempfile.TemporaryDirectory() as work:
+        template, mapping = progress.write_request(Path(work).resolve())
+        report = template.with_name("report.xlsx")
+        done = toolchain.run_regress(["report", str(directory.resolve()), "--template", str(template), "--report-map", str(mapping), "--out", str(report)])
+        if done.returncode != 0 or not report.is_file():
+            raise ToolError(f"kirimasim-regress report ended with {done.returncode}: {(done.stderr or done.stdout).strip()[-400:]}")
+        regression = progress.read_regression(directory, report)
+    in_scope = [(item.row.get("id"), bool(item.row.get("tests"))) for item in table.items()[0] if item.row.get("status") != "out of scope"]
+    open_questions = sum(not row.get("answer") for row in table.rows["questions"])
+    row, remarks = progress.snapshot(book, directory.resolve().name, regression, in_scope, open_questions,
+                                     progress.read_coverage(coverage) if coverage else {}, week)
+    book.add("progress", row)
+    book.save()
+    print("\n".join([*remarks, *(f"{column.en}: {row[column.key]}" for column in plan.SHEETS["progress"] if row.get(column.key) is not None),
+                     f"{book_file}: 1 row added to progress"]))
+    return 0
+
+
+def plan_export(book_file: Path, check: bool) -> int:
+    book = plan.Plan(book_file)
+    text, copy = items.as_text(book, _source(book_file)), book_file.with_suffix(".txt")
+    differs = not copy.is_file() or copy.read_text(encoding="utf-8") != text
+    if check:
+        print(f"{copy}: {'differs from the workbook' if differs else 'as the workbook'}")
+        return 1 if differs else 0
+    copy.write_text(text, encoding="utf-8")
+    print(f"wrote {copy}")
+    return 0
+
+
+def _load_blocks(path: Path) -> list[dict[str, Any]]:
     try:
-        blocks = assess.read_blocks(blocks_file)
+        return assess.read_blocks(path)
     except assess.BlocksError as error:
         raise ToolError(str(error)) from error
+
+
+def run_assess(names: list[str] | None, blocks_file: Path, out: Path, seconds: int) -> int:
+    """Write assess.json and assess.md. A fact that kirimasim should give and did not is a problem."""
+    blocks = _load_blocks(blocks_file)
     known = [block["name"] for block in blocks]
     unknown = [name for name in names or [] if name not in known]
     if unknown:
@@ -408,30 +499,40 @@ def main(argv: Sequence[str] | None = None) -> int:
     commands.add_parser("doctor", help="compare the tools present with tools.lock.json")
     fetch = commands.add_parser("fetch-uvm", help="fetch the pinned UVM release and check its SHA-256")
     fetch.add_argument("--archive", type=Path, help="an archive that you downloaded, instead of a download")
-    plan = commands.add_parser("vplan", help="the verification plan").add_subparsers(dest="step", required=True)
-    extract = plan.add_parser("extract", help="extract the text of a specification in Word")
+    steps = commands.add_parser("vplan", help="the verification plan").add_subparsers(dest="step", required=True)
+    extract = steps.add_parser("extract", help="extract the text of a specification in Word")
     extract.add_argument("docx", type=Path, help="the specification, a .docx file without tracked changes")
     extract.add_argument("--out", type=Path, default=Path("vplan"), help="the directory of spec.txt and spec.json (default: vplan)")
     extract.add_argument("--check", action="store_true", help="compare the files with the specification and write nothing")
-    template = plan.add_parser("template", help="write an empty workbook")
-    template.add_argument("--kind", choices=("items",), required=True, help="items: the verification item table")
+    template = steps.add_parser("template", help="write an empty workbook")
+    template.add_argument("--kind", choices=("items", "plan"), required=True, help="items: the verification item table. plan: the plan with its schedule")
     template.add_argument("--out", type=Path, required=True, help="the workbook to write; it must not exist yet")
     template.add_argument("--headings", choices=("en", "ja"), default="en", help="the language of the headings (default: en)")
-    template.add_argument("--name", default="my_block", help="the name of the design, for the sheet about")
+    template.add_argument("--name", default="my_block", help="the name of the design, for the sheet about or overview")
     template.add_argument("--check", action="store_true", help="compare the workbook with the template and write nothing")
-    registers = plan.add_parser("registers", help="write the rows of the registers into the item table")
+    registers = steps.add_parser("registers", help="write the rows of the registers into the item table")
     registers.add_argument("--registers", type=Path, help="the register description (default: source.registers of the sheet about)")
-    check = plan.add_parser("check", help="check the item table against the extracted specification")
+    check = steps.add_parser("check", help="check the item table against the extracted specification, and the plan when there is one")
     check.add_argument("--signoff", action="store_true", help="also refuse what is open: rows without a review, items without a test, questions without an answer")
-    diff = plan.add_parser("diff", help="list what a new version of the specification changes")
+    diff = steps.add_parser("diff", help="list what a new version of the specification changes")
     diff.add_argument("docx", type=Path, help="the new version, a .docx file without tracked changes")
     diff.add_argument("--mark", action="store_true", help="set the status of the rows that rest on a changed text to changed")
-    export = plan.add_parser("export", help="write the text copies of the item table")
-    export.add_argument("--check", action="store_true", help="compare the copies with the workbook and write nothing")
-    for command in (registers, check, diff, export):
+    export = steps.add_parser("export", help="write the text copies of the item table and of the plan")
+    export.add_argument("--check", action="store_true", help="compare the copies with the workbooks and write nothing")
+    sources = steps.add_parser("sources", help="write the specification, the item table and the versions of the tools into the plan")
+    drafted = steps.add_parser("assess", help="copy the candidates of dv.py assess into the strategy of the plan")
+    drafted.add_argument("--assessment", type=Path, default=Path("work/assess/assess.json"), help="the output of dv.py assess (default: work/assess/assess.json)")
+    snapshot = steps.add_parser("progress", help="add the results of a regression to the sheet progress of the plan")
+    snapshot.add_argument("directory", type=Path, help="the output directory of kirimasim-regress run")
+    snapshot.add_argument("--coverage", type=Path, help="the coverage file of kirimasim, merged from the passing runs")
+    snapshot.add_argument("--week", type=int, help="the number of the week (default: from the date and first_week of the sheet overview)")
+    for command in (registers, check, diff, export, sources, snapshot):
         command.add_argument("--workbook", type=Path, help="the item table (default: the one file vplan/*_items.xlsx)")
-    for command in (registers, check, diff):
+    for command in (registers, check, diff, sources):
         command.add_argument("--spec", type=Path, default=Path("vplan/spec.json"), help="the extracted specification (default: vplan/spec.json)")
+    for command in (check, export, sources, drafted, snapshot):
+        command.add_argument("--plan", type=Path, help="the plan (default: the one file vplan/*_plan.xlsx)")
+    check.add_argument("--blocks", type=Path, default=toolchain.ROOT / "docs/strategy/blocks.toml", help="the block list (default: docs/strategy/blocks.toml)")
     facts = commands.add_parser("assess", help="gather facts about the blocks and draft candidates for their methods")
     facts.add_argument("--block", nargs="+", help="the blocks (default: every block of the list)")
     facts.add_argument("--blocks", type=Path, default=toolchain.ROOT / "docs/strategy/blocks.toml", help="the block list (default: docs/strategy/blocks.toml)")
@@ -448,15 +549,30 @@ def main(argv: Sequence[str] | None = None) -> int:
         if options.step == "extract":
             return vplan_extract(options.docx, options.out, options.check)
         if options.step == "template":
-            return vplan_template(options.out, options.headings == "ja", options.name, options.check)
+            return vplan_template(options.kind, options.out, options.headings == "ja", options.name, options.check)
+        book_file = (options.plan or plan.find_workbook(Path("vplan"))) if "plan" in options else None
+        if options.step in ("assess", "sources", "progress") and book_file is None:
+            raise ToolError("vplan/ has no file *_plan.xlsx. Name the plan with --plan")
+        if options.step == "assess":
+            return plan_assess(book_file, options.assessment)
         workbook = options.workbook or items.find_workbook(Path("vplan"))
+        if options.step == "sources":
+            return plan_sources(book_file, workbook, options.spec)
+        if options.step == "progress":
+            return plan_progress(options.directory, book_file, workbook, options.coverage, options.week)
         if options.step == "registers":
             return vplan_registers(workbook, options.spec, options.registers)
         if options.step == "check":
-            return vplan_check(workbook, options.spec, options.signoff)
+            states = [vplan_check(workbook, options.spec, options.signoff)]
+            if book_file is not None:
+                states.append(plan_checked(book_file, workbook, options.spec, options.blocks, options.signoff))
+            return 1 if 1 in states else max(states)
         if options.step == "diff":
             return vplan_diff(options.docx, workbook, options.spec, options.mark)
-        return vplan_export(workbook, options.check)
+        states = [vplan_export(workbook, options.check)]
+        if book_file is not None:
+            states.append(plan_export(book_file, options.check))
+        return max(states)
     except NotRun as error:
         print(f"dv.py: not run: {error}", file=sys.stderr)
         return 3

@@ -29,6 +29,7 @@ SoC のブロック検証の作業を、最初から最後まで扱います。
 - `scripts/dv.py doctor` は、手元のツールを固定した版と比べる。`scripts/dv.py fetch-uvm` は、UVM を取得して確かめる
 - `scripts/dv.py vplan extract` は、[Word の仕様書](docs/dut/cmd_dma_spec.ja.docx)の文章を取り出す。`scripts/gen_regs.py` は、1 つの記述から、レジスタブロック、レジスタモデル、[レジスタの表](docs/dut/registers.ja.md)を生成する
 - `scripts/dv.py vplan` は、仕様書を引用する Excel のブックである[検証項目表](docs/guide/vplan.ja.md)を作り、検査する。仕様書の新しい版が影響する行も挙げる
+- 同じコマンドは、戦略、スケジュール、進捗を入れるもう 1 つのブックである[検証計画](docs/manual/USER_MANUAL.ja.md#検証計画を管理する)も扱う。題材の計画は、まだ下書きしていない
 - `tests/sims/run.py` は、[題材の設計](rtl/cmd_dma_top.sv)を C++ の[参照モデル](tb/refmodel/cmd_dma_model.h)と比べながらシミュレーションする。`scripts/mutate.py` は、入れたバグが見つかることを示す
 - `scripts/dv.py assess` は、手段を選ぶために、各ブロックの事実を集める
 - `scripts/verdict.py` は、UVM の実行の合否を決める

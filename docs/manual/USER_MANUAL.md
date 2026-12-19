@@ -257,6 +257,37 @@ python3 scripts/dv.py vplan export
 
 It writes a `.txt` and a `.toml` file beside the workbook, so that git shows what changed. Commit the three files together. `--check` compares them and writes nothing.
 
+## Keep the verification plan
+
+The plan is a second Excel workbook: the methods for each block, the criteria of completion, the risks, and the schedule with its progress. The [reference](REFERENCE.md#verification-plan-workbook) has its sheets and columns.
+
+The commands take the one file `vplan/*_plan.xlsx`. Name another with `--plan`. Without such a file, `check` and `export` treat the item table alone.
+
+### Start a plan
+
+```sh
+python3 scripts/dv.py vplan template --kind plan --name my_block --out vplan/my_block_plan.xlsx
+python3 scripts/dv.py assess
+python3 scripts/dv.py vplan sources
+python3 scripts/dv.py vplan assess
+```
+
+`sources` writes which specification and which item table the plan rests on, and the versions of `tools.lock.json`. `vplan assess` copies the candidates and the open facts of `work/assess/assess.json` into the strategy, with a row for each block. Run both again after a change: they correct what they wrote, and leave the other columns alone.
+
+The other rows come from you, or from an AI assistant with the [prompt](../ai/PROMPT_PLAN.md).
+
+### Check the plan
+
+`dv.py vplan check` reads the plan after the item table. It follows the dependencies, looks for a block or an item that no task covers, and compares the work of each owner with the sheet `team`. `--signoff` also refuses a row without a review. It cannot tell whether an estimate is right.
+
+### Add the results of a regression
+
+```sh
+python3 scripts/dv.py vplan progress <directory> --coverage <merged coverage file>
+```
+
+The directory is the output of `kirimasim-regress run`, which judges each item. The coverage file is that of kirimasim, merged from the passing runs. Without `--coverage` the two cells stay empty. A regression that did not finish is refused, and so is one that the sheet has already.
+
 ## Run every check
 
 ```sh
@@ -268,7 +299,7 @@ python3 tools/local_ci.py
 | `licence` | The licence lines of the source files |
 | `content` | No path of one machine. No name of a person or a company in the properties, the comments and the changes of a Word or Excel file |
 | `generated` | The register files match the register description, the CRC modules match their generator, `vplan/` matches the Word file, and the templates of the workbooks are those that the command writes |
-| `items` | `dv.py vplan check` and `export --check` on the verification item table, when there is one |
+| `items` | `dv.py vplan check` and `export --check` on the verification item table and the plan, when they are there |
 | `commits` | Addresses, first lines and trailers of the commits that are not pushed yet |
 | `docs` | `tools/check_docs.py --run`: links, pairs of languages, glossary entries, and the marked commands |
 | `tests` | The unit tests |

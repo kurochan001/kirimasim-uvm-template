@@ -39,6 +39,19 @@ Write what the specification does not answer into `questions`, for its authors.
 
 When a row is right, fill Reviewed by (your role, or your name where your organization wants it) and Review date, and set Status to `reviewed`. Change a row that is wrong, and then approve it. `dv.py vplan check --signoff` lists what is still open.
 
+## Checklist for the plan
+
+For the [plan workbook](PROMPT_PLAN.md), when `dv.py vplan check` shows no error:
+
+- Strategy: would you defend each Reason at the sign-off? Is a candidate that was not followed explained? Does Limits name what can still go wrong?
+- Criteria: can each Target be missed? A target that is always met decides nothing.
+- Risks: does each Mitigation stand in the schedule as a task, or is it a wish?
+- Schedule: does each Basis rest on figures of the team? Read every estimate of an assistant as a guess.
+- Schedule: is there time for the failures that the regression will find, and for the late block?
+- Overload: the check spreads the effort evenly. Look at the weeks before a milestone yourself.
+
+Fill Reviewed by and Review date as above. The Status of a task and of a risk says how far it is, so it stays as it is.
+
 ## Prompt for a second opinion
 
 Use another assistant, or a new session of the same one, with the same two files. It writes nothing into the workbook. The person who approves decides on each point.

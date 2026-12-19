@@ -81,6 +81,14 @@ With `--mark`, those rows get the status `changed`. Correct each one, and have i
 
 Nothing marks an item whose requirement kept its words while the meaning around it changed. Read the neighbours of each change.
 
+## From the table to the plan
+
+The table says what to verify. The plan workbook says with which methods, by whom, until when, and what must be reached at the end. Start it when the table is reviewed: a schedule drafted from items that still change is drafted twice. The [user manual](../manual/USER_MANUAL.md#keep-the-verification-plan) has the commands, and the [prompt](../ai/PROMPT_PLAN.md) is for an AI assistant. The prompt has not been tried yet.
+
+Three things only your team knows, and no assistant should invent them: who has how many days, when the RTL arrives, and how long such work took before. Write them down first.
+
+After each regression, `dv.py vplan progress` adds a row to the sheet `progress`. Compare it with the schedule. The plan says when, and the tools say how far.
+
 ## How it was decided here
 
 - The table and the plan for kirimasim-regress are one workbook, so that an item and its tests cannot drift apart. The columns of the tests stay empty until the tests exist.

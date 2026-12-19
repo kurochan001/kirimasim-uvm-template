@@ -23,12 +23,13 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Read the specification of the example design | [cmd_dma](dut/cmd_dma_spec.docx) in Word, its [text](../vplan/spec.txt), its [registers](dut/registers.md) |
 | Extract the text of a specification | [User manual](manual/USER_MANUAL.md#extract-a-specification) |
 | Write or draft verification items | [Guide to the verification item table](guide/vplan.md), the empty workbook in [English](templates/items_template.xlsx) and [Japanese](templates/items_template.ja.xlsx), the [prompt](ai/PROMPT_ITEMS.md) |
-| Review verification items | [Checklist and prompt](ai/REVIEW.md) |
+| Plan the verification and its schedule | [User manual](manual/USER_MANUAL.md#keep-the-verification-plan), the empty workbook in [English](templates/plan_template.xlsx) and [Japanese](templates/plan_template.ja.xlsx), the [prompt](ai/PROMPT_PLAN.md) |
+| Review verification items, or a plan | [Checklists and prompt](ai/REVIEW.md) |
 | Look up a column, a check or a file format | [Reference](manual/REFERENCE.md) |
 | Change a register | [User manual](manual/USER_MANUAL.md#generate-the-register-files) |
 | Draft the methods for each block | [User manual](manual/USER_MANUAL.md#assess-the-blocks), [rules of the assessment](strategy/assessment-rules.md) |
 | Simulate a part, or check with planted bugs | [User manual](manual/USER_MANUAL.md#simulate-the-parts) |
-| Give work to an AI assistant | [Guide to AI assistants](guide/ai.md), the prompts for [items](ai/PROMPT_ITEMS.md), a [reference model](ai/PROMPT_MODEL.md) and [planted bugs](ai/PROMPT_MUTANTS.md), the [trials](ai/TRIALS.md) |
+| Give work to an AI assistant | [Guide to AI assistants](guide/ai.md), the prompts for [items](ai/PROMPT_ITEMS.md), a [plan](ai/PROMPT_PLAN.md), a [reference model](ai/PROMPT_MODEL.md) and [planted bugs](ai/PROMPT_MUTANTS.md), the [trials](ai/TRIALS.md) |
 | Decide whether a run passed | [User manual](manual/USER_MANUAL.md#judge-a-run) |
 | Run every check before a push | [User manual](manual/USER_MANUAL.md#run-every-check) |
 | Look up a term | [Glossary](GLOSSARY.md) |

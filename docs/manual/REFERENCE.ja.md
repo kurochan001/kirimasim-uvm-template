@@ -80,6 +80,69 @@ Excel のブックです。空のブックは `dv.py vplan template --kind items
 
 引用は、Unicode の正規化（NFKC）をし、空白を 1 つにそろえ、引用符とダッシュを単純な形にし、`|` を除いてから比べます。大文字と小文字は区別します。
 
+## 検証計画のブック
+
+戦略、完了の基準、リスク、スケジュールを入れる Excel のブックです。空のブックは `dv.py vplan template --kind plan` が書きます。[docs/templates](../templates/plan_template.xlsx) にもあり、[日本語の見出し](../templates/plan_template.ja.xlsx)のものもあります。
+
+### 計画のシート
+
+| シート | 1 行あたり | 列 |
+| --- | --- | --- |
+| `guide` | 列 1 つ | そこに書くこと |
+| `overview` | 項目 1 つ | `name`、`version`、`source.spec`、`source.spec_sha256`、`source.items`、`source.items_sha256`、`scope.in`、`scope.out`、`first_week`、`signoff_week`。空でよいのは `first_week` だけ |
+| `strategy` | ブロックか機能 | ブロックまたは機能、手段、候補、足りない事実、理由、限界、担当、状態 |
+| `criteria` | 完了の基準 1 つ | ID、基準、測るもの、目標、出所、状態 |
+| `risks` | リスク 1 つ | ID、リスク、影響、起こりやすさ、対策、担当、状態 |
+| `environment` | `tools.lock.json` のツール 1 つ | 名前、版、役割 |
+| `team` | 担当 1 人 | 担当、備考。表の右の W1 から W52 に人日 |
+| `schedule` | 作業かマイルストーン 1 つ | ID、作業、対象、先に終わる作業、工数、見積もりの根拠、担当、開始週、終了週、状態。表の右に、2 つの日付と棒 |
+| `progress` | 回帰の記録 1 回 | 日付、週、実行、計画した項目、テストのある項目、合格した項目、機能カバレッジ、コードカバレッジ、未回答の質問、未解決の失敗 |
+| `drafting` | 行を下書きした回 | 検証項目表と同じ |
+
+`strategy`、`criteria`、`risks`、`schedule` には、下書き、レビュー、レビュー日の列もあります。
+
+| 列 | 値 |
+| --- | --- |
+| 手段 | 検証項目表と同じもの。`;` で区切る |
+| 測るもの | `regression`、`functional coverage`、`code coverage`、`UNR`、`formal`、`mutants`、`review`、`questions`、`manual` |
+| `strategy` と `criteria` の状態 | `draft`、`reviewed`、`changed`、`out of scope` |
+| `risks` の状態 | `open`、`accepted`、`closed` |
+| `schedule` の状態 | `planned`、`in progress`、`late`、`done`。棒の色が決まる |
+| 影響、起こりやすさ | `low`、`medium`、`high` |
+| 対象 | ブロックの名前、検証項目の ID、`ARB-*` のような項目の分野。`;` で区切る |
+| ID | `C-01`、`R-01`、`T-01` など |
+
+### progress の値
+
+| 列 | 値の出所 |
+| --- | --- |
+| 日付、実行 | 回帰が終わった日（UTC）と、そのディレクトリの名前。選ばなかった実行があれば `(partial)` が付く |
+| 週 | `--week`、または日付と `first_week`。どちらもなければ空 |
+| 計画した項目、テストのある項目 | 検証項目表。対象外の項目は除く |
+| 合格した項目 | kirimasim-regress の判定。必須のカバレッジの目標も含む |
+| 機能カバレッジ | `--coverage`：しきい値に達したビンの、全ビンに対する割合 |
+| コードカバレッジ | `--coverage`：1 回以上通った点の、全点に対する割合。`line`、`branch`、`toggle` を分けて書く。kirimasim が unmeasured に挙げる点は、どちらの数にも入れない |
+| 未回答の質問 | 検証項目表の、回答のない質問 |
+| 未解決の失敗 | 不合格、エラー、時間切れになったテスト。既知の失敗も含む |
+
+割合は小数第 1 位に切り捨てます。`100.0 %` は、残りが 1 つもないことを表します。空のセルは測っていない値で、0 ではありません。
+
+### 計画の検査
+
+| 段階 | 問題 |
+| --- | --- |
+| エラー | `strategy` に行のない [blocks.toml](../strategy/blocks.toml) のブロック |
+| エラー | どの作業の対象でもないブロックや検証項目。何にも当てはまらない対象の名前 |
+| エラー | 実在しない作業や、後で終わる作業に依存する作業。循環 |
+| エラー | サインオフの週より後の作業。その週にマイルストーンがないこと |
+| エラー | 2 週以上にわたるマイルストーン（工数 0 の作業）。根拠のない工数 |
+| エラー | `team` にいない担当 |
+| エラー | `tools.lock.json` と違う版。いまのものではない仕様書や検証項目表 |
+| エラー | 2 度使った ID、必要なのに空のセル、一覧にない値、表の中の数式 |
+| 警告 | `team` の人日より多い作業を持つ週のある担当。作業の工数は、その週に均等に割る |
+| 一覧に出す | 手段が候補と違う `strategy` の行。誤りではない |
+| `--signoff` でエラー | レビューのない行 |
+
 ## 仕様書の文章
 
 `dv.py vplan extract` は、スキーマ `kirimasim-uvm-template.spec/1` の `spec.json` を書き、同じ内容を人が読む形で `spec.txt` に書きます。
@@ -99,7 +162,7 @@ Excel のブックです。空のブックは `dv.py vplan template --kind items
 | ファイル | 内容 |
 | --- | --- |
 | `<ブック>.txt` | `guide` 以外のすべてのシートのすべての行。1 つのセルを 1 行に、英語の見出しで書く。`dv.py vplan export` が書く |
-| `<ブック>.toml` | kirimasim-regress が読む形の計画。このテンプレートだけの列は入らない。同じコマンドが呼ぶ `kirimasim-regress plan export` が書く |
+| `<ブック>.toml` | 検証項目表だけ。kirimasim-regress が読む形の計画。このテンプレートだけの列は入らない。同じコマンドが呼ぶ `kirimasim-regress plan export` が書く |
 
 どちらも git と読む人のためのものです。正本はブックです。
 

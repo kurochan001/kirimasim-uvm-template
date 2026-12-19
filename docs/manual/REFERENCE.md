@@ -80,6 +80,69 @@ An Excel workbook. An empty one comes from `dv.py vplan template --kind items`, 
 
 Quotes are compared after Unicode normalization (NFKC), with one space for any white space, plain quotation marks and dashes, and without `|`. Capital letters count.
 
+## Verification plan workbook
+
+An Excel workbook with the strategy, the completion criteria, the risks and the schedule. An empty one comes from `dv.py vplan template --kind plan`, and [docs/templates](../templates/plan_template.xlsx) has it ready, also with [Japanese headings](../templates/plan_template.ja.xlsx).
+
+### Sheets of the plan
+
+| Sheet | One row for each | Columns |
+| --- | --- | --- |
+| `guide` | Column | What to write in it |
+| `overview` | Field | `name`, `version`, `source.spec`, `source.spec_sha256`, `source.items`, `source.items_sha256`, `scope.in`, `scope.out`, `first_week`, `signoff_week`. Only `first_week` may be empty |
+| `strategy` | Block or feature | Block or feature, Methods, Candidates, Open facts, Reason, Limits, Owner, Status |
+| `criteria` | Completion criterion | ID, Criterion, Measure, Target, Source, Status |
+| `risks` | Risk | ID, Risk, Impact, Likelihood, Mitigation, Owner, Status |
+| `environment` | Tool of `tools.lock.json` | Name, Version, Role |
+| `team` | Owner | Owner, Notes. Beside the table, the person-days under W1 to W52 |
+| `schedule` | Task or milestone | ID, Task, Covers, Depends on, Effort, Basis, Owner, Start week, End week, Status. Beside the table, two dates and the bars |
+| `progress` | Snapshot of a regression | Date, Week, Run, Items planned, Items with a test, Items passed, Functional coverage, Code coverage, Open questions, Open failures |
+| `drafting` | Session that drafted rows | As in the item table |
+
+`strategy`, `criteria`, `risks` and `schedule` also have Drafted by, Reviewed by and Review date.
+
+| Column | Values |
+| --- | --- |
+| Methods | Those of the item table, separated by `;` |
+| Measure | `regression`, `functional coverage`, `code coverage`, `UNR`, `formal`, `mutants`, `review`, `questions`, `manual` |
+| Status of `strategy` and `criteria` | `draft`, `reviewed`, `changed`, `out of scope` |
+| Status of `risks` | `open`, `accepted`, `closed` |
+| Status of `schedule` | `planned`, `in progress`, `late`, `done`. It gives the bar its colour |
+| Impact, Likelihood | `low`, `medium`, `high` |
+| Covers | Names of blocks, IDs of items, and areas of items such as `ARB-*`, separated by `;` |
+| ID | `C-01`, `R-01`, `T-01` and so on |
+
+### Values of progress
+
+| Column | Where the value comes from |
+| --- | --- |
+| Date, Run | The end of the regression, in UTC, and the name of its directory. `(partial)` when some runs were not selected |
+| Week | `--week`, or the date and `first_week`. Empty without either |
+| Items planned, Items with a test | The item table, without the items out of scope |
+| Items passed | The verdicts of kirimasim-regress, whose required coverage goals count too |
+| Functional coverage | `--coverage`: the bins that reached their threshold, of all bins |
+| Code coverage | `--coverage`: the points with a count, of all points, for `line`, `branch` and `toggle` apart. Points that kirimasim lists as unmeasured are in neither number |
+| Open questions | The questions of the item table without an answer |
+| Open failures | The tests that failed, ended in error or ran out of time, with the known failures |
+
+A share is rounded down to one decimal, so `100.0 %` means every one. An empty cell was not measured, and is not 0.
+
+### Checks of the plan
+
+| Level | Problem |
+| --- | --- |
+| Error | A block of [blocks.toml](../strategy/blocks.toml) without a row in `strategy` |
+| Error | A block or an item that no task covers, and a name in Covers that fits nothing |
+| Error | A task that depends on one that does not exist or ends later, and a cycle |
+| Error | A task after the week of the sign-off, and no milestone in that week |
+| Error | A milestone, which has the effort 0, over more than one week. An effort without a basis |
+| Error | An owner that `team` does not have |
+| Error | A version that differs from `tools.lock.json`. A specification or an item table that is not the current one |
+| Error | An ID used twice, an empty cell that is needed, a value outside the lists, a formula in a table |
+| Warning | An owner with more work in a week than the person-days in `team`. The effort of a task spreads evenly over its weeks |
+| Listed | A row of `strategy` whose methods differ from the candidates. It is no fault |
+| Error with `--signoff` | A row without a review |
+
 ## Text of a specification
 
 `dv.py vplan extract` writes `spec.json` with the schema `kirimasim-uvm-template.spec/1`, and the same content for people in `spec.txt`.
@@ -94,12 +157,12 @@ Quotes are compared after Unicode normalization (NFKC), with one space for any w
 
 The kinds are `paragraph`, `list`, `caption`, `footnote`, `title`, `header` and `row`. The number in an `id` changes when a text is added before it, so cite the section and the words, not the `id`.
 
-## Text copies of the workbook
+## Text copies of the workbooks
 
 | File | Content |
 | --- | --- |
 | `<workbook>.txt` | Every row of every sheet but `guide`, one line for each cell, with English headings. Written by `dv.py vplan export` |
-| `<workbook>.toml` | The plan as kirimasim-regress reads it, without the columns that only this template has. Written by `kirimasim-regress plan export`, which the same command calls |
+| `<workbook>.toml` | Of the item table alone: the plan as kirimasim-regress reads it, without the columns that only this template has. Written by `kirimasim-regress plan export`, which the same command calls |
 
 Both are for git and for readers. The workbook is the master.
 

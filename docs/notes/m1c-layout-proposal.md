@@ -2,7 +2,7 @@
 
 [日本語](m1c-layout-proposal.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-19. State: waits for the maintainer. Fixing this layout is a stop point of the [plan](../PLAN.md#15-milestones), so no command of M1c is written yet.
+2026-12-19. State: the maintainer approved all nine changes and the example of two engineers over 20 weeks, one of them for half the time, on 2026-12-20. They are in section 5.2 of the [plan](../PLAN.md#52-the-verification-plan-workbook-and-the-schedule). [What was decided while writing](#decided-while-writing) stands at the end.
 
 The layout of section 5.2 of the plan was tried with sample rows on openpyxl 3.1.5. This note says what the trial showed and which changes it suggests. What is not named here stays as the plan has it.
 
@@ -75,3 +75,13 @@ Then come Owner, Status, Drafted by, Reviewed by and Review date, as in the item
 ## After the approval
 
 The plan takes the changes over. Then come the template in both languages, the checks of section 5.2, the prompt `PROMPT_PLAN.md`, `dv.py vplan progress` and the example. The example is drafted from the reviewed item table, so it waits for that review.
+
+## Decided while writing
+
+| Point | Choice | Reason |
+| --- | --- | --- |
+| Status in `risks` and `schedule` | `open`, `accepted`, `closed`, and `planned`, `in progress`, `late`, `done`. The review is Reviewed by with Review date alone | One column cannot say both how a task stands and whether somebody approved the row. The colour of the bar follows the state of the task |
+| Separator in Methods, Covers and Depends on | `;` as in the item table, not a comma | One rule for both workbooks |
+| The verdict of an item in `progress` | Read from `kirimasim-regress report`, which checks the saved files first | The script does not judge by itself |
+| Coverage in `progress` | Functional: bins that reached their threshold, of all bins. Code: one share for each kind. Rounded down | 100.0 % means every one |
+| An empty schedule | One error, and not one for each item without a task | 117 lines would hide the others |

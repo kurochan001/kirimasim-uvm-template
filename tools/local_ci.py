@@ -119,12 +119,11 @@ def content(_: Path) -> Outcome:
 
 def generated(_: Path) -> Outcome:
     """The files made from others: the register files, the CRC modules, the text of the specification, the templates in Excel."""
-    template = ["scripts/dv.py", "vplan", "template", "--kind", "items", "--check", "--out"]
+    templates = [["scripts/dv.py", "vplan", "template", "--kind", kind, "--check", "--out", f"docs/templates/{kind}_template{end}", "--headings", language]
+                 for kind in ("items", "plan") for end, language in ((".xlsx", "en"), (".ja.xlsx", "ja"))]
     return _together([["scripts/gen_regs.py", "rtl/regs/cmd_dma_regs.toml", "--check"],
                       ["scripts/gen_crc.py", "--check"],
-                      ["scripts/dv.py", "vplan", "extract", "docs/dut/cmd_dma_spec.docx", "--check"],
-                      [*template, "docs/templates/items_template.xlsx"],
-                      [*template, "docs/templates/items_template.ja.xlsx", "--headings", "ja"]])
+                      ["scripts/dv.py", "vplan", "extract", "docs/dut/cmd_dma_spec.docx", "--check"], *templates])
 
 
 def item_table(_: Path) -> Outcome:

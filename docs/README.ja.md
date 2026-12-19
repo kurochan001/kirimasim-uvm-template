@@ -23,12 +23,13 @@
 | 題材の設計の仕様書を読む | Word の [cmd_dma](dut/cmd_dma_spec.ja.docx)、英語版から取り出した[文章](../vplan/spec.txt)、[レジスタ](dut/registers.ja.md) |
 | 仕様書の文章を取り出す | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#仕様書の文章を取り出す) |
 | 検証項目を書く、下書きさせる | [検証項目表の手引き](guide/vplan.ja.md)、空のブック（[日本語](templates/items_template.ja.xlsx)、[英語](templates/items_template.xlsx)）、[プロンプト](ai/PROMPT_ITEMS.ja.md) |
-| 検証項目をレビューする | [チェックリストとプロンプト](ai/REVIEW.ja.md) |
+| 検証の計画とスケジュールを立てる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#検証計画を管理する)、空のブック（[日本語](templates/plan_template.ja.xlsx)、[英語](templates/plan_template.xlsx)）、[プロンプト](ai/PROMPT_PLAN.ja.md) |
+| 検証項目や計画をレビューする | [チェックリストとプロンプト](ai/REVIEW.ja.md) |
 | 列、検査、ファイルの形式を調べる | [リファレンス](manual/REFERENCE.ja.md) |
 | レジスタを変える | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#レジスタのファイルを生成する) |
 | ブロックごとの手段を下書きする | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#ブロックを評価する)、[評価の規則](strategy/assessment-rules.ja.md) |
 | 部品をシミュレーションする、入れたバグで確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#部品をシミュレーションする) |
-| AI アシスタントに作業を頼む | [AI アシスタントの手引き](guide/ai.ja.md)、[検証項目](ai/PROMPT_ITEMS.ja.md)・[参照モデル](ai/PROMPT_MODEL.ja.md)・[入れるバグ](ai/PROMPT_MUTANTS.ja.md)のプロンプト、[試行](ai/TRIALS.ja.md) |
+| AI アシスタントに作業を頼む | [AI アシスタントの手引き](guide/ai.ja.md)、[検証項目](ai/PROMPT_ITEMS.ja.md)・[計画](ai/PROMPT_PLAN.ja.md)・[参照モデル](ai/PROMPT_MODEL.ja.md)・[入れるバグ](ai/PROMPT_MUTANTS.ja.md)のプロンプト、[試行](ai/TRIALS.ja.md) |
 | 実行の合否を決める | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行を判定する) |
 | プッシュの前にすべてのチェックを実行する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#すべてのチェックを実行する) |
 | 用語を調べる | [用語集](GLOSSARY.ja.md) |

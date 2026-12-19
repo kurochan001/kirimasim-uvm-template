@@ -16,7 +16,7 @@ import datetime
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterator, Sequence
+from typing import Any, Callable, Iterator, Sequence
 
 import gen_regs
 from toolchain import NotRun, ToolError
@@ -172,7 +172,12 @@ def _text(value: Any) -> str:
 # Reading --------------------------------------------------------------------------------------------------
 
 class Book:
-    """A workbook of the layout above. `problems` has what is wrong with its form: (level, place, message)."""
+    """A workbook of the layout above. `problems` has what is wrong with its form: (level, place, message).
+    plan.py has another layout on the same code."""
+
+    layout = SHEETS
+    pairs = "about"  # the sheet of fields and values
+    marker = ("requirements", "section")  # the column whose heading tells the language
 
     def __init__(self, path: Path) -> None:
         openpyxl = _openpyxl()
@@ -190,9 +195,19 @@ class Book:
             raise ToolError(f"{path.name} cannot be read as a workbook: {error}") from error
         self.problems: list[tuple[str, str, str]] = []
         self.columns: dict[str, dict[str, int]] = {}
-        self.rows: dict[str, list[Row]] = {name: self._sheet(name) for name in SHEETS}
-        heads = [self.workbook[name].cell(1, 2).value for name in ("requirements",) if name in self.workbook]
-        self.japanese = heads == [_SECTION.ja]
+        self.rows: dict[str, list[Row]] = {name: self._sheet(name) for name in self.layout}
+        sheet, key = self.marker
+        place = self.columns.get(sheet, {}).get(key)
+        self.japanese = place is not None and self.workbook[sheet].cell(1, place).value == next(
+            column.ja for column in self.layout[sheet] if column.key == key)
+
+    def beside(self, sheet: str, heading: str) -> bool:
+        """Whether a column that is not in the layout belongs there. Nobody reads its cells."""
+        return False
+
+    def more_text(self, row: Row) -> list[str]:
+        """What the text copy says about a row besides the columns of the layout."""
+        return []
 
     def _sheet(self, name: str) -> list[Row]:
         if name not in self.workbook:
@@ -202,15 +217,15 @@ class Book:
         sheet, places = self.workbook[name], {}
         for cell in sheet[1]:
             heading = " ".join(_text(cell.value).split())
-            found = [column.key for column in SHEETS[name] if heading.casefold() in (column.en.casefold(), column.ja.casefold())]
+            found = [column.key for column in self.layout[name] if heading.casefold() in (column.en.casefold(), column.ja.casefold())]
             if found and found[0] in places:
                 self.problems.append(("error", f"{name}!{cell.coordinate}", f"the column {heading} is there twice"))
             elif found:
                 places[found[0]] = cell.column
-            elif heading:
+            elif heading and not self.beside(name, heading):
                 self.problems.append(("warning", f"{name}!{cell.coordinate}", f"the column {heading} is not one of the template"))
         self.columns[name] = places
-        for column in SHEETS[name]:
+        for column in self.layout[name]:
             if column.key not in places:
                 self.problems.append(("error", name, f"the sheet has no column {column.en}"))
         rows = []
@@ -237,7 +252,7 @@ class Book:
 
     @property
     def about(self) -> dict[str, str]:
-        return {row.get("field"): row.get("value") for row in self.rows["about"] if row.get("field")}
+        return {row.get("field"): row.get("value") for row in self.rows[self.pairs] if row.get("field")}
 
     def items(self) -> tuple[list[Item], list[tuple[str, str]]]:
         """The items with their tests, and the places and messages of rows that fit no item."""
@@ -273,14 +288,14 @@ class Book:
         rows.append(Row(sheet, number, {key: _text(value) for key, value in values.items() if _text(value)}))
 
     def set_about(self, name: str, value: str) -> bool:
-        for row in self.rows["about"]:
+        for row in self.rows[self.pairs]:
             if row.get("field") == name:
                 if row.get("value") == value:
                     return False
-                self.put("about", row.number, {"value": value})
+                self.put(self.pairs, row.number, {"value": value})
                 row.values["value"] = value
                 return True
-        self.add("about", {"field": name, "value": value})
+        self.add(self.pairs, {"field": name, "value": value})
         return True
 
     def save(self) -> None:
@@ -310,6 +325,13 @@ def _fit_table(sheet: Any, last: int) -> None:
 # The empty workbook -----------------------------------------------------------------------------------------
 
 def new_workbook(japanese: bool, name: str, about: dict[str, str] | None = None) -> Any:
+    fields = [("name", name), *{"source.spec": "", "source.spec_sha256": "", "source.registers": "", **(about or {})}.items()]
+    return empty_workbook(SHEETS, GUIDE, {"about": fields}, japanese, ("requirements", "plan"))
+
+
+def empty_workbook(layout: dict[str, tuple[Column, ...]], guide: Sequence[tuple[str, str, str, str]],
+                   rows: dict[str, Sequence[Sequence[Any]]], japanese: bool, wide: Sequence[str]) -> Any:
+    """A workbook of a layout with its guide and the given rows. In a `wide` sheet the first two columns stay in view."""
     openpyxl = _openpyxl()
     from openpyxl.utils import get_column_letter
     from openpyxl.worksheet.datavalidation import DataValidation
@@ -317,10 +339,9 @@ def new_workbook(japanese: bool, name: str, about: dict[str, str] | None = None)
     workbook = openpyxl.Workbook()
     workbook.remove(workbook.active)
     workbook.properties.creator = "The kirimasim-uvm-template Authors"
-    headings = {(sheet, column.key): column.ja if japanese else column.en for sheet, columns in SHEETS.items() for column in columns}
-    filled = {"guide": [(sheet, headings[sheet, key], ja if japanese else en) for sheet, key, en, ja in GUIDE],
-              "about": [("name", name), *{"source.spec": "", "source.spec_sha256": "", "source.registers": "", **(about or {})}.items()]}
-    for title, columns in SHEETS.items():
+    headings = {(sheet, column.key): column.ja if japanese else column.en for sheet, columns in layout.items() for column in columns}
+    filled = {"guide": [(sheet, headings.get((sheet, key), key), ja if japanese else en) for sheet, key, en, ja in guide], **rows}
+    for title, columns in layout.items():
         sheet = workbook.create_sheet(title)
         for number, row in enumerate([[headings[title, column.key] for column in columns], *filled.get(title, [])], 1):
             for place, value in enumerate(row, 1):
@@ -329,7 +350,7 @@ def new_workbook(japanese: bool, name: str, about: dict[str, str] | None = None)
         table = Table(displayName=f"t_{title}", ref=f"A1:{get_column_letter(len(columns))}{last}")
         table.tableStyleInfo = TableStyleInfo(name="TableStyleLight9", showRowStripes=True)
         sheet.add_table(table)
-        sheet.freeze_panes = "C2" if title in ("requirements", "plan") else "A2"
+        sheet.freeze_panes = "C2" if title in wide else "A2"
         for place, column in enumerate(columns, 1):
             letter = get_column_letter(place)
             sheet.column_dimensions[letter].width = column.width
@@ -353,11 +374,11 @@ def content(workbook: Any) -> dict[str, Any]:
     return found
 
 
-def template_differs(path: Path, workbook: Any) -> list[str]:
-    """Where a committed template is not what new_workbook() gives."""
+def template_differs(path: Path, workbook: Any, seen: Callable[[Any], dict[str, Any]] = content) -> list[str]:
+    """Where a committed template is not what new_workbook() gives. `seen` says what to compare."""
     if not path.is_file():
         return [f"there is no file {path.name}"]
-    old, new = content(_openpyxl().load_workbook(path)), content(workbook)
+    old, new = seen(_openpyxl().load_workbook(path)), seen(workbook)
     lines = [] if list(old) == list(new) else [f"the sheets are {', '.join(old)}"]
     for title in new:
         for part, value in new[title].items():
@@ -470,7 +491,7 @@ def write_registers(book: Book, block: gen_regs.Block, spec: dict[str, Any]) -> 
 def as_text(book: Book, source: str) -> str:
     """Every sheet as text, so that git shows what changed in the workbook. The headings are the English ones."""
     out = [f"Exported from {source} by dv.py vplan export. Do not edit."]
-    for title, columns in SHEETS.items():
+    for title, columns in book.layout.items():
         if title == "guide":
             continue
         out += ["", f"== {title}"]
@@ -480,6 +501,7 @@ def as_text(book: Book, source: str) -> str:
                 lines = row.get(column.key).splitlines()
                 if lines:
                     out += [f"{column.en}: {lines[0]}", *(f"    {line}" for line in lines[1:])]
+            out += book.more_text(row)
     return "\n".join(out) + "\n"
 
 

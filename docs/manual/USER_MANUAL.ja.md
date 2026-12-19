@@ -257,6 +257,37 @@ python3 scripts/dv.py vplan export
 
 git で変更が見えるよう、ブックの横に `.txt` と `.toml` を書きます。3 つのファイルを一緒にコミットします。`--check` を付けると、比べるだけで何も書きません。
 
+## 検証計画を管理する
+
+検証計画は、もう 1 つの Excel のブックです。ブロックごとの手段、完了の基準、リスク、スケジュールとその進捗を入れます。シートと列は[リファレンス](REFERENCE.ja.md#検証計画のブック)にあります。
+
+コマンドは、ただ 1 つの `vplan/*_plan.xlsx` を使います。別のファイルは `--plan` で指定します。このファイルがなければ、`check` と `export` は検証項目表だけを扱います。
+
+### 計画を始める
+
+```sh
+python3 scripts/dv.py vplan template --kind plan --name my_block --out vplan/my_block_plan.xlsx
+python3 scripts/dv.py assess
+python3 scripts/dv.py vplan sources
+python3 scripts/dv.py vplan assess
+```
+
+`sources` は、計画のもとになる仕様書と検証項目表、`tools.lock.json` の版を書きます。`vplan assess` は、`work/assess/assess.json` の候補と足りない事実を戦略のシートに写し、ブロックごとの行を作ります。どちらも、変更の後にもう一度実行します。自分が書いたところだけを直し、ほかの列には触れません。
+
+ほかの行は、人が書くか、AI アシスタントに[プロンプト](../ai/PROMPT_PLAN.ja.md)で下書きさせます。
+
+### 計画を検査する
+
+`dv.py vplan check` は、検証項目表に続けて計画を読みます。依存をたどり、どの作業の対象でもないブロックや検証項目を探し、担当ごとの作業をシート `team` と比べます。`--signoff` を付けると、レビューのない行もエラーにします。見積もりが正しいかどうかは分かりません。
+
+### 回帰の結果を足す
+
+```sh
+python3 scripts/dv.py vplan progress <ディレクトリ> --coverage <統合したカバレッジのファイル>
+```
+
+ディレクトリは `kirimasim-regress run` の出力です。項目の合否は kirimasim-regress が決めます。カバレッジのファイルは、合格した実行から統合した kirimasim のものです。`--coverage` がなければ、2 つのセルは空のままです。最後まで終わらなかった回帰と、もうシートにある回帰は断ります。
+
 ## すべてのチェックを実行する
 
 ```sh
@@ -268,7 +299,7 @@ python3 tools/local_ci.py
 | `licence` | ソースファイルのライセンスの2行 |
 | `content` | 特定のマシンのパスがないこと。Word と Excel のファイルのプロパティ、コメント、変更履歴に、人や会社の名前がないこと |
 | `generated` | レジスタのファイルがレジスタ記述と合い、CRC のモジュールが生成器の書くものと合い、`vplan/` が Word のファイルと合い、ブックのテンプレートがコマンドの書くものと合うこと |
-| `items` | 検証項目表があれば、それに対する `dv.py vplan check` と `export --check` |
+| `items` | 検証項目表と計画があれば、それに対する `dv.py vplan check` と `export --check` |
 | `commits` | まだプッシュしていないコミットのアドレス、1行目、トレーラー |
 | `docs` | `tools/check_docs.py --run`: リンク、英日の対、用語集の項目、印を付けたコマンド |
 | `tests` | 単体試験 |
