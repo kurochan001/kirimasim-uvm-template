@@ -119,7 +119,8 @@ class DoctorTest(unittest.TestCase):
         with mock.patch.dict(os.environ):
             os.environ.pop("KIRIMA_TOOLS", None)
             self.assertEqual(dv.check_repository("kirimasim-regress", {"commit": "0" * 40, "needed_from": "M4"}).state, dv.LATER)
-        self.assertEqual(dv.check_package("no-such-package", {"version": "1", "needed_from": "M1b"}).state, dv.LATER)
+        self.assertEqual(dv.check_package("no-such-package", {"version": "1", "needed_from": "M9"}).state, dv.LATER)
+        self.assertEqual(dv.check_package("no-such-package", {"version": "1", "needed_from": "M1b"}).state, dv.MISSING)
 
     def test_the_lock_file_is_complete(self):
         lock = toolchain.load_lock()

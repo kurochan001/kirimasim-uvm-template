@@ -28,6 +28,13 @@ NAME = re.compile(r"[A-Z][A-Z0-9_]*")
 LICENCE = ("Copyright (c) 2026 The kirimasim-uvm-template Authors", "SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception")
 
 
+# The headings of the two tables, in the documents and in the specification.
+HEADS = {"registers": ("Offset", "Register", "Field", "Bits", "Access", "Reset", "Description"),
+         "limits": ("Field", "Values", "When")}
+HEADS_JA = {"registers": ("オフセット", "レジスタ", "フィールド", "ビット", "アクセス", "リセット値", "説明"),
+            "limits": ("フィールド", "書ける値", "書ける時")}
+
+
 class DescriptionError(Exception):
     """The register description contradicts itself or lacks something."""
 
@@ -585,18 +592,18 @@ def document(block: Block, source: str, japanese: bool = False) -> str:
                f"`{source}` から `scripts/gen_regs.py` が生成したファイルです。手で編集しません。意味と動作は仕様書に書いてあります。"]
         if ranges:
             out += ["", f"n は 0 から始まる番号です。{'、'.join(ranges)}。"]
-        out += ["", "## レジスタとフィールド", "", *_table(("オフセット", "レジスタ", "フィールド", "ビット", "アクセス", "リセット値", "説明"), register_rows(block, True)),
+        out += ["", "## レジスタとフィールド", "", *_table(HEADS_JA["registers"], register_rows(block, True)),
                 "", "## 書き込みの制限", "", "制限に合わない書き込みは PSLVERR で終わり、何も変えません。", "",
-                *_table(("フィールド", "書ける値", "書ける時"), limit_rows(block, True))]
+                *_table(HEADS_JA["limits"], limit_rows(block, True))]
     else:
         out = [f"# Registers of {block.prefix}", "",
                f"[日本語]({translated}) · This English text is the main version; where the two differ, this text holds.", "",
                f"Generated from `{source}` by `scripts/gen_regs.py`. Do not edit. The specification has the meaning and the behaviour."]
         if ranges:
             out += ["", f"n is a number from 0. {'. '.join(ranges)}."]
-        out += ["", "## Registers and fields", "", *_table(("Offset", "Register", "Field", "Bits", "Access", "Reset", "Description"), register_rows(block)),
+        out += ["", "## Registers and fields", "", *_table(HEADS["registers"], register_rows(block)),
                 "", "## Limits on writes", "", "A write outside these limits completes with PSLVERR and changes nothing.", "",
-                *_table(("Field", "Values", "When"), limit_rows(block))]
+                *_table(HEADS["limits"], limit_rows(block))]
     return "\n".join(out) + "\n"
 
 

@@ -18,6 +18,7 @@ Exit codes: 0 no problem, 1 a problem, 3 no problem but a block was not run.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import re
 import shlex
 import subprocess
@@ -185,6 +186,8 @@ def present_tools() -> set[str]:
         found.add("kirimasim")
     if toolchain.find_uvm(lock):
         found.add("uvm")
+    if importlib.util.find_spec("openpyxl"):
+        found.add("openpyxl")
     return found
 
 

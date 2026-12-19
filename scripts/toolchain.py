@@ -31,6 +31,10 @@ class ToolError(Exception):
     """A tool is missing or does not do what the caller needs."""
 
 
+class NotRun(ToolError):
+    """A part was not run, because a tool that only this part needs is missing."""
+
+
 def load_lock(path: Path = LOCK_FILE) -> dict[str, Any]:
     data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("schema") != LOCK_SCHEMA:
@@ -125,3 +129,13 @@ def build_dpi_library(kirimasim: Path, sources: list[Path], stem: Path) -> list[
     if done.returncode != 0:
         raise ToolError(f"the DPI-C library did not build:\n{done.stderr}")
     return command
+
+
+def run_regress(arguments: list[str]) -> subprocess.CompletedProcess[str]:
+    """Run kirimasim-regress from its clone, with this Python."""
+    home = find_repository("kirimasim-regress")
+    if home is None:
+        raise NotRun("kirimasim-regress is not found; set KIRIMA_TOOLS")
+    environment = {**os.environ, "PYTHONPATH": str(home / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
+    return subprocess.run([sys.executable, "-m", "kirimasim_regress", *arguments], capture_output=True, text=True, errors="replace",
+                          timeout=300, env=environment)

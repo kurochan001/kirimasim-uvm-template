@@ -118,10 +118,19 @@ def content(_: Path) -> Outcome:
 
 
 def generated(_: Path) -> Outcome:
-    """The files made from others: the register files, and the text of the specification."""
-    parts = [_command(["scripts/gen_regs.py", "rtl/regs/cmd_dma_regs.toml", "--check"]),
-             _command(["scripts/dv.py", "vplan", "extract", "docs/dut/cmd_dma_spec.docx", "--check"])]
-    return Outcome(FAIL if any(part.state != PASS for part in parts) else PASS, "\n".join(part.output for part in parts))
+    """The files made from others: the register files, the text of the specification, the templates in Excel."""
+    template = ["scripts/dv.py", "vplan", "template", "--kind", "items", "--check", "--out"]
+    return _together([["scripts/gen_regs.py", "rtl/regs/cmd_dma_regs.toml", "--check"],
+                      ["scripts/dv.py", "vplan", "extract", "docs/dut/cmd_dma_spec.docx", "--check"],
+                      [*template, "docs/templates/items_template.xlsx"],
+                      [*template, "docs/templates/items_template.ja.xlsx", "--headings", "ja"]])
+
+
+def item_table(_: Path) -> Outcome:
+    """The verification item table against the specification, and its text copies."""
+    if not list((ROOT / "vplan").glob("*_items.xlsx")):
+        return Outcome(PASS, "")
+    return _together([["scripts/dv.py", "vplan", "check"], ["scripts/dv.py", "vplan", "export", "--check"]])
 
 
 def commits(_: Path) -> Outcome:
@@ -145,12 +154,19 @@ def _command(arguments: list[str]) -> Outcome:
     return Outcome(state, done.stdout.strip())
 
 
+def _together(commands: Sequence[list[str]]) -> Outcome:
+    parts = [_command(arguments) for arguments in commands]
+    states = [part.state for part in parts]
+    return Outcome(FAIL if FAIL in states else NOT_RUN if NOT_RUN in states else PASS, "\n".join(part.output for part in parts))
+
+
 def docs(_: Path) -> Outcome:
     return _command(["tools/check_docs.py", "--run"])
 
 
 def tests(_: Path) -> Outcome:
-    return _command(["-m", "unittest", "discover", "-s", "tests"])
+    outcome = _command(["-m", "unittest", "discover", "-s", "tests"])
+    return Outcome(NOT_RUN, outcome.output) if outcome.state == PASS and "skipped=" in outcome.output else outcome
 
 
 def sims(work: Path) -> Outcome:
@@ -164,7 +180,8 @@ def trials(work: Path) -> Outcome:
 CHECKS: dict[str, tuple[Callable[[Path], Outcome], str]] = {
     "licence": (licence, "the licence lines of the source files"),
     "content": (content, "no path of one machine, no person in a Word or Excel file"),
-    "generated": (generated, "the generated files match their sources"),
+    "generated": (generated, "the generated files and the templates match their sources"),
+    "items": (item_table, "the verification item table against the specification, and its text copies"),
     "commits": (commits, "addresses, first lines and trailers of the commits to push"),
     "docs": (docs, "links, pairs of languages, glossary entries, marked commands"),
     "tests": (tests, "unit tests of the scripts"),

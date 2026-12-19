@@ -29,6 +29,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install the Python packages
+        run: python3 -m pip install --require-hashes --only-binary :all: -r requirements.txt
+
       # Pinned twice: the tag names the action, and the version names the release that it installs.
       - uses: kurochan001/kirimasim/setup@v0.7.0
         with:
@@ -40,6 +43,12 @@ jobs:
           repository: kurochan001/kirimasim-unr
           ref: c29566a78510920cc439b3a1803522062d56a07e
           path: work/tools/kirimasim-unr
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kurochan001/kirimasim-regress
+          ref: ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13
+          path: work/tools/kirimasim-regress
 
       # The key is the SHA-256 of the archive, which dv.py checks again after each restore.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -55,7 +64,7 @@ jobs:
 
       # The commits check needs an upstream branch, which a checkout of CI does not have.
       - name: Run every check
-        run: python3 tools/local_ci.py --strict --only licence content generated docs tests sims trials
+        run: python3 tools/local_ci.py --strict --only licence content generated items docs tests sims trials
 
       - name: Keep the logs of a failure
         if: failure()

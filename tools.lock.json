@@ -76,7 +76,7 @@
     },
     "kirimasim-regress": {
       "role": "regressions and reports",
-      "needed_from": "M4",
+      "needed_from": "M1b",
       "repository": "https://github.com/kurochan001/kirimasim-regress",
       "commit": "ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13"
     },
