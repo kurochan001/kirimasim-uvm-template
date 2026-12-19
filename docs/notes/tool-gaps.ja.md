@@ -10,6 +10,7 @@
 | G2 macOS 用アーカイブが `svdpi.h` の関数を公開していない | kirimasim 0.6.2 の macOS arm64 用アーカイブ | 0.7.0 のアーカイブで解消 | [kirimasim #289](https://github.com/kurochan001/kirimasim/issues/289)。2026-12-19 に提出し、同じ日にクローズ |
 | G3 アンパック構造体のキューの配列 | kirimasim 0.7.0 | 未解決 | [kirimasim #299](https://github.com/kurochan001/kirimasim/issues/299)。2026-12-20 に提出 |
 | G4 並行アサーションの中の、変数による添字 | kirimasim 0.7.0 | 未解決 | [kirimasim #228](https://github.com/kurochan001/kirimasim/issues/228)。M2 の前から open |
+| G5 コマンドの制限時間を変えられない | kirimasim-formal `5cca453` | 未解決 | 未提出。保守者が決める |
 
 ## G1 DPI-C のオープン配列に渡す動的配列とキュー
 
@@ -49,4 +50,13 @@
 - 影響：いくつかの要求から選んだ 1 つについて述べるプロパティ。
 - 回避策：プロパティの外の `assign` でビットを選び、その信号を使います。入力とともに変わる信号なので、サンプルされる値は同じです。`rtl/cmd_dma_arb.sv` ではこうしています。
 
-`tests/sims/run.py` の `gaps` が、どちらもまだ拒否されることを確かめます。受け付けるリリースが出るとこの確認が失敗するので、そのときにこの記録を直します。
+`tests/sims/run.py` の `gaps` が、G3 と G4 がまだ拒否されることを確かめます。受け付けるリリースが出るとこの確認が失敗するので、そのときにこの記録を直します。
+
+## G5 kirimasim-formal の制限時間を変えられない
+
+2026-12-20、[検査器の実験](m2-formal.ja.md#もう-1-つの検査器)で見つけました。
+
+- 起きること：コマンド `kirimasim-formal TOP DEPTH SOURCE.sv NEW_DIR` の制限時間は、プロパティごとに 3 秒、全体で 25 秒です。変えるオプションはありません。もっと時間の要るプロパティは `INCONCLUSIVE` になり、終了値は 4 です。
+- 再現例：`kirimasim-formal cmd_dma_burst 16 rtl/cmd_dma_burst.sv <新しいディレクトリ>`。`ap_total` が `INCONCLUSIVE` になります。実験に使ったマシンでは、約 6 秒かかるプロパティです。結果はマシンの速さで変わります。
+- 影響：2 つの検査器で互いに確かめられる結果が減ります。速いマシンと遅いマシンで、結果が変わることもあります。
+- 回避策：コマンドは、Tcl のスクリプト `run.tcl` を新しいディレクトリに残します。その写しの制限を変えて、`informal shell` で動かします。報告の形式は別のもので、すべてのプロパティの一覧との照合など、コマンドが行う検査は入りません。

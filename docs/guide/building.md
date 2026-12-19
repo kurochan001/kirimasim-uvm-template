@@ -94,7 +94,7 @@ The blocks come from section 4.4 of the [plan](../PLAN.md#44-blocks-and-size). T
 
 ### How it was checked
 
-The list is checked by a unit test, and `dv.py assess` reads each block with `kirimasim inspect`. It gathers the ports, the parameters and the instances. The facts of the formal tools come later, so today the draft names simulation alone. A [trial](../notes/m2-formal.md) with one formal tool has shown that it reads the five small blocks.
+The list is checked by a unit test, and `dv.py assess` reads each block with `kirimasim inspect`. It gathers the ports, the parameters and the instances. The facts of the formal tools come later, so today the draft names simulation alone. A [trial](../notes/m2-formal.md) has shown that both formal tools read the five small blocks.
 
 ## Step 4: the verification item table
 
@@ -180,17 +180,17 @@ You have a design already. This step is about what to add to it. For the example
 
 | Question | Decision | Why |
 | --- | --- | --- |
-| Where do the properties stand? | In the module, behind the logic | Simulation and the formal tools then read one file. The [trial](../notes/m2-formal.md) confirmed this for one of the two formal tools |
+| Where do the properties stand? | In the module, behind the logic | Simulation and the formal tools then read one file. The [trial](../notes/m2-formal.md) confirmed this for both formal tools |
 | Who controls the order of a command? | The top alone, with three states | Each other block has one task and few signals |
 | When may a COPY start a write burst? | When the reads for all its beats have been asked for | Otherwise a write burst could wait for data that the read side cannot fetch |
 | How is the CRC computed? | XOR matrices for 64 bits, written by a script, with a second form built from steps of one bit | The two forms can be compared. An error in the script would have to be in both |
 
 ### How it was checked
 
-- `tests/sims/run.py` runs `blocks`, with random inputs for five blocks and for the CRC, and `dma_1`, `dma_2` and `dma_4`, with the whole design. The memory of the test answers with changing delays and can give errors.
+- `tests/sims/run.py` runs `blocks`, with random inputs for five blocks and for the CRC. The CRC first gets 97 fixed inputs, zero and each input bit alone. As both forms are built from XOR alone, this shows that they agree on every input. It also runs `dma_1`, `dma_2` and `dma_4`, with the whole design. The memory of the test answers with changing delays and can give errors.
 - The test found a real bug in the first version. After an error of the memory, the flag that stops the transfer was still set when the next command began, and its data was lost. An `am_` rule of the burst block would have found it earlier, so it was added.
 - The limits of chapter 7 of the specification were estimates. The design meets them in simulation: 4096 bytes take 515 cycles of the 640 allowed.
-- One formal tool read the five small blocks to the depth of 16 samples, and compared the two forms of the CRC for 8 and 16 bits ([record](../notes/m2-formal.md)). The second one waits for tools that the maintainer has to admit first.
+- Two formal tools read the five small blocks to the depth of 16 samples, and compared the two forms of the CRC for 8 and 16 bits ([record](../notes/m2-formal.md)). Where both had an answer, it was the same. Two properties of the burst block had an answer from one tool alone.
 
 ## Step 7: the reference model and the planted bugs
 

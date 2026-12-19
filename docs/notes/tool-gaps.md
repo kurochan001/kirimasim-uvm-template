@@ -10,6 +10,7 @@ What the template needs and the tools of the kirimasim series do not do yet (pri
 | G2 The macOS archive does not export the functions of `svdpi.h` | kirimasim 0.6.2, macOS arm64 archive | Fixed in the archive of 0.7.0 | [kirimasim #289](https://github.com/kurochan001/kirimasim/issues/289), filed and closed on 2026-12-19 |
 | G3 Arrays of queues of unpacked structures | kirimasim 0.7.0 | Open | [kirimasim #299](https://github.com/kurochan001/kirimasim/issues/299), filed on 2026-12-20 |
 | G4 A variable index inside a concurrent assertion | kirimasim 0.7.0 | Open | [kirimasim #228](https://github.com/kurochan001/kirimasim/issues/228), open before M2 |
+| G5 The time limits of the command line cannot be set | kirimasim-formal `5cca453` | Open | Not filed. The maintainer decides |
 
 ## G1 Dynamic arrays and queues as open arrays of DPI-C
 
@@ -49,4 +50,13 @@ Found on 2026-12-19, while the properties of the arbiter were written.
 - Effect: properties about the chosen one of several requests.
 - Workaround: select the bit in an `assign` outside the property, and use that signal. Its sampled value is the same, as it changes with its inputs. `rtl/cmd_dma_arb.sv` does so.
 
-The simulation `gaps` of `tests/sims/run.py` checks that both are still refused, so a release that accepts one makes it fail, and this record is updated.
+The simulation `gaps` of `tests/sims/run.py` checks that G3 and G4 are still refused, so a release that accepts one makes it fail, and this record is updated.
+
+## G5 Fixed time limits of kirimasim-formal
+
+Found on 2026-12-20, in the [experiments with the checkers](m2-formal.md#the-second-checker).
+
+- What happens: the command `kirimasim-formal TOP DEPTH SOURCE.sv NEW_DIR` allows 3 s for each property and 25 s in all. It has no option for other limits. A property that needs longer is `INCONCLUSIVE`, and the exit code is 4.
+- Reproduction: `kirimasim-formal cmd_dma_burst 16 rtl/cmd_dma_burst.sv <new directory>`. `ap_total` is `INCONCLUSIVE`. It needs about 6 s on the machine of the experiments. The result depends on the speed of the machine.
+- Effect: fewer results that the two checkers can confirm for each other, and results that differ between a fast machine and a slow one.
+- Workaround: the command leaves its Tcl script, `run.tcl`, in the new directory. Run `informal shell` with a copy that has other limits. Its report has another format, without the checks that the command makes, such as the list of all properties.

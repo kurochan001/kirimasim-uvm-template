@@ -6,7 +6,7 @@
 
 ## 現在地
 
-保守者は 2026-12-19 に計画 0.9 を承認し、[計画](docs/PLAN.ja.md)の 16 節のすべての行でおすすめを選びました。計画 0.10 にこれを、計画 0.11 に検証項目表のレイアウトを、計画 0.12 に計画のブックのレイアウトを記録しています。
+保守者は 2026-12-19 に計画 0.9 を承認し、[計画](docs/PLAN.ja.md)の 16 節のすべての行でおすすめを選びました。計画 0.10 にこれを、計画 0.11 に検証項目表のレイアウトを、計画 0.12 に計画のブックのレイアウトを、計画 0.13 に 2 つの検査器の実験を記録しています。
 
 M0 は終わりました。決まり（[CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)）、[tools.lock.json](tools.lock.json)、`scripts/dv.py`（`doctor` と `fetch-uvm`）、`scripts/verdict.py`、`scripts/toolchain.py`、`tools/check_docs.py`、`tools/local_ci.py`、CI のワークフロー、単体試験、最初の文書（[案内](docs/README.ja.md)）、[M0 の試行](docs/notes/m0-probes.ja.md)があります。検査と試行は、UVM 2020.3.2 を使って、macOS arm64 と ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) で通ります。macOS では、オープン配列の試行に、ソースからビルドした kirimasim が要ります（G2）。
 
@@ -35,7 +35,7 @@ M2 は、新しい依存が要らないところまで書きました。でき�
 - `dv.py assess`。各ブロックのポート、パラメータ、インスタンスを集める
 - [2 つの試行の記録](docs/notes/m2-trials.ja.md)、[AI アシスタントの手引き](docs/guide/ai.ja.md)、環境構築の手引きの段階 6 と 7
 
-検査器についての M2 の実験は、kirimasim-formal-native で行いました（[記録](docs/notes/m2-formal.ja.md)）。フォーマルの対象の 5 つの RTL のファイルを読め、E1 は 8 ビットと 16 ビットで終わり、報告から状態のビット数が分かります。M2 で残っているのは、同じ実験を kirimasim-formal で行うことと、記入例の `strategy` のシートです。kirimasim-formal には、Rust のほかに CaDiCaL と Tcl が要ります。M2 の検査は、macOS arm64 と、ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50501886197) で通ります。
+M2 の実験は、2 つの検査器の両方で、macOS arm64 で行いました（[記録](docs/notes/m2-formal.ja.md)）。どちらも、フォーマルの対象の 5 つの RTL のファイルを読めます。両方が答えを出したところでは、結果は一致します。E1 は 8 ビットと 16 ビットで終わり、状態のビット数はどちらからも分かります。CRC の 64 ビットは、保守者が 2026-12-20 に選んだとおり、シミュレーションを 97 個の決まった入力から始めます。M2 で残っているのは、記入例の `strategy` のシートです。M2 の検査は、macOS arm64 と、ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50509656937) で通ります。
 
 ## 最初の作業
 
@@ -49,22 +49,21 @@ M2 は、新しい依存が要らないところまで書きました。でき�
    - [チェックリスト](docs/ai/REVIEW.ja.md)による検証項目表のレビュー。はっきりした言葉がないまま、保守者の代わりにレビュー、レビュー日、回答、回答者の欄を埋めてはいけない。レビューで変えたことは、試行の記録に書く。
    - Excel で一度保存したブック。テーブルと入力規則が残ることを確かめる（計画の 18 節）。
    ブックを変えるたびに `dv.py vplan check` と `dv.py vplan export` を動かし、3 つのファイルを一緒にコミットします。
-4. 検証項目表のレビューが済んだら、M1c を閉じます。新しいセッションで、[プロンプト](docs/ai/PROMPT_PLAN.ja.md)と、2 人の技術者による 20 週（1 人は半分の時間）という前提の説明から、記入例の計画を下書きします。kirimasim-formal のツールが認められたら、M2 の残りの実験を進めます。RTL を変えた後は、`mutants/` のパッチがまだ当たることを確かめます。当たらないものは `scripts/mutate.py` が拒否します。
+4. 検証項目表のレビューが済んだら、M1c を閉じます。新しいセッションで、[プロンプト](docs/ai/PROMPT_PLAN.ja.md)と、2 人の技術者による 20 週（1 人は半分の時間）という前提の説明から、記入例の計画を下書きします。その `strategy` のシートができれば、M2 も終わります。RTL を変えた後は、`mutants/` のパッチがまだ当たることを確かめます。当たらないものは `scripts/mutate.py` が拒否します。
 
 ## ツールの入手先
 
 - kirimasim：0.7.0 のリリースアーカイブ（Linux x86-64 は glibc 2.38 以降、macOS arm64）。kirimasim の USER_MANUAL の「Build and version」と「Use a release in CI」を見ます。`--tier=native` には C++20 のコンパイラが要ります。
 - UVM 2020.3.2：Accellera の公式の配布元。SHA-256 は kirimasim-uvm-tests の `third_party/uvm.lock` に記録されています。アーカイブをその値と比べ、値の出どころを記録します。
-- kirimasim-regress、kirimasim-unr、kirimasim-formal、kirimasim-formal-native：このリポジトリの外に、`tools.lock.json` のコミットで clone し、各 README に従います。kirimasim-unr は M0（小さな試しのブロックでの `scan`）、kirimasim-regress は M1b（`plan validate` と `plan export`）、2 つの検査器は M2 の実験から使います。
+- kirimasim-regress、kirimasim-unr、kirimasim-formal、kirimasim-formal-native：このリポジトリの外に、`tools.lock.json` のコミットで clone し、各 README に従います。kirimasim-unr は M0（小さな試しのブロックでの `scan`）、kirimasim-regress は M1b（`plan validate` と `plan export`）、2 つの検査器は M2 の実験から使います。kirimasim-formal に要るものは、[記録](docs/notes/m2-formal.ja.md#kirimasim-formal-に要るもの)にあります。
 - M1 では、仕様書を手で編集するための Word か LibreOffice と、M1b と M1c の試行（計画の 6.5 節と 5.2 節）のための AI アシスタントを使います。どちらも、その材料、空のブック、プロンプトだけを見せた新しいセッションで行います。後のマイルストーンでも、2.1 節のほかの作業を同じように試し、`docs/ai/TRIALS.md` に記録します。リポジトリのどこからも AI のサービスは呼びません。
 - 固定したタグの kirimasim のソース（このリポジトリの外に clone）：`tools/merge_coverage.py` はリリースのアーカイブに入っていません。
 
 ## 保守者への質問
 
-- E1 のフォーマルの範囲（16 ビット）と、設計が使う 64 ビットについての[提案](docs/notes/m2-formal.ja.md#提案)。
 - 仕様書の 1.1 版の承認。検証項目表のレビュー。
 - [計画のテンプレート](docs/templates/plan_template.ja.xlsx)の棒とグラフが、Excel でどう見えるか。
-- Rust のほかに [kirimasim-formal に要る](docs/notes/m2-formal.ja.md#kirimasim-formal-に要るもの) CaDiCaL と Tcl。
+- kirimasim-formal の制限時間を変えられないこと（[G5](docs/notes/tool-gaps.ja.md#g5-kirimasim-formal-の制限時間を変えられない)）を、Issue として出すか。
 - 取り出しの試験のため、Word 自身で保存した小さなファイル。相互参照と、表の中の表。
 - どの新しい依存を認めるか（使う直前に 1 つずつ）。
 

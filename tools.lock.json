@@ -66,7 +66,13 @@
       "role": "formal checker",
       "needed_from": "M2",
       "repository": "https://github.com/kurochan001/kirimasim-formal",
-      "commit": "5cca4536bf33f9ae9902353e4c453a467b581f0f"
+      "commit": "5cca4536bf33f9ae9902353e4c453a467b581f0f",
+      "license": "Apache-2.0",
+      "built_with": {
+        "rust": "1.100.0, MIT or Apache-2.0, with the crates of the repository's Cargo.lock",
+        "cadical": "3.0.1, https://github.com/arminbiere/cadical at c60730422e758ef1cebe7aeddf2dda31c996bf04, MIT",
+        "tcl": "8.6.18, Tcl licence"
+      }
     },
     "kirimasim-formal-native": {
       "role": "formal checker",

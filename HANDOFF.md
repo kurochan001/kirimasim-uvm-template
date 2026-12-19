@@ -6,7 +6,7 @@
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, and plan 0.12 the layout of the plan workbook.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, and plan 0.13 the experiments on both checkers.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS the trial of open arrays needs kirimasim built from source (G2).
 
@@ -35,7 +35,7 @@ M2 is written as far as it needs no new dependency. It holds:
 - `dv.py assess` with the ports, the parameters and the instances of each block;
 - the [record of two trials](docs/notes/m2-trials.md), the [guide to AI assistants](docs/guide/ai.md), and steps 6 and 7 of the guide to building an environment.
 
-The experiments of M2 on the checkers have run on kirimasim-formal-native ([record](docs/notes/m2-formal.md)): it reads the RTL files of the five formal targets, E1 completes at 8 and 16 bits, and its report gives the bits of state. Still open in M2: the same on kirimasim-formal, which needs CaDiCaL and Tcl besides Rust, and the sheet `strategy` of the example. The checks of M2 pass on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50501886197) on ubuntu-24.04.
+The experiments of M2 have run on both checkers, on macOS arm64 ([record](docs/notes/m2-formal.md)): both read the RTL files of the five formal targets and agree wherever both have an answer, E1 completes at 8 and 16 bits, and both give the bits of state. For the 64 bits of the CRC, the simulation begins with 97 fixed inputs, as the maintainer chose on 2026-12-20. Still open in M2: the sheet `strategy` of the example. The checks of M2 pass on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50509656937) on ubuntu-24.04.
 
 ## First work
 
@@ -49,22 +49,21 @@ The experiments of M2 on the checkers have run on kirimasim-formal-native ([reco
    - the review of the item table with the [checklist](docs/ai/REVIEW.md). Never fill Reviewed by, Review date, Answer or Answered by for the maintainer without a clear word. Write what the review changed into the record of the trial;
    - the workbook saved once with Excel, to see that its tables and lists stay (section 18 of the plan).
    After each change of the workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit the three files together.
-4. Close M1c when the item table is reviewed: draft the example plan in a new session with the [prompt](docs/ai/PROMPT_PLAN.md) and a brief of two engineers over 20 weeks, one of them for half the time. Go on with the experiments of M2 on kirimasim-formal when its tools are admitted. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
+4. Close M1c when the item table is reviewed: draft the example plan in a new session with the [prompt](docs/ai/PROMPT_PLAN.md) and a brief of two engineers over 20 weeks, one of them for half the time. With its sheet `strategy`, M2 is complete too. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
 
 ## Where the tools are
 
 - kirimasim: the release archives of 0.7.0 for Linux x86-64 (glibc 2.38 or later) and macOS arm64. See kirimasim's USER_MANUAL, "Build and version" and "Use a release in CI". `--tier=native` needs a C++20 compiler.
 - UVM 2020.3.2: Accellera's official download. Its SHA-256 is recorded in kirimasim-uvm-tests's `third_party/uvm.lock`; check the archive against it and record where the value came from.
-- kirimasim-regress, kirimasim-unr, kirimasim-formal and kirimasim-formal-native: clone them outside this repository at the commits of `tools.lock.json`, and follow each README. kirimasim-unr is needed at M0 (`scan` on a toy block), kirimasim-regress from M1b (`plan validate` and `plan export`), and the two checkers from the experiments of M2.
+- kirimasim-regress, kirimasim-unr, kirimasim-formal and kirimasim-formal-native: clone them outside this repository at the commits of `tools.lock.json`, and follow each README. kirimasim-unr is needed at M0 (`scan` on a toy block), kirimasim-regress from M1b (`plan validate` and `plan export`), and the two checkers from the experiments of M2. The [record](docs/notes/m2-formal.md#what-kirimasim-formal-needs) lists what kirimasim-formal needs.
 - For M1: Word or LibreOffice to edit the specification by hand, and an AI assistant for the trials of M1b and M1c (sections 6.5 and 5.2 of the plan), each in a new session that sees only its inputs, an empty workbook and the prompt. Later milestones try the other work of section 2.1 in the same way and record it in `docs/ai/TRIALS.md`. Nothing in the repository calls an AI service.
 - kirimasim's source at the pinned tag, cloned outside this repository: `tools/merge_coverage.py` is not in the release archive.
 
 ## Open questions for the maintainer
 
-- The formal scope of E1, 16 bits, and the [proposal](docs/notes/m2-formal.md#proposal) for the 64 bits of the design.
 - The approval of version 1.1 of the specification, and the review of the item table.
 - How the bars and the chart of the [plan template](docs/templates/plan_template.xlsx) look in Excel.
-- CaDiCaL and Tcl, which [kirimasim-formal needs](docs/notes/m2-formal.md#what-kirimasim-formal-needs) besides Rust.
+- Whether to file [G5](docs/notes/tool-gaps.md#g5-fixed-time-limits-of-kirimasim-formal), the fixed time limits of kirimasim-formal, as an issue.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.
 
