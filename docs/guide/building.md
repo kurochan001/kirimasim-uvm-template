@@ -4,7 +4,7 @@
 
 Checked with: kirimasim 0.7.0, UVM 2020.3.2.
 
-How this verification environment is built, step by step, in the order in which you would build one for your own design. Each step says what to do, what was decided here and why, and how it was checked. Each milestone of the [plan](../PLAN.md#15-milestones) adds its steps. The parts written so far, from M1a and M1b, go from the specification to the verification items.
+How this verification environment is built, step by step, in the order in which you would build one for your own design. Each step says what to do, what was decided here and why, and how it was checked. Each milestone of the [plan](../PLAN.md#15-milestones) adds its steps. The parts written so far go from the specification to the design with its reference model. The step of the plan is still missing.
 
 ## Step 1: the specification
 
@@ -78,7 +78,7 @@ python3 scripts/gen_regs.py rtl/regs/cmd_dma_regs.toml --check
 
 - The unit tests compare the register table and the limits of both Word files with the description, cell by cell.
 - `tests/sims/run.py` simulates the generated RTL by itself, and then with the generated model and UVM's reset and bit-bash sequences.
-- Eleven faults were planted in the generated RTL, one at a time, such as a clear that wins over a set and a limit that is wrong by one. The simulation without UVM found each of them. This was done once, by hand. The [mutants](../GLOSSARY.md#mutant) of M2 will make such checks part of the regression.
+- Eleven faults were planted in the generated RTL, one at a time, such as a clear that wins over a set and a limit that is wrong by one. The simulation without UVM found each of them. This was done once, by hand. Step 7 makes such checks part of every run.
 
 ## Step 3: the blocks
 
@@ -94,7 +94,7 @@ The blocks come from section 4.4 of the [plan](../PLAN.md#44-blocks-and-size). T
 
 ### How it was checked
 
-The list is checked by a unit test. The rules are a design only: the script that applies them comes in M2.
+The list is checked by a unit test, and `dv.py assess` reads each block with `kirimasim inspect`. It gathers the ports, the parameters and the instances. The facts of the formal tools come later, so today the draft names simulation alone.
 
 ## Step 4: the verification item table
 
@@ -133,6 +133,59 @@ python3 scripts/dv.py vplan template --kind items --out docs/templates/items_tem
 python3 scripts/dv.py vplan template --kind items --out docs/templates/items_template.ja.xlsx --headings ja --check
 ```
 
+## Step 5: the verification plan
+
+The plan with the strategy and the schedule comes with M1c. This step is empty until then.
+
+## Step 6: the design and its properties
+
+You have a design already. This step is about what to add to it. For the example, the design was written here too.
+
+### What to do
+
+1. Keep the blocks that a formal tool should read in files of their own, without packages or interfaces.
+2. Write the rules of each such block as [SVA](../GLOSSARY.md#sva), next to the code. Give each a label. Assertions start with `ap_`, what the block expects of its inputs with `am_`, and covers with `cp_`.
+3. Simulate each of these blocks with random inputs that meet its `am_` rules, and see that each cover is hit.
+4. Simulate the whole design with a short directed test before you build an environment around it.
+
+### What was decided here
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Where do the properties stand? | In the module, behind the logic | Simulation and the formal tools then read one file. The trial on the checkers of M2 has to confirm this ([plan](../PLAN.md#81-property-checks), section 8.1) |
+| Who controls the order of a command? | The top alone, with three states | Each other block has one task and few signals |
+| When may a COPY start a write burst? | When the reads for all its beats have been asked for | Otherwise a write burst could wait for data that the read side cannot fetch |
+| How is the CRC computed? | XOR matrices for 64 bits, written by a script, with a second form built from steps of one bit | The two forms can be compared. An error in the script would have to be in both |
+
+### How it was checked
+
+- `tests/sims/run.py` runs `blocks`, with random inputs for five blocks and for the CRC, and `dma_1`, `dma_2` and `dma_4`, with the whole design. The memory of the test answers with changing delays and can give errors.
+- The test found a real bug in the first version. After an error of the memory, the flag that stops the transfer was still set when the next command began, and its data was lost. An `am_` rule of the burst block would have found it earlier, so it was added.
+- The limits of chapter 7 of the specification were estimates. The design meets them in simulation: 4096 bytes take 515 cycles of the 640 allowed.
+- The formal tools have not read the blocks yet. They need more tools, which the maintainer has to admit first.
+
+## Step 7: the reference model and the planted bugs
+
+### What to do
+
+1. Write the header of the [reference model](../GLOSSARY.md#reference-model): the functions that the testbench calls.
+2. Let someone who has not seen the design write the model, from the specification alone. With an assistant, use a new session and the [prompt](../ai/PROMPT_MODEL.md).
+3. Let someone who has not seen the tests choose the bugs to plant, with the [prompt](../ai/PROMPT_MUTANTS.md).
+4. Write each bug as a patch, with the check that has to find it, and run `scripts/mutate.py`.
+5. When a planted bug is missed, add a check. Do not drop the bug.
+
+### What was decided here
+
+- The model knows nothing of cycles. The time limits are measured apart from it.
+- The data goes through [DPI-C](../GLOSSARY.md#dpi-c) as arrays of 4096 bytes with a length, because kirimasim does not take arrays of a changing size (G1 of the [tool gaps](../notes/tool-gaps.md)).
+- A planted bug counts as found only when the property or the message named in its patch reports it. A test that fails for another reason proves nothing.
+
+### How it was checked
+
+- A session that saw the specification and the header alone wrote the model. It agrees with the design in simulation with 1, 2 and 4 submission queues.
+- `scripts/mutate.py` plants 35 bugs, and each is found by the check aimed at it.
+- The bugs came from two sessions. The checks found 16 of the 17 that the session of the RTL had chosen, and 13 of the 20 that a session without sight of the design had chosen. The seven others showed real gaps, such as a test whose base addresses were all round numbers. The [record](../notes/m2-trials.md) has each gap and the check that closed it.
+
 ## Next
 
-Step 5, the verification plan with the strategy and the schedule, comes with M1c.
+Step 8, the UVM environment, comes with M3.

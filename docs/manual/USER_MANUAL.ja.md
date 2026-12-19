@@ -154,6 +154,53 @@ python3 scripts/gen_regs.py rtl/regs/cmd_dma_regs.toml
 
 RTL のレジスタブロック、UVM のレジスタモデル、C のヘッダー、日英の[レジスタの表](../dut/registers.ja.md)を書きます。`--check` を付けると、比べるだけで何も書きません。レジスタ記述の説明は[手引き](../guide/building.ja.md#段階-2レジスタ記述)にあります。
 
+`rise = true` を付けたフィールドには、0 から 1 に変わるサイクルだけ 1 になる出力も付きます。キーの説明は、記述のファイルの先頭にあります。
+
+## CRC のモジュールを生成する
+
+```sh
+python3 scripts/gen_crc.py
+```
+
+64 ビットのデータを 1 回で処理する `rtl/crc/crc32c_x64.v` と、1 ビットずつの処理を並べた `rtl/crc/crc32c_ref.v` を書きます。`--check` を付けると、比べるだけで何も書きません。`--width 8 --out <ディレクトリ>` は、別の幅の 2 つを書きます。等価性の検査の試行に使います。
+
+## 部品をシミュレーションする
+
+```sh
+python3 tests/sims/run.py --out work/sims
+```
+
+テンプレートの部品を、それぞれ単独でシミュレーションします。`--only <名前>` で一部だけを実行します。ログは `--out` のディレクトリに入ります。
+
+| シミュレーション | 内容 |
+| --- | --- |
+| `regs_access`、`regs_model` | 生成したレジスタブロック。後者は UVM のレジスタモデルとともに動かす |
+| `blocks` | 制御の小さなブロックに乱数の入力を与え、規則をそのプロパティで確かめる |
+| `dma_1`、`dma_2`、`dma_4` | サブミッションキューが 1、2、4 本の設計全体を、参照モデルと比べる |
+| `gaps` | [ツールの不足](../notes/tool-gaps.ja.md)に書いたことを、kirimasim がまだ拒否する |
+
+## 入れたバグで確かめる
+
+```sh
+python3 scripts/mutate.py --out work/mutants
+python3 scripts/mutate.py --list
+```
+
+`mutants/` の各ファイルは、バグを 1 つ入れるパッチです（[ミュータント](../GLOSSARY.ja.md#mutant)）。スクリプトは、設計の写しにそれを入れ、パッチが指定するシミュレーションを動かします。検出と数えるのは、元の設計が同じシミュレーションに通り、パッチが指定したプロパティかメッセージがバグを報告したときだけです。形式は[リファレンス](REFERENCE.ja.md#ミュータントの先頭)にあります。
+
+| 結果 | 意味 |
+| --- | --- |
+| `detected` | 狙った検査がバグを見つけた |
+| `MISSED` | シミュレーションが通った、コンパイルできなかった、または別の理由で失敗した。終了値は 1 |
+
+## ブロックを評価する
+
+```sh
+python3 scripts/dv.py assess
+```
+
+[blocks.toml](../strategy/blocks.toml) の各ブロックを `kirimasim inspect` で読み、`work/assess/assess.json` と `assess.md` に、事実と手段の候補を書きます。何も決めません。状態と規則の意味は[評価の規則](../strategy/assessment-rules.ja.md)にあります。`--block <名前>` で一部のブロックだけを、`--out <ディレクトリ>` で別の場所を指定します。
+
 ## 検証項目表を管理する
 
 検証項目表は Excel のブックです。仕様書の要求を文そのままの引用とともに並べ、それを確かめる検証項目を並べます。シートと列は[リファレンス](REFERENCE.ja.md#検証項目表)に、作業の流れは[手引き](../guide/vplan.ja.md)にあります。
@@ -220,12 +267,14 @@ python3 tools/local_ci.py
 | --- | --- |
 | `licence` | ソースファイルのライセンスの2行 |
 | `content` | 特定のマシンのパスがないこと。Word と Excel のファイルのプロパティ、コメント、変更履歴に、人や会社の名前がないこと |
-| `generated` | レジスタのファイルがレジスタ記述と合い、`vplan/` が Word のファイルと合い、ブックのテンプレートがコマンドの書くものと合うこと |
+| `generated` | レジスタのファイルがレジスタ記述と合い、CRC のモジュールが生成器の書くものと合い、`vplan/` が Word のファイルと合い、ブックのテンプレートがコマンドの書くものと合うこと |
 | `items` | 検証項目表があれば、それに対する `dv.py vplan check` と `export --check` |
 | `commits` | まだプッシュしていないコミットのアドレス、1行目、トレーラー |
 | `docs` | `tools/check_docs.py --run`: リンク、英日の対、用語集の項目、印を付けたコマンド |
 | `tests` | 単体試験 |
 | `sims` | `tests/sims/run.py`: テンプレートの部品を、それぞれ単独でシミュレーションする |
+| `assess` | `dv.py assess`: ブロックの一覧の各ブロックを kirimasim が読めること |
+| `mutants` | `scripts/mutate.py`: 入れたバグを、それぞれを狙った検査が見つけること |
 | `trials` | kirimasim での [M0 の試行](../notes/m0-probes.ja.md) |
 
 まとめの `PART` は、そのチェックの一部を実行しなかったという意味です。何を実行しなかったかを表示し、合格とは扱いません。CI と同じ `--strict` を付けると不合格になります。`--only <チェック>` で一部だけを実行できます。不合格のときのログは `work/` に残ります。

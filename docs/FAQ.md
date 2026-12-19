@@ -8,7 +8,7 @@ Questions met while building and using the environment. Each milestone adds its 
 
 ### What can I do with this repository now?
 
-Set up the tools, check their versions, run the [trials of M0](notes/m0-probes.md) and judge a UVM run. The example design and its environment come with M1a to M8 of the [plan](PLAN.md#15-milestones).
+Read the specification and the RTL of the example design, [simulate it](manual/USER_MANUAL.md#simulate-the-parts) against its reference model, plant bugs in it, and draft a verification item table for a design of your own. The UVM environment comes with M3 and M4 of the [plan](PLAN.md#15-milestones).
 
 ### Which simulators and tools do I need?
 

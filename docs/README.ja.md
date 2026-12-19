@@ -26,18 +26,19 @@
 | 検証項目をレビューする | [チェックリストとプロンプト](ai/REVIEW.ja.md) |
 | 列、検査、ファイルの形式を調べる | [リファレンス](manual/REFERENCE.ja.md) |
 | レジスタを変える | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#レジスタのファイルを生成する) |
-| ブロックごとの手段をどう下書きするかを見る | [評価の規則](strategy/assessment-rules.ja.md) |
+| ブロックごとの手段を下書きする | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#ブロックを評価する)、[評価の規則](strategy/assessment-rules.ja.md) |
+| 部品をシミュレーションする、入れたバグで確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#部品をシミュレーションする) |
+| AI アシスタントに作業を頼む | [AI アシスタントの手引き](guide/ai.ja.md)、[検証項目](ai/PROMPT_ITEMS.ja.md)・[参照モデル](ai/PROMPT_MODEL.ja.md)・[入れるバグ](ai/PROMPT_MUTANTS.ja.md)のプロンプト、[試行](ai/TRIALS.ja.md) |
 | 実行の合否を決める | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行を判定する) |
 | プッシュの前にすべてのチェックを実行する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#すべてのチェックを実行する) |
 | 用語を調べる | [用語集](GLOSSARY.ja.md) |
 | 動かない理由を調べる | [FAQ](FAQ.ja.md)、次に[ツールの不足](notes/tool-gaps.ja.md) |
-| 試したことと結果を見る | [M0 の試行](notes/m0-probes.ja.md)、[計画前の試行](notes/probes-2026-12-19/README.ja.md) |
+| 試したことと結果を見る | [M0 の試行](notes/m0-probes.ja.md)、[AI アシスタントの試行](ai/TRIALS.ja.md)、[計画前の試行](notes/probes-2026-12-19/README.ja.md) |
 | 計画がこうなった理由を見る | [計画0.2のレビュー](notes/review-2026-12-19.ja.md)、[計画0.4のレビュー](notes/review-2026-12-19-plan-0.4.ja.md) |
 
 ## これから加わる文書
 
 | 文書 | マイルストーン |
 | --- | --- |
-| AI アシスタントの手引き `guide/ai.md` | M2 |
 | 環境の説明 `guide/environment.md`、初心者向けの講座 `learn/` | M3 |
 | 新しい設計にテンプレートを使う方法 `ADAPTING.md` | M9 |

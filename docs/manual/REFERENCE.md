@@ -102,3 +102,18 @@ The kinds are `paragraph`, `list`, `caption`, `footnote`, `title`, `header` and 
 | `<workbook>.toml` | The plan as kirimasim-regress reads it, without the columns that only this template has. Written by `kirimasim-regress plan export`, which the same command calls |
 
 Both are for git and for readers. The workbook is the master.
+
+## Head of a mutant
+
+A file `mutants/<name>.patch` starts with four lines, each with one key, and then has the patch in the unified format, with paths from the top of the repository.
+
+| Key | Content |
+| --- | --- |
+| `What` | The bug, in one sentence |
+| `Block` | The block of `blocks.toml` that it changes |
+| `Check` | The simulation of `tests/sims/run.py` that must fail |
+| `Expects` | The label of the property, or a part of the message, that must report it |
+
+## Block assessment
+
+`dv.py assess` writes `assess.json` with the schema `kirimasim-assess/1`. The [rules of the assessment](../strategy/assessment-rules.md#format-of-assessjson) describe it, together with the facts and their states.

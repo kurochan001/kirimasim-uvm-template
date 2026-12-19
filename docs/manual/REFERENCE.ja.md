@@ -102,3 +102,18 @@ Excel のブックです。空のブックは `dv.py vplan template --kind items
 | `<ブック>.toml` | kirimasim-regress が読む形の計画。このテンプレートだけの列は入らない。同じコマンドが呼ぶ `kirimasim-regress plan export` が書く |
 
 どちらも git と読む人のためのものです。正本はブックです。
+
+## ミュータントの先頭
+
+ファイル `mutants/<名前>.patch` は、キーを 1 つずつ書いた 4 行で始まります。その後に、リポジトリの先頭からのパスを使った unified 形式のパッチが続きます。
+
+| キー | 内容 |
+| --- | --- |
+| `What` | バグ。1 文で書く |
+| `Block` | 変える `blocks.toml` のブロック |
+| `Check` | 失敗するはずの `tests/sims/run.py` のシミュレーション |
+| `Expects` | バグを報告するはずのプロパティのラベル、またはメッセージの一部 |
+
+## ブロック評価
+
+`dv.py assess` は、スキーマ `kirimasim-assess/1` の `assess.json` を書きます。形式は、事実とその状態とともに[評価の規則](../strategy/assessment-rules.ja.md#assessjson-の形式)にあります。

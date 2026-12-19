@@ -785,14 +785,22 @@ M0 ran with the kirimasim 0.6.2 release and UVM 2020.3.2, on macOS arm64 and in 
 | DPI-C with open arrays | Arrays of fixed size work in both directions, from source and from saved SIR. Dynamic arrays and queues are refused, and the macOS archive does not export the functions of `svdpi.h` ([tool gaps](notes/tool-gaps.md) G1 and G2). The passing runs used the Linux archive, and kirimasim built from source on macOS |
 | Input form of kirimasim-unr | `scan` sorted 1 hit and 3 missed covers of a toy block. It refused a run with `--timescale` |
 
+M2 has run so far with the kirimasim 0.7.0 archive on macOS arm64. The experiments on the checkers are still to come:
+
+| Trial of M2 | Result |
+| --- | --- |
+| Data of changing length through DPI-C | The reference model takes a fixed-size array of 4096 bytes with the length as an argument, in both directions |
+| The limits of chapter 7 of the specification | With the memory of its section 7.1, a COPY of 4096 bytes took 515 cycles (limit 640), 64 COPY commands of 512 bytes 4993 cycles (limit 7168), and one NOP 11 cycles (limit 40) |
+| Bits of state from `--dump-sir=1` | The SIR gives the width of each signal and lists registers and combinational variables alike, as `Var`. So it does not give the number of state bits (tried with `cmd_dma_arb`) |
+| Constructs that kirimasim refuses | Two more: arrays of queues of unpacked structures, and a variable index inside a concurrent assertion ([tool gaps](notes/tool-gaps.md) G3 and G4) |
+
 ## 18. Not confirmed, and how to check
 
 | Not confirmed | How to check | When |
 | --- | --- | --- |
-| How the reference model takes data whose length varies, as kirimasim 0.7.0 refuses dynamic arrays and queues in DPI-C | Try a fixed-size array of the largest size with the length as an argument | M2 |
 | HDL access through UVM's DPI with UVM 2020.3.2 | A test with `uvm_hdl_read`, if the environment needs it | M4 |
 | How kirimasim's solver spreads values among solutions (FLUSH, which allows one length, came 97 times in 200), and whether that matters for coverage closure | Measure the coverage that seeds reach in M4; record in `docs/notes/tool-gaps.md` if the spread forces `dist` or directed values | M4 |
-| Whether kirimasim's SIR or the formal checkers' reports give the bits of state of a design (needed by sections 5.1 and 8.2) | Run `--dump-sir=1` and each checker on a small block with known state, and compare | M2 |
+| Whether the formal checkers' reports give the bits of state of a design (needed by sections 5.1 and 8.2). kirimasim's SIR does not (section 17) | Run each checker on a small block with known state, and compare | M2 |
 | The speed of `--tier=native` with UVM | Compare with the VM on the same test | M4 |
 | Whether kirimasim-formal accepts the multi-bit blocks | Give each block to it in M6 and record the exit codes and reasons | M6 |
 | Whether the port and expression limits of kirimasim-formal-native are hit | As above | M6 |

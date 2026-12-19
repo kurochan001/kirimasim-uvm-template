@@ -154,6 +154,53 @@ python3 scripts/gen_regs.py rtl/regs/cmd_dma_regs.toml
 
 It writes the RTL register block, the register model of UVM, a C header and the [register table](../dut/registers.md) in both languages. With `--check` it compares them and writes nothing. The [guide](../guide/building.md#step-2-the-register-description) explains the register description.
 
+A field with `rise = true` also gets an output that is 1 in the cycle in which the field changes from 0 to 1. The head of the description explains every key.
+
+## Generate the CRC modules
+
+```sh
+python3 scripts/gen_crc.py
+```
+
+It writes `rtl/crc/crc32c_x64.v`, which takes 64 bits of data in one step, and `rtl/crc/crc32c_ref.v`, which is built from steps of one bit. With `--check` it compares them and writes nothing. `--width 8 --out <directory>` writes both for another width, for the trials of the equivalence check.
+
+## Simulate the parts
+
+```sh
+python3 tests/sims/run.py --out work/sims
+```
+
+It simulates the parts of the template, each by itself. `--only <name>` runs some of them. The logs go into the directory of `--out`.
+
+| Simulation | What it does |
+| --- | --- |
+| `regs_access`, `regs_model` | The generated register block, and the block with the register model of UVM |
+| `blocks` | Random inputs for the small blocks with control logic, whose properties check the rules |
+| `dma_1`, `dma_2`, `dma_4` | The whole design with 1, 2 and 4 submission queues against the reference model |
+| `gaps` | kirimasim still refuses what the [tool gaps](../notes/tool-gaps.md) say |
+
+## Check with planted bugs
+
+```sh
+python3 scripts/mutate.py --out work/mutants
+python3 scripts/mutate.py --list
+```
+
+Each file of `mutants/` is a patch with one bug ([mutant](../GLOSSARY.md#mutant)). The script plants it in a copy of the design and runs the simulation that the patch names. The mutant counts as detected only when the good design passes the same simulation, and the property or the message that the patch names reports the bug. The [reference](REFERENCE.md#head-of-a-mutant) has the format.
+
+| Result | Meaning |
+| --- | --- |
+| `detected` | The check aimed at the bug found it |
+| `MISSED` | The simulation passed, did not compile, or failed for another reason. The exit code is 1 |
+
+## Assess the blocks
+
+```sh
+python3 scripts/dv.py assess
+```
+
+It reads each block of [blocks.toml](../strategy/blocks.toml) with `kirimasim inspect` and writes `work/assess/assess.json` and `assess.md`: facts, and candidates for the methods. It decides nothing. The [rules](../strategy/assessment-rules.md) say what each state and each rule means. `--block <name>` takes some of the blocks, and `--out <directory>` another place.
+
 ## Keep the verification item table
 
 The table is an Excel workbook: the requirements of the specification, each with an exact quote, and the items that verify them. The [reference](REFERENCE.md#verification-item-table) has its sheets and columns, and the [guide](../guide/vplan.md) goes through the work.
@@ -220,12 +267,14 @@ python3 tools/local_ci.py
 | --- | --- |
 | `licence` | The licence lines of the source files |
 | `content` | No path of one machine. No name of a person or a company in the properties, the comments and the changes of a Word or Excel file |
-| `generated` | The register files match the register description, `vplan/` matches the Word file, and the templates of the workbooks are those that the command writes |
+| `generated` | The register files match the register description, the CRC modules match their generator, `vplan/` matches the Word file, and the templates of the workbooks are those that the command writes |
 | `items` | `dv.py vplan check` and `export --check` on the verification item table, when there is one |
 | `commits` | Addresses, first lines and trailers of the commits that are not pushed yet |
 | `docs` | `tools/check_docs.py --run`: links, pairs of languages, glossary entries, and the marked commands |
 | `tests` | The unit tests |
 | `sims` | `tests/sims/run.py`: parts of the template, each simulated by itself |
+| `assess` | `dv.py assess`: kirimasim reads each block of the block list |
+| `mutants` | `scripts/mutate.py`: each planted bug is found by the check aimed at it |
 | `trials` | The [trials of M0](../notes/m0-probes.md) on kirimasim |
 
 `PART` in the summary means that something in the check was not run. The script lists what, and it is not a pass. With `--strict`, as in CI, it is a failure. `--only <check>` runs some of the checks. The logs of a failed run stay under `work/`.
