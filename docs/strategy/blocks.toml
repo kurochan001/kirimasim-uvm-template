@@ -10,7 +10,6 @@
 # reset      the synchronous reset, active low. Leave it out with the clock
 # same_as    another block that must give the same outputs, when there is one
 #
-# M2 writes the RTL. Until then only cmd_dma_regs exists, and the sources name the planned files.
 # Nothing here says which method suits a block: that is what the facts are gathered for.
 
 schema = "kirimasim-uvm-template.blocks/1"
@@ -56,14 +55,14 @@ reset = "rst_n"
 [[block]]
 name = "cmd_dma_rd"
 top = "cmd_dma_rd"
-sources = ["rtl/common/sync_fifo.sv", "rtl/cmd_dma_rd.sv"]
+sources = ["rtl/common/sync_fifo.sv", "rtl/crc/crc32c_x64.v", "rtl/cmd_dma_burst.sv", "rtl/cmd_dma_rd.sv"]
 clock = "clk"
 reset = "rst_n"
 
 [[block]]
 name = "cmd_dma_wr"
 top = "cmd_dma_wr"
-sources = ["rtl/common/sync_fifo.sv", "rtl/cmd_dma_wr.sv"]
+sources = ["rtl/common/sync_fifo.sv", "rtl/cmd_dma_burst.sv", "rtl/cmd_dma_wr.sv"]
 clock = "clk"
 reset = "rst_n"
 
