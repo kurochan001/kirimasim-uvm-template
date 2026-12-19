@@ -62,7 +62,7 @@ A copy of the design with one planted bug. A test or a property that should find
 
 ## Open array
 
-An argument of a [DPI-C](#dpi-c) function whose size is left open, such as `input byte data[]`. The C side asks for its bounds. kirimasim 0.6.2 accepts arrays of fixed size only ([tool gaps](notes/tool-gaps.md)). IEEE 1800-2023, 35.5.6.1.
+An argument of a [DPI-C](#dpi-c) function whose size is left open, such as `input byte data[]`. The C side asks for its bounds. kirimasim 0.7.0 accepts arrays of fixed size only ([tool gaps](notes/tool-gaps.md)). IEEE 1800-2023, 35.5.6.1.
 
 ## PSLVERR
 

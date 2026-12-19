@@ -2,7 +2,7 @@
 
 [日本語](USER_MANUAL.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.6.2, UVM 2020.3.2.
+Checked with: kirimasim 0.7.0, UVM 2020.3.2.
 
 The first parts are written: setting up the tools, judging a run and running every check (M0), and extracting a specification and generating the register files (M1a). Later milestones add their commands, and M8 completes the manual. The commands were run on macOS arm64. On Linux x86-64 the workflow of CI runs them; a command for Linux alone is marked as not run here.
 
@@ -22,21 +22,19 @@ The first parts are written: setting up the tools, judging a run and running eve
 Download the release outside this repository, in a new directory, and compare the archive with the sums of the release. On Apple silicon:
 
 ```sh
-gh release download v0.6.2 --repo kurochan001/kirimasim \
+gh release download v0.7.0 --repo kurochan001/kirimasim \
   --pattern '*macos-arm64.tar.gz' --pattern '*SHA256SUMS'
-shasum -a 256 -c --ignore-missing kirimasim-0.6.2-SHA256SUMS
-tar -xzf kirimasim-0.6.2-macos-arm64.tar.gz
+shasum -a 256 -c --ignore-missing kirimasim-0.7.0-SHA256SUMS
+tar -xzf kirimasim-0.7.0-macos-arm64.tar.gz
 ```
 
-On Linux the archive is `kirimasim-0.6.2-linux-x86_64.tar.gz`, and the command for the sums is `sha256sum -c --ignore-missing` (not run here; CI installs the archive with kirimasim's own action).
+On Linux the archive is `kirimasim-0.7.0-linux-x86_64.tar.gz`, and the command for the sums is `sha256sum -c --ignore-missing` (not run here; CI installs the archive with kirimasim's own action).
 
 Then name the executable. The scripts read `KIRIMASIM`, and without it they look for `kirimasim` on `PATH`:
 
 ```sh
-export KIRIMASIM="$PWD/kirimasim-0.6.2-macos-arm64/bin/kirimasim"
+export KIRIMASIM="$PWD/kirimasim-0.7.0-macos-arm64/bin/kirimasim"
 ```
-
-The macOS archive of 0.6.2 cannot run DPI-C code that uses the functions of `svdpi.h`, such as code with open arrays. See gap G2 in the [tool gaps](../notes/tool-gaps.md).
 
 ### Fetch UVM
 
@@ -76,7 +74,7 @@ Output on macOS, with kirimasim-unr alone under `KIRIMA_TOOLS`:
 ```text
 Darwin arm64; pinned versions from tools.lock.json
 ok         python                   pinned 3.12 (3.11 or later); found 3.14
-ok         kirimasim                pinned 0.6.2 (e5be7a7c9d8d); found 0.6.2 (e5be7a7c9d8d)
+ok         kirimasim                pinned 0.7.0 (2171f3d256e4); found 0.7.0 (2171f3d256e4)
 ok         uvm                      pinned 2020.3.2; found 2020.3.2
 not found  openpyxl                 pinned 3.1.5; needed from M1b
 not found  et-xmlfile               pinned 2.0.0; needed from M1b
@@ -172,5 +170,5 @@ python3 tools/local_ci.py
 | `it names a person or a company` | Word or Excel wrote a name into the file. Remove the personal information in Word and save it again |
 | `differs from the Word file` | Run `dv.py vplan extract` without `--check`, and commit the two files with the Word file |
 | `differs from the release` | A file of UVM was changed. Move the directory away and fetch again |
-| `gap G2: this kirimasim executable does not export the functions of svdpi.h` | Expected with the macOS archive of 0.6.2. See the [tool gaps](../notes/tool-gaps.md) |
+| `gap G2: this kirimasim executable does not export the functions of svdpi.h` | The macOS archive of 0.6.2 has this gap. Use the pinned version. See the [tool gaps](../notes/tool-gaps.md) |
 | `cannot open DPI library` | `-sv_lib` takes the name without its suffix. The file ends in `.so` on Linux and in `.dylib` on macOS |

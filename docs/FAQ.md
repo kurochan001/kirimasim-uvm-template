@@ -44,11 +44,11 @@ The solver does not spread values evenly. In the trial, a write of 1 to 64 bytes
 
 ### Can I pass a dynamic array or a queue to DPI-C?
 
-Not with kirimasim 0.6.2: it ends with exit code 2 and `DPI-C open array actual without fixed unpacked storage`. An array of fixed size works. This is gap G1 in the [tool gaps](notes/tool-gaps.md).
+Not with kirimasim 0.7.0: it ends with exit code 2 and `DPI-C open array actual without fixed unpacked storage`. An array of fixed size works. This is gap G1 in the [tool gaps](notes/tool-gaps.md).
 
 ### My DPI-C library does not load on macOS. Why?
 
-If the message names a symbol such as `_svGetArrElemPtr1`, the library uses functions of `svdpi.h`, which the macOS archive of kirimasim 0.6.2 does not export. This is gap G2 in the [tool gaps](notes/tool-gaps.md), with the ways around it.
+If the message names a symbol such as `_svGetArrElemPtr1`, the library uses functions of `svdpi.h`, which the macOS archive of kirimasim 0.6.2 does not export. The archive of 0.7.0 exports them. This was gap G2 in the [tool gaps](notes/tool-gaps.md).
 
 ### kirimasim-unr refuses my simulation. What does it accept?
 

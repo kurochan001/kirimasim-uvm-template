@@ -2,7 +2,7 @@
 
 [日本語](m0-probes.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.6.2, UVM 2020.3.2.
+Checked with: kirimasim 0.7.0, UVM 2020.3.2.
 
 The [trials before the plan](probes-2026-12-19/README.md), done again with UVM 2020.3.2 and with the fixes of the [review](review-2026-12-19.md), and three new ones: the choice of tests, DPI-C with open arrays, and the input form of kirimasim-unr. Their sources are in [m0-probes/](m0-probes/run.py).
 
@@ -14,6 +14,7 @@ The [trials before the plan](probes-2026-12-19/README.md), done again with UVM 2
 - UVM 2020.3.2 from accellera.org. Its SHA-256 matched the value that kirimasim-uvm-tests records.
 - kirimasim-unr at `c29566a`.
 - Linux x86-64: the [first run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04, with the Linux archive of kirimasim 0.6.2 and Python 3.12. `tools/local_ci.py --strict` passed there, so every trial ran and passed. The figures below are from macOS.
+- Again on 2026-12-19 with kirimasim 0.7.0 (commit `2171f3d256e4`), on macOS: the release archive, which matched its SHA256SUMS, and an executable built from source. Every trial passed with both, and the checks printed the same lines as with 0.6.2. CI runs the trials with the Linux archive of the pinned version.
 
 The tools are set up as the [user manual](../manual/USER_MANUAL.md#set-up) says. Then one command runs every trial and checks its results:
 
@@ -29,7 +30,7 @@ python3 docs/notes/m0-probes/run.py --out work/m0
 | `selection`: two tests by `+UVM_TESTNAME`, with and without UVM's DPI | Pass | Pass | Pass |
 | `randomize`: counts per bin, impossible bins, directed values | Pass | Pass | Pass |
 | `bind_dpi`: `bind`, SVA, coverage, a scalar DPI-C function | Pass | Pass | Pass |
-| `dpi_arrays`: DPI-C with open arrays | Not run, gap G2 | Pass for arrays of fixed size | Pass for arrays of fixed size |
+| `dpi_arrays`: DPI-C with open arrays | 0.6.2: not run, gap G2. 0.7.0: pass for arrays of fixed size | Pass for arrays of fixed size | Pass for arrays of fixed size |
 | `unr_scan`: the input form of kirimasim-unr | Pass | Pass | Pass |
 
 ## The register test

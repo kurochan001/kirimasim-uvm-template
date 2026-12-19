@@ -2,7 +2,7 @@
 
 [日本語](building.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.6.2, UVM 2020.3.2.
+Checked with: kirimasim 0.7.0, UVM 2020.3.2.
 
 How this verification environment is built, step by step, in the order in which you would build one for your own design. Each step says what to do, what was decided here and why, and how it was checked. Each milestone of the [plan](../PLAN.md#15-milestones) adds its steps. This first part, from M1a, goes from the specification to the registers.
 

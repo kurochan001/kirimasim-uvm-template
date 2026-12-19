@@ -2,7 +2,7 @@
 
 [English](USER_MANUAL.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-確認した版：kirimasim 0.6.2、UVM 2020.3.2。
+確認した版：kirimasim 0.7.0、UVM 2020.3.2。
 
 最初の部分として、ツールの導入、実行の判定、すべてのチェックの実行（M0）と、仕様書の文章の取り出し、レジスタのファイルの生成（M1a）を書きました。後のマイルストーンがそれぞれのコマンドを加え、M8 で完成します。コマンドは macOS arm64 で実行しました。Linux x86-64 では CI のワークフローが実行します。Linux だけのコマンドには、ここでは実行していないと書きます。
 
@@ -22,21 +22,19 @@
 このリポジトリの外の新しいディレクトリにリリースをダウンロードし、アーカイブをリリースの SHA256SUMS と照合します。Apple シリコンでは次のとおりです。
 
 ```sh
-gh release download v0.6.2 --repo kurochan001/kirimasim \
+gh release download v0.7.0 --repo kurochan001/kirimasim \
   --pattern '*macos-arm64.tar.gz' --pattern '*SHA256SUMS'
-shasum -a 256 -c --ignore-missing kirimasim-0.6.2-SHA256SUMS
-tar -xzf kirimasim-0.6.2-macos-arm64.tar.gz
+shasum -a 256 -c --ignore-missing kirimasim-0.7.0-SHA256SUMS
+tar -xzf kirimasim-0.7.0-macos-arm64.tar.gz
 ```
 
-Linux では、アーカイブは `kirimasim-0.6.2-linux-x86_64.tar.gz`、照合のコマンドは `sha256sum -c --ignore-missing` です（ここでは実行していません。CI は kirimasim のアクションでアーカイブを入れます）。
+Linux では、アーカイブは `kirimasim-0.7.0-linux-x86_64.tar.gz`、照合のコマンドは `sha256sum -c --ignore-missing` です（ここでは実行していません。CI は kirimasim のアクションでアーカイブを入れます）。
 
 次に、実行ファイルを指定します。スクリプトは `KIRIMASIM` を読み、なければ `PATH` から `kirimasim` を探します。
 
 ```sh
-export KIRIMASIM="$PWD/kirimasim-0.6.2-macos-arm64/bin/kirimasim"
+export KIRIMASIM="$PWD/kirimasim-0.7.0-macos-arm64/bin/kirimasim"
 ```
-
-0.6.2 の macOS 用アーカイブでは、`svdpi.h` の関数を使う DPI-C のコード（オープン配列を使うものなど）が動きません。[ツールの不足](../notes/tool-gaps.ja.md)の G2 を見てください。
 
 ### UVM を取得する
 
@@ -76,7 +74,7 @@ macOS で、`KIRIMA_TOOLS` に kirimasim-unr だけを置いたときの出力�
 ```text
 Darwin arm64; pinned versions from tools.lock.json
 ok         python                   pinned 3.12 (3.11 or later); found 3.14
-ok         kirimasim                pinned 0.6.2 (e5be7a7c9d8d); found 0.6.2 (e5be7a7c9d8d)
+ok         kirimasim                pinned 0.7.0 (2171f3d256e4); found 0.7.0 (2171f3d256e4)
 ok         uvm                      pinned 2020.3.2; found 2020.3.2
 not found  openpyxl                 pinned 3.1.5; needed from M1b
 not found  et-xmlfile               pinned 2.0.0; needed from M1b
@@ -172,5 +170,5 @@ python3 tools/local_ci.py
 | `it names a person or a company` | Word か Excel がファイルに名前を書き込んでいる。Word で個人情報を削除して保存し直す |
 | `differs from the Word file` | `--check` なしで `dv.py vplan extract` を実行し、2 つのファイルを Word のファイルと一緒にコミットする |
 | `differs from the release` | UVM のファイルが変更されている。ディレクトリを移してから取得し直す |
-| `gap G2: this kirimasim executable does not export the functions of svdpi.h` | 0.6.2 の macOS 用アーカイブでは想定どおり。[ツールの不足](../notes/tool-gaps.ja.md)を参照 |
+| `gap G2: this kirimasim executable does not export the functions of svdpi.h` | 0.6.2 の macOS 用アーカイブにある不足。固定した版を使う。[ツールの不足](../notes/tool-gaps.ja.md)を参照 |
 | `cannot open DPI library` | `-sv_lib` には拡張子なしの名前を渡す。ファイルの拡張子は Linux が `.so`、macOS が `.dylib` |

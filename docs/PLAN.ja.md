@@ -611,7 +611,7 @@ tb_top
 
 | ツール | 候補 | 確かめ方 |
 | --- | --- | --- |
-| kirimasim | リリース 0.6.2（`v0.6.2`、`kirimasim --version` は commit `e5be7a7c9d8d`）。Linux x86-64 のアーカイブの SHA-256 は `a60e3d15…309c`（リリースの SHA256SUMS と一致を確認）。アーカイブには `tools/merge_coverage.py` が入っていないので、同じタグのソースをリポジトリの外に取得する | リリースの SHA256SUMS |
+| kirimasim | リリース 0.7.0（`v0.7.0`、`kirimasim --version` は commit `2171f3d256e4`）。M0 の試行が通ることを確かめ、保守者の依頼で 2026-12-19 に 0.6.2 から上げた。Linux x86-64 のアーカイブの SHA-256 は `80cb8346…6727`（リリースの SHA256SUMS と一致を確認）。アーカイブには `tools/merge_coverage.py` が入っていないので、同じタグのソースをリポジトリの外に取得する | リリースの SHA256SUMS |
 | UVM | Accellera UVM 2020.3.2。アーカイブの SHA-256 `4664ac01…15eb`、Apache-2.0（kirimasim-uvm-tests の `third_party/uvm.lock` に記録された値）。入手先は Accellera のサイトしか見つかっていない。GitHub の `accellera-official/uvm-core` のタグは、2026-12-19 の時点で 2020.3.1 まで | 取得したアーカイブの SHA-256 |
 | kirimasim-regress | `main` の `ee3f6af` 以降 | コミット |
 | kirimasim-unr | `main` の `c29566a` 以降 | コミット |
@@ -628,7 +628,7 @@ tb_top
 | `nightly.yml` | M8 から毎晩 | 回帰の全体（新しいシード）、フォーマル、UNR の scan、報告書の成果物 |
 | `kirimasim-main.yml` | M8 から週 1 回 | kirimasim の最新の `main` で `smoke` と `nightly` の一部を動かし、kirimasim の変化を早く見つける |
 
-- kirimasim のリリースは、kirimasim の `setup/` のアクションで入れます（kirimasim の USER_MANUAL、「Use a release in CI」）。アクションの `version` の既定値は `latest` なので、アクションを `kurochan001/kirimasim/setup@v0.6.2` で、リリースを `version: 0.6.2` で、両方固定します。
+- kirimasim のリリースは、kirimasim の `setup/` のアクションで入れます（kirimasim の USER_MANUAL、「Use a release in CI」）。アクションの `version` の既定値は `latest` なので、アクションを `kurochan001/kirimasim/setup@v0.7.0` で、リリースを `version: 0.7.0` で、両方固定します。
 - CI では UVM のアーカイブを SHA-256 を鍵にしてキャッシュし、毎回の実行が配布元に左右されないようにします。
 - M8 までは `ci.yml` だけを動かします。ほかの 2 つは、回帰の全体を動かせるようになってから始めます。
 - kirimasim-formal（Rust と CaDiCaL のビルド）と kirimasim-formal-native（kirimasim のソースビルドと Z3）は、ビルドに時間がかかります。キャッシュの鍵を固定した版にし、夜間だけで動かします。
@@ -781,7 +781,7 @@ M0 は、kirimasim 0.6.2 のリリースと UVM 2020.3.2 を使い、macOS arm64
 
 | 未確認のこと | 確かめ方 | いつ |
 | --- | --- | --- |
-| 長さの変わるデータを参照モデルにどう渡すか（kirimasim 0.6.2 は DPI-C の動的配列とキューを拒否する） | 最大の大きさの固定長の配列に、長さを引数で添える形を試す | M2 |
+| 長さの変わるデータを参照モデルにどう渡すか（kirimasim 0.7.0 は DPI-C の動的配列とキューを拒否する） | 最大の大きさの固定長の配列に、長さを引数で添える形を試す | M2 |
 | UVM 2020.3.2 で、UVM の DPI による HDL アクセスが動くか | 環境で必要なら、`uvm_hdl_read` を使うテストで試す | M4 |
 | kirimasim のソルバーが解の間で値をどう散らすか（長さを 1 つしか許さない FLUSH が 200 回中 97 回）と、それがカバレッジの収束に効くか | M4 でシードが届くカバレッジを測る。`dist` や指定した値が欠かせないなら `docs/notes/tool-gaps.md` に記録する | M4 |
 | kirimasim の SIR か、フォーマルの検査器の報告から、設計の状態のビット数が分かるか（5.1 節と 8.2 節で要る） | 状態が分かっている小さなブロックで、`--dump-sir=1` と各検査器を動かして比べる | M2 |

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 The kirimasim-uvm-template Authors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-// Reproduction of gap G1 in docs/notes/tool-gaps.md: kirimasim 0.6.2 refuses this argument of an open array.
+// Reproduction of gap G1 in docs/notes/tool-gaps.md: kirimasim 0.6.2 and 0.7.0 refuse this argument of an open array.
 module tb;
   import "DPI-C" function int unsigned probe_crc32c(input byte unsigned data[]);
   initial begin

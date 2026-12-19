@@ -44,11 +44,11 @@ M0 から既定です。UVM 2020.3.2 はこのオプションで試行に合格�
 
 ### 動的配列やキューを DPI-C に渡せますか
 
-kirimasim 0.6.2 では渡せません。`DPI-C open array actual without fixed unpacked storage` と表示し、終了値2で終わります。固定長の配列は渡せます。[ツールの不足](notes/tool-gaps.ja.md)の G1 です。
+kirimasim 0.7.0 では渡せません。`DPI-C open array actual without fixed unpacked storage` と表示し、終了値2で終わります。固定長の配列は渡せます。[ツールの不足](notes/tool-gaps.ja.md)の G1 です。
 
 ### macOS で DPI-C のライブラリを読み込めません。なぜですか
 
-メッセージに `_svGetArrElemPtr1` のようなシンボルが出ていれば、ライブラリが `svdpi.h` の関数を使っています。kirimasim 0.6.2 の macOS 用アーカイブは、この関数を公開していません。[ツールの不足](notes/tool-gaps.ja.md)の G2 で、回避策も載せています。
+メッセージに `_svGetArrElemPtr1` のようなシンボルが出ていれば、ライブラリが `svdpi.h` の関数を使っています。kirimasim 0.6.2 の macOS 用アーカイブは、この関数を公開していません。0.7.0 のアーカイブは公開しています。[ツールの不足](notes/tool-gaps.ja.md)の G2 にあたります。
 
 ### kirimasim-unr がシミュレーションを受け付けません。何なら受け付けますか
 

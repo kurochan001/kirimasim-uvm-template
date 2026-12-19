@@ -21,7 +21,7 @@ M1a を書きました。保守者は 2026-12-19 に、4 つの Word ファイ�
 
 Word が保存したファイルから `dv.py vplan extract` が読み取る文章は、保存前と同じです。いまは Word のファイルが正本です。
 
-[ツールの不足](docs/notes/tool-gaps.ja.md)が 2 つ見つかりました。kirimasim 0.6.2 は DPI-C の動的配列とキューを拒否します（G1）。macOS 用アーカイブは `svdpi.h` の関数を公開していません（G2）。
+[ツールの不足](docs/notes/tool-gaps.ja.md)が 2 つ見つかりました。kirimasim は DPI-C の動的配列とキューを拒否します（G1。0.7.0 でも未解決）。0.6.2 の macOS 用アーカイブは `svdpi.h` の関数を公開していませんでした（G2。0.7.0 のアーカイブで解消）。固定する版は、保守者の依頼で 2026-12-19 に 0.6.2 から 0.7.0 に上げました。
 
 ## 最初の作業
 
@@ -34,7 +34,7 @@ Word が保存したファイルから `dv.py vplan extract` が読み取る文�
 
 ## ツールの入手先
 
-- kirimasim：0.6.2 のリリースアーカイブ（Linux x86-64 は glibc 2.38 以降、macOS arm64）。kirimasim の USER_MANUAL の「Build and version」と「Use a release in CI」を見ます。`--tier=native` には C++20 のコンパイラが要ります。
+- kirimasim：0.7.0 のリリースアーカイブ（Linux x86-64 は glibc 2.38 以降、macOS arm64）。kirimasim の USER_MANUAL の「Build and version」と「Use a release in CI」を見ます。`--tier=native` には C++20 のコンパイラが要ります。
 - UVM 2020.3.2：Accellera の公式の配布元。SHA-256 は kirimasim-uvm-tests の `third_party/uvm.lock` に記録されています。アーカイブをその値と比べ、値の出どころを記録します。
 - kirimasim-regress、kirimasim-unr、kirimasim-formal、kirimasim-formal-native：このリポジトリの外に、`tools.lock.json` のコミットで clone し、各 README に従います。kirimasim-unr は M0（小さな試しのブロックでの `scan`）、2 つの検査器は M2 の実験、kirimasim-regress は M4 から使います。
 - M1 では、仕様書を手で編集するための Word か LibreOffice と、M1b と M1c の試行（計画の 6.5 節と 5.2 節）のための AI アシスタントを使います。どちらも、その材料、空のブック、プロンプトだけを見せた新しいセッションで行います。後のマイルストーンでも、2.1 節のほかの作業を同じように試し、`docs/ai/TRIALS.md` に記録します。リポジトリのどこからも AI のサービスは呼びません。
@@ -42,7 +42,6 @@ Word が保存したファイルから `dv.py vplan extract` が読み取る文�
 
 ## 保守者への質問
 
-- 固定する kirimasim を、0.6.2 から、2026-12-19 に出た 0.7.0 に上げるか。0.7.0 のリリースノートに、G1 と G2 の修正はありません。
 - M2 の実験でおすすめを確かめられなかったときの、フォーマル用のソースの形。E1 のフォーマルの範囲。
 - 取り出しの試験のため、Word 自身で保存した小さなファイル。相互参照と、表の中の表。
 - どの新しい依存を認めるか（使う直前に 1 つずつ）。

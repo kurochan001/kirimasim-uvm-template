@@ -21,7 +21,7 @@ M1a is written. On 2026-12-19 the maintainer opened the four Word files in Word,
 
 The text that `dv.py vplan extract` reads from the files saved by Word is the same as before. The Word files are the masters now.
 
-Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim 0.6.2 refuses dynamic arrays and queues in DPI-C (G1), and its macOS archive does not export the functions of `svdpi.h` (G2).
+Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim refuses dynamic arrays and queues in DPI-C (G1, open in 0.7.0), and the macOS archive of 0.6.2 did not export the functions of `svdpi.h` (G2, fixed in the archive of 0.7.0). The pin moved from 0.6.2 to 0.7.0 on 2026-12-19, at the maintainer's request.
 
 ## First work
 
@@ -34,7 +34,7 @@ Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim 0.6.2 refuses dyn
 
 ## Where the tools are
 
-- kirimasim: the release archives of 0.6.2 for Linux x86-64 (glibc 2.38 or later) and macOS arm64. See kirimasim's USER_MANUAL, "Build and version" and "Use a release in CI". `--tier=native` needs a C++20 compiler.
+- kirimasim: the release archives of 0.7.0 for Linux x86-64 (glibc 2.38 or later) and macOS arm64. See kirimasim's USER_MANUAL, "Build and version" and "Use a release in CI". `--tier=native` needs a C++20 compiler.
 - UVM 2020.3.2: Accellera's official download. Its SHA-256 is recorded in kirimasim-uvm-tests's `third_party/uvm.lock`; check the archive against it and record where the value came from.
 - kirimasim-regress, kirimasim-unr, kirimasim-formal and kirimasim-formal-native: clone them outside this repository at the commits of `tools.lock.json`, and follow each README. kirimasim-unr is needed at M0 (`scan` on a toy block), the two checkers from the experiments of M2, and kirimasim-regress from M4.
 - For M1: Word or LibreOffice to edit the specification by hand, and an AI assistant for the trials of M1b and M1c (sections 6.5 and 5.2 of the plan), each in a new session that sees only its inputs, an empty workbook and the prompt. Later milestones try the other work of section 2.1 in the same way and record it in `docs/ai/TRIALS.md`. Nothing in the repository calls an AI service.
@@ -42,7 +42,6 @@ Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim 0.6.2 refuses dyn
 
 ## Open questions for the maintainer
 
-- Whether to move the pin of kirimasim from 0.6.2 to 0.7.0, released on 2026-12-19. Its notes name no fix of G1 or G2.
 - The form of the formal source, if the experiment of M2 does not confirm the recommendation, and the formal scope of E1.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.

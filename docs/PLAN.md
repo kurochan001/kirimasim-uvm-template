@@ -611,7 +611,7 @@ It records the version of every tool used. M0 writes the values actually checked
 
 | Tool | Candidate | How to check |
 | --- | --- | --- |
-| kirimasim | Release 0.6.2 (`v0.6.2`; `kirimasim --version` reports commit `e5be7a7c9d8d`). The Linux x86-64 archive's SHA-256 is `a60e3d15…309c`, matching the release's SHA256SUMS. The source at the same tag is cloned outside the repository for `tools/merge_coverage.py`, which the archive does not hold | The release's SHA256SUMS |
+| kirimasim | Release 0.7.0 (`v0.7.0`; `kirimasim --version` reports commit `2171f3d256e4`), moved from 0.6.2 on 2026-12-19 at the maintainer's request, after the trials of M0 passed with it. The Linux x86-64 archive's SHA-256 is `80cb8346…6727`, matching the release's SHA256SUMS. The source at the same tag is cloned outside the repository for `tools/merge_coverage.py`, which the archive does not hold | The release's SHA256SUMS |
 | UVM | Accellera UVM 2020.3.2. Archive SHA-256 `4664ac01…15eb`, Apache-2.0 (as recorded in kirimasim-uvm-tests's `third_party/uvm.lock`). Accellera's site is the only source found: the tags of `accellera-official/uvm-core` on GitHub ended at 2020.3.1 on 2026-12-19 | SHA-256 of the fetched archive |
 | kirimasim-regress | `main` at `ee3f6af` or later | Commit |
 | kirimasim-unr | `main` at `c29566a` or later | Commit |
@@ -628,7 +628,7 @@ It records the version of every tool used. M0 writes the values actually checked
 | `nightly.yml` | Every night, from M8 | The whole regression with new seeds, formal checks, the UNR scan, the report as an artifact |
 | `kirimasim-main.yml` | Weekly, from M8 | `smoke` and part of `nightly` on kirimasim's latest `main`, to find changes in kirimasim early |
 
-- The kirimasim release is installed with the action in kirimasim's `setup/` (kirimasim's USER_MANUAL, "Use a release in CI"), pinned twice: the action as `kurochan001/kirimasim/setup@v0.6.2`, and the release with `version: 0.6.2`, because the action's `version` defaults to `latest`.
+- The kirimasim release is installed with the action in kirimasim's `setup/` (kirimasim's USER_MANUAL, "Use a release in CI"), pinned twice: the action as `kurochan001/kirimasim/setup@v0.7.0`, and the release with `version: 0.7.0`, because the action's `version` defaults to `latest`.
 - CI caches the UVM archive under its SHA-256, so that a run does not depend on the download site each time.
 - Until M8 only `ci.yml` runs; the other two start when there is a whole regression to run.
 - kirimasim-formal (built with Rust and CaDiCaL) and kirimasim-formal-native (built with kirimasim's source and Z3) take long to build. Their caches are keyed by the pinned versions, and they run only at night.
@@ -781,7 +781,7 @@ M0 ran with the kirimasim 0.6.2 release and UVM 2020.3.2, on macOS arm64 and in 
 
 | Not confirmed | How to check | When |
 | --- | --- | --- |
-| How the reference model takes data whose length varies, as kirimasim 0.6.2 refuses dynamic arrays and queues in DPI-C | Try a fixed-size array of the largest size with the length as an argument | M2 |
+| How the reference model takes data whose length varies, as kirimasim 0.7.0 refuses dynamic arrays and queues in DPI-C | Try a fixed-size array of the largest size with the length as an argument | M2 |
 | HDL access through UVM's DPI with UVM 2020.3.2 | A test with `uvm_hdl_read`, if the environment needs it | M4 |
 | How kirimasim's solver spreads values among solutions (FLUSH, which allows one length, came 97 times in 200), and whether that matters for coverage closure | Measure the coverage that seeds reach in M4; record in `docs/notes/tool-gaps.md` if the spread forces `dist` or directed values | M4 |
 | Whether kirimasim's SIR or the formal checkers' reports give the bits of state of a design (needed by sections 5.1 and 8.2) | Run `--dump-sir=1` and each checker on a small block with known state, and compare | M2 |
