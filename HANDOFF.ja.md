@@ -23,7 +23,7 @@ Word が保存したファイルから `dv.py vplan extract` が読み取る文�
 
 [ツールの不足](docs/notes/tool-gaps.ja.md)が 2 つ見つかりました。kirimasim は DPI-C の動的配列とキューを拒否します（G1。0.7.0 でも未解決）。0.6.2 の macOS 用アーカイブは `svdpi.h` の関数を公開していませんでした（G2。0.7.0 のアーカイブで解消）。固定する版は、保守者の依頼で 2026-12-19 に 0.6.2 から 0.7.0 に上げました。
 
-M1b はレビュー待ちです。`dv.py vplan` の `template`、`registers`、`check`、`diff`、`export`（`scripts/items.py`、`scripts/items_check.py`）、`docs/templates/` の空のブック、[手引き](docs/guide/vplan.ja.md)、[リファレンス](docs/manual/REFERENCE.ja.md)、[プロンプト](docs/ai/PROMPT_ITEMS.ja.md)を書きました。Claude の 2 つのセッションでプロンプトを試しました（[記録](docs/notes/m1b-trial-items.ja.md)）。英語の下書きを少し直したものが `vplan/cmd_dma_items.xlsx` です。要求 164、検証項目 113、質問 23 で、レビュー済みの行はありません。ブックには openpyxl が要るので、検査は `requirements.txt` のパッケージを入れた Python で動かします。
+M1b はレビュー待ちです。`dv.py vplan` の `template`、`registers`、`check`、`diff`、`export`（`scripts/items.py`、`scripts/items_check.py`）、`docs/templates/` の空のブック、[手引き](docs/guide/vplan.ja.md)、[リファレンス](docs/manual/REFERENCE.ja.md)、[プロンプト](docs/ai/PROMPT_ITEMS.ja.md)を書きました。Claude の 2 つのセッションでプロンプトを試しました（[記録](docs/notes/m1b-trial-items.ja.md)）。英語の下書きを少し直したものが `vplan/cmd_dma_items.xlsx` です。要求 171、検証項目 117（うち優先度 1 は 30）で、レビュー済みの行はありません。23 の質問には、保守者が 2026-12-19 に承認した回答が入っています（[ノート](docs/notes/m1b-questions.ja.md)）。回答を入れた両方の Word ファイルの 1.1 版は、保守者がまだ開いて保存しておらず、承認もまだです。ブックには openpyxl が要るので、検査は `requirements.txt` のパッケージを入れた Python で動かします。
 
 ## 最初の作業
 
@@ -33,7 +33,7 @@ M1b はレビュー待ちです。`dv.py vplan` の `template`、`registers`、`
    - Word のファイルを変えるたびに、`dv.py vplan extract docs/dut/cmd_dma_spec.docx` と `tools/local_ci.py` を動かす。`content` の検査は、人の名前が入った Word ファイルを拒否する。
    保守者が求めた変更は、日英両方の Word ファイルに入れます。レジスタに関わるときは、レジスタ記述にも入れます。`tests/docx_writer.py` でファイルを作り直してはいけません。
 3. M1b（計画の 15 節）を閉じます。保守者を待っているものは次のとおりです。
-   - 23 の質問への回答。[提案](docs/notes/m1b-questions.ja.md)が 1 つずつ答えを勧め、その後の作業も書いている。両方の Word ファイルの 1.1 版、`dv.py vplan diff --mark`、行の修正。
+   - 仕様書の 1.1 版。両方の Word ファイルを Word で開いて保存し、承認する。その後 `dv.py vplan extract` を動かし、文章が同じことを確かめる。
    - [チェックリスト](docs/ai/REVIEW.ja.md)による検証項目表のレビュー。はっきりした言葉がないまま、保守者の代わりにレビュー、レビュー日、回答、回答者の欄を埋めてはいけない。レビューで変えたことは、試行の記録に書く。
    - Excel で一度保存したブック。テーブルと入力規則が残ることを確かめる（計画の 18 節）。
    ブックを変えるたびに `dv.py vplan check` と `dv.py vplan export` を動かし、3 つのファイルを一緒にコミットします。
@@ -49,7 +49,7 @@ M1b はレビュー待ちです。`dv.py vplan` の `template`、`registers`、`
 ## 保守者への質問
 
 - M2 の実験でおすすめを確かめられなかったときの、フォーマル用のソースの形。E1 のフォーマルの範囲。
-- 仕様書への [23 の質問](docs/notes/m1b-questions.ja.md)の回答と、検証項目表のレビュー。113 の検証項目のうち 78 が優先度 1 で、最初の回帰には多すぎる。
+- 仕様書の 1.1 版の承認と、検証項目表のレビュー。
 - 取り出しの試験のため、Word 自身で保存した小さなファイル。相互参照と、表の中の表。
 - どの新しい依存を認めるか（使う直前に 1 つずつ）。
 

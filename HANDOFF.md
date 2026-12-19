@@ -23,7 +23,7 @@ The text that `dv.py vplan extract` reads from the files saved by Word is the sa
 
 Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim refuses dynamic arrays and queues in DPI-C (G1, open in 0.7.0), and the macOS archive of 0.6.2 did not export the functions of `svdpi.h` (G2, fixed in the archive of 0.7.0). The pin moved from 0.6.2 to 0.7.0 on 2026-12-19, at the maintainer's request.
 
-M1b is in review. The commands `template`, `registers`, `check`, `diff` and `export` of `dv.py vplan` are written (`scripts/items.py`, `scripts/items_check.py`), with the empty workbooks in `docs/templates/`, the [guide](docs/guide/vplan.md), the [reference](docs/manual/REFERENCE.md) and the [prompts](docs/ai/PROMPT_ITEMS.md). Two sessions of Claude tried the prompt ([record](docs/notes/m1b-trial-items.md)). The English draft, with small corrections, is `vplan/cmd_dma_items.xlsx`: 164 requirements, 113 items, 23 questions, no row reviewed. The workbooks need openpyxl, so run the checks with a Python that has the packages of `requirements.txt`.
+M1b is in review. The commands `template`, `registers`, `check`, `diff` and `export` of `dv.py vplan` are written (`scripts/items.py`, `scripts/items_check.py`), with the empty workbooks in `docs/templates/`, the [guide](docs/guide/vplan.md), the [reference](docs/manual/REFERENCE.md) and the [prompts](docs/ai/PROMPT_ITEMS.md). Two sessions of Claude tried the prompt ([record](docs/notes/m1b-trial-items.md)). The English draft, with small corrections, is `vplan/cmd_dma_items.xlsx`: 171 requirements, 117 items, 30 of them with the priority 1, no row reviewed. Its 23 questions have answers, which the maintainer approved on 2026-12-19 ([note](docs/notes/m1b-questions.md)). They made version 1.1 of both Word files, which the maintainer has not yet opened, saved and approved. The workbooks need openpyxl, so run the checks with a Python that has the packages of `requirements.txt`.
 
 ## First work
 
@@ -33,7 +33,7 @@ M1b is in review. The commands `template`, `registers`, `check`, `diff` and `exp
    - after each change of a Word file, run `dv.py vplan extract docs/dut/cmd_dma_spec.docx` and `tools/local_ci.py`. Its check `content` refuses a Word file that names a person.
    A change that the maintainer asks for goes into the Word files of both languages, and into the register description when it touches a register. Do not build the files again with `tests/docx_writer.py`.
 3. Close M1b (section 15 of the plan). It waits for the maintainer:
-   - the answers to the 23 questions. The [proposal](docs/notes/m1b-questions.md) recommends one for each and says what follows: version 1.1 of both Word files, `dv.py vplan diff --mark`, and the corrected rows;
+   - version 1.1 of the specification: open both Word files in Word, save them and approve them. Then run `dv.py vplan extract` and see that the text is the same;
    - the review of the item table with the [checklist](docs/ai/REVIEW.md). Never fill Reviewed by, Review date, Answer or Answered by for the maintainer without a clear word. Write what the review changed into the record of the trial;
    - the workbook saved once with Excel, to see that its tables and lists stay (section 18 of the plan).
    After each change of the workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit the three files together.
@@ -49,7 +49,7 @@ M1b is in review. The commands `template`, `registers`, `check`, `diff` and `exp
 ## Open questions for the maintainer
 
 - The form of the formal source, if the experiment of M2 does not confirm the recommendation, and the formal scope of E1.
-- The answers to the [23 questions](docs/notes/m1b-questions.md) on the specification, and the review of the item table. 78 of its 113 items have the priority 1, which is too many for a first regression.
+- The approval of version 1.1 of the specification, and the review of the item table.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.
 
