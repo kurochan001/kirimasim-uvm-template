@@ -1,0 +1,29 @@
+# ツールの不足
+
+[English](tool-gaps.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
+
+テンプレートに必要で、kirimasim シリーズのツールがまだできないことの記録です（[計画](../PLAN.ja.md)の原則 6）。それぞれに、小さな再現例、影響、回避策を書きます。ほかのリポジトリへの Issue は、保守者が言ったときだけ出します。
+
+| 不足 | ツール | 状態 | Issue |
+| --- | --- | --- | --- |
+| G1 DPI-C のオープン配列に渡す動的配列とキュー | kirimasim 0.6.2 | 未解決 | [kirimasim #242](https://github.com/kurochan001/kirimasim/issues/242)。M0 の前から open |
+| G2 macOS 用アーカイブが `svdpi.h` の関数を公開していない | kirimasim 0.6.2 の macOS arm64 用アーカイブ | 未解決 | 2026-12-19 の検索では見つからず。未提出 |
+
+## G1 DPI-C のオープン配列に渡す動的配列とキュー
+
+2026-12-19 に [M0 の試行](m0-probes.ja.md#dpi-c-のオープン配列)で見つけました。
+
+- 起きること：動的配列やキューを[オープン配列](../GLOSSARY.ja.md#open-array)に渡すと、シミュレーションの前に終了値 2 で終わり、`unsupported: DPI-C open array actual without fixed unpacked storage (not implemented yet)` と表示します。固定長の配列の一部を切り出して渡したときも、同じメッセージになります。kirimasim のリファレンスマニュアルが対応しているとするのは、固定長の配列だけです。
+- 再現例：[gap_dynamic.sv](m0-probes/dpi_arrays/gap_dynamic.sv) と [gap_queue.sv](m0-probes/dpi_arrays/gap_queue.sv)。試行 `dpi_arrays` は、どちらもまだ拒否されることを確かめます。受け付けるリリースが出ると試行が不合格になるので、そのときこの記録を直します。
+- 影響：参照モデル（計画の 7.4 節）は、1 から 4096 バイトのデータを受け取ります。
+- 回避策：最大の大きさの固定長の配列を渡し、長さを別の引数で渡します。固定長の配列は入力も出力も動きます。これは M2 への提案で、参照モデルではまだ試していません。
+
+## G2 macOS 用アーカイブが svdpi.h の関数を公開していない
+
+2026-12-19 に [M0 の試行](m0-probes.ja.md#dpi-c-のオープン配列)で見つけました。
+
+- 起きること：`svdpi.h` の関数を呼ぶ DPI-C のライブラリを読み込めません。メッセージは `cannot load DPI library` と `symbol not found in flat namespace '_svGetArrElemPtr1'` で、終了値は 2 です。引数がスカラーだけのライブラリは動きます。
+- 再現例：macOS で `KIRIMASIM` にアーカイブの実行ファイルを設定し、`python3 docs/notes/m0-probes/run.py --out work/g2 --only dpi_arrays` を実行します。`nm -gU bin/kirimasim` には、`_sv` で始まる名前が 1 つも出ません。
+- 原因：kirimasim のリリースのワークフロー（`v0.6.2` の `.github/workflows/release.yml`）にある `strip` コマンドです。ここで `v0.6.2` のソースからビルドした実行ファイルは、この名前を 55 個公開します。`strip` の後は 0 個、`strip -x` の後は 55 個のままでした。Linux 用アーカイブの実行ファイルは、動的シンボル表にこれらの関数を持っています。ここでは動かしていません。
+- 影響：macOS では、参照モデルに必要なオープン配列を、リリースのアーカイブで動かせません。M2 からは、macOS での作業に回避策が要ります。
+- 回避策：`v0.6.2` のソースから kirimasim をビルドします。スクリプトは、アーカイブと同じ配置で、実行ファイルのディレクトリの隣に `include/svdpi.h` を探します。実行ファイルを `<ディレクトリ>/bin/` に、`svdpi.h` を `<ディレクトリ>/include/` にコピーしてください。この形のビルドで、すべての試行が通りました。
