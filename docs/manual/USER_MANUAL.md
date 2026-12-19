@@ -261,7 +261,7 @@ It writes a `.txt` and a `.toml` file beside the workbook, so that git shows wha
 
 The plan is a second Excel workbook: the methods for each block, the criteria of completion, the risks, and the schedule with its progress. The [reference](REFERENCE.md#verification-plan-workbook) has its sheets and columns.
 
-The commands take the one file `vplan/*_plan.xlsx`. Name another with `--plan`. Without such a file, `check` and `export` treat the item table alone.
+The commands take the one file `vplan/*_plan.xlsx`. Name another with `--plan`. With `--workbook` and an item table outside `vplan/`, this plan is left out, as it belongs to the table in `vplan/`. Without such a file, `check` and `export` treat the item table alone.
 
 ### Start a plan
 

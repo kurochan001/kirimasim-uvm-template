@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """Tests of scripts/plan.py and scripts/plan_check.py, on a small plan."""
 
+import argparse
 import contextlib
 import io
 import json
@@ -386,6 +387,16 @@ class CommandTest(unittest.TestCase):
         self.assertIn("schedule: error: the sheet has no row", said)
         self.assertNotIn("no task covers", said)
         self.assertNotIn("Run dv.py vplan sources", said)
+
+    def test_the_plan_of_vplan_belongs_to_the_item_table_of_vplan(self):
+        (self.work / "vplan").mkdir()
+        own, other, its_plan = self.work / "vplan/a_items.xlsx", self.work / "b_items.xlsx", self.work / "vplan/a_plan.xlsx"
+        for path in (own, other, its_plan):
+            path.write_bytes(b"")
+        with contextlib.chdir(self.work):
+            for named, table, expected in ((None, None, its_plan), (None, own, its_plan), (None, other, None), (self.path, other, self.path)):
+                found = dv._plan_file(argparse.Namespace(plan=named, workbook=table))
+                self.assertEqual(found and found.resolve(), expected)
 
     def test_assess(self):
         file = self.work / "assess.json"

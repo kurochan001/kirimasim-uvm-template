@@ -381,6 +381,14 @@ def vplan_export(workbook: Path, check: bool) -> int:
 
 # The plan workbook (section 5.2 of docs/PLAN.md) ---------------------------------------------------------------
 
+def _plan_file(options: argparse.Namespace) -> Path | None:
+    """The plan that the command line names, or the one of vplan/, which belongs to the item table of vplan/ and to no other."""
+    directory, table = Path("vplan"), getattr(options, "workbook", None)
+    if options.plan or (table and table.resolve() not in [path.resolve() for path in items.workbooks(directory, "*_items.xlsx")]):
+        return options.plan
+    return plan.find_workbook(directory)
+
+
 def _plan_sources(workbook: Path, spec: dict[str, Any]) -> dict[str, str]:
     """What the sheet overview says about the files that the plan rests on."""
     return {"source.spec": spec["source"], "source.spec_sha256": spec["source_sha256"],
@@ -550,9 +558,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             return vplan_extract(options.docx, options.out, options.check)
         if options.step == "template":
             return vplan_template(options.kind, options.out, options.headings == "ja", options.name, options.check)
-        book_file = (options.plan or plan.find_workbook(Path("vplan"))) if "plan" in options else None
+        book_file = _plan_file(options) if "plan" in options else None
         if options.step in ("assess", "sources", "progress") and book_file is None:
-            raise ToolError("vplan/ has no file *_plan.xlsx. Name the plan with --plan")
+            raise ToolError("there is no file *_plan.xlsx in vplan/ for this item table. Name the plan with --plan")
         if options.step == "assess":
             return plan_assess(book_file, options.assessment)
         workbook = options.workbook or items.find_workbook(Path("vplan"))
