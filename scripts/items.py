@@ -13,6 +13,7 @@ formula is refused, and every cell is read as text.
 from __future__ import annotations
 
 import datetime
+import re
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -28,6 +29,7 @@ METHODS = ("simulation", "assertion", "covergroup", "formal property", "equivale
 PRIORITIES = ("1", "2", "3")
 STATUSES = ("draft", "reviewed", "changed", "out of scope")
 GENERATOR = "dv.py vplan registers"
+NUMBERS = ("priority", "effort", "start", "end")  # Excel sorts a number kept as text after all numbers, and marks its cell.
 
 
 @dataclass(frozen=True)
@@ -278,7 +280,7 @@ class Book:
         for key, value in values.items():
             if key not in self.columns.get(sheet, {}):
                 raise ToolError(f"{self.path.name}: the sheet {sheet} has no column for {key}")
-            _put(self.workbook[sheet].cell(number, self.columns[sheet][key]), value)
+            _put(self.workbook[sheet].cell(number, self.columns[sheet][key]), _number(value) if key in NUMBERS else value)
         _fit_table(self.workbook[sheet], number)
 
     def add(self, sheet: str, values: dict[str, Any]) -> None:
@@ -302,6 +304,13 @@ class Book:
         partial = self.path.with_name(self.path.name + ".partial")
         self.workbook.save(partial)
         partial.replace(self.path)
+
+
+def _number(value: Any) -> Any:
+    """A text that is a plain number as that number, and everything else as it is."""
+    if isinstance(value, str) and re.fullmatch(r"[0-9]+([.][0-9]+)?", value):
+        return float(value) if "." in value else int(value)
+    return value
 
 
 def _put(cell: Any, value: Any) -> None:

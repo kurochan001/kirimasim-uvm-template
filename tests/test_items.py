@@ -181,6 +181,14 @@ class LayoutTest(Base):
             with self.assertRaises(toolchain.ToolError):
                 items.Book(self.path)
 
+    def test_a_number_is_kept_as_a_number(self):
+        self.book()
+        book = self.change("plan", "Q-ORDER", priority="2", title="3")
+        row = next(row for row in book.rows["plan"] if row.get("id") == "Q-ORDER")
+        cell = lambda key: book.workbook["plan"].cell(row.number, book.columns["plan"][key]).value
+        self.assertEqual((cell("priority"), cell("title"), row.get("priority")), (2, "3", "2"))
+        self.assertEqual([items._number(value) for value in ("1.5", "", None, "W3", 4)], [1.5, "", None, "W3", 4])
+
     def test_a_text_that_starts_with_an_equals_sign_stays_text(self):
         book = self.book()
         book.add("questions", {"id": "Q-01", "section": "3.1", "question": "=1+1", "raised_by": "A model"})
