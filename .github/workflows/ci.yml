@@ -30,7 +30,8 @@ jobs:
           python-version: "3.12"
 
       - name: Install the Python packages
-        run: python3 -m pip install --require-hashes --only-binary :all: -r requirements.txt
+        run: |
+          python3 -m pip install --require-hashes --only-binary :all: -r requirements.txt
 
       # Pinned twice: the tag names the action, and the version names the release that it installs.
       - uses: kurochan001/kirimasim/setup@v0.7.0

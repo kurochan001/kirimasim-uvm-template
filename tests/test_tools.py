@@ -4,6 +4,7 @@
 
 import contextlib
 import io
+import re
 import sys
 import tempfile
 import unittest
@@ -109,6 +110,29 @@ class LocalCiTest(WorkingDirectory):
         self.assertEqual(len(local_ci.commit_problems("c", good, "x" * 73)), 1)
         for trailer in ("Co-Authored-By: A <a@example.com>", "Signed-off-by: A <a@example.com>"):
             self.assertEqual(len(local_ci.commit_problems("c", good, f"Add a thing\n\n{trailer}\n")), 1)
+
+
+class WorkflowTest(unittest.TestCase):
+    """GitHub does not start a workflow that is not YAML, and no tool here reads YAML."""
+
+    # A value without quotes: GitHub reads ": " inside it as another key.
+    PLAIN = re.compile(r"^\s*(?:- )?[\w-]+: (?![\"'|>\[{&*])(.*?)(?:\s+#.*)?$")
+
+    def faults(self, text):
+        found = (self.PLAIN.match(line) for line in text.splitlines())
+        return [match[1] for match in found if match and (": " in match[1] or match[1].endswith(":"))]
+
+    def test_a_colon_in_a_plain_value_is_found(self):
+        self.assertEqual(self.faults("      - run: pip install --only-binary :all: -r a.txt\n"),
+                         ["pip install --only-binary :all: -r a.txt"])
+        self.assertEqual(self.faults("run: |\n  pip install --only-binary :all: -r a.txt\n"
+                                     "uses: a/b@c # v1: text\nname: 'a: b'\nbranches: [main]\n"), [])
+
+    def test_the_workflows(self):
+        workflows = sorted((ROOT / ".github" / "workflows").glob("*.y*ml"))
+        self.assertTrue(workflows)
+        for path in workflows:
+            self.assertEqual(self.faults(path.read_text(encoding="utf-8")), [], path.name)
 
 
 class PersonTest(unittest.TestCase):
