@@ -66,7 +66,6 @@ M2 で残っているのは、フォーマルの検査器の 3 つの実験（�
 - 仕様書の 1.1 版の承認と、それについての 2 つの[質問](docs/notes/m2-trials.ja.md#保守者への質問)。検証項目表のレビュー。
 - 計画のブックのレイアウト（[提案](docs/notes/m1c-layout-proposal.ja.md)）。
 - M2 の実験のための、Rust のツールチェーンと、slang と Z3 を使う kirimasim-formal-native のビルド。
-- [ツールの不足](docs/notes/tool-gaps.ja.md)の G3 を kirimasim の Issue にするか。
 - 取り出しの試験のため、Word 自身で保存した小さなファイル。相互参照と、表の中の表。
 - どの新しい依存を認めるか（使う直前に 1 つずつ）。
 

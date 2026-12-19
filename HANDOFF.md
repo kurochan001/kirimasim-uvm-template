@@ -66,7 +66,6 @@ Still open in M2: the three experiments on the formal checkers (sections 8.1, 8.
 - The approval of version 1.1 of the specification, with two [questions](docs/notes/m2-trials.md#questions-for-the-maintainer) on it, and the review of the item table.
 - The layout of the plan workbook ([proposal](docs/notes/m1c-layout-proposal.md)).
 - The Rust toolchain, and building kirimasim-formal-native with slang and Z3, for the experiments of M2.
-- Whether the gap G3 of the [tool gaps](docs/notes/tool-gaps.md) becomes an issue of kirimasim.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.
 

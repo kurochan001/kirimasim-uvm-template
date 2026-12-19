@@ -8,7 +8,7 @@ What the template needs and the tools of the kirimasim series do not do yet (pri
 | --- | --- | --- | --- |
 | G1 Dynamic arrays and queues as open arrays of DPI-C | kirimasim 0.6.2 and 0.7.0 | Open | [kirimasim #242](https://github.com/kurochan001/kirimasim/issues/242), open before M0 |
 | G2 The macOS archive does not export the functions of `svdpi.h` | kirimasim 0.6.2, macOS arm64 archive | Fixed in the archive of 0.7.0 | [kirimasim #289](https://github.com/kurochan001/kirimasim/issues/289), filed and closed on 2026-12-19 |
-| G3 Arrays of queues of unpacked structures | kirimasim 0.7.0 | Open | None. The maintainer decides |
+| G3 Arrays of queues of unpacked structures | kirimasim 0.7.0 | Open | [kirimasim #299](https://github.com/kurochan001/kirimasim/issues/299), filed on 2026-12-20 |
 | G4 A variable index inside a concurrent assertion | kirimasim 0.7.0 | Open | [kirimasim #228](https://github.com/kurochan001/kirimasim/issues/228), open before M2 |
 
 ## G1 Dynamic arrays and queues as open arrays of DPI-C
@@ -35,9 +35,9 @@ Found on 2026-12-19, in the [trials of M0](m0-probes.md#dpi-c-with-open-arrays).
 
 Found on 2026-12-19, while the testbench of cmd_dma was written.
 
-- What happens: a fixed-size array whose elements are queues of an unpacked structure stops the run before simulation, with exit code 2 and `unsupported: type 'struct{...}' (not implemented yet)`. The message names only the structure. Each of these works: a variable of the structure, one queue of it, an array of queues of `int`, and an array of queues of a packed structure.
+- What happens: a fixed-size array whose elements are queues of an unpacked structure stops the run before simulation, with exit code 2 and `unsupported: type 'struct{...}' (not implemented yet)`. The message names only the structure. Each of these works: a variable of the structure, one queue of it, an array of queues of `int`, an array of queues of a packed structure, and an array of queues of class handles. Tried again on 2026-12-20: dynamic and associative arrays of the structure are refused inside a fixed-size array too, and so is a queue of the structure as a member of another structure. A dynamic or associative array of such queues works.
 - Reproduction: [array_of_queues.sv](tool-gaps/array_of_queues.sv).
-- Effect: a scoreboard often keeps one queue of expected transactions for each channel. Queues of class handles were not tried.
+- Effect: a scoreboard often keeps one queue of expected transactions for each channel.
 - Workaround: a packed structure, where every member is integral. `tests/sims/dma/tb_dma.sv` does so.
 
 ## G4 A variable index inside a concurrent assertion
