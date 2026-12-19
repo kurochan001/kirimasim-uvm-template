@@ -63,7 +63,6 @@ M2 の実験は、2 つの検査器の両方で、macOS arm64 で行いました
 
 - 仕様書の 1.1 版の承認。検証項目表のレビュー。
 - [計画のテンプレート](docs/templates/plan_template.ja.xlsx)の棒とグラフが、Excel でどう見えるか。
-- kirimasim-formal の制限時間を変えられないこと（[G5](docs/notes/tool-gaps.ja.md#g5-kirimasim-formal-の制限時間を変えられない)）を、Issue として出すか。
 - 取り出しの試験のため、Word 自身で保存した小さなファイル。相互参照と、表の中の表。
 - どの新しい依存を認めるか（使う直前に 1 つずつ）。
 

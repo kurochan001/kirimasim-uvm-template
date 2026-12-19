@@ -63,7 +63,6 @@ The experiments of M2 have run on both checkers, on macOS arm64 ([record](docs/n
 
 - The approval of version 1.1 of the specification, and the review of the item table.
 - How the bars and the chart of the [plan template](docs/templates/plan_template.xlsx) look in Excel.
-- Whether to file [G5](docs/notes/tool-gaps.md#g5-fixed-time-limits-of-kirimasim-formal), the fixed time limits of kirimasim-formal, as an issue.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.
 
