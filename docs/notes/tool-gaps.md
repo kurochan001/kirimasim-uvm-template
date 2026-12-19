@@ -7,7 +7,7 @@ What the template needs and the tools of the kirimasim series do not do yet (pri
 | Gap | Tool | State | Issue |
 | --- | --- | --- | --- |
 | G1 Dynamic arrays and queues as open arrays of DPI-C | kirimasim 0.6.2 and 0.7.0 | Open | [kirimasim #242](https://github.com/kurochan001/kirimasim/issues/242), open before M0 |
-| G2 The macOS archive does not export the functions of `svdpi.h` | kirimasim 0.6.2, macOS arm64 archive | Fixed in the archive of 0.7.0 | [kirimasim #289](https://github.com/kurochan001/kirimasim/issues/289), filed on 2026-12-19 |
+| G2 The macOS archive does not export the functions of `svdpi.h` | kirimasim 0.6.2, macOS arm64 archive | Fixed in the archive of 0.7.0 | [kirimasim #289](https://github.com/kurochan001/kirimasim/issues/289), filed and closed on 2026-12-19 |
 
 ## G1 Dynamic arrays and queues as open arrays of DPI-C
 

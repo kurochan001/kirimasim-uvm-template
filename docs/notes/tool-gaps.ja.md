@@ -7,7 +7,7 @@
 | 不足 | ツール | 状態 | Issue |
 | --- | --- | --- | --- |
 | G1 DPI-C のオープン配列に渡す動的配列とキュー | kirimasim 0.6.2 と 0.7.0 | 未解決 | [kirimasim #242](https://github.com/kurochan001/kirimasim/issues/242)。M0 の前から open |
-| G2 macOS 用アーカイブが `svdpi.h` の関数を公開していない | kirimasim 0.6.2 の macOS arm64 用アーカイブ | 0.7.0 のアーカイブで解消 | [kirimasim #289](https://github.com/kurochan001/kirimasim/issues/289)。2026-12-19 に提出 |
+| G2 macOS 用アーカイブが `svdpi.h` の関数を公開していない | kirimasim 0.6.2 の macOS arm64 用アーカイブ | 0.7.0 のアーカイブで解消 | [kirimasim #289](https://github.com/kurochan001/kirimasim/issues/289)。2026-12-19 に提出し、同じ日にクローズ |
 
 ## G1 DPI-C のオープン配列に渡す動的配列とキュー
 
