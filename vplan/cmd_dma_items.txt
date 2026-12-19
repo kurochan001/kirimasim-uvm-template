@@ -1562,7 +1562,7 @@ Drafted by: dv.py vplan registers
 
 ID: REG-LIMITS
 Title: Limits on writes
-Priority: 1
+Priority: 2
 Refs: RQ-REG-LIMITS; RQ-ACC-09; RQ-ACC-10; RQ-ACC-11
 Method: simulation
 Scenario: Write the first and the last legal value and the values just outside them, in and out of the time in which a write is accepted.
@@ -1573,7 +1573,7 @@ Drafted by: dv.py vplan registers
 
 ID: REG-REFUSED
 Title: Refused accesses
-Priority: 1
+Priority: 2
 Refs: RQ-REG-ID; RQ-REG-CTRL; RQ-REG-STATUS; RQ-REG-ARB; RQ-REG-INT_STATUS; RQ-REG-INT_ENABLE; RQ-REG-INT_COALESCE; RQ-REG-ERR_INFO; RQ-REG-ERR_ADDR; RQ-REG-STAT_CPL; RQ-REG-STAT_BYTES; RQ-REG-STAT_CYCLES; RQ-REG-STAT_CLEAR; RQ-REG-CQ_BASE; RQ-REG-CQ_SIZE; RQ-REG-CQ_HEAD; RQ-REG-CQ_TAIL; RQ-REG-SQ_BASE; RQ-REG-SQ_SIZE; RQ-REG-SQ_CTRL; RQ-REG-SQ_WEIGHT; RQ-REG-SQ_TAIL; RQ-REG-SQ_HEAD; RQ-REG-SQ_STATUS; RQ-ACC-07; RQ-ACC-08; RQ-ACC-10
 Method: simulation
 Scenario: Read and write offsets without a register, and write with each PSTRB other than 0xF.
@@ -1584,7 +1584,7 @@ Drafted by: dv.py vplan registers
 
 ID: PORT-01
 Title: Names and widths of the ports
-Priority: 1
+Priority: 2
 Refs: RQ-PORT-01; RQ-PORT-02; RQ-PORT-03; RQ-PORT-04
 Method: simulation
 Scenario: Connect every port of the table of section 2.1 by name in the top of the testbench, and compare the width of each port with the table at time 0.
@@ -1631,7 +1631,7 @@ Notes: Assertion: a rule of signals that must hold in every test. Off before the
 
 ID: APB-02
 Title: Cycle in which a read samples and a write takes effect
-Priority: 1
+Priority: 2
 Refs: RQ-APB-01; RQ-APB-02; RQ-APB-03
 Method: simulation
 Scenario: Write INT_ENABLE and read it in the next transfer without an idle cycle, with values 0x0, 0x5 and 0xF. Read STATUS, SQ_HEAD[0] and CQ_TAIL in transfers without a gap while commands run, so that a value changes in the setup phase, in the access phase and just after it.
@@ -1666,7 +1666,7 @@ Notes: Formal property: a small block whose rule must hold for every pair of cyc
 
 ID: ACC-03
 Title: Reserved bits written with 1
-Priority: 1
+Priority: 2
 Refs: RQ-ACC-06
 Method: simulation
 Scenario: Write every writable register with a legal value in its fields and 1 in all reserved bits, for example 0xFFFF_FE02 to SQ_SIZE[0] and 0xFFFF_FFFF to CTRL. Then write the same fields with 0 in the reserved bits. Read back after each.
@@ -1677,7 +1677,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: ACC-04
 Title: One illegal field refuses the whole write
-Priority: 1
+Priority: 2
 Refs: RQ-ACC-09; RQ-ACC-10; RQ-ACC-11; RQ-ACC-13
 Method: simulation
 Scenario: Write INT_COALESCE with COUNT 0 and a new TIMEOUT of 100, then with COUNT 1 and with COUNT 255 and TIMEOUT 0xFFFF. Repeat the legal write while CTRL.ENABLE is 1, and while CTRL.ENABLE is 0 and STATUS.BUSY is still 1. Let STATUS.BUSY go to 0 in the setup phase of a legal write, in its access phase and in the cycle after it.
@@ -1688,7 +1688,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: ACC-05
 Title: Offsets and strobes that are refused
-Priority: 1
+Priority: 2
 Refs: RQ-ACC-07; RQ-ACC-08; RQ-ACC-10; RQ-APB-04
 Method: simulation
 Scenario: Read and write 0x001, 0x002, 0x003, 0x01C, 0x028, 0x02C, 0x050, 0x0FC, 0x11C, 0xFFC and the first offset of queue NUM_SQ. Write RW, W1C, RO and WO registers with each of the 15 values of PSTRB other than 0xF, in an idle and in a busy engine.
@@ -1723,7 +1723,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: RST-02
 Title: Reset in the middle of the work
-Priority: 1
+Priority: 2
 Refs: RQ-RST-02; RQ-RST-03; RQ-RST-04
 Method: simulation
 Scenario: Reset the block and its environment during a fetch, during the read bursts and the write bursts of a COPY of 4096 bytes, between AWVALID and the response of a completion entry, with an entry waiting on a full completion queue, with two commands held, and with a timer running. Then set up the queues again and run 4 commands.
@@ -1735,7 +1735,7 @@ Notes: The subordinate drops its outstanding responses at the same reset, as sec
 
 ID: RST-03
 Title: Outputs after each reset edge
-Priority: 1
+Priority: 2
 Refs: RQ-RST-01; RQ-RST-03
 Method: assertion
 Scenario: Runs in every test.
@@ -1759,7 +1759,7 @@ Notes: Assertion: a rule of signals that must hold in every test.
 
 ID: AXI-02
 Title: ID of each kind of burst
-Priority: 1
+Priority: 2
 Refs: RQ-AXI-02
 Method: simulation
 Scenario: Run NOP, COPY, FILL and CRC with the queues, the sources and the destinations in separate address ranges, so that the address tells the kind of each burst.
@@ -1782,7 +1782,7 @@ Notes: Assertion: a rule of signals that must hold in every test.
 
 ID: AXI-04
 Title: Write data without waiting for AWREADY
-Priority: 1
+Priority: 2
 Refs: RQ-AXI-04
 Method: simulation
 Scenario: Hold AWREADY at 0 from the start of a data write, and in another run from the start of a completion entry, until WVALID has been 1.
@@ -1794,7 +1794,7 @@ Notes: The specification sets no limit on the wait (Q-10). The test uses the lim
 
 ID: AXI-05
 Title: No write data before the write address
-Priority: 1
+Priority: 2
 Refs: RQ-AXI-04
 Method: assertion
 Scenario: Runs in every test, with AWREADY at random and both write bursts in use.
@@ -1818,7 +1818,7 @@ Notes: Assertion: a rule of signals that must hold in every test.
 
 ID: AXI-07
 Title: At most 4 read bursts and 2 write bursts outstanding
-Priority: 1
+Priority: 2
 Refs: RQ-AXI-06; RQ-AXI-07
 Method: assertion
 Scenario: Runs in every test. Some tests delay the read data and the write responses by 50 to 200 cycles.
@@ -1830,7 +1830,7 @@ Notes: Assertion: a rule of signals that must hold in every test.
 
 ID: AXI-08
 Title: Read data in any order and interleaved
-Priority: 1
+Priority: 2
 Refs: RQ-AXI-08
 Method: simulation
 Scenario: While a COPY of 4096 bytes runs, let the next fetch be outstanding with its data reads. Return the beats of RID 0 before, after and between the beats of RID 1: beat by beat in turn, all of the fetch in the middle of a data burst, and at random.
@@ -1842,7 +1842,7 @@ Notes: RREADY may be 0 in any cycle, for the beats of a fetch too.
 
 ID: AXI-09
 Title: Meaning of the four responses
-Priority: 1
+Priority: 2
 Refs: RQ-AXI-09
 Method: simulation
 Scenario: Return each of OKAY, EXOKAY, SLVERR and DECERR on a fetch, a data read, a data write and a completion entry, one at a time.
@@ -1888,7 +1888,7 @@ Notes: The enable does not fall into the cycle in which the timer ends. INT-10 h
 
 ID: EN-03
 Title: Enable leaves status, log and statistics
-Priority: 1
+Priority: 2
 Refs: RQ-EN-06
 Method: simulation
 Scenario: Make all four bits of INT_STATUS 1, VALID and OVERFLOW 1 and the three statistics other than 0. Disable, wait for STATUS.BUSY 0, read them, enable without a command and read them again.
@@ -1910,7 +1910,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: EN-05
 Title: STATUS.BUSY in every cycle
-Priority: 1
+Priority: 2
 Refs: RQ-EN-08
 Method: assertion
 Scenario: Runs in every test, bound to the block.
@@ -1922,7 +1922,7 @@ Notes: Assertion: an exact rule for each cycle in every test. Reads over APB see
 
 ID: EN-06
 Title: Enable is refused while the engine is busy
-Priority: 1
+Priority: 2
 Refs: RQ-EN-07; RQ-EN-08
 Method: simulation
 Scenario: Write 0 and at once 1 to CTRL.ENABLE during a COPY of 4096 bytes, then write 1 again after STATUS.BUSY has gone to 0.
@@ -1945,7 +1945,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: SQ-02
 Title: Empty and full submission queue
-Priority: 1
+Priority: 2
 Refs: RQ-SQ-03; RQ-SQ-04
 Method: simulation
 Scenario: Fill a queue with ENTRIES - 1 commands by one doorbell, with SQ_SIZE 2, 3 and 256 and the head at 0 and at ENTRIES - 1. Then write the tail again with the value that it has, in an empty queue.
@@ -1967,7 +1967,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: SQ-04
 Title: Disable and enable one queue
-Priority: 1
+Priority: 2
 Refs: RQ-SQ-06; RQ-SQ-07; RQ-SQ-08; RQ-ARB-01; RQ-ARB-08
 Method: simulation
 Scenario: With commands in two queues, write 0 to SQ_CTRL[1].ENABLE while a fetch from queue 1 is outstanding and while commands of queue 1 are held. Write SQ_TAIL[1] with 2 more commands, wait 500 cycles and write 1 to SQ_CTRL[1].ENABLE.
@@ -2038,7 +2038,7 @@ Notes: Formal property: a small block with control logic. The start with queue 0
 
 ID: ARB-05
 Title: A fetch starts only when it may
-Priority: 1
+Priority: 2
 Refs: RQ-ARB-01; RQ-ARB-02; RQ-EN-07; RQ-SQ-06; RQ-ARB-08
 Method: assertion
 Scenario: Runs in every test.
@@ -2050,7 +2050,7 @@ Notes: Assertion: a rule that must hold in every test.
 
 ID: ARB-06
 Title: A fetch starts within 4 cycles
-Priority: 1
+Priority: 2
 Refs: RQ-ARB-02; RQ-ARB-03
 Method: assertion
 Scenario: Runs in every test, with ARREADY at 1 and with delays.
@@ -2062,7 +2062,7 @@ Notes: Assertion: a limit in cycles that must hold in every test. Cycles are cou
 
 ID: ARB-07
 Title: Form of a fetch
-Priority: 1
+Priority: 2
 Refs: RQ-ARB-04
 Method: simulation
 Scenario: Fetch from every queue, with the entry at the start, in the middle and at the end of a block of 4 KiB.
@@ -2097,7 +2097,7 @@ Notes: The smoke test of the first regression.
 
 ID: CMD-02
 Title: Byte order in host memory
-Priority: 1
+Priority: 2
 Refs: RQ-CMD-02; RQ-CMD-03
 Method: simulation
 Scenario: Write commands byte by byte into memory with a different byte in each place: CID 0xA1B2, SRC 0x0102_0300, DST 0x0405_0600, LEN 0x0708, PATTERN 0x8877_6655_4433_2211.
@@ -2108,7 +2108,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: CMD-03
 Title: Reserved bits and unused fields
-Priority: 1
+Priority: 2
 Refs: RQ-CMD-04; RQ-CMD-15
 Method: simulation
 Scenario: Run each operation with all reserved bits 1 and then random. Give the fields that the operation does not use values that would fail a check: NOP with LEN 0, SRC 0x1 and DST 0x3, FILL with SRC 0x7, CRC with DST 0xFFFF_FFFF, and a PATTERN of random bits.
@@ -2119,7 +2119,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: CMD-04
 Title: CID is copied and not checked
-Priority: 1
+Priority: 2
 Refs: RQ-CMD-05; RQ-CQ-03
 Method: simulation
 Scenario: Submit commands with CID 0x0000, 0xFFFF, 0x8000 and 0x0001, the same CID twice in one queue and the same CID in two queues at the same time.
@@ -2141,7 +2141,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: CMD-06
 Title: FILL with every kind of length
-Priority: 1
+Priority: 2
 Refs: RQ-CMD-08
 Method: simulation
 Scenario: Run FILL with LEN 1, 7, 8, 9, 100, 4095 and 4096 and a PATTERN of eight different bytes, with DST at 0, 8 and 4088 from the start of a block of 4 KiB.
@@ -2164,7 +2164,7 @@ Notes: An address + LEN of exactly 0x1_0000_0000 is legal.
 
 ID: CMD-08
 Title: Order of the checks, and no data access after a failure
-Priority: 1
+Priority: 2
 Refs: RQ-CMD-10; RQ-CMD-11; RQ-CMD-12; RQ-CMD-13; RQ-CMD-14
 Method: simulation
 Scenario: Submit commands that fail two or more checks: a bad OPCODE with LEN 0 and SRC 0x1, LEN 0 with SRC 0x1, LEN 4097 with DST 0xFFFF_FFF8, and SRC 0xFFFF_FFF9. Put a correct command after each.
@@ -2187,7 +2187,7 @@ Notes: Formal property: small logic with more values than tests can try.
 
 ID: CMD-10
 Title: One command at a time, in the order of the fetches
-Priority: 1
+Priority: 2
 Refs: RQ-CMD-01; RQ-CMD-16
 Method: simulation
 Scenario: Fill two queues with a random mix of all operations, NOP and invalid commands included, and delay the responses of the completion entries by 0 to 100 cycles.
@@ -2198,7 +2198,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: CMD-11
 Title: Commands that depend on each other
-Priority: 1
+Priority: 2
 Refs: RQ-CMD-17
 Method: simulation
 Scenario: FILL a range, COPY it to a second range and take the CRC of that range, at once in one queue. Write one range with three commands of two queues. Use lengths of 8, 100 and 4096 bytes and a slow write response.
@@ -2232,7 +2232,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: DATA-02
 Title: Last beat and bytes around the range
-Priority: 1
+Priority: 2
 Refs: RQ-DATA-03; RQ-DATA-04; RQ-DATA-05
 Method: simulation
 Scenario: Run COPY, FILL and CRC with each LEN mod 8 from 0 to 7. Put random bytes after the end of the source, different in two runs, and known bytes before and after the destination.
@@ -2243,7 +2243,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: DATA-03
 Title: WSTRB and range of every data write
-Priority: 1
+Priority: 2
 Refs: RQ-DATA-04; RQ-DATA-05
 Method: assertion
 Scenario: Runs in every test.
@@ -2301,7 +2301,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: CRC-02
 Title: CRC of random data
-Priority: 1
+Priority: 2
 Refs: RQ-CRC-01; RQ-CQ-02
 Method: simulation
 Scenario: Run CRC and COPY over random bytes, all 0x00 and all 0xFF, with LEN 1 to 16, 4095 and 4096, several commands in a row, and with a slow and interleaved memory.
@@ -2347,7 +2347,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: CQ-03
 Title: Completion entry after all data
-Priority: 1
+Priority: 2
 Refs: RQ-CQ-08
 Method: assertion
 Scenario: Runs in every test, with random delays of the read data and of the write responses.
@@ -2359,7 +2359,7 @@ Notes: Assertion: a rule that must hold in every test.
 
 ID: CQ-04
 Title: CQ_TAIL moves with the response, not before
-Priority: 1
+Priority: 2
 Refs: RQ-CQ-09
 Method: simulation
 Scenario: Delay the response of a completion entry by 0, 1 and 100 cycles and watch CQ_TAIL, STAT_CPL and the next command.
@@ -2428,7 +2428,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: INT-03
 Title: INT_STATUS within 2 cycles of the event
-Priority: 1
+Priority: 2
 Refs: RQ-INT-06
 Method: assertion
 Scenario: Runs in every test.
@@ -2521,7 +2521,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: STAT-02
 Title: Busy cycles
-Priority: 1
+Priority: 2
 Refs: RQ-STAT-03
 Method: simulation
 Scenario: Run single commands with pauses between them, a stream of 20 commands, a wait on a full completion queue and a disable with work left. Read STAT_CYCLES after each.
@@ -2533,7 +2533,7 @@ Notes: The test compares the two signals with each other. EN-05 checks STATUS.BU
 
 ID: STAT-03
 Title: Clearing the statistics
-Priority: 1
+Priority: 2
 Refs: RQ-STAT-05; RQ-ACC-12
 Method: simulation
 Scenario: Write 1 and then 0 to STAT_CLEAR with counters other than 0, when idle and during a stream. Let the write of 1 take effect in each cycle from 2 before to 2 after the completion of a COPY.
@@ -2578,7 +2578,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: ERR-03
 Title: Errors of a read and of a write in one command
-Priority: 1
+Priority: 2
 Refs: RQ-ERR-04
 Method: simulation
 Scenario: In a COPY of 4096 bytes give an error to a read burst first and then to a write burst that is outstanding, and in another run to a write burst first and then to a read burst that is outstanding. Let both come in the same cycle too.
@@ -2589,7 +2589,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: ERR-04
 Title: No new data burst after an error
-Priority: 1
+Priority: 2
 Refs: RQ-ERR-01; RQ-ERR-02
 Method: assertion
 Scenario: Runs in every test.
@@ -2601,7 +2601,7 @@ Notes: Assertion: a rule of signals that must hold in every test.
 
 ID: ERR-05
 Title: Outstanding bursts end after an error
-Priority: 1
+Priority: 2
 Refs: RQ-ERR-03
 Method: simulation
 Scenario: In a COPY of 4096 bytes give an error to a burst while 3 other reads and 2 writes are outstanding, with ARREADY, AWREADY and WREADY at 0 for some of them and the other responses 200 cycles later.
@@ -2634,7 +2634,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: ERR-08
 Title: Recovery from an error of a fetch
-Priority: 1
+Priority: 2
 Refs: RQ-ERR-08; RQ-ERR-09; RQ-SQ-08
 Method: simulation
 Scenario: After an error of a fetch from entry k of queue 1, with k of 0, a middle index and ENTRIES - 1, write 1 to SQ_CTRL[1].ENABLE, which is already 1. Then write 0 and 1.
@@ -2668,7 +2668,7 @@ Notes: TIMEOUT is 0 here. INT-07 has the timer while the engine is halted.
 
 ID: ERR-11
 Title: Held commands are dropped at a halt
-Priority: 1
+Priority: 2
 Refs: RQ-ERR-13
 Method: simulation
 Scenario: Let the completion write of a first command fail while a second command, a COPY with its own ranges, is held.
@@ -2679,7 +2679,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: ERR-12
 Title: Fetch that is outstanding at a halt
-Priority: 1
+Priority: 2
 Refs: RQ-ERR-14
 Method: simulation
 Scenario: Let the completion write of a command fail while a fetch from queue 1 is outstanding. End the fetch 1 and 100 cycles later, without an error and with an error. Let the last beat of the fetch come in the cycle of the failed response too.
@@ -2690,7 +2690,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: ERR-13
 Title: Recovery from a halt
-Priority: 1
+Priority: 2
 Refs: RQ-ERR-15; RQ-EN-01; RQ-EN-02; RQ-EN-04
 Method: simulation
 Scenario: After an error of a completion write, write 0 to CTRL.ENABLE, wait until STATUS.BUSY is 0, set the entries of the completion queue to 0, set up the queues with other bases and sizes, write 1 to CTRL.ENABLE and submit 10 commands.
@@ -2724,7 +2724,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: LOG-02
 Title: Error while the log is full
-Priority: 1
+Priority: 2
 Refs: RQ-LOG-03
 Method: simulation
 Scenario: Cause a second and a third error of another kind, queue and address while VALID is 1. Then clear OVERFLOW alone and cause a fourth.
@@ -2735,7 +2735,7 @@ Drafted by: Claude, claude-opus-5-5
 
 ID: LOG-03
 Title: Log after VALID is cleared
-Priority: 1
+Priority: 2
 Refs: RQ-LOG-06; RQ-LOG-02
 Method: simulation
 Scenario: After an error write 1 to VALID, read the log, wait 100 cycles and read it again. Then cause another error. Repeat with OVERFLOW at 1, clearing VALID alone, and clear OVERFLOW after the next error.
@@ -2814,7 +2814,7 @@ Notes: Both queues need at least 65 entries for 64 commands.
 
 ID: PAR-01
 Title: Every value of NUM_SQ
-Priority: 1
+Priority: 2
 Refs: RQ-PAR-01; RQ-ACC-07
 Method: simulation
 Scenario: Run the tests of the first regression in four builds, with NUM_SQ 1, 2, 3 and 4, and one build that does not set NUM_SQ. In each, submit commands in every queue and access the registers of the queues from NUM_SQ to 3.

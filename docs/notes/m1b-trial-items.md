@@ -48,7 +48,7 @@ Each session found gaps in a specification that had been reviewed and approved.
 | The English session alone | 7 |
 | The Japanese session alone | 4 |
 
-That makes 22. The proposal has 23, because one question of the Japanese session asks more than its counterpart and was split. A second draft found gaps that the first one missed. The questions with recommended answers are in a [proposal](m1b-questions.md).
+That makes 22. The note has 23, because one question of the Japanese session asks more than its counterpart and was split. A second draft found gaps that the first one missed. The questions are in a [note](m1b-questions.md) with their answers.
 
 ## What was unclear to the sessions
 
@@ -60,6 +60,13 @@ That makes 22. The proposal has 23, because one question of the Japanese session
 | Paragraph of a note on a table row | Japanese | The guide says how |
 | Who raised a question, and the form of Sections in `drafting` | Japanese | The guide says what to write |
 | Whether an assertion may look at signals inside the block | English | The prompt allows it, with a word in Notes |
+
+## What changed after the trial
+
+The maintainer has not reviewed the rows yet. Two decisions of 2026-12-19 changed the English draft:
+
+- The maintainer approved the [answers](m1b-questions.md) to all questions. 20 of them changed the specification, and with it the rows that rest on it.
+- Priority 1 now stands for the basic case of each function: 30 of 117 items, instead of 78 of 113.
 
 ## What this does not show
 
