@@ -3232,7 +3232,7 @@ Field: source.spec
 Value: docs/dut/cmd_dma_spec.docx
 
 Field: source.spec_sha256
-Value: 348fb4496e3a8a3a364b866d69fcb6a226cdef999187fdafb6b5de8def7a622d
+Value: 4eafe9ff5cf3c38c3adf944c26180c2dfb42ee6c3831a873fa6848595fccd59a
 
 Field: source.registers
 Value: rtl/regs/cmd_dma_regs.toml
