@@ -10,7 +10,7 @@
 
 M0 は終わりました。決まり（[CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)）、[tools.lock.json](tools.lock.json)、`scripts/dv.py`（`doctor` と `fetch-uvm`）、`scripts/verdict.py`、`scripts/toolchain.py`、`tools/check_docs.py`、`tools/local_ci.py`、CI のワークフロー、単体試験、最初の文書（[案内](docs/README.ja.md)）、[M0 の試行](docs/notes/m0-probes.ja.md)があります。検査と試行は、UVM 2020.3.2 を使って、macOS arm64 と ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) で通ります。macOS では、オープン配列の試行に、ソースからビルドした kirimasim が要ります（G2）。
 
-M1a を書きました。保守者は 2026-12-19 に、4 つの Word ファイルを Word で開いて保存し、cmd_dma の仕様の 1.0 版（コミット `26113b8`）を承認しました。7 章の限度は見積もりで、満たす RTL はまだありません。M2 で満たせないものがあれば、保守者に尋ねます。検査は、M1a のファイルを含めて、macOS arm64 と ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50445431901) で通ります。できているものは次のとおりです。
+M1a を書きました。保守者は 2026-12-19 に、4 つの Word ファイルを Word で開いて保存し、cmd_dma の仕様の 1.0 版（コミット `26113b8`）を承認しました。7 章の限度は見積もりでしたが、M2 の RTL がシミュレーションで満たします。検査は、M1a のファイルを含めて、macOS arm64 と ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50445431901) で通ります。できているものは次のとおりです。
 
 - Word の cmd_dma の仕様書（[英語](docs/dut/cmd_dma_spec.docx)、[日本語](docs/dut/cmd_dma_spec.ja.docx)）。計画の 4.5 節の決定を入れた。もとにした[テンプレート](docs/templates/spec_template.ja.docx)もある。最初の版は `tests/docx_writer.py` で作った
 - [レジスタ記述](rtl/regs/cmd_dma_regs.toml)と `scripts/gen_regs.py`。RTL のレジスタブロック、レジスタモデル、C のヘッダー、レジスタの表を書く
@@ -25,6 +25,18 @@ Word が保存したファイルから `dv.py vplan extract` が読み取る文�
 
 M1b はレビュー待ちです。`dv.py vplan` の `template`、`registers`、`check`、`diff`、`export`（`scripts/items.py`、`scripts/items_check.py`）、`docs/templates/` の空のブック、[手引き](docs/guide/vplan.ja.md)、[リファレンス](docs/manual/REFERENCE.ja.md)、[プロンプト](docs/ai/PROMPT_ITEMS.ja.md)を書きました。Claude の 2 つのセッションでプロンプトを試しました（[記録](docs/notes/m1b-trial-items.ja.md)）。英語の下書きを少し直したものが `vplan/cmd_dma_items.xlsx` です。要求 171、検証項目 117（うち優先度 1 は 30）で、レビュー済みの行はありません。23 の質問には、保守者が 2026-12-19 に承認した回答が入っています（[ノート](docs/notes/m1b-questions.ja.md)）。回答を入れた両方の Word ファイルの 1.1 版は、保守者がまだ開いて保存しておらず、承認もまだです。ブックには openpyxl が要るので、検査は `requirements.txt` のパッケージを入れた Python で動かします。
 
+M1c は保守者を待っています。計画のブックのレイアウトの[提案](docs/notes/m1c-layout-proposal.ja.md)は停止点です。M1c のほかの部分はまだ書いていません。
+
+M2 は、新しい依存が要らないところまで書きました。できているものは次のとおりです。
+
+- `rtl/` の RTL。小さなブロックのプロパティはモジュールの中にある。2 つの CRC モジュールは `scripts/gen_crc.py` が書く
+- `tb/refmodel/` の参照モデル。RTL を見ていないセッションが書いた
+- `tests/sims/run.py`。小さなブロックに乱数の入力を与え、設計全体を直接のテストで動かす。`mutants/` の 35 個のバグと `scripts/mutate.py`
+- `dv.py assess`。各ブロックのポート、パラメータ、インスタンスを集める
+- [2 つの試行の記録](docs/notes/m2-trials.ja.md)、[AI アシスタントの手引き](docs/guide/ai.ja.md)、環境構築の手引きの段階 6 と 7
+
+M2 で残っているのは、フォーマルの検査器の 3 つの実験（計画の 8.1 節、8.2 節、18 節）と、`strategy` のシートです。実験には、kirimasim-formal のための Rust と、kirimasim-formal-native のための slang と Z3 が要ります。シートには M1c のブックが要ります。M2 の検査は macOS arm64 で動かしました。CI ではまだ動かしていません。
+
 ## 最初の作業
 
 1. [AGENTS.md](AGENTS.ja.md) と[計画](docs/PLAN.ja.md)の全体を読みます。
@@ -35,8 +47,10 @@ M1b はレビュー待ちです。`dv.py vplan` の `template`、`registers`、`
 3. M1b（計画の 15 節）を閉じます。保守者を待っているものは次のとおりです。
    - 仕様書の 1.1 版。両方の Word ファイルを Word で開いて保存し、承認する。その後 `dv.py vplan extract` を動かし、文章が同じことを確かめる。
    - [チェックリスト](docs/ai/REVIEW.ja.md)による検証項目表のレビュー。はっきりした言葉がないまま、保守者の代わりにレビュー、レビュー日、回答、回答者の欄を埋めてはいけない。レビューで変えたことは、試行の記録に書く。
+   - [M2 の試行](docs/notes/m2-trials.ja.md#保守者への質問)で出た、仕様書についての 2 つの質問。1.1 版を承認する前に答えるのがよい。
    - Excel で一度保存したブック。テーブルと入力規則が残ることを確かめる（計画の 18 節）。
    ブックを変えるたびに `dv.py vplan check` と `dv.py vplan export` を動かし、3 つのファイルを一緒にコミットします。
+4. レイアウトが承認されたら M1c を、新しいツールが認められたら M2 の実験を進めます。RTL を変えた後は、`mutants/` のパッチがまだ当たることを確かめます。当たらないものは `scripts/mutate.py` が拒否します。
 
 ## ツールの入手先
 
@@ -49,7 +63,10 @@ M1b はレビュー待ちです。`dv.py vplan` の `template`、`registers`、`
 ## 保守者への質問
 
 - M2 の実験でおすすめを確かめられなかったときの、フォーマル用のソースの形。E1 のフォーマルの範囲。
-- 仕様書の 1.1 版の承認と、検証項目表のレビュー。
+- 仕様書の 1.1 版の承認と、それについての 2 つの[質問](docs/notes/m2-trials.ja.md#保守者への質問)。検証項目表のレビュー。
+- 計画のブックのレイアウト（[提案](docs/notes/m1c-layout-proposal.ja.md)）。
+- M2 の実験のための、Rust のツールチェーンと、slang と Z3 を使う kirimasim-formal-native のビルド。
+- [ツールの不足](docs/notes/tool-gaps.ja.md)の G3 を kirimasim の Issue にするか。
 - 取り出しの試験のため、Word 自身で保存した小さなファイル。相互参照と、表の中の表。
 - どの新しい依存を認めるか（使う直前に 1 つずつ）。
 
