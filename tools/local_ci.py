@@ -118,9 +118,10 @@ def content(_: Path) -> Outcome:
 
 
 def generated(_: Path) -> Outcome:
-    """The files made from others: the register files, the text of the specification, the templates in Excel."""
+    """The files made from others: the register files, the CRC modules, the text of the specification, the templates in Excel."""
     template = ["scripts/dv.py", "vplan", "template", "--kind", "items", "--check", "--out"]
     return _together([["scripts/gen_regs.py", "rtl/regs/cmd_dma_regs.toml", "--check"],
+                      ["scripts/gen_crc.py", "--check"],
                       ["scripts/dv.py", "vplan", "extract", "docs/dut/cmd_dma_spec.docx", "--check"],
                       [*template, "docs/templates/items_template.xlsx"],
                       [*template, "docs/templates/items_template.ja.xlsx", "--headings", "ja"]])
@@ -173,6 +174,14 @@ def sims(work: Path) -> Outcome:
     return _command(["tests/sims/run.py", "--out", str(work / "sims")])
 
 
+def assessment(work: Path) -> Outcome:
+    return _command(["scripts/dv.py", "assess", "--out", str(work / "assess")])
+
+
+def mutants(work: Path) -> Outcome:
+    return _command(["scripts/mutate.py", "--out", str(work / "mutants")])
+
+
 def trials(work: Path) -> Outcome:
     return _command(["docs/notes/m0-probes/run.py", "--out", str(work / "trials")])
 
@@ -185,7 +194,9 @@ CHECKS: dict[str, tuple[Callable[[Path], Outcome], str]] = {
     "commits": (commits, "addresses, first lines and trailers of the commits to push"),
     "docs": (docs, "links, pairs of languages, glossary entries, marked commands"),
     "tests": (tests, "unit tests of the scripts"),
+    "assess": (assessment, "kirimasim reads each block of the block list"),
     "sims": (sims, "the parts of the template, each simulated by itself"),
+    "mutants": (mutants, "each planted bug is found by the check aimed at it"),
     "trials": (trials, "the trials of M0 on kirimasim, with the minimal UVM test"),
 }
 
