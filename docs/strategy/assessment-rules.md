@@ -2,7 +2,7 @@
 
 [日本語](assessment-rules.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-`dv.py assess` will gather facts about each block and draft candidates for its verification methods ([plan](../PLAN.md#51-block-assessment-decision-support), section 5.1). This is the design, written in M1a: the facts, the rules and the format of `assess.json`. The script comes in M2, so nothing here has run yet. Numbers in the example are invented.
+`dv.py assess` gathers facts about each block and drafts candidates for its verification methods ([plan](../PLAN.md#51-block-assessment-decision-support), section 5.1). This page has the facts, the rules and the format of `assess.json`. Today the script measures `ports`, `parameters` and `instances`. Every other fact has the state `not_run`, so the rule S1 alone gives a candidate. The rules are tested with invented facts. Numbers in the example are invented.
 
 The assessment decides nothing. People read the draft, choose, and write their reasons in the strategy sheet.
 
@@ -28,7 +28,7 @@ Each fact has a state. Only `measured` has a value.
 | `ports` | The name, the direction and the width of each port | `kirimasim inspect` | M2 |
 | `parameters` | The name and the value of each parameter | `kirimasim inspect` | M2 |
 | `instances` | The paths of the instances below the block | `kirimasim inspect` | M2 |
-| `state_bits`, `memory_bits` | Bits of registers and of memories | Not confirmed which tool reports them (section 18 of the plan) | M2 |
+| `state_bits`, `memory_bits` | Bits of registers and of memories | Not the SIR of kirimasim, which lists registers and other variables alike. The reports of the checkers are not tried yet (section 18 of the plan) | M2 |
 | `accepts.native`, `accepts.fork`, `accepts.unr` | True when kirimasim-formal-native, kirimasim-formal or kirimasim-unr takes the block | A run of the tool | M6 |
 | `depth.native`, `depth.fork` | The greatest depth that the checker finished within the limit | A run of the checker | M6 |
 | `missed_covers` | The cover points that no test hit | Merged coverage | M7 |
@@ -36,7 +36,7 @@ Each fact has a state. Only `measured` has a value.
 
 ## Rules
 
-A rule looks at facts and names a candidate. It never names a method as unsuitable. When a fact that a rule needs is not `measured`, the rule gives no candidate and the fact is listed as open.
+A rule looks at facts and names a candidate. It never names a method as unsuitable. When a fact that a rule needs is not `measured`, the rule gives no candidate and the fact is listed as open. For `accepts.*` a refusal is an answer too.
 
 | Rule | Candidate | When | Reason |
 | --- | --- | --- | --- |

@@ -10,6 +10,7 @@
     python3 scripts/dv.py vplan check [--signoff]
     python3 scripts/dv.py vplan diff <file.docx> [--mark]
     python3 scripts/dv.py vplan export [--check]
+    python3 scripts/dv.py assess [--block <name> ...] [--out <directory>]
 
 Later milestones add the other commands of section 12 of docs/PLAN.md. Exit codes: 0 done,
 1 the command found a problem, 2 the command line is wrong, 3 a part was not run.
@@ -30,6 +31,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
+import assess
 import gen_regs
 import items
 import items_check
@@ -372,6 +374,34 @@ def vplan_export(workbook: Path, check: bool) -> int:
     return 1 if done.returncode != 0 or (check and differs) else 0
 
 
+def run_assess(names: list[str] | None, blocks_file: Path, out: Path, seconds: int) -> int:
+    """Write assess.json and assess.md. A fact that kirimasim should give and did not is a problem."""
+    try:
+        blocks = assess.read_blocks(blocks_file)
+    except assess.BlocksError as error:
+        raise ToolError(str(error)) from error
+    known = [block["name"] for block in blocks]
+    unknown = [name for name in names or [] if name not in known]
+    if unknown:
+        raise ToolError(f"there is no block {', '.join(unknown)}; the blocks are {', '.join(known)}")
+    absent = [source for block in blocks for source in block["sources"] if not (toolchain.ROOT / source).is_file()]
+    if absent:
+        raise ToolError(f"{blocks_file.name} names files that do not exist: {', '.join(dict.fromkeys(absent))}")
+    kirimasim = toolchain.find_kirimasim()
+    if kirimasim is None:
+        raise NotRun("kirimasim is not found; set KIRIMASIM")
+    version, _ = toolchain.kirimasim_version(kirimasim)
+    data = assess.assess(blocks, list(dict.fromkeys(names or known)), toolchain.ROOT, kirimasim, {"kirimasim": version}, seconds)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "assess.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    (out / "assess.md").write_text(assess.markdown(data), encoding="utf-8")
+    failed = [(block["name"], fact) for block in data["blocks"] for fact in (block["facts"]["ports"],) if fact["state"] != "measured"]
+    for name, fact in failed:
+        print(f"{name}: {fact['state']}: {fact.get('detail', '')}")
+    print(f"{len(data['blocks'])} blocks, {len(data['blocks']) - len(failed)} read by kirimasim; wrote assess.json and assess.md")
+    return 1 if failed else 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="dv.py", description="The entry point of the verification environment.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -402,8 +432,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         command.add_argument("--workbook", type=Path, help="the item table (default: the one file vplan/*_items.xlsx)")
     for command in (registers, check, diff):
         command.add_argument("--spec", type=Path, default=Path("vplan/spec.json"), help="the extracted specification (default: vplan/spec.json)")
+    facts = commands.add_parser("assess", help="gather facts about the blocks and draft candidates for their methods")
+    facts.add_argument("--block", nargs="+", help="the blocks (default: every block of the list)")
+    facts.add_argument("--blocks", type=Path, default=toolchain.ROOT / "docs/strategy/blocks.toml", help="the block list (default: docs/strategy/blocks.toml)")
+    facts.add_argument("--out", type=Path, default=Path("work/assess"), help="the directory of assess.json and assess.md (default: work/assess)")
+    facts.add_argument("--seconds", type=int, default=60, help="the limit of each run of a tool (default: 60)")
     options = parser.parse_args(argv)
     try:
+        if options.command == "assess":
+            return run_assess(options.block, options.blocks, options.out, options.seconds)
         if options.command == "doctor":
             return doctor()
         if options.command == "fetch-uvm":
