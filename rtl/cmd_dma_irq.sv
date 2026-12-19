@@ -69,4 +69,8 @@ module cmd_dma_irq (
   cp_by_time: cover property (@(posedge clk) rst_n && by_time && !cpl);
   cp_both: cover property (@(posedge clk) rst_n && by_time && cpl);
   cp_time_at_clear: cover property (@(posedge clk) rst_n && by_time && clear);
+  // A formal checker starts from any state, so the first sample has to be in reset.
+  logic started_q = 1'b0;
+  always_ff @(posedge clk) started_q <= 1'b1;
+  am_reset: assume property (@(posedge clk) !started_q |-> !rst_n);
 endmodule

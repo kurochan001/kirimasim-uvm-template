@@ -80,4 +80,8 @@ module sync_fifo #(
 
   cp_full: cover property (@(posedge clk) rst_n && full);
   cp_wrap: cover property (@(posedge clk) rst_n && !empty && wptr_q < rptr_q);
+  // A formal checker starts from any state, so the first sample has to be in reset.
+  logic started_q = 1'b0;
+  always_ff @(posedge clk) started_q <= 1'b1;
+  am_reset: assume property (@(posedge clk) !started_q |-> !rst_n);
 endmodule

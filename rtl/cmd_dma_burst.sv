@@ -71,4 +71,8 @@ module cmd_dma_burst (
   cp_cut: cover property (@(posedge clk) rst_n && valid && !last && beats != 5'd16);
   cp_one: cover property (@(posedge clk) rst_n && valid && last && beats == 5'd1);
   cp_stop: cover property (@(posedge clk) rst_n && valid && stop);
+  // A formal checker starts from any state, so the first sample has to be in reset.
+  logic started_q = 1'b0;
+  always_ff @(posedge clk) started_q <= 1'b1;
+  am_reset: assume property (@(posedge clk) !started_q |-> !rst_n);
 endmodule

@@ -52,7 +52,7 @@ def _ports(name: str, width: int) -> list[str]:
 def matrix(width: int) -> str:
     """Each bit of the result as the XOR of the bits that it depends on. The step is linear, so the
     images of the single bits give the whole function. Bit i of the register and bit i of the data
-    always go together."""
+    always go together. The result is assigned as one vector, as kirimasim-formal-native asks for."""
     both = min(width, 32)
     sources = [(f"x[{index}]", advance(0, 1 << index, width)) for index in range(width)]
     sources += [(f"crc_in[{index}]", advance(1 << index, 0, width)) for index in range(both, 32)]
@@ -62,7 +62,10 @@ def matrix(width: int) -> str:
     for out in range(32):
         terms = [name for name, image in sources if image >> out & 1]
         rows = [" ^ ".join(terms[start:start + 10]) for start in range(0, len(terms), 10)]
-        lines.append(f"  assign crc_out[{out}] = " + "\n    ^ ".join(rows) + ";")
+        lines.append(f"  wire out{out} = " + "\n    ^ ".join(rows) + ";")
+    names = [f"out{out}" for out in reversed(range(32))]
+    rows = [", ".join(names[start:start + 8]) for start in range(0, 32, 8)]
+    lines.append("  assign crc_out = {" + ",\n    ".join(rows) + "};")
     return HEAD + f"// CRC-32C of {width} bits of data at once, as XOR matrices.\n\n" + "\n".join([*lines, "endmodule"]) + "\n"
 
 

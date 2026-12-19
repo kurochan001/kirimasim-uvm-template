@@ -148,4 +148,8 @@ module cmd_dma_arb (
   cp_turn_over_idle: cover property (@(posedge clk) rst_n && !valid && wrr && left_q != 4'd0);
   cp_turn_lost: cover property (@(posedge clk) rst_n && choose && wrr && left_q != 4'd0 && !order[3]);
   cp_all: cover property (@(posedge clk) rst_n && choose && eligible == 4'hf);
+  // A formal checker starts from any state, so the first sample has to be in reset.
+  logic started_q = 1'b0;
+  always_ff @(posedge clk) started_q <= 1'b1;
+  am_reset: assume property (@(posedge clk) !started_q |-> !rst_n);
 endmodule

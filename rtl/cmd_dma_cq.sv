@@ -138,4 +138,8 @@ module cmd_dma_cq (
   cp_wrap: cover property (@(posedge clk) rst_n && done && after == 8'd0);
   cp_fail: cover property (@(posedge clk) rst_n && fail);
   cp_freed_while_waiting: cover property (@(posedge clk) rst_n && waits && head_we);
+  // A formal checker starts from any state, so the first sample has to be in reset.
+  logic started_q = 1'b0;
+  always_ff @(posedge clk) started_q <= 1'b1;
+  am_reset: assume property (@(posedge clk) !started_q |-> !rst_n);
 endmodule

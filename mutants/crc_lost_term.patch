@@ -4,10 +4,12 @@ Check: blocks
 Expects: CRC_EQUAL
 --- a/rtl/crc/crc32c_x64.v
 +++ b/rtl/crc/crc32c_x64.v
-@@ -129,5 +129,5 @@
-   assign crc_out[31] = x[1] ^ x[4] ^ x[9] ^ x[10] ^ x[12] ^ x[15] ^ x[16] ^ x[17] ^ x[18] ^ x[20]
+@@ -129,7 +129,7 @@
+   wire out31 = x[1] ^ x[4] ^ x[9] ^ x[10] ^ x[12] ^ x[15] ^ x[16] ^ x[17] ^ x[18] ^ x[20]
      ^ x[21] ^ x[26] ^ x[27] ^ x[28] ^ x[32] ^ x[33] ^ x[35] ^ x[36] ^ x[37] ^ x[38]
      ^ x[40] ^ x[42] ^ x[45] ^ x[46] ^ x[47] ^ x[51] ^ x[54] ^ x[55] ^ x[56] ^ x[57]
 -    ^ x[58] ^ x[59] ^ x[63];
 +    ^ x[58] ^ x[59];
- endmodule
+   assign crc_out = {out31, out30, out29, out28, out27, out26, out25, out24,
+     out23, out22, out21, out20, out19, out18, out17, out16,
+     out15, out14, out13, out12, out11, out10, out9, out8,

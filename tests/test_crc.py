@@ -20,7 +20,7 @@ def matrix_value(text: str, width: int, crc: int, data: int) -> int:
     """What the XOR matrices give, read back from the text of the module."""
     x = data ^ (crc & (1 << width) - 1)
     result = 0
-    for out, terms in re.findall(r"assign crc_out\[(\d+)\] = ([^;]+);", text):
+    for out, terms in re.findall(r"wire out(\d+) = ([^;]+);", text):
         names = re.findall(r"(x|crc_in)\[(\d+)\]", terms)
         result |= (sum((x if name == "x" else crc) >> int(index) & 1 for name, index in names) & 1) << int(out)
     return result
@@ -35,7 +35,9 @@ class CrcTest(unittest.TestCase):
         chosen = random.Random(1)
         for width in gen_crc.WIDTHS:
             text = gen_crc.matrix(width)
-            self.assertEqual(len(re.findall(r"assign crc_out\[", text)), 32)
+            joined = re.search(r"assign crc_out = \{([^}]+)\};", text).group(1)
+            self.assertEqual([name.strip() for name in joined.split(",")], [f"out{out}" for out in range(31, -1, -1)])
+            self.assertEqual(len(re.findall(r"wire out\d+ = ", text)), 32)
             for _ in range(50):
                 crc, data = chosen.getrandbits(32), chosen.getrandbits(width)
                 self.assertEqual(matrix_value(text, width, crc, data), gen_crc.advance(crc, data, width), f"{width} bits")
