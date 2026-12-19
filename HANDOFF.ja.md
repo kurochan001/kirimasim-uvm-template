@@ -6,7 +6,7 @@
 
 ## 現在地
 
-保守者は 2026-12-19 に計画 0.9 を承認し、[計画](docs/PLAN.ja.md)の 16 節のすべての行でおすすめを選びました。計画 0.10 にこれを記録しています。
+保守者は 2026-12-19 に計画 0.9 を承認し、[計画](docs/PLAN.ja.md)の 16 節のすべての行でおすすめを選びました。計画 0.10 にこれを、計画 0.11 に検証項目表のレイアウトを記録しています。
 
 M0 は終わりました。決まり（[CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)）、[tools.lock.json](tools.lock.json)、`scripts/dv.py`（`doctor` と `fetch-uvm`）、`scripts/verdict.py`、`scripts/toolchain.py`、`tools/check_docs.py`、`tools/local_ci.py`、CI のワークフロー、単体試験、最初の文書（[案内](docs/README.ja.md)）、[M0 の試行](docs/notes/m0-probes.ja.md)があります。検査と試行は、UVM 2020.3.2 を使って、macOS arm64 と ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) で通ります。macOS では、オープン配列の試行に、ソースからビルドした kirimasim が要ります（G2）。
 
@@ -23,6 +23,8 @@ Word が保存したファイルから `dv.py vplan extract` が読み取る文�
 
 [ツールの不足](docs/notes/tool-gaps.ja.md)が 2 つ見つかりました。kirimasim は DPI-C の動的配列とキューを拒否します（G1。0.7.0 でも未解決）。0.6.2 の macOS 用アーカイブは `svdpi.h` の関数を公開していませんでした（G2。0.7.0 のアーカイブで解消）。固定する版は、保守者の依頼で 2026-12-19 に 0.6.2 から 0.7.0 に上げました。
 
+M1b はレビュー待ちです。`dv.py vplan` の `template`、`registers`、`check`、`diff`、`export`（`scripts/items.py`、`scripts/items_check.py`）、`docs/templates/` の空のブック、[手引き](docs/guide/vplan.ja.md)、[リファレンス](docs/manual/REFERENCE.ja.md)、[プロンプト](docs/ai/PROMPT_ITEMS.ja.md)を書きました。Claude の 2 つのセッションでプロンプトを試しました（[記録](docs/notes/m1b-trial-items.ja.md)）。英語の下書きを少し直したものが `vplan/cmd_dma_items.xlsx` です。要求 164、検証項目 113、質問 23 で、レビュー済みの行はありません。ブックには openpyxl が要るので、検査は `requirements.txt` のパッケージを入れた Python で動かします。
+
 ## 最初の作業
 
 1. [AGENTS.md](AGENTS.ja.md) と[計画](docs/PLAN.ja.md)の全体を読みます。
@@ -30,20 +32,24 @@ Word が保存したファイルから `dv.py vplan extract` が読み取る文�
    - Word が保存した小さなファイルを取り出しの試験に加え、計画の 18 節からその行を消す。
    - Word のファイルを変えるたびに、`dv.py vplan extract docs/dut/cmd_dma_spec.docx` と `tools/local_ci.py` を動かす。`content` の検査は、人の名前が入った Word ファイルを拒否する。
    保守者が求めた変更は、日英両方の Word ファイルに入れます。レジスタに関わるときは、レジスタ記述にも入れます。`tests/docx_writer.py` でファイルを作り直してはいけません。
-3. M1b（計画の 15 節）を進めます。保守者が 2026-12-19 に開始を認めました。最初の作業である[レイアウトの提案](docs/notes/m1b-layout-proposal.ja.md)は書いてあり、ここが止まる点です。保守者が答えるまで、コマンドは書きません。答えが出たら、承認された変更を計画の 6 節に取り入れ、提案が答えを出した 18 節の 2 行も直します。
+3. M1b（計画の 15 節）を閉じます。保守者を待っているものは次のとおりです。
+   - 23 の質問への回答。[提案](docs/notes/m1b-questions.ja.md)が 1 つずつ答えを勧め、その後の作業も書いている。両方の Word ファイルの 1.1 版、`dv.py vplan diff --mark`、行の修正。
+   - [チェックリスト](docs/ai/REVIEW.ja.md)による検証項目表のレビュー。はっきりした言葉がないまま、保守者の代わりにレビュー、レビュー日、回答、回答者の欄を埋めてはいけない。レビューで変えたことは、試行の記録に書く。
+   - Excel で一度保存したブック。テーブルと入力規則が残ることを確かめる（計画の 18 節）。
+   ブックを変えるたびに `dv.py vplan check` と `dv.py vplan export` を動かし、3 つのファイルを一緒にコミットします。
 
 ## ツールの入手先
 
 - kirimasim：0.7.0 のリリースアーカイブ（Linux x86-64 は glibc 2.38 以降、macOS arm64）。kirimasim の USER_MANUAL の「Build and version」と「Use a release in CI」を見ます。`--tier=native` には C++20 のコンパイラが要ります。
 - UVM 2020.3.2：Accellera の公式の配布元。SHA-256 は kirimasim-uvm-tests の `third_party/uvm.lock` に記録されています。アーカイブをその値と比べ、値の出どころを記録します。
-- kirimasim-regress、kirimasim-unr、kirimasim-formal、kirimasim-formal-native：このリポジトリの外に、`tools.lock.json` のコミットで clone し、各 README に従います。kirimasim-unr は M0（小さな試しのブロックでの `scan`）、2 つの検査器は M2 の実験、kirimasim-regress は M4 から使います。
+- kirimasim-regress、kirimasim-unr、kirimasim-formal、kirimasim-formal-native：このリポジトリの外に、`tools.lock.json` のコミットで clone し、各 README に従います。kirimasim-unr は M0（小さな試しのブロックでの `scan`）、kirimasim-regress は M1b（`plan validate` と `plan export`）、2 つの検査器は M2 の実験から使います。
 - M1 では、仕様書を手で編集するための Word か LibreOffice と、M1b と M1c の試行（計画の 6.5 節と 5.2 節）のための AI アシスタントを使います。どちらも、その材料、空のブック、プロンプトだけを見せた新しいセッションで行います。後のマイルストーンでも、2.1 節のほかの作業を同じように試し、`docs/ai/TRIALS.md` に記録します。リポジトリのどこからも AI のサービスは呼びません。
 - 固定したタグの kirimasim のソース（このリポジトリの外に clone）：`tools/merge_coverage.py` はリリースのアーカイブに入っていません。
 
 ## 保守者への質問
 
 - M2 の実験でおすすめを確かめられなかったときの、フォーマル用のソースの形。E1 のフォーマルの範囲。
-- 検証項目表のレイアウト。[提案](docs/notes/m1b-layout-proposal.ja.md)の 7 つの変更。
+- 仕様書への [23 の質問](docs/notes/m1b-questions.ja.md)の回答と、検証項目表のレビュー。113 の検証項目のうち 78 が優先度 1 で、最初の回帰には多すぎる。
 - 取り出しの試験のため、Word 自身で保存した小さなファイル。相互参照と、表の中の表。
 - どの新しい依存を認めるか（使う直前に 1 つずつ）。
 

@@ -6,7 +6,7 @@
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, and plan 0.11 the layout of the item table.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS the trial of open arrays needs kirimasim built from source (G2).
 
@@ -23,6 +23,8 @@ The text that `dv.py vplan extract` reads from the files saved by Word is the sa
 
 Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim refuses dynamic arrays and queues in DPI-C (G1, open in 0.7.0), and the macOS archive of 0.6.2 did not export the functions of `svdpi.h` (G2, fixed in the archive of 0.7.0). The pin moved from 0.6.2 to 0.7.0 on 2026-12-19, at the maintainer's request.
 
+M1b is in review. The commands `template`, `registers`, `check`, `diff` and `export` of `dv.py vplan` are written (`scripts/items.py`, `scripts/items_check.py`), with the empty workbooks in `docs/templates/`, the [guide](docs/guide/vplan.md), the [reference](docs/manual/REFERENCE.md) and the [prompts](docs/ai/PROMPT_ITEMS.md). Two sessions of Claude tried the prompt ([record](docs/notes/m1b-trial-items.md)). The English draft, with small corrections, is `vplan/cmd_dma_items.xlsx`: 164 requirements, 113 items, 23 questions, no row reviewed. The workbooks need openpyxl, so run the checks with a Python that has the packages of `requirements.txt`.
+
 ## First work
 
 1. Read [AGENTS.md](AGENTS.md) and the whole [plan](docs/PLAN.md).
@@ -30,20 +32,24 @@ Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim refuses dynamic a
    - add the small files saved by Word to the tests of the extractor, and remove the row on them from section 18 of the plan;
    - after each change of a Word file, run `dv.py vplan extract docs/dut/cmd_dma_spec.docx` and `tools/local_ci.py`. Its check `content` refuses a Word file that names a person.
    A change that the maintainer asks for goes into the Word files of both languages, and into the register description when it touches a register. Do not build the files again with `tests/docx_writer.py`.
-3. Do M1b (section 15 of the plan), which the maintainer started on 2026-12-19. Its first step, the [proposal of the layout](docs/notes/m1b-layout-proposal.md), is written and is a stop point. Write no command before the maintainer has answered it. Then take the approved changes into section 6 of the plan, with the two rows of section 18 that the proposal answers.
+3. Close M1b (section 15 of the plan). It waits for the maintainer:
+   - the answers to the 23 questions. The [proposal](docs/notes/m1b-questions.md) recommends one for each and says what follows: version 1.1 of both Word files, `dv.py vplan diff --mark`, and the corrected rows;
+   - the review of the item table with the [checklist](docs/ai/REVIEW.md). Never fill Reviewed by, Review date, Answer or Answered by for the maintainer without a clear word. Write what the review changed into the record of the trial;
+   - the workbook saved once with Excel, to see that its tables and lists stay (section 18 of the plan).
+   After each change of the workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit the three files together.
 
 ## Where the tools are
 
 - kirimasim: the release archives of 0.7.0 for Linux x86-64 (glibc 2.38 or later) and macOS arm64. See kirimasim's USER_MANUAL, "Build and version" and "Use a release in CI". `--tier=native` needs a C++20 compiler.
 - UVM 2020.3.2: Accellera's official download. Its SHA-256 is recorded in kirimasim-uvm-tests's `third_party/uvm.lock`; check the archive against it and record where the value came from.
-- kirimasim-regress, kirimasim-unr, kirimasim-formal and kirimasim-formal-native: clone them outside this repository at the commits of `tools.lock.json`, and follow each README. kirimasim-unr is needed at M0 (`scan` on a toy block), the two checkers from the experiments of M2, and kirimasim-regress from M4.
+- kirimasim-regress, kirimasim-unr, kirimasim-formal and kirimasim-formal-native: clone them outside this repository at the commits of `tools.lock.json`, and follow each README. kirimasim-unr is needed at M0 (`scan` on a toy block), kirimasim-regress from M1b (`plan validate` and `plan export`), and the two checkers from the experiments of M2.
 - For M1: Word or LibreOffice to edit the specification by hand, and an AI assistant for the trials of M1b and M1c (sections 6.5 and 5.2 of the plan), each in a new session that sees only its inputs, an empty workbook and the prompt. Later milestones try the other work of section 2.1 in the same way and record it in `docs/ai/TRIALS.md`. Nothing in the repository calls an AI service.
 - kirimasim's source at the pinned tag, cloned outside this repository: `tools/merge_coverage.py` is not in the release archive.
 
 ## Open questions for the maintainer
 
 - The form of the formal source, if the experiment of M2 does not confirm the recommendation, and the formal scope of E1.
-- The layout of the item table: the seven changes of the [proposal](docs/notes/m1b-layout-proposal.md).
+- The answers to the [23 questions](docs/notes/m1b-questions.md) on the specification, and the review of the item table. 78 of its 113 items have the priority 1, which is too many for a first regression.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.
 

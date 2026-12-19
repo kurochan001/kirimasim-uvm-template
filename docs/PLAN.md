@@ -805,7 +805,6 @@ M0 ran with the kirimasim 0.6.2 release and UVM 2020.3.2, on macOS arm64 and in 
 | Whether Excel keeps the tables and the lists of allowed values of a workbook that `dv.py vplan template` wrote. openpyxl and the report of kirimasim-regress keep them | The maintainer saves the reviewed item table with Excel, then `dv.py vplan check` and `export` read it | M1b |
 | How cross-references and tables inside tables extract from a file that Word itself saved. Automatic heading numbers, the table of contents and plain tables extract correctly from the four files that the maintainer saved on 2026-12-19 | A small file that the maintainer saves with Word | M1a |
 | Whether the bars of the schedule and the chart of progress show the same in Excel and LibreOffice | Open the template and the example in both | M1c |
-| Whether an assistant fills the given workbook and keeps its sheets, headings, tables and lists, or writes a workbook of its own | The trial of section 6.5 | M1b |
 | How well an assistant does each work of section 2.1 | The trials recorded in `docs/ai/TRIALS.md` | M1a to M9 |
 | How ChatGPT and Microsoft 365 Copilot handle the example specification and the prompt | The maintainer repeats the trial of section 6.5 | M1b or later |
 | Whether it runs on Windows (WSL2) | kirimasim targets Linux and macOS. Try WSL2 | M9 or later |
