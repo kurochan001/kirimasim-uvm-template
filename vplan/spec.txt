@@ -1,5 +1,5 @@
 Extracted from docs/dut/cmd_dma_spec.docx by dv.py vplan extract. Do not edit.
-SHA-256 2697d942353ca87730755b68f3acd2ef485c908329546a23d2fbfc1d9fbe0da6
+SHA-256 a8d72809d68b9a103762e7582fbf85a3b351854d1fc775a2fe66c324a437a330
 Left out: 1 figures
   [0#1] (title) cmd_dma specification
   [0#2] Version 1.1, 2026-12-19
