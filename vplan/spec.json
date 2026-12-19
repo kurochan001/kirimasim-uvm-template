@@ -1,0 +1,5597 @@
+{
+ "schema": "kirimasim-uvm-template.spec/1",
+ "source": "docs/dut/cmd_dma_spec.docx",
+ "source_sha256": "57b79fc16fbb6d97d93ffff0e71dc796b7d69f6c301d7227f0fe612b6e149ec1",
+ "sections": [
+  {
+   "number": "1",
+   "title": "Overview",
+   "level": 1,
+   "path": [
+    "1 Overview"
+   ]
+  },
+  {
+   "number": "1.1",
+   "title": "Purpose",
+   "level": 2,
+   "path": [
+    "1 Overview",
+    "1.1 Purpose"
+   ]
+  },
+  {
+   "number": "1.2",
+   "title": "Block diagram",
+   "level": 2,
+   "path": [
+    "1 Overview",
+    "1.2 Block diagram"
+   ]
+  },
+  {
+   "number": "1.3",
+   "title": "Features",
+   "level": 2,
+   "path": [
+    "1 Overview",
+    "1.3 Features"
+   ]
+  },
+  {
+   "number": "1.4",
+   "title": "Terms",
+   "level": 2,
+   "path": [
+    "1 Overview",
+    "1.4 Terms"
+   ]
+  },
+  {
+   "number": "2",
+   "title": "Interfaces",
+   "level": 1,
+   "path": [
+    "2 Interfaces"
+   ]
+  },
+  {
+   "number": "2.1",
+   "title": "Ports",
+   "level": 2,
+   "path": [
+    "2 Interfaces",
+    "2.1 Ports"
+   ]
+  },
+  {
+   "number": "2.2",
+   "title": "APB4",
+   "level": 2,
+   "path": [
+    "2 Interfaces",
+    "2.2 APB4"
+   ]
+  },
+  {
+   "number": "2.3",
+   "title": "AXI4",
+   "level": 2,
+   "path": [
+    "2 Interfaces",
+    "2.3 AXI4"
+   ]
+  },
+  {
+   "number": "3",
+   "title": "Clocks and reset",
+   "level": 1,
+   "path": [
+    "3 Clocks and reset"
+   ]
+  },
+  {
+   "number": "4",
+   "title": "Registers",
+   "level": 1,
+   "path": [
+    "4 Registers"
+   ]
+  },
+  {
+   "number": "4.1",
+   "title": "Access rules",
+   "level": 2,
+   "path": [
+    "4 Registers",
+    "4.1 Access rules"
+   ]
+  },
+  {
+   "number": "4.2",
+   "title": "Register table",
+   "level": 2,
+   "path": [
+    "4 Registers",
+    "4.2 Register table"
+   ]
+  },
+  {
+   "number": "4.3",
+   "title": "Limits on writes",
+   "level": 2,
+   "path": [
+    "4 Registers",
+    "4.3 Limits on writes"
+   ]
+  },
+  {
+   "number": "5",
+   "title": "Functions",
+   "level": 1,
+   "path": [
+    "5 Functions"
+   ]
+  },
+  {
+   "number": "5.1",
+   "title": "Enable, disable and busy",
+   "level": 2,
+   "path": [
+    "5 Functions",
+    "5.1 Enable, disable and busy"
+   ]
+  },
+  {
+   "number": "5.2",
+   "title": "Submission queues",
+   "level": 2,
+   "path": [
+    "5 Functions",
+    "5.2 Submission queues"
+   ]
+  },
+  {
+   "number": "5.3",
+   "title": "Arbitration",
+   "level": 2,
+   "path": [
+    "5 Functions",
+    "5.3 Arbitration"
+   ]
+  },
+  {
+   "number": "5.4",
+   "title": "Commands",
+   "level": 2,
+   "path": [
+    "5 Functions",
+    "5.4 Commands"
+   ]
+  },
+  {
+   "number": "5.4.1",
+   "title": "Format",
+   "level": 3,
+   "path": [
+    "5 Functions",
+    "5.4 Commands",
+    "5.4.1 Format"
+   ]
+  },
+  {
+   "number": "5.4.2",
+   "title": "Operations",
+   "level": 3,
+   "path": [
+    "5 Functions",
+    "5.4 Commands",
+    "5.4.2 Operations"
+   ]
+  },
+  {
+   "number": "5.4.3",
+   "title": "Checks",
+   "level": 3,
+   "path": [
+    "5 Functions",
+    "5.4 Commands",
+    "5.4.3 Checks"
+   ]
+  },
+  {
+   "number": "5.4.4",
+   "title": "Order of execution",
+   "level": 3,
+   "path": [
+    "5 Functions",
+    "5.4 Commands",
+    "5.4.4 Order of execution"
+   ]
+  },
+  {
+   "number": "5.5",
+   "title": "Data transfers",
+   "level": 2,
+   "path": [
+    "5 Functions",
+    "5.5 Data transfers"
+   ]
+  },
+  {
+   "number": "5.6",
+   "title": "CRC",
+   "level": 2,
+   "path": [
+    "5 Functions",
+    "5.6 CRC"
+   ]
+  },
+  {
+   "number": "5.7",
+   "title": "Completion queue",
+   "level": 2,
+   "path": [
+    "5 Functions",
+    "5.7 Completion queue"
+   ]
+  },
+  {
+   "number": "5.8",
+   "title": "Interrupt",
+   "level": 2,
+   "path": [
+    "5 Functions",
+    "5.8 Interrupt"
+   ]
+  },
+  {
+   "number": "5.9",
+   "title": "Statistics",
+   "level": 2,
+   "path": [
+    "5 Functions",
+    "5.9 Statistics"
+   ]
+  },
+  {
+   "number": "6",
+   "title": "Errors",
+   "level": 1,
+   "path": [
+    "6 Errors"
+   ]
+  },
+  {
+   "number": "6.1",
+   "title": "Summary",
+   "level": 2,
+   "path": [
+    "6 Errors",
+    "6.1 Summary"
+   ]
+  },
+  {
+   "number": "6.2",
+   "title": "Errors of data reads and data writes",
+   "level": 2,
+   "path": [
+    "6 Errors",
+    "6.2 Errors of data reads and data writes"
+   ]
+  },
+  {
+   "number": "6.3",
+   "title": "Errors of fetches",
+   "level": 2,
+   "path": [
+    "6 Errors",
+    "6.3 Errors of fetches"
+   ]
+  },
+  {
+   "number": "6.4",
+   "title": "Errors of completion writes",
+   "level": 2,
+   "path": [
+    "6 Errors",
+    "6.4 Errors of completion writes"
+   ]
+  },
+  {
+   "number": "6.5",
+   "title": "Error log",
+   "level": 2,
+   "path": [
+    "6 Errors",
+    "6.5 Error log"
+   ]
+  },
+  {
+   "number": "7",
+   "title": "Performance",
+   "level": 1,
+   "path": [
+    "7 Performance"
+   ]
+  },
+  {
+   "number": "7.1",
+   "title": "Conditions",
+   "level": 2,
+   "path": [
+    "7 Performance",
+    "7.1 Conditions"
+   ]
+  },
+  {
+   "number": "7.2",
+   "title": "Limits",
+   "level": 2,
+   "path": [
+    "7 Performance",
+    "7.2 Limits"
+   ]
+  },
+  {
+   "number": "8",
+   "title": "Parameters",
+   "level": 1,
+   "path": [
+    "8 Parameters"
+   ]
+  },
+  {
+   "number": "9",
+   "title": "Assumptions about the environment",
+   "level": 1,
+   "path": [
+    "9 Assumptions about the environment"
+   ]
+  },
+  {
+   "number": "9.1",
+   "title": "Interfaces",
+   "level": 2,
+   "path": [
+    "9 Assumptions about the environment",
+    "9.1 Interfaces"
+   ]
+  },
+  {
+   "number": "9.2",
+   "title": "Software",
+   "level": 2,
+   "path": [
+    "9 Assumptions about the environment",
+    "9.2 Software"
+   ]
+  },
+  {
+   "number": "10",
+   "title": "Open points and revision history",
+   "level": 1,
+   "path": [
+    "10 Open points and revision history"
+   ]
+  },
+  {
+   "number": "10.1",
+   "title": "Open points",
+   "level": 2,
+   "path": [
+    "10 Open points and revision history",
+    "10.1 Open points"
+   ]
+  },
+  {
+   "number": "10.2",
+   "title": "Revision history",
+   "level": 2,
+   "path": [
+    "10 Open points and revision history",
+    "10.2 Revision history"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "0#1",
+   "kind": "title",
+   "section": "",
+   "text": "cmd_dma specification",
+   "sha256": "f39b6467f94d85c1a3e3e670e38da33c2453c68be66a1af04f6c863e603dd4f7"
+  },
+  {
+   "id": "0#2",
+   "kind": "paragraph",
+   "section": "",
+   "text": "Version 1.0, 2026-12-19",
+   "sha256": "39fe8d73d88788b8b131d04e648decfe693cde011e34846c10d81a4d0c911427"
+  },
+  {
+   "id": "0#3",
+   "kind": "paragraph",
+   "section": "",
+   "text": "This document defines the block cmd_dma completely. The English version is the main one. Where the Japanese version differs from it, the English text holds.",
+   "sha256": "8e557e372dd68090d1f72e6d22a8584e1641988ed70e8e6b0444a800b0fbb07b"
+  },
+  {
+   "id": "1.1#1",
+   "kind": "paragraph",
+   "section": "1.1",
+   "text": "cmd_dma is a DMA engine that software controls through queues in host memory. Software writes commands into submission queues. The engine fetches each command, copies memory, fills memory or computes a CRC, and writes one completion entry into a completion queue.",
+   "sha256": "bd64e4d6fe97aec23ade3faf5fd39ba0fbb452834c81ae67f36ac716a1f98864"
+  },
+  {
+   "id": "1.1#2",
+   "kind": "paragraph",
+   "section": "1.1",
+   "text": "The block follows no published standard for its commands and queues.",
+   "sha256": "3d03fce533b714502e78a5f0376b39f6ec881d38ce6f6ddb9c94337909fc1ca8"
+  },
+  {
+   "id": "1.2#1",
+   "kind": "paragraph",
+   "section": "1.2",
+   "text": "Figure 1 shows the parts and the interfaces of the block. The division into parts is informative.",
+   "sha256": "1d7c1f380621991463ba9237849dfb16c12a4282b54fe510023d1cea6d29cfe7"
+  },
+  {
+   "id": "1.2#2",
+   "kind": "caption",
+   "section": "1.2",
+   "text": "Figure 1. Parts and interfaces of cmd_dma",
+   "sha256": "f6d20e6a3e6c72a3d798716b814e09c1cebdb6da63e5401667c87ff8a013165a"
+  },
+  {
+   "id": "1.3#1",
+   "kind": "list",
+   "section": "1.3",
+   "text": "An APB4 completer with 32-bit registers",
+   "sha256": "131f060c2a9ed3e355b0cf49fdd7f01ac87621a9cd8c8e22ab085cbab3df09c9"
+  },
+  {
+   "id": "1.3#2",
+   "kind": "list",
+   "section": "1.3",
+   "text": "An AXI4 manager with 64-bit data and 32-bit addresses",
+   "sha256": "ce32a05b0e2a902dae4d8b3ecec765a5b8ae640cb4f7b0eef6e6add1af62daaf"
+  },
+  {
+   "id": "1.3#3",
+   "kind": "list",
+   "section": "1.3",
+   "text": "One to four submission queues, set by the parameter NUM_SQ, and one completion queue",
+   "sha256": "f64b89da0ec4da367422357cd1eb9fe71f9306405cffcf2a2d751d416f65b0b2"
+  },
+  {
+   "id": "1.3#4",
+   "kind": "list",
+   "section": "1.3",
+   "text": "Four commands: NOP, COPY, FILL and CRC, with lengths of 1 to 4096 bytes",
+   "sha256": "e27311d78a70b2fe97b2531cb9f0b4999dfad73545b8bbbee3f4a574514f6384"
+  },
+  {
+   "id": "1.3#5",
+   "kind": "list",
+   "section": "1.3",
+   "text": "Round robin or weighted round robin arbitration between the submission queues",
+   "sha256": "f696578e69982d170686dda5f4f82b571ae973af58a49d1615c9236f57d2884a"
+  },
+  {
+   "id": "1.3#6",
+   "kind": "list",
+   "section": "1.3",
+   "text": "The CRC-32C of the data read, in the completion entry",
+   "sha256": "9dbdb13e7d3637039f62ecc32b6fb7bfbaeacfd20d9bf073fe0c4ec3f6a43561"
+  },
+  {
+   "id": "1.3#7",
+   "kind": "list",
+   "section": "1.3",
+   "text": "One level interrupt, with coalescing of completions by count and by time",
+   "sha256": "1ab9c3c728ab2a74870b6a121068f5d9b3e6e6c673bdcf3c76bac4bd39a67e23"
+  },
+  {
+   "id": "1.3#8",
+   "kind": "list",
+   "section": "1.3",
+   "text": "An error log and three statistics counters",
+   "sha256": "d70f2903ccedd925ac31de98564460a91914a9c7193435afa9d27a3057f14544"
+  },
+  {
+   "id": "1.4#1",
+   "kind": "header",
+   "section": "1.4",
+   "text": "Term | Meaning",
+   "sha256": "4d7c7bfdee582bad289a7645cc7bb5d0f6a31d46a5350bc4830710e2aafbef10",
+   "table": 1,
+   "cells": [
+    "Term",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "1.4#2",
+   "kind": "row",
+   "section": "1.4",
+   "text": "Host memory | The memory that the engine reaches through its AXI4 interface",
+   "sha256": "90e37c1d2c46ab62613ca92a663c21f60756122f789d1cf392497515aa032291",
+   "table": 1,
+   "cells": [
+    "Host memory",
+    "The memory that the engine reaches through its AXI4 interface"
+   ],
+   "header": [
+    "Term",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "1.4#3",
+   "kind": "row",
+   "section": "1.4",
+   "text": "SQ, CQ | Submission queue, completion queue. Each is a ring of entries in host memory",
+   "sha256": "5b3f83e428a439cc80f0f8386cd0f6b211c012442ca218f843f454eee571350f",
+   "table": 1,
+   "cells": [
+    "SQ, CQ",
+    "Submission queue, completion queue. Each is a ring of entries in host memory"
+   ],
+   "header": [
+    "Term",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "1.4#4",
+   "kind": "row",
+   "section": "1.4",
+   "text": "Index | The number of an entry in its queue, from 0",
+   "sha256": "dcf7caf3ba4add070fa4ce690f98a3224cc91ab787314783ad26bd775830f27a",
+   "table": 1,
+   "cells": [
+    "Index",
+    "The number of an entry in its queue, from 0"
+   ],
+   "header": [
+    "Term",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "1.4#5",
+   "kind": "row",
+   "section": "1.4",
+   "text": "Doorbell | A register to which software writes an index, to announce new commands or free entries",
+   "sha256": "82cf8fec48788bbfd084a0e405b5df9b01a0dc1b2ee481ce228ad2574f6664bf",
+   "table": 1,
+   "cells": [
+    "Doorbell",
+    "A register to which software writes an index, to announce new commands or free entries"
+   ],
+   "header": [
+    "Term",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "1.4#6",
+   "kind": "row",
+   "section": "1.4",
+   "text": "Fetch | The AXI read burst that brings one command",
+   "sha256": "e6a360852ddf9b3f9e7d0e1c0f14fe9c0a5e42b3a0339fc76a40e5b84026f777",
+   "table": 1,
+   "cells": [
+    "Fetch",
+    "The AXI read burst that brings one command"
+   ],
+   "header": [
+    "Term",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "1.4#7",
+   "kind": "row",
+   "section": "1.4",
+   "text": "Completed | Said of a command when the write response of its completion entry arrives without an error",
+   "sha256": "166857efe9e0da9ee62c42239a003a28b8be4a14f4eab6149537ccdcb18e0a34",
+   "table": 1,
+   "cells": [
+    "Completed",
+    "Said of a command when the write response of its completion entry arrives without an error"
+   ],
+   "header": [
+    "Term",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "1.4#8",
+   "kind": "row",
+   "section": "1.4",
+   "text": "Held command | A command whose fetch ended without an error, and that is neither completed nor dropped",
+   "sha256": "2973eb65793ce24038e6b1d22f81dc555bc46cb97e092f6ea731f6c7db88fadb",
+   "table": 1,
+   "cells": [
+    "Held command",
+    "A command whose fetch ended without an error, and that is neither completed nor dropped"
+   ],
+   "header": [
+    "Term",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "1.4#9",
+   "kind": "row",
+   "section": "1.4",
+   "text": "Cycle | One period of clk",
+   "sha256": "0b1969c2dfc8cbd448d3e69d52d4d283e56a0a605df205478704b97108a2147a",
+   "table": 1,
+   "cells": [
+    "Cycle",
+    "One period of clk"
+   ],
+   "header": [
+    "Term",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "1.4#10",
+   "kind": "paragraph",
+   "section": "1.4",
+   "text": "A number that starts with 0x is hexadecimal. Bit 0 is the least significant bit. Values in host memory are little-endian: the lowest byte is at the lowest address.",
+   "sha256": "ac4047a70c87025187d8522e92c90f4acd9d508a7cd58f377c37199309647f43"
+  },
+  {
+   "id": "2.1#1",
+   "kind": "header",
+   "section": "2.1",
+   "text": "Port | Direction | Width | Clock | Description",
+   "sha256": "7ad375f15c2cb87170e48b50d634598315f407ba9cbd287916cbf6af77ad569b",
+   "table": 2,
+   "cells": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#2",
+   "kind": "row",
+   "section": "2.1",
+   "text": "clk | Input | 1 | - | Clock",
+   "sha256": "fc59752487b9c31e933734756dbbb2bc3741bb1c5f5d74199dcbc6ddf6f5d217",
+   "table": 2,
+   "cells": [
+    "clk",
+    "Input",
+    "1",
+    "-",
+    "Clock"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#3",
+   "kind": "row",
+   "section": "2.1",
+   "text": "rst_n | Input | 1 | clk | Synchronous reset, active low",
+   "sha256": "d755f3a4f5de5ce0ad32df8788aa72f97925adc61e5406f6dad7964f9da4c374",
+   "table": 2,
+   "cells": [
+    "rst_n",
+    "Input",
+    "1",
+    "clk",
+    "Synchronous reset, active low"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#4",
+   "kind": "row",
+   "section": "2.1",
+   "text": "paddr | Input | 12 | clk | APB address, in bytes",
+   "sha256": "5d0b3e8bbe05e38da1b743e83e170bde87873f38c39a7bc80257a24dd4e53ca3",
+   "table": 2,
+   "cells": [
+    "paddr",
+    "Input",
+    "12",
+    "clk",
+    "APB address, in bytes"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#5",
+   "kind": "row",
+   "section": "2.1",
+   "text": "psel | Input | 1 | clk | APB select",
+   "sha256": "20f2d3484eef9099dbbcea6b7c86b35b57f32d1726b19ffb663c81c346eb22aa",
+   "table": 2,
+   "cells": [
+    "psel",
+    "Input",
+    "1",
+    "clk",
+    "APB select"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#6",
+   "kind": "row",
+   "section": "2.1",
+   "text": "penable | Input | 1 | clk | APB enable",
+   "sha256": "d0fd1da440ea75f7856e3d07f6dbf42d2ab8fbc5f387315583eade10ebfd3c27",
+   "table": 2,
+   "cells": [
+    "penable",
+    "Input",
+    "1",
+    "clk",
+    "APB enable"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#7",
+   "kind": "row",
+   "section": "2.1",
+   "text": "pwrite | Input | 1 | clk | 1 is a write, 0 a read",
+   "sha256": "5ef0c4d934660f7a5f39fa6423c67fb85d226eaaf28e1ef58b1d5865499999a1",
+   "table": 2,
+   "cells": [
+    "pwrite",
+    "Input",
+    "1",
+    "clk",
+    "1 is a write, 0 a read"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#8",
+   "kind": "row",
+   "section": "2.1",
+   "text": "pwdata | Input | 32 | clk | APB write data",
+   "sha256": "ca0ce0836c747464de7f839c1c2748b9717331ddb1e8a19473d42bba57cea00c",
+   "table": 2,
+   "cells": [
+    "pwdata",
+    "Input",
+    "32",
+    "clk",
+    "APB write data"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#9",
+   "kind": "row",
+   "section": "2.1",
+   "text": "pstrb | Input | 4 | clk | APB write strobes",
+   "sha256": "862603b7edf0d237dc938bff1a973dc29ea892762274fe165ccbc8e0c2689146",
+   "table": 2,
+   "cells": [
+    "pstrb",
+    "Input",
+    "4",
+    "clk",
+    "APB write strobes"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#10",
+   "kind": "row",
+   "section": "2.1",
+   "text": "pready | Output | 1 | clk | APB ready",
+   "sha256": "07bd79504a6ab763e4a43670b146850b6edd31f8f2e1baa220dc3cc9013f8efd",
+   "table": 2,
+   "cells": [
+    "pready",
+    "Output",
+    "1",
+    "clk",
+    "APB ready"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#11",
+   "kind": "row",
+   "section": "2.1",
+   "text": "prdata | Output | 32 | clk | APB read data",
+   "sha256": "d357b3a6afb63b4715b51468152cadad12a2c70cae3566bbc1d501e054c5fee6",
+   "table": 2,
+   "cells": [
+    "prdata",
+    "Output",
+    "32",
+    "clk",
+    "APB read data"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#12",
+   "kind": "row",
+   "section": "2.1",
+   "text": "pslverr | Output | 1 | clk | APB error",
+   "sha256": "44c6a03ad04008cce37cbb850fb3d4ab7bd0496f3b16ef143ed2d5b562047627",
+   "table": 2,
+   "cells": [
+    "pslverr",
+    "Output",
+    "1",
+    "clk",
+    "APB error"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#13",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_arid | Output | 1 | clk | Read address: ID",
+   "sha256": "aa260d5d2bb15d2eb76d9e16dcb12be67a412dd18a1c7cd76ff00ea0202a7b1e",
+   "table": 2,
+   "cells": [
+    "m_axi_arid",
+    "Output",
+    "1",
+    "clk",
+    "Read address: ID"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#14",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_araddr | Output | 32 | clk | Read address: address",
+   "sha256": "55453d06f60229c339fa0e2bb2b2efd97297b720852659878b86e7985d2e008c",
+   "table": 2,
+   "cells": [
+    "m_axi_araddr",
+    "Output",
+    "32",
+    "clk",
+    "Read address: address"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#15",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_arlen | Output | 8 | clk | Read address: beats minus 1",
+   "sha256": "1fd00438855ac5941c16f14919fa0cc74db9d1ec22fb03740b6f4a3e08ef7729",
+   "table": 2,
+   "cells": [
+    "m_axi_arlen",
+    "Output",
+    "8",
+    "clk",
+    "Read address: beats minus 1"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#16",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_arsize | Output | 3 | clk | Read address: size",
+   "sha256": "d6b7701d7278810db823c2dd0a7da43662ae65460fc38021624ccf679cc10390",
+   "table": 2,
+   "cells": [
+    "m_axi_arsize",
+    "Output",
+    "3",
+    "clk",
+    "Read address: size"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#17",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_arburst | Output | 2 | clk | Read address: burst type",
+   "sha256": "8e2eb65f8f4c658027ca7275b5b191c9a705c87f1d5c8ed06e321de2a41d318d",
+   "table": 2,
+   "cells": [
+    "m_axi_arburst",
+    "Output",
+    "2",
+    "clk",
+    "Read address: burst type"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#18",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_arcache | Output | 4 | clk | Read address: memory attributes",
+   "sha256": "aff0f7f4751bcca2569367d102cea99006529aaa4fcedf981cb526b0341f1277",
+   "table": 2,
+   "cells": [
+    "m_axi_arcache",
+    "Output",
+    "4",
+    "clk",
+    "Read address: memory attributes"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#19",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_arprot | Output | 3 | clk | Read address: protection",
+   "sha256": "b37fe925528f4bc7f63ba1929994e2765deaa9fc6bd9f20223add98cd5791d53",
+   "table": 2,
+   "cells": [
+    "m_axi_arprot",
+    "Output",
+    "3",
+    "clk",
+    "Read address: protection"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#20",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_arvalid | Output | 1 | clk | Read address: valid",
+   "sha256": "083e9149dc96630e3d6aa3f36ebc77b7a39d9173cc0c7c7a06ef797cc1e4852c",
+   "table": 2,
+   "cells": [
+    "m_axi_arvalid",
+    "Output",
+    "1",
+    "clk",
+    "Read address: valid"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#21",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_arready | Input | 1 | clk | Read address: ready",
+   "sha256": "077a0a7a9da299f65a8e7ceb9bcb63a22aa8d811169c49d1f8169372a42a9125",
+   "table": 2,
+   "cells": [
+    "m_axi_arready",
+    "Input",
+    "1",
+    "clk",
+    "Read address: ready"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#22",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_rid | Input | 1 | clk | Read data: ID",
+   "sha256": "90e7a67f42c93aafdd4b644732f183a8a33950fdeb87738d5f0057e4d04def66",
+   "table": 2,
+   "cells": [
+    "m_axi_rid",
+    "Input",
+    "1",
+    "clk",
+    "Read data: ID"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#23",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_rdata | Input | 64 | clk | Read data: data",
+   "sha256": "c71f054acadb0c60e612f0d7c5d515fe4edf5b38c3f73122591b2ad838b9f0ed",
+   "table": 2,
+   "cells": [
+    "m_axi_rdata",
+    "Input",
+    "64",
+    "clk",
+    "Read data: data"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#24",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_rresp | Input | 2 | clk | Read data: response",
+   "sha256": "d073df313213058bb721173b208ce28b174f2f46ec2b48b8bee970d87aed2ee7",
+   "table": 2,
+   "cells": [
+    "m_axi_rresp",
+    "Input",
+    "2",
+    "clk",
+    "Read data: response"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#25",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_rlast | Input | 1 | clk | Read data: last beat",
+   "sha256": "9aa0c981c5411d85a4361651c59c7ff7b034caa2f1365f098fd2ccb535f6fb80",
+   "table": 2,
+   "cells": [
+    "m_axi_rlast",
+    "Input",
+    "1",
+    "clk",
+    "Read data: last beat"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#26",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_rvalid | Input | 1 | clk | Read data: valid",
+   "sha256": "abd2b6887d827334e187a8352c680659ea4859ed36e310281ececbaad340dd19",
+   "table": 2,
+   "cells": [
+    "m_axi_rvalid",
+    "Input",
+    "1",
+    "clk",
+    "Read data: valid"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#27",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_rready | Output | 1 | clk | Read data: ready",
+   "sha256": "4bfb4b0c8094d51920733a7c8f2205738569f0ed6258f8cf5ddae587601cfdd5",
+   "table": 2,
+   "cells": [
+    "m_axi_rready",
+    "Output",
+    "1",
+    "clk",
+    "Read data: ready"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#28",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_awid | Output | 1 | clk | Write address: ID",
+   "sha256": "b66d16f81b4175eb4991121a58d321360beae1ebc6b1e18a5383c36ef5a47b65",
+   "table": 2,
+   "cells": [
+    "m_axi_awid",
+    "Output",
+    "1",
+    "clk",
+    "Write address: ID"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#29",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_awaddr | Output | 32 | clk | Write address: address",
+   "sha256": "d3851d1d004f5cbe9c80d298eb4a0835daf5e35e4bd53ca0db0eb98736070a80",
+   "table": 2,
+   "cells": [
+    "m_axi_awaddr",
+    "Output",
+    "32",
+    "clk",
+    "Write address: address"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#30",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_awlen | Output | 8 | clk | Write address: beats minus 1",
+   "sha256": "6172f764a50d852a5da3d4342653f37cc4dbabdfd956c48c4ba0b300a8b522b5",
+   "table": 2,
+   "cells": [
+    "m_axi_awlen",
+    "Output",
+    "8",
+    "clk",
+    "Write address: beats minus 1"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#31",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_awsize | Output | 3 | clk | Write address: size",
+   "sha256": "c5112ae7f2aeea344d7b191e79bf46c46c1ef2218d3f602efc7746f5c65ab9dc",
+   "table": 2,
+   "cells": [
+    "m_axi_awsize",
+    "Output",
+    "3",
+    "clk",
+    "Write address: size"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#32",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_awburst | Output | 2 | clk | Write address: burst type",
+   "sha256": "88493c4e1e646d3adcff1e91cc08d8cdb85b48ec69a800bc92ca098721b8fa57",
+   "table": 2,
+   "cells": [
+    "m_axi_awburst",
+    "Output",
+    "2",
+    "clk",
+    "Write address: burst type"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#33",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_awcache | Output | 4 | clk | Write address: memory attributes",
+   "sha256": "78c447446fad2a09b2cb11a7c5c19b95135a244ce30b7d8e07a50f47c85258b0",
+   "table": 2,
+   "cells": [
+    "m_axi_awcache",
+    "Output",
+    "4",
+    "clk",
+    "Write address: memory attributes"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#34",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_awprot | Output | 3 | clk | Write address: protection",
+   "sha256": "4219ecdddbf713fd813e7eec2174e75dde814b4e0c041059c22339c89ae32708",
+   "table": 2,
+   "cells": [
+    "m_axi_awprot",
+    "Output",
+    "3",
+    "clk",
+    "Write address: protection"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#35",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_awvalid | Output | 1 | clk | Write address: valid",
+   "sha256": "fb36fb887f6069986fc5eefb8df58aceecdf6cb1aea26359efc7f27e1f6992ae",
+   "table": 2,
+   "cells": [
+    "m_axi_awvalid",
+    "Output",
+    "1",
+    "clk",
+    "Write address: valid"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#36",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_awready | Input | 1 | clk | Write address: ready",
+   "sha256": "f698a054baf89530ab55b3988ab0be8718c0cee08dd8403458734dadd398c231",
+   "table": 2,
+   "cells": [
+    "m_axi_awready",
+    "Input",
+    "1",
+    "clk",
+    "Write address: ready"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#37",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_wdata | Output | 64 | clk | Write data: data",
+   "sha256": "50b3a96c5161a9900868b83b5ee3231617df72b400443ab4c8581ce4d15c1dc1",
+   "table": 2,
+   "cells": [
+    "m_axi_wdata",
+    "Output",
+    "64",
+    "clk",
+    "Write data: data"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#38",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_wstrb | Output | 8 | clk | Write data: strobes",
+   "sha256": "c3be13d060a97be1f43de11a659e50ce4691676b0255fb0daf7c8d07670b46a3",
+   "table": 2,
+   "cells": [
+    "m_axi_wstrb",
+    "Output",
+    "8",
+    "clk",
+    "Write data: strobes"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#39",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_wlast | Output | 1 | clk | Write data: last beat",
+   "sha256": "8eedea7de6d59ef3491d32549e66aae984b4f9fe4658f3e845003a2538b16ebe",
+   "table": 2,
+   "cells": [
+    "m_axi_wlast",
+    "Output",
+    "1",
+    "clk",
+    "Write data: last beat"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#40",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_wvalid | Output | 1 | clk | Write data: valid",
+   "sha256": "37106b33bad854d842549a7e6f2bca45c6e288bad72f65e6cce6525201fe55f1",
+   "table": 2,
+   "cells": [
+    "m_axi_wvalid",
+    "Output",
+    "1",
+    "clk",
+    "Write data: valid"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#41",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_wready | Input | 1 | clk | Write data: ready",
+   "sha256": "f4d8cb4a65c96fd9f426bae6895164deea05759974b4c9604857e2177b184d86",
+   "table": 2,
+   "cells": [
+    "m_axi_wready",
+    "Input",
+    "1",
+    "clk",
+    "Write data: ready"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#42",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_bid | Input | 1 | clk | Write response: ID",
+   "sha256": "a74eb17808683eb7599cd5d1cbb605efe1e4c282378dd907296f41a5de8df10a",
+   "table": 2,
+   "cells": [
+    "m_axi_bid",
+    "Input",
+    "1",
+    "clk",
+    "Write response: ID"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#43",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_bresp | Input | 2 | clk | Write response: response",
+   "sha256": "ef23a1b5b9837e372b59806966a58217f81b2d8bc02b96d7eb43843d493f1c2a",
+   "table": 2,
+   "cells": [
+    "m_axi_bresp",
+    "Input",
+    "2",
+    "clk",
+    "Write response: response"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#44",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_bvalid | Input | 1 | clk | Write response: valid",
+   "sha256": "179511af427a2ce47fe50c71d04222d18e88cf903f1de34d9bdd30e7382e2c5f",
+   "table": 2,
+   "cells": [
+    "m_axi_bvalid",
+    "Input",
+    "1",
+    "clk",
+    "Write response: valid"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#45",
+   "kind": "row",
+   "section": "2.1",
+   "text": "m_axi_bready | Output | 1 | clk | Write response: ready",
+   "sha256": "3133a35a563781e2135bf7908f63009b6976d1d20ddbcdee00b95a14257d6874",
+   "table": 2,
+   "cells": [
+    "m_axi_bready",
+    "Output",
+    "1",
+    "clk",
+    "Write response: ready"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#46",
+   "kind": "row",
+   "section": "2.1",
+   "text": "irq | Output | 1 | clk | Interrupt, active high, level",
+   "sha256": "f7b2bd48f5ad19a34475e1843992707cc28a7003268b36dccfee4a8e643d1d77",
+   "table": 2,
+   "cells": [
+    "irq",
+    "Output",
+    "1",
+    "clk",
+    "Interrupt, active high, level"
+   ],
+   "header": [
+    "Port",
+    "Direction",
+    "Width",
+    "Clock",
+    "Description"
+   ]
+  },
+  {
+   "id": "2.1#47",
+   "kind": "paragraph",
+   "section": "2.1",
+   "text": "The block has no ports for PPROT of APB, or for the lock, QoS, region and user signals of AXI4.",
+   "sha256": "62945cacc17c4f3bb4e41dd82bdf42dc4dec624eaa890b108074526cb3eec99e"
+  },
+  {
+   "id": "2.1#48",
+   "kind": "paragraph",
+   "section": "2.1",
+   "text": "In this document, signal names in capitals, such as ARVALID, stand for the port of the same name.",
+   "sha256": "61ec829252f26f86592637b3f28f3f69872d42622554ce20c58e8de40208e958"
+  },
+  {
+   "id": "2.2#1",
+   "kind": "paragraph",
+   "section": "2.2",
+   "text": "PREADY is always 1. Each access therefore takes two cycles, the setup phase and the access phase.",
+   "sha256": "bb677d129d49e6d3d82ef7881e44964c967db7be9778a52dc8bca76940aac933"
+  },
+  {
+   "id": "2.2#2",
+   "kind": "paragraph",
+   "section": "2.2",
+   "text": "A read returns the value that the register has during the access phase.",
+   "sha256": "bcc6ed020708f198fecdaf3d4907e4a818a04b826e82ab411493005eaf9d8643"
+  },
+  {
+   "id": "2.2#3",
+   "kind": "paragraph",
+   "section": "2.2",
+   "text": "A write takes effect at the rising edge of clk that ends the access phase.",
+   "sha256": "4ffa1d072ceff6f5699d95244f3326c931febd38e337e2e7dfc483a5b290aa75"
+  },
+  {
+   "id": "2.2#4",
+   "kind": "paragraph",
+   "section": "2.2",
+   "text": "PSLVERR is 1 in the access phase of a refused access and 0 at every other time. Section 4.1 says which accesses are refused.",
+   "sha256": "ee1461b1009529e16e1868f09c231b736ae5f0ba34f9ebba672a17d2a24be4b7"
+  },
+  {
+   "id": "2.2#5",
+   "kind": "paragraph",
+   "section": "2.2",
+   "text": "PRDATA is 0 except in the access phase of a read that is not refused.",
+   "sha256": "d3fe0ee6852404cc43c128045b519118a64a05dbf07437e71d8ab964dcf97c3a"
+  },
+  {
+   "id": "2.3#1",
+   "kind": "paragraph",
+   "section": "2.3",
+   "text": "The engine drives these signals with fixed values while the valid signal of their channel is 1.",
+   "sha256": "4d317eeee4a49dee3dddfc27e3e9970d7be413aa656ceb8e13beaf3dd783c297"
+  },
+  {
+   "id": "2.3#2",
+   "kind": "header",
+   "section": "2.3",
+   "text": "Signal | Value | Meaning",
+   "sha256": "a7aebcfae2adeae4e552e694258348cc76c0dc45376e12626cc77441b156beca",
+   "table": 3,
+   "cells": [
+    "Signal",
+    "Value",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "2.3#3",
+   "kind": "row",
+   "section": "2.3",
+   "text": "ARSIZE, AWSIZE | 3 | 8 bytes in each beat",
+   "sha256": "5ed69576dc11761820d0bc1886eb8c3bb5c7158b80f512589966b0afa159dcc8",
+   "table": 3,
+   "cells": [
+    "ARSIZE, AWSIZE",
+    "3",
+    "8 bytes in each beat"
+   ],
+   "header": [
+    "Signal",
+    "Value",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "2.3#4",
+   "kind": "row",
+   "section": "2.3",
+   "text": "ARBURST, AWBURST | 1 | INCR",
+   "sha256": "e0b8a631e74e6143b19608b5688b646fb7229d731f3966255878b4217e650539",
+   "table": 3,
+   "cells": [
+    "ARBURST, AWBURST",
+    "1",
+    "INCR"
+   ],
+   "header": [
+    "Signal",
+    "Value",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "2.3#5",
+   "kind": "row",
+   "section": "2.3",
+   "text": "ARCACHE, AWCACHE | 3 | Normal memory, non-cacheable, bufferable",
+   "sha256": "86b96acc84a5903326a54085b44e95386ec5175862f66998f9150a4a1d846e13",
+   "table": 3,
+   "cells": [
+    "ARCACHE, AWCACHE",
+    "3",
+    "Normal memory, non-cacheable, bufferable"
+   ],
+   "header": [
+    "Signal",
+    "Value",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "2.3#6",
+   "kind": "row",
+   "section": "2.3",
+   "text": "ARPROT, AWPROT | 2 | Unprivileged, non-secure, data",
+   "sha256": "d44a03b9328908f9d000283194ae857c9f1fc00b31087c22049be0971de8f6d7",
+   "table": 3,
+   "cells": [
+    "ARPROT, AWPROT",
+    "2",
+    "Unprivileged, non-secure, data"
+   ],
+   "header": [
+    "Signal",
+    "Value",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "2.3#7",
+   "kind": "row",
+   "section": "2.3",
+   "text": "ARID | 0 | Command fetch",
+   "sha256": "c408ffd0088d2af7f5eb596503cb2aa65f3b9e5e15b0d7830c2255cb5afbd174",
+   "table": 3,
+   "cells": [
+    "ARID",
+    "0",
+    "Command fetch"
+   ],
+   "header": [
+    "Signal",
+    "Value",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "2.3#8",
+   "kind": "row",
+   "section": "2.3",
+   "text": "ARID | 1 | Data read",
+   "sha256": "2417584faa7c1a93252b20a6a51604be0b58e21cae106dfc43d97cc4e8cd0eae",
+   "table": 3,
+   "cells": [
+    "ARID",
+    "1",
+    "Data read"
+   ],
+   "header": [
+    "Signal",
+    "Value",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "2.3#9",
+   "kind": "row",
+   "section": "2.3",
+   "text": "AWID | 0 | Completion entry",
+   "sha256": "226b1ffb39d56235f91d990fcfe47beb06e7e0b0c15fb2a676409b55c8a52d11",
+   "table": 3,
+   "cells": [
+    "AWID",
+    "0",
+    "Completion entry"
+   ],
+   "header": [
+    "Signal",
+    "Value",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "2.3#10",
+   "kind": "row",
+   "section": "2.3",
+   "text": "AWID | 1 | Data write",
+   "sha256": "f8b85df0e23b71f1eddc6886317d732f6f87488c37119d53c0e9db9dfba61f37",
+   "table": 3,
+   "cells": [
+    "AWID",
+    "1",
+    "Data write"
+   ],
+   "header": [
+    "Signal",
+    "Value",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "2.3#11",
+   "kind": "paragraph",
+   "section": "2.3",
+   "text": "When the engine sets ARVALID, AWVALID or WVALID to 1, it keeps the signal at 1 and the signals of that channel unchanged until the handshake.",
+   "sha256": "2a12318a3843c74562708aaf872b4349398a8abf9bb13f054cf6f2a56ad8dc28"
+  },
+  {
+   "id": "2.3#12",
+   "kind": "paragraph",
+   "section": "2.3",
+   "text": "The engine does not wait for AWREADY before it sets WVALID. It does not set WVALID for a burst before it sets AWVALID for that burst.",
+   "sha256": "9b0b507d90b787de1635666a3c31c1245a72f306ebe4642e68ad6c077f9fb0b7"
+  },
+  {
+   "id": "2.3#13",
+   "kind": "paragraph",
+   "section": "2.3",
+   "text": "Each burst starts at a multiple of 8, has 1 to 16 beats, and stays within one aligned block of 4 KiB.",
+   "sha256": "f175211f9ff7afe171428c6432148dda63d19328f4a14e86b8cfb6f44cb6a2d7"
+  },
+  {
+   "id": "2.3#14",
+   "kind": "paragraph",
+   "section": "2.3",
+   "text": "At most 4 read bursts are outstanding, the fetch included. A read burst is outstanding from the cycle in which ARVALID becomes 1 until the handshake of its last beat.",
+   "sha256": "2d7963ac0822837b63aa86420b7117656d001441a0ae2eb83c149d5452df2365"
+  },
+  {
+   "id": "2.3#15",
+   "kind": "paragraph",
+   "section": "2.3",
+   "text": "At most 2 write bursts are outstanding. A write burst is outstanding from the cycle in which AWVALID becomes 1 until the handshake of its response.",
+   "sha256": "85027266fec21c913fcaf3a9917d2636ffa351fcb879866c49845789f4d03cf4"
+  },
+  {
+   "id": "2.3#16",
+   "kind": "paragraph",
+   "section": "2.3",
+   "text": "The read data of the two IDs may arrive in any order, also interleaved beat by beat. The engine takes each beat by its RID.",
+   "sha256": "5e4f8e58a1747ce5439af67e43f4b3ce04c496de5bed74e9c1b6ad8d626d6b1a"
+  },
+  {
+   "id": "2.3#17",
+   "kind": "paragraph",
+   "section": "2.3",
+   "text": "The engine may hold RREADY at 0 while its data buffer is full.",
+   "sha256": "96f663952a821ba56a0c3d022e2efa1c2596afbc9c632204199490e5b7c1bc75"
+  },
+  {
+   "id": "2.3#18",
+   "kind": "paragraph",
+   "section": "2.3",
+   "text": "The responses OKAY and EXOKAY are success. SLVERR and DECERR are errors.",
+   "sha256": "4fd279679fd4f205c94119bbb4e54e3f4c27767fb69389396d07a6d07106f3bc"
+  },
+  {
+   "id": "2.3#19",
+   "kind": "paragraph",
+   "section": "2.3",
+   "text": "Chapter 5 says which bursts the engine starts, and chapter 6 what it does after an error.",
+   "sha256": "f25539d69d15c26ebaeb66eb3979fd036b09d02fd39050cd3dd547e1c3c78802"
+  },
+  {
+   "id": "3#1",
+   "kind": "paragraph",
+   "section": "3",
+   "text": "The block has one clock, clk. All of its state changes at the rising edge of clk only.",
+   "sha256": "dd5c1b0339683df2c2dbe79fe0dcbb60a4192d43ef2ab73e70732322422fec90"
+  },
+  {
+   "id": "3#2",
+   "kind": "paragraph",
+   "section": "3",
+   "text": "The reset is synchronous. The block is reset at each rising edge of clk at which rst_n is 0. One such edge is enough.",
+   "sha256": "1865c495c0205fe2563334b432711698cee729f7499105963c3df1fcf76d48c7"
+  },
+  {
+   "id": "3#3",
+   "kind": "paragraph",
+   "section": "3",
+   "text": "Before the first reset, the state and the outputs of the block are not specified.",
+   "sha256": "7f0e3ab4c285a7e100bd0b5dee87a4a752f0dce7bd501ae1026e7b8f49b483e8"
+  },
+  {
+   "id": "3#4",
+   "kind": "paragraph",
+   "section": "3",
+   "text": "A reset drops every command and every AXI burst. The engine writes no completion entry for the dropped commands.",
+   "sha256": "162ab77c8d9279a1d3cf20abadeb7269e5c9eb9071b2bdc4796453e84f5c8aa8"
+  },
+  {
+   "id": "3#5",
+   "kind": "paragraph",
+   "section": "3",
+   "text": "After a reset the block is in this state:",
+   "sha256": "e675b2c5069f842aeb3501e9553964dd99be1100d5aad5a879406b8e9e5fa4cf"
+  },
+  {
+   "id": "3#6",
+   "kind": "header",
+   "section": "3",
+   "text": "Item | Value after reset",
+   "sha256": "2471123d1614602526a8251aff748f455b2db35ede1c865174813ad7159dc87c",
+   "table": 4,
+   "cells": [
+    "Item",
+    "Value after reset"
+   ]
+  },
+  {
+   "id": "3#7",
+   "kind": "row",
+   "section": "3",
+   "text": "Registers | The reset values of section 4.2",
+   "sha256": "4050d0f068fe7f36ce9cd21560a4d4bfe18e132c0480eb352dbbc644b78549f8",
+   "table": 4,
+   "cells": [
+    "Registers",
+    "The reset values of section 4.2"
+   ],
+   "header": [
+    "Item",
+    "Value after reset"
+   ]
+  },
+  {
+   "id": "3#8",
+   "kind": "row",
+   "section": "3",
+   "text": "ARVALID, AWVALID, WVALID | 0",
+   "sha256": "77cc0f87f360d16ab75c395d018136616403eb51374a686e789fa8ed2f39df06",
+   "table": 4,
+   "cells": [
+    "ARVALID, AWVALID, WVALID",
+    "0"
+   ],
+   "header": [
+    "Item",
+    "Value after reset"
+   ]
+  },
+  {
+   "id": "3#9",
+   "kind": "row",
+   "section": "3",
+   "text": "irq, PSLVERR, PRDATA | 0",
+   "sha256": "21b9085ae990c33e630a20dcc49fc8f52a3686647c6c3776a0cf14a8d65e11be",
+   "table": 4,
+   "cells": [
+    "irq, PSLVERR, PRDATA",
+    "0"
+   ],
+   "header": [
+    "Item",
+    "Value after reset"
+   ]
+  },
+  {
+   "id": "3#10",
+   "kind": "row",
+   "section": "3",
+   "text": "PREADY | 1",
+   "sha256": "eff1cc86f1da64227362371fadc0730c0de8f0a0c2dbb72d3e4d186ff9be35f8",
+   "table": 4,
+   "cells": [
+    "PREADY",
+    "1"
+   ],
+   "header": [
+    "Item",
+    "Value after reset"
+   ]
+  },
+  {
+   "id": "3#11",
+   "kind": "row",
+   "section": "3",
+   "text": "Held commands, outstanding bursts | None",
+   "sha256": "c33bf5f2453872755475a370dff3f5fd9e62e3786140a6fbdf334387c5de1456",
+   "table": 4,
+   "cells": [
+    "Held commands, outstanding bursts",
+    "None"
+   ],
+   "header": [
+    "Item",
+    "Value after reset"
+   ]
+  },
+  {
+   "id": "3#12",
+   "kind": "row",
+   "section": "3",
+   "text": "Pending completions (section 5.8) | 0",
+   "sha256": "de45387bc36e0c074f2332ef8aa5ae68038fd4434cedd7667a9ca60c41fc2320",
+   "table": 4,
+   "cells": [
+    "Pending completions (section 5.8)",
+    "0"
+   ],
+   "header": [
+    "Item",
+    "Value after reset"
+   ]
+  },
+  {
+   "id": "3#13",
+   "kind": "row",
+   "section": "3",
+   "text": "Queues | Every head and every tail is 0",
+   "sha256": "d28634b48eefe22f25231555ddc04e80be58a5b8d533176d11f4b34446d14922",
+   "table": 4,
+   "cells": [
+    "Queues",
+    "Every head and every tail is 0"
+   ],
+   "header": [
+    "Item",
+    "Value after reset"
+   ]
+  },
+  {
+   "id": "4.1#1",
+   "kind": "paragraph",
+   "section": "4.1",
+   "text": "Every register has 32 bits. Its offset is a multiple of 4.",
+   "sha256": "f2915e1f97e9dad828be89c0844892cd0431dcef8086a3a34666401876e2f561"
+  },
+  {
+   "id": "4.1#2",
+   "kind": "header",
+   "section": "4.1",
+   "text": "Access | Meaning",
+   "sha256": "bdf16495b58498bf26e808f2d8fefbc0fd349bac3094091ac32e94754903191c",
+   "table": 5,
+   "cells": [
+    "Access",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "4.1#3",
+   "kind": "row",
+   "section": "4.1",
+   "text": "RO | A read returns the value. A write is ignored, without an error",
+   "sha256": "b061816d85dfe0928c016340cf8676bd9059f197cb17d07deab5059a2b7d1a4c",
+   "table": 5,
+   "cells": [
+    "RO",
+    "A read returns the value. A write is ignored, without an error"
+   ],
+   "header": [
+    "Access",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "4.1#4",
+   "kind": "row",
+   "section": "4.1",
+   "text": "RW | A read returns the value. A write changes it",
+   "sha256": "7ed97074f7e4349b77da778b86db99a9ef284a1106aa0d1183dfdb3bf4327996",
+   "table": 5,
+   "cells": [
+    "RW",
+    "A read returns the value. A write changes it"
+   ],
+   "header": [
+    "Access",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "4.1#5",
+   "kind": "row",
+   "section": "4.1",
+   "text": "W1C | A read returns the value. The engine sets the bit to 1. A write of 1 sets it to 0, and a write of 0 changes nothing",
+   "sha256": "e6a1ef5309a40a926d94761a17ed0da9ad4284af8c243456767e3ea7cebc70a9",
+   "table": 5,
+   "cells": [
+    "W1C",
+    "A read returns the value. The engine sets the bit to 1. A write of 1 sets it to 0, and a write of 0 changes nothing"
+   ],
+   "header": [
+    "Access",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "4.1#6",
+   "kind": "row",
+   "section": "4.1",
+   "text": "WO | A write starts an action and stores nothing. A read returns 0",
+   "sha256": "0d2aba25ef302855b8e0e371570e4286e42bc338008e6f0acb7d413b71973d8a",
+   "table": 5,
+   "cells": [
+    "WO",
+    "A write starts an action and stores nothing. A read returns 0"
+   ],
+   "header": [
+    "Access",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "4.1#7",
+   "kind": "paragraph",
+   "section": "4.1",
+   "text": "If the engine sets a W1C bit in the same cycle in which a write of 1 takes effect, the bit is 1.",
+   "sha256": "5574f4184806d6f8102d3a59cc4f5b3f9c619d0bbf25fd4ab46545a575460c07"
+  },
+  {
+   "id": "4.1#8",
+   "kind": "paragraph",
+   "section": "4.1",
+   "text": "Bits that the table of section 4.2 does not list are reserved. They read as 0, and a write to them is ignored.",
+   "sha256": "d20a16dab00cdb693b15661cbf9494149ab7cda864850289580d32c7c6665866"
+  },
+  {
+   "id": "4.1#9",
+   "kind": "paragraph",
+   "section": "4.1",
+   "text": "The block refuses these accesses:",
+   "sha256": "3dbb870e1a4409810bad626797970b635cd7f9fbf4d50bc62bc53b0c339a218b"
+  },
+  {
+   "id": "4.1#10",
+   "kind": "list",
+   "section": "4.1",
+   "text": "A read or a write at an offset that the table of section 4.2 does not list. This includes an offset that is not a multiple of 4, and the registers of a queue that NUM_SQ leaves out",
+   "sha256": "fe271afeca78e55e0c318eb9aada4587cadec4a7d0774f01eaf7ce3cb702f614"
+  },
+  {
+   "id": "4.1#11",
+   "kind": "list",
+   "section": "4.1",
+   "text": "A write with PSTRB other than 0xF",
+   "sha256": "c485ec279862ca6acd2e1e02beeba3d9983647565604da0753d973d1f3d1e910"
+  },
+  {
+   "id": "4.1#12",
+   "kind": "list",
+   "section": "4.1",
+   "text": "A write outside the limits of section 4.3",
+   "sha256": "e66eb65a1d4024c8664e9f4c7d151097ef5c5d415c2475822af49153c009e73f"
+  },
+  {
+   "id": "4.1#13",
+   "kind": "paragraph",
+   "section": "4.1",
+   "text": "A refused access ends with PSLVERR and changes nothing. A refused read returns 0.",
+   "sha256": "3d970ebab5c385bed2df7fc7bf0b82c4104bea1a9cada2b5ca8199dd6d484450"
+  },
+  {
+   "id": "4.2#1",
+   "kind": "paragraph",
+   "section": "4.2",
+   "text": "The letter n stands for the number of a submission queue, from 0 to NUM_SQ - 1.",
+   "sha256": "8995fdeacd68f8a8556389c4fdd140ed67f6294551ba00a6b7674aa2a90ba314"
+  },
+  {
+   "id": "4.2#2",
+   "kind": "header",
+   "section": "4.2",
+   "text": "Offset | Register | Field | Bits | Access | Reset | Description",
+   "sha256": "5e08aa5b8b30cdea6ed73f5ed1b8e5f353dc26e5ce05bfde5561eb6be675c765",
+   "table": 6,
+   "cells": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#3",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x000 | ID | DEVICE | 31:16 | RO | 0xCDA0 | Identifies the block.",
+   "sha256": "ebbea357ee1f323d04234d7a53a03454f9d196ff76fdd0024c90f43bb37c867b",
+   "table": 6,
+   "cells": [
+    "0x000",
+    "ID",
+    "DEVICE",
+    "31:16",
+    "RO",
+    "0xCDA0",
+    "Identifies the block."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#4",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x000 | ID | MAJOR | 15:8 | RO | 0x1 | Major version of the specification.",
+   "sha256": "1f8dceb68b54096a3be9378366704d5bbf4192e290ce9fc3f00c7a63d6c1853d",
+   "table": 6,
+   "cells": [
+    "0x000",
+    "ID",
+    "MAJOR",
+    "15:8",
+    "RO",
+    "0x1",
+    "Major version of the specification."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#5",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x000 | ID | MINOR | 7:0 | RO | 0x0 | Minor version of the specification.",
+   "sha256": "8f7973b9f96708eda2aa117c0b98211945013fd521ad1305cee07ca607975a50",
+   "table": 6,
+   "cells": [
+    "0x000",
+    "ID",
+    "MINOR",
+    "7:0",
+    "RO",
+    "0x0",
+    "Minor version of the specification."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#6",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x004 | CTRL | ENABLE | 0 | RW | 0x0 | 1 lets the engine fetch commands. A change from 0 to 1 empties every queue.",
+   "sha256": "12464629a479a83ec9bcb995eb39243ddffc4699e7f0fff7325084f1d8cd7c03",
+   "table": 6,
+   "cells": [
+    "0x004",
+    "CTRL",
+    "ENABLE",
+    "0",
+    "RW",
+    "0x0",
+    "1 lets the engine fetch commands. A change from 0 to 1 empties every queue."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#7",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x008 | STATUS | BUSY | 0 | RO | 0x0 | 1 while the engine has work, as section 5.1 defines.",
+   "sha256": "0b1c8567e8e430c46ea6033860b61f6cff7fc00213b7706b5dbe48762e45f8f9",
+   "table": 6,
+   "cells": [
+    "0x008",
+    "STATUS",
+    "BUSY",
+    "0",
+    "RO",
+    "0x0",
+    "1 while the engine has work, as section 5.1 defines."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#8",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x008 | STATUS | CQ_FULL | 1 | RO | 0x0 | 1 while a completion waits for room in the completion queue.",
+   "sha256": "51ff74b07363bb7fd2b172811c66530143e905370e8d984efaad756227e8e8b4",
+   "table": 6,
+   "cells": [
+    "0x008",
+    "STATUS",
+    "CQ_FULL",
+    "1",
+    "RO",
+    "0x0",
+    "1 while a completion waits for room in the completion queue."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#9",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x008 | STATUS | HALTED | 2 | RO | 0x0 | 1 after an error on a write to the completion queue, until CTRL.ENABLE goes from 0 to 1.",
+   "sha256": "29e9ff8b92f5f34b0afdd9ee034050834204ae6b004f748245db639f7ef324ff",
+   "table": 6,
+   "cells": [
+    "0x008",
+    "STATUS",
+    "HALTED",
+    "2",
+    "RO",
+    "0x0",
+    "1 after an error on a write to the completion queue, until CTRL.ENABLE goes from 0 to 1."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#10",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x00C | ARB | MODE | 0 | RW | 0x0 | 0 is round robin, 1 is weighted round robin.",
+   "sha256": "fc6eb19cc894a2824111b0f6d80a4af2cbec63aed735a5806663a9207ffd6cd2",
+   "table": 6,
+   "cells": [
+    "0x00C",
+    "ARB",
+    "MODE",
+    "0",
+    "RW",
+    "0x0",
+    "0 is round robin, 1 is weighted round robin."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#11",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x010 | INT_STATUS | CPL | 0 | W1C | 0x0 | Completions are ready, after coalescing.",
+   "sha256": "054d4ab7eaeea98120e1ad776f2adad3a5010d3ff1a0432b78d0271721d4f5dc",
+   "table": 6,
+   "cells": [
+    "0x010",
+    "INT_STATUS",
+    "CPL",
+    "0",
+    "W1C",
+    "0x0",
+    "Completions are ready, after coalescing."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#12",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x010 | INT_STATUS | CMD_ERR | 1 | W1C | 0x0 | A command completed with a status other than OK.",
+   "sha256": "502cb10a4a8d7d4d46a253e81930ab1385a08053481259cd571402270e836c30",
+   "table": 6,
+   "cells": [
+    "0x010",
+    "INT_STATUS",
+    "CMD_ERR",
+    "1",
+    "W1C",
+    "0x0",
+    "A command completed with a status other than OK."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#13",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x010 | INT_STATUS | FETCH_ERR | 2 | W1C | 0x0 | A submission queue stopped on an error of a command fetch.",
+   "sha256": "f4cd292b50b1fc9432ca3d42cd62954454f1c59312a4e8aff230228238dd82ef",
+   "table": 6,
+   "cells": [
+    "0x010",
+    "INT_STATUS",
+    "FETCH_ERR",
+    "2",
+    "W1C",
+    "0x0",
+    "A submission queue stopped on an error of a command fetch."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#14",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x010 | INT_STATUS | CQ_ERR | 3 | W1C | 0x0 | The engine halted on an error of a write to the completion queue.",
+   "sha256": "0ac4b8f094201dbf5c9b34e6fb7698244330384dd0291163dd65d4ff3d1db35c",
+   "table": 6,
+   "cells": [
+    "0x010",
+    "INT_STATUS",
+    "CQ_ERR",
+    "3",
+    "W1C",
+    "0x0",
+    "The engine halted on an error of a write to the completion queue."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#15",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x014 | INT_ENABLE | CPL | 0 | RW | 0x0 | Lets INT_STATUS.CPL raise irq.",
+   "sha256": "3245830a462365085dfecb9760ee16fb69e7627dc11bd8569049e085b9dd2819",
+   "table": 6,
+   "cells": [
+    "0x014",
+    "INT_ENABLE",
+    "CPL",
+    "0",
+    "RW",
+    "0x0",
+    "Lets INT_STATUS.CPL raise irq."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#16",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x014 | INT_ENABLE | CMD_ERR | 1 | RW | 0x0 | Lets INT_STATUS.CMD_ERR raise irq.",
+   "sha256": "cec8dad04b9cb16e096ff6afffacbd4b8dd89e6118c4a9bd207e0cf323cc18da",
+   "table": 6,
+   "cells": [
+    "0x014",
+    "INT_ENABLE",
+    "CMD_ERR",
+    "1",
+    "RW",
+    "0x0",
+    "Lets INT_STATUS.CMD_ERR raise irq."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#17",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x014 | INT_ENABLE | FETCH_ERR | 2 | RW | 0x0 | Lets INT_STATUS.FETCH_ERR raise irq.",
+   "sha256": "989653fa95006851d4ea941ccba3cbc8620c5e0c78be2175ea2af4dedc994237",
+   "table": 6,
+   "cells": [
+    "0x014",
+    "INT_ENABLE",
+    "FETCH_ERR",
+    "2",
+    "RW",
+    "0x0",
+    "Lets INT_STATUS.FETCH_ERR raise irq."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#18",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x014 | INT_ENABLE | CQ_ERR | 3 | RW | 0x0 | Lets INT_STATUS.CQ_ERR raise irq.",
+   "sha256": "ab40388a0025069557f990eb48f0cdfeb3e049eb7bc1480e4cf08ceabe4e1ba7",
+   "table": 6,
+   "cells": [
+    "0x014",
+    "INT_ENABLE",
+    "CQ_ERR",
+    "3",
+    "RW",
+    "0x0",
+    "Lets INT_STATUS.CQ_ERR raise irq."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#19",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x018 | INT_COALESCE | COUNT | 7:0 | RW | 0x1 | Number of completions that sets INT_STATUS.CPL.",
+   "sha256": "6010d3cc1c627819fd49a5ea50cd922e709fb956b5f2a80273a25ec09b999f29",
+   "table": 6,
+   "cells": [
+    "0x018",
+    "INT_COALESCE",
+    "COUNT",
+    "7:0",
+    "RW",
+    "0x1",
+    "Number of completions that sets INT_STATUS.CPL."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#20",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x018 | INT_COALESCE | TIMEOUT | 31:16 | RW | 0x0 | Clock cycles after which a pending completion sets INT_STATUS.CPL. 0 means no timeout.",
+   "sha256": "4dae7da71b2d71733b6ec17b5851a4ca61613fe44c5ac714ca01e881475d75f5",
+   "table": 6,
+   "cells": [
+    "0x018",
+    "INT_COALESCE",
+    "TIMEOUT",
+    "31:16",
+    "RW",
+    "0x0",
+    "Clock cycles after which a pending completion sets INT_STATUS.CPL. 0 means no timeout."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#21",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x020 | ERR_INFO | VALID | 0 | W1C | 0x0 | The error log holds an error.",
+   "sha256": "66e74d41c5736c455fd19b4e127b0eb9bbc7abc5d5ceb4479bea4a6ab3f4bfd9",
+   "table": 6,
+   "cells": [
+    "0x020",
+    "ERR_INFO",
+    "VALID",
+    "0",
+    "W1C",
+    "0x0",
+    "The error log holds an error."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#22",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x020 | ERR_INFO | OVERFLOW | 1 | W1C | 0x0 | Another error came while VALID was 1.",
+   "sha256": "5b8b239a0742d1a32e0c5263da6c5c16176ebcfb9360618234ee339873870e43",
+   "table": 6,
+   "cells": [
+    "0x020",
+    "ERR_INFO",
+    "OVERFLOW",
+    "1",
+    "W1C",
+    "0x0",
+    "Another error came while VALID was 1."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#23",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x020 | ERR_INFO | PLACE | 5:4 | RO | 0x0 | 0 is a command fetch, 1 a data read, 2 a data write, 3 a completion write.",
+   "sha256": "2804a2fce288d425fffc9ff410559609c403f56587f2f1b05844afe90168212d",
+   "table": 6,
+   "cells": [
+    "0x020",
+    "ERR_INFO",
+    "PLACE",
+    "5:4",
+    "RO",
+    "0x0",
+    "0 is a command fetch, 1 a data read, 2 a data write, 3 a completion write."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#24",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x020 | ERR_INFO | RESP | 9:8 | RO | 0x0 | The AXI response: 2 is SLVERR, 3 is DECERR.",
+   "sha256": "73cf383789053a43a08e6a316b86256f54186b2d56ddae0cd84723d1798b57f3",
+   "table": 6,
+   "cells": [
+    "0x020",
+    "ERR_INFO",
+    "RESP",
+    "9:8",
+    "RO",
+    "0x0",
+    "The AXI response: 2 is SLVERR, 3 is DECERR."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#25",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x020 | ERR_INFO | SQ | 13:12 | RO | 0x0 | Number of the submission queue of the command.",
+   "sha256": "e20f8aca0f292de739f64f0e1f0b7516a6dec2c882af31f442c357cf2f6efbf0",
+   "table": 6,
+   "cells": [
+    "0x020",
+    "ERR_INFO",
+    "SQ",
+    "13:12",
+    "RO",
+    "0x0",
+    "Number of the submission queue of the command."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#26",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x024 | ERR_ADDR | ADDR | 31:0 | RO | 0x0 | Start address of the burst that had the error.",
+   "sha256": "fce872503d696b126a22a5fb973c2a8b6d115c5a65dfe3b16520f6b77c197321",
+   "table": 6,
+   "cells": [
+    "0x024",
+    "ERR_ADDR",
+    "ADDR",
+    "31:0",
+    "RO",
+    "0x0",
+    "Start address of the burst that had the error."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#27",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x030 | STAT_CPL | COUNT | 31:0 | RO | 0x0 | Completions written without an error.",
+   "sha256": "4cd0b47484ebf80729393f28d86681fcf748934986961afe539b3d3707667d95",
+   "table": 6,
+   "cells": [
+    "0x030",
+    "STAT_CPL",
+    "COUNT",
+    "31:0",
+    "RO",
+    "0x0",
+    "Completions written without an error."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#28",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x034 | STAT_BYTES | COUNT | 31:0 | RO | 0x0 | Sum of LEN of the COPY, FILL and CRC commands that completed with OK.",
+   "sha256": "db8d0eba8d5ef12057b7fcceb4d6995f9431e983653a0a68f18b16724dd0bbc1",
+   "table": 6,
+   "cells": [
+    "0x034",
+    "STAT_BYTES",
+    "COUNT",
+    "31:0",
+    "RO",
+    "0x0",
+    "Sum of LEN of the COPY, FILL and CRC commands that completed with OK."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#29",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x038 | STAT_CYCLES | COUNT | 31:0 | RO | 0x0 | Clock cycles in which STATUS.BUSY was 1.",
+   "sha256": "7e3f9e3a8eba029bee4c34e427d975ce9e9a6b1b31d06be7c1b59db87754c99a",
+   "table": 6,
+   "cells": [
+    "0x038",
+    "STAT_CYCLES",
+    "COUNT",
+    "31:0",
+    "RO",
+    "0x0",
+    "Clock cycles in which STATUS.BUSY was 1."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#30",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x03C | STAT_CLEAR | CLEAR | 0 | WO | - | Writing 1 sets the three statistics registers to 0.",
+   "sha256": "e382c52dcd97ace09a3bdfb0710dc6bfbc4b21eb5e8517b755550461e57ba7fc",
+   "table": 6,
+   "cells": [
+    "0x03C",
+    "STAT_CLEAR",
+    "CLEAR",
+    "0",
+    "WO",
+    "-",
+    "Writing 1 sets the three statistics registers to 0."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#31",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x040 | CQ_BASE | ADDR | 31:4 | RW | 0x0 | Bits 31 to 4 of the address of the completion queue.",
+   "sha256": "08b6bf891c559edfe49d76515d5d1eab684274be5ac780ea76b5b480f9378718",
+   "table": 6,
+   "cells": [
+    "0x040",
+    "CQ_BASE",
+    "ADDR",
+    "31:4",
+    "RW",
+    "0x0",
+    "Bits 31 to 4 of the address of the completion queue."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#32",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x044 | CQ_SIZE | ENTRIES | 8:0 | RW | 0x2 | Number of entries of the completion queue.",
+   "sha256": "922de0fa53fa930c5cf6a973178424f9d50f6ff9ac1557cff4acc803544624a5",
+   "table": 6,
+   "cells": [
+    "0x044",
+    "CQ_SIZE",
+    "ENTRIES",
+    "8:0",
+    "RW",
+    "0x2",
+    "Number of entries of the completion queue."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#33",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x048 | CQ_HEAD | INDEX | 7:0 | WO | - | Doorbell: the next entry that software will read.",
+   "sha256": "8e1a3ae691106c97b8f2c10b0823dbcf977e97062c9b461e118f405f191636ea",
+   "table": 6,
+   "cells": [
+    "0x048",
+    "CQ_HEAD",
+    "INDEX",
+    "7:0",
+    "WO",
+    "-",
+    "Doorbell: the next entry that software will read."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#34",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x04C | CQ_TAIL | INDEX | 7:0 | RO | 0x0 | The next entry that the engine will write.",
+   "sha256": "2c9f103e2157042a6b5f361770a24b682ee7a50df71c7dbb14bc42ca8c0f223c",
+   "table": 6,
+   "cells": [
+    "0x04C",
+    "CQ_TAIL",
+    "INDEX",
+    "7:0",
+    "RO",
+    "0x0",
+    "The next entry that the engine will write."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#35",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x100 + 0x20 × n | SQ_BASE[n] | ADDR | 31:5 | RW | 0x0 | Bits 31 to 5 of the address of the submission queue.",
+   "sha256": "d60ae3db8724d6e57f62f936574330ddd840771be0c082c31c2c6fe7ee0357d6",
+   "table": 6,
+   "cells": [
+    "0x100 + 0x20 × n",
+    "SQ_BASE[n]",
+    "ADDR",
+    "31:5",
+    "RW",
+    "0x0",
+    "Bits 31 to 5 of the address of the submission queue."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#36",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x104 + 0x20 × n | SQ_SIZE[n] | ENTRIES | 8:0 | RW | 0x2 | Number of entries of the submission queue.",
+   "sha256": "651fa85be34508686d0228a94f0ca8c2fa8d3904560a5c14a5b136862729d390",
+   "table": 6,
+   "cells": [
+    "0x104 + 0x20 × n",
+    "SQ_SIZE[n]",
+    "ENTRIES",
+    "8:0",
+    "RW",
+    "0x2",
+    "Number of entries of the submission queue."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#37",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x108 + 0x20 × n | SQ_CTRL[n] | ENABLE | 0 | RW | 0x0 | 1 lets the engine fetch commands of this queue. A change from 0 to 1 clears SQ_STATUS.STOPPED.",
+   "sha256": "fd0a7e91053a77c151186fdd16e7d6a436e94c8c8cd9dc7bcead54d4b1277d2f",
+   "table": 6,
+   "cells": [
+    "0x108 + 0x20 × n",
+    "SQ_CTRL[n]",
+    "ENABLE",
+    "0",
+    "RW",
+    "0x0",
+    "1 lets the engine fetch commands of this queue. A change from 0 to 1 clears SQ_STATUS.STOPPED."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#38",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x10C + 0x20 × n | SQ_WEIGHT[n] | WEIGHT | 3:0 | RW | 0x1 | Commands of this queue in one turn of weighted round robin.",
+   "sha256": "73ae2a24ee3d16b6cc7d24ee33a7801b3b31bd159250c3cfa41bdef990099e28",
+   "table": 6,
+   "cells": [
+    "0x10C + 0x20 × n",
+    "SQ_WEIGHT[n]",
+    "WEIGHT",
+    "3:0",
+    "RW",
+    "0x1",
+    "Commands of this queue in one turn of weighted round robin."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#39",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x110 + 0x20 × n | SQ_TAIL[n] | INDEX | 7:0 | WO | - | Doorbell: the entry after the last command that software wrote.",
+   "sha256": "7242248ea8816d7b42bae340981637d7994f1890f3017837365f5fc7729c4a51",
+   "table": 6,
+   "cells": [
+    "0x110 + 0x20 × n",
+    "SQ_TAIL[n]",
+    "INDEX",
+    "7:0",
+    "WO",
+    "-",
+    "Doorbell: the entry after the last command that software wrote."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#40",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x114 + 0x20 × n | SQ_HEAD[n] | INDEX | 7:0 | RO | 0x0 | The entry after the last command that the engine fetched.",
+   "sha256": "600af3ec03755e87f16aad95c6cc50165f264024bdc4afa7f6e8d4b49b7f1f4c",
+   "table": 6,
+   "cells": [
+    "0x114 + 0x20 × n",
+    "SQ_HEAD[n]",
+    "INDEX",
+    "7:0",
+    "RO",
+    "0x0",
+    "The entry after the last command that the engine fetched."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.2#41",
+   "kind": "row",
+   "section": "4.2",
+   "text": "0x118 + 0x20 × n | SQ_STATUS[n] | STOPPED | 0 | RO | 0x0 | 1 after an error of a command fetch of this queue.",
+   "sha256": "777f940c5595c272ceee7ca6928febd056fd276f29c374a75665e07d91cf4f30",
+   "table": 6,
+   "cells": [
+    "0x118 + 0x20 × n",
+    "SQ_STATUS[n]",
+    "STOPPED",
+    "0",
+    "RO",
+    "0x0",
+    "1 after an error of a command fetch of this queue."
+   ],
+   "header": [
+    "Offset",
+    "Register",
+    "Field",
+    "Bits",
+    "Access",
+    "Reset",
+    "Description"
+   ]
+  },
+  {
+   "id": "4.3#1",
+   "kind": "paragraph",
+   "section": "4.3",
+   "text": "If one field of a register is outside its limits, the block refuses the whole write.",
+   "sha256": "73fa4c1bc337992474106025cbac5f5fbc56aff01f828278dc13d2ef45d9ca03"
+  },
+  {
+   "id": "4.3#2",
+   "kind": "header",
+   "section": "4.3",
+   "text": "Field | Values | When",
+   "sha256": "cb8d4b2f1f0108eb05413380ec4419659fc28dfba3d658fd15e6e6fc8d442533",
+   "table": 7,
+   "cells": [
+    "Field",
+    "Values",
+    "When"
+   ]
+  },
+  {
+   "id": "4.3#3",
+   "kind": "row",
+   "section": "4.3",
+   "text": "CTRL.ENABLE | Any | A change from 0 to 1: while CTRL.ENABLE and STATUS.BUSY are 0",
+   "sha256": "bebdd4f9946833161fdb3dd9ec13386055dc381248502d445abf086e1fce9c6f",
+   "table": 7,
+   "cells": [
+    "CTRL.ENABLE",
+    "Any",
+    "A change from 0 to 1: while CTRL.ENABLE and STATUS.BUSY are 0"
+   ],
+   "header": [
+    "Field",
+    "Values",
+    "When"
+   ]
+  },
+  {
+   "id": "4.3#4",
+   "kind": "row",
+   "section": "4.3",
+   "text": "ARB.MODE | Any | While CTRL.ENABLE and STATUS.BUSY are 0",
+   "sha256": "e49b15305efb7f36cd952d2338b97b7f4f2547665056d1187dc4fc6f0e8ae7ee",
+   "table": 7,
+   "cells": [
+    "ARB.MODE",
+    "Any",
+    "While CTRL.ENABLE and STATUS.BUSY are 0"
+   ],
+   "header": [
+    "Field",
+    "Values",
+    "When"
+   ]
+  },
+  {
+   "id": "4.3#5",
+   "kind": "row",
+   "section": "4.3",
+   "text": "INT_COALESCE.COUNT | 1 to 255 | While CTRL.ENABLE and STATUS.BUSY are 0",
+   "sha256": "c8ffc80f54ef53f0b2a25498930f24bd36630268da4a1e5b365f4b30558dde75",
+   "table": 7,
+   "cells": [
+    "INT_COALESCE.COUNT",
+    "1 to 255",
+    "While CTRL.ENABLE and STATUS.BUSY are 0"
+   ],
+   "header": [
+    "Field",
+    "Values",
+    "When"
+   ]
+  },
+  {
+   "id": "4.3#6",
+   "kind": "row",
+   "section": "4.3",
+   "text": "INT_COALESCE.TIMEOUT | Any | While CTRL.ENABLE and STATUS.BUSY are 0",
+   "sha256": "5dffe3e59e0fa38df34209bd68811f4fdef4df83debf562c71207de456dd04a1",
+   "table": 7,
+   "cells": [
+    "INT_COALESCE.TIMEOUT",
+    "Any",
+    "While CTRL.ENABLE and STATUS.BUSY are 0"
+   ],
+   "header": [
+    "Field",
+    "Values",
+    "When"
+   ]
+  },
+  {
+   "id": "4.3#7",
+   "kind": "row",
+   "section": "4.3",
+   "text": "CQ_BASE.ADDR | Any | While CTRL.ENABLE and STATUS.BUSY are 0",
+   "sha256": "56bd588f8abe4a48dc0afe020516e184115f565d4cf058a2d40ffc97fba166d5",
+   "table": 7,
+   "cells": [
+    "CQ_BASE.ADDR",
+    "Any",
+    "While CTRL.ENABLE and STATUS.BUSY are 0"
+   ],
+   "header": [
+    "Field",
+    "Values",
+    "When"
+   ]
+  },
+  {
+   "id": "4.3#8",
+   "kind": "row",
+   "section": "4.3",
+   "text": "CQ_SIZE.ENTRIES | 2 to 256 | While CTRL.ENABLE and STATUS.BUSY are 0",
+   "sha256": "4bdb7ef65ed0f19d90d329758e262bd7c06c464ef6f7ae3ce105525d77b16eca",
+   "table": 7,
+   "cells": [
+    "CQ_SIZE.ENTRIES",
+    "2 to 256",
+    "While CTRL.ENABLE and STATUS.BUSY are 0"
+   ],
+   "header": [
+    "Field",
+    "Values",
+    "When"
+   ]
+  },
+  {
+   "id": "4.3#9",
+   "kind": "row",
+   "section": "4.3",
+   "text": "CQ_HEAD.INDEX | 0 to CQ_SIZE.ENTRIES - 1 | While CTRL.ENABLE or STATUS.BUSY is 1",
+   "sha256": "1790cb1c5e9461f90c17233279f2c8c90991bbb25732df05e9c4e3a519609f50",
+   "table": 7,
+   "cells": [
+    "CQ_HEAD.INDEX",
+    "0 to CQ_SIZE.ENTRIES - 1",
+    "While CTRL.ENABLE or STATUS.BUSY is 1"
+   ],
+   "header": [
+    "Field",
+    "Values",
+    "When"
+   ]
+  },
+  {
+   "id": "4.3#10",
+   "kind": "row",
+   "section": "4.3",
+   "text": "SQ_BASE[n].ADDR | Any | While CTRL.ENABLE and STATUS.BUSY are 0",
+   "sha256": "9d41e9bfbbcab0d54c2475e8ef4a1b1cd9dfd888477cfefe58996df9b9099553",
+   "table": 7,
+   "cells": [
+    "SQ_BASE[n].ADDR",
+    "Any",
+    "While CTRL.ENABLE and STATUS.BUSY are 0"
+   ],
+   "header": [
+    "Field",
+    "Values",
+    "When"
+   ]
+  },
+  {
+   "id": "4.3#11",
+   "kind": "row",
+   "section": "4.3",
+   "text": "SQ_SIZE[n].ENTRIES | 2 to 256 | While CTRL.ENABLE and STATUS.BUSY are 0",
+   "sha256": "c27643be94da0a36e9a04e478afd29f8007b7f8e80dc33fb1a5d177a8aa29746",
+   "table": 7,
+   "cells": [
+    "SQ_SIZE[n].ENTRIES",
+    "2 to 256",
+    "While CTRL.ENABLE and STATUS.BUSY are 0"
+   ],
+   "header": [
+    "Field",
+    "Values",
+    "When"
+   ]
+  },
+  {
+   "id": "4.3#12",
+   "kind": "row",
+   "section": "4.3",
+   "text": "SQ_WEIGHT[n].WEIGHT | 1 to 15 | While CTRL.ENABLE and STATUS.BUSY are 0",
+   "sha256": "7e84f7e4bf2fbf5b2fcef478588b9b7499d89a8c5fd419a50dc32962c7e6f78d",
+   "table": 7,
+   "cells": [
+    "SQ_WEIGHT[n].WEIGHT",
+    "1 to 15",
+    "While CTRL.ENABLE and STATUS.BUSY are 0"
+   ],
+   "header": [
+    "Field",
+    "Values",
+    "When"
+   ]
+  },
+  {
+   "id": "4.3#13",
+   "kind": "row",
+   "section": "4.3",
+   "text": "SQ_TAIL[n].INDEX | 0 to SQ_SIZE[n].ENTRIES - 1 | While CTRL.ENABLE is 1",
+   "sha256": "76dd40f690fdfd532f43df24ffbae9a63be85ea97301a13314fad746771fa185",
+   "table": 7,
+   "cells": [
+    "SQ_TAIL[n].INDEX",
+    "0 to SQ_SIZE[n].ENTRIES - 1",
+    "While CTRL.ENABLE is 1"
+   ],
+   "header": [
+    "Field",
+    "Values",
+    "When"
+   ]
+  },
+  {
+   "id": "5.1#1",
+   "kind": "paragraph",
+   "section": "5.1",
+   "text": "When CTRL.ENABLE changes from 0 to 1, the engine takes this state:",
+   "sha256": "e72e56594057f6dc70f74fe4e14741bcf96ee488a13a9775d480d225d4664e68"
+  },
+  {
+   "id": "5.1#2",
+   "kind": "header",
+   "section": "5.1",
+   "text": "Item | Value",
+   "sha256": "e21bfef12940ba4ff57b07e39c44558b35b3a437a21c90c03040aa5ba6a55a48",
+   "table": 8,
+   "cells": [
+    "Item",
+    "Value"
+   ]
+  },
+  {
+   "id": "5.1#3",
+   "kind": "row",
+   "section": "5.1",
+   "text": "Head and tail of every submission queue | 0",
+   "sha256": "d3f98d339d4371c04a4f4927cee32e9d69c378d2ea7979b307ff611eaa8c5c9f",
+   "table": 8,
+   "cells": [
+    "Head and tail of every submission queue",
+    "0"
+   ],
+   "header": [
+    "Item",
+    "Value"
+   ]
+  },
+  {
+   "id": "5.1#4",
+   "kind": "row",
+   "section": "5.1",
+   "text": "Head and tail of the completion queue | 0",
+   "sha256": "147e0c13420de3bd1fde4dda7c99daa39dbe61ba841ee5e296bea0719a79ddff",
+   "table": 8,
+   "cells": [
+    "Head and tail of the completion queue",
+    "0"
+   ],
+   "header": [
+    "Item",
+    "Value"
+   ]
+  },
+  {
+   "id": "5.1#5",
+   "kind": "row",
+   "section": "5.1",
+   "text": "Phase bit of the next completion entry | 1",
+   "sha256": "41a66eb8dd3669e7088d6785dd76ff1c5a4320d714d3cbbd27dfae90ae0613f6",
+   "table": 8,
+   "cells": [
+    "Phase bit of the next completion entry",
+    "1"
+   ],
+   "header": [
+    "Item",
+    "Value"
+   ]
+  },
+  {
+   "id": "5.1#6",
+   "kind": "row",
+   "section": "5.1",
+   "text": "Pending completions (section 5.8) | 0",
+   "sha256": "de45387bc36e0c074f2332ef8aa5ae68038fd4434cedd7667a9ca60c41fc2320",
+   "table": 8,
+   "cells": [
+    "Pending completions (section 5.8)",
+    "0"
+   ],
+   "header": [
+    "Item",
+    "Value"
+   ]
+  },
+  {
+   "id": "5.1#7",
+   "kind": "row",
+   "section": "5.1",
+   "text": "SQ_STATUS[n].STOPPED of every queue, STATUS.HALTED | 0",
+   "sha256": "ed89b08604f1b4cf12cf2b2796c1a19b7f011a6642b0e506314f26c1c9655495",
+   "table": 8,
+   "cells": [
+    "SQ_STATUS[n].STOPPED of every queue, STATUS.HALTED",
+    "0"
+   ],
+   "header": [
+    "Item",
+    "Value"
+   ]
+  },
+  {
+   "id": "5.1#8",
+   "kind": "row",
+   "section": "5.1",
+   "text": "Queue with which the arbiter starts its search | 0",
+   "sha256": "5c211e3fd6eec6a56aebed4f8c0171b93d84d4f5137f976f7912eee72de656e1",
+   "table": 8,
+   "cells": [
+    "Queue with which the arbiter starts its search",
+    "0"
+   ],
+   "header": [
+    "Item",
+    "Value"
+   ]
+  },
+  {
+   "id": "5.1#9",
+   "kind": "paragraph",
+   "section": "5.1",
+   "text": "This change leaves INT_STATUS, the error log and the statistics as they are.",
+   "sha256": "476b1e208efef3ddffe5525508a4db4f20f980676a68a05497848581618820b9"
+  },
+  {
+   "id": "5.1#10",
+   "kind": "paragraph",
+   "section": "5.1",
+   "text": "When CTRL.ENABLE changes from 1 to 0, the engine starts no further fetch. It completes the commands that it holds and a command whose fetch is outstanding.",
+   "sha256": "9cb096a5b0150cabda969aad7faedcd21d4a384c9bb50664b47653c24c37c580"
+  },
+  {
+   "id": "5.1#11",
+   "kind": "paragraph",
+   "section": "5.1",
+   "text": "STATUS.BUSY is 1 in each cycle in which at least one of these statements is true, and 0 in every other cycle:",
+   "sha256": "6bfd3084c5997f0bb94587df9ba9332d0663e002cb4cb914da654c37f0cc9838"
+  },
+  {
+   "id": "5.1#12",
+   "kind": "list",
+   "section": "5.1",
+   "text": "CTRL.ENABLE is 1, STATUS.HALTED is 0, and at least one queue is eligible (section 5.3)",
+   "sha256": "e0102dbe4966862e8f100747736a3b186acf82cd75b24dbe052f0c14785e1912"
+  },
+  {
+   "id": "5.1#13",
+   "kind": "list",
+   "section": "5.1",
+   "text": "The engine holds a command",
+   "sha256": "832a788a41262460abd9b918000027ccbe32ce861eab56e6b22e0924ef58c46b"
+  },
+  {
+   "id": "5.1#14",
+   "kind": "list",
+   "section": "5.1",
+   "text": "An AXI burst is outstanding",
+   "sha256": "71f8a6af653009aa7cfb07fcd70e5f7ce3f2adcfc9dd30390f49c7118138d198"
+  },
+  {
+   "id": "5.2#1",
+   "kind": "paragraph",
+   "section": "5.2",
+   "text": "Submission queue n is a ring of SQ_SIZE[n].ENTRIES entries of 32 bytes. Entry i is at the address SQ_BASE[n] + 32 × i.",
+   "sha256": "8a55797b3bf54ae5fb07af3e01030088457eef8e06c20e9e9d2bfa0822c2f304"
+  },
+  {
+   "id": "5.2#2",
+   "kind": "paragraph",
+   "section": "5.2",
+   "text": "The index after ENTRIES - 1 is 0, in submission queues and in the completion queue.",
+   "sha256": "e15fb0e5da90de878aa8c2cda7b6bbeb1ab671a1e8d581e69c5d2d2b43c1e5ee"
+  },
+  {
+   "id": "5.2#3",
+   "kind": "paragraph",
+   "section": "5.2",
+   "text": "Software writes commands into the entries from the tail on, and then writes the index after the last of them to SQ_TAIL[n].INDEX. This write sets the tail of the queue.",
+   "sha256": "7e8012b7957808b20118856937dcaff7d81e894e9dae76d506310f18a857b689"
+  },
+  {
+   "id": "5.2#4",
+   "kind": "paragraph",
+   "section": "5.2",
+   "text": "The queue is empty when its head and its tail are equal. A queue therefore holds at most ENTRIES - 1 commands.",
+   "sha256": "69afa629984def038ef77bec42f3820049e161951467fbe6d918e29fc5f75403"
+  },
+  {
+   "id": "5.2#5",
+   "kind": "paragraph",
+   "section": "5.2",
+   "text": "The head is in SQ_HEAD[n].INDEX. It moves to the next index when a fetch from the queue ends without an error. From then on software may use that entry again.",
+   "sha256": "ffbc3abf9baa5157d12ed22caeccf24f2cb7b872a5a1b848d7faad0020874639"
+  },
+  {
+   "id": "5.2#6",
+   "kind": "paragraph",
+   "section": "5.2",
+   "text": "While SQ_CTRL[n].ENABLE is 0, the engine starts no fetch from queue n. A fetch that is outstanding and the commands that the engine holds go on.",
+   "sha256": "ee749509ac9094188f46e2c694f7a82c97faf78c31435913eccc5d7671275033"
+  },
+  {
+   "id": "5.2#7",
+   "kind": "paragraph",
+   "section": "5.2",
+   "text": "The engine accepts SQ_TAIL[n] also while SQ_CTRL[n].ENABLE is 0.",
+   "sha256": "73b03ac50eb3a8d9cfca931b8e14e3d80465c8e91c33dad2e3aeb1955942440c"
+  },
+  {
+   "id": "5.2#8",
+   "kind": "paragraph",
+   "section": "5.2",
+   "text": "When SQ_CTRL[n].ENABLE changes from 0 to 1, SQ_STATUS[n].STOPPED becomes 0. The head and the tail of the queue do not change.",
+   "sha256": "d7364de3e42dab06f446c2db7def314a1f243b5a90c0d119ed02113828b29517"
+  },
+  {
+   "id": "5.3#1",
+   "kind": "paragraph",
+   "section": "5.3",
+   "text": "Queue n is eligible when SQ_CTRL[n].ENABLE is 1, SQ_STATUS[n].STOPPED is 0 and the queue is not empty.",
+   "sha256": "c0bbc895b328b09820c5691a4ef7d65e8d4d0831e9160b963c31d2f76c379fff"
+  },
+  {
+   "id": "5.3#2",
+   "kind": "paragraph",
+   "section": "5.3",
+   "text": "The engine starts a fetch when all of these statements are true:",
+   "sha256": "192990e1cf0ab19368ef7996e720ef99139ab8a98a6d7dd614dfba50241af687"
+  },
+  {
+   "id": "5.3#3",
+   "kind": "list",
+   "section": "5.3",
+   "text": "CTRL.ENABLE is 1 and STATUS.HALTED is 0",
+   "sha256": "59d9fedcf7c21987952a7fbca36baf4836125324f57733fa83ff38441dd6599a"
+  },
+  {
+   "id": "5.3#4",
+   "kind": "list",
+   "section": "5.3",
+   "text": "At least one queue is eligible",
+   "sha256": "81df87f480bf9f8b0b6f81256140284b36a90649e60565b863be403c6d4212e3"
+  },
+  {
+   "id": "5.3#5",
+   "kind": "list",
+   "section": "5.3",
+   "text": "No fetch is outstanding",
+   "sha256": "4eee32eb34c5d0909ecf57fffaa1eba5096225cdf73c4e717c8bf9ce71c5a07e"
+  },
+  {
+   "id": "5.3#6",
+   "kind": "list",
+   "section": "5.3",
+   "text": "The engine holds fewer than two commands",
+   "sha256": "d799bff8d6a09c8f034f4112f384e00782b0b60359ecea4b38b5d444a27faf2f"
+  },
+  {
+   "id": "5.3#7",
+   "kind": "list",
+   "section": "5.3",
+   "text": "Fewer than 4 read bursts are outstanding",
+   "sha256": "dceb12d51c84b7df4e8f7bbb14e47b7e200f4fc5dfee89fc3d068a55b73969eb"
+  },
+  {
+   "id": "5.3#8",
+   "kind": "paragraph",
+   "section": "5.3",
+   "text": "The engine sets ARVALID for the fetch at most 4 cycles after these statements have become true, unless ARVALID is 1 for another burst in this time.",
+   "sha256": "2b4f4c67e8cbd28bdd563a7ac505bdf191aa3f3762989a52e2478c40653e9090"
+  },
+  {
+   "id": "5.3#9",
+   "kind": "paragraph",
+   "section": "5.3",
+   "text": "For each fetch the arbiter chooses one eligible queue. A fetch reads the entry at the head of that queue, in one burst of 4 beats.",
+   "sha256": "e3d4e56f08c3f1ab4fee8f33a108f2db8af7d2ba722b084786c1a9735f2d694c"
+  },
+  {
+   "id": "5.3#10",
+   "kind": "paragraph",
+   "section": "5.3",
+   "text": "When ARB.MODE is 0, the arbiter works in round robin. It searches the queues in increasing order of their numbers, from the queue after the one chosen last, with queue 0 after the last queue. It chooses the first eligible queue.",
+   "sha256": "a0b83d4b70218581251bb1c0b560f8359b7d3a5a77549257348a0096288a9392"
+  },
+  {
+   "id": "5.3#11",
+   "kind": "paragraph",
+   "section": "5.3",
+   "text": "When ARB.MODE is 1, the arbiter works in weighted round robin. It chooses the same queue again until it has chosen that queue SQ_WEIGHT[n].WEIGHT times in a row, or until the queue is not eligible when the arbiter chooses. This is the turn of the queue. Then it searches as in round robin, and a new turn starts.",
+   "sha256": "938c87c02c90a1f2bbf655322d07d28537189387cd82b931e5ea7e07dc39efc2"
+  },
+  {
+   "id": "5.3#12",
+   "kind": "paragraph",
+   "section": "5.3",
+   "text": "What is left of a turn that ends early is lost.",
+   "sha256": "cc1aef0fd2145ad14d8725e3dd53e09ba11e483d9fefd2b9dce1625e45a185a0"
+  },
+  {
+   "id": "5.4.1#1",
+   "kind": "paragraph",
+   "section": "5.4.1",
+   "text": "A command has 32 bytes. The table gives them as words of 32 bits.",
+   "sha256": "b31628d5667c851b32b9e4aad885e721aa485295cb7f80c56a15005607fa2b49"
+  },
+  {
+   "id": "5.4.1#2",
+   "kind": "header",
+   "section": "5.4.1",
+   "text": "Offset | Bits | Field | Description",
+   "sha256": "e11a8b53456d80bf265a7f603bda550cb2777544cac32a7d5ef87bef9d084731",
+   "table": 9,
+   "cells": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.4.1#3",
+   "kind": "row",
+   "section": "5.4.1",
+   "text": "0x00 | 7:0 | OPCODE | The operation",
+   "sha256": "3e098da879455633b88fb828666a087e463e558ae607b62b09994a889909b1e3",
+   "table": 9,
+   "cells": [
+    "0x00",
+    "7:0",
+    "OPCODE",
+    "The operation"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.4.1#4",
+   "kind": "row",
+   "section": "5.4.1",
+   "text": "0x00 | 15:8 | Reserved | Ignored",
+   "sha256": "0f53d5a53f2914175d8ed3e7e145873a6a0315fde3f7a9818be3259e6e3340d1",
+   "table": 9,
+   "cells": [
+    "0x00",
+    "15:8",
+    "Reserved",
+    "Ignored"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.4.1#5",
+   "kind": "row",
+   "section": "5.4.1",
+   "text": "0x00 | 31:16 | CID | A command ID that software chooses. The engine copies it to the completion entry and does not check it",
+   "sha256": "a7d94a46339ad19e354dc288a6d71ac331eaaf1903ba2d52987d9188cf6de969",
+   "table": 9,
+   "cells": [
+    "0x00",
+    "31:16",
+    "CID",
+    "A command ID that software chooses. The engine copies it to the completion entry and does not check it"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.4.1#6",
+   "kind": "row",
+   "section": "5.4.1",
+   "text": "0x04 | 12:0 | LEN | Length in bytes, 1 to 4096",
+   "sha256": "b1e92298697d7ea5ac5a5ea782c7612c3e2b4c05a9dab18a0084baef98a2e3aa",
+   "table": 9,
+   "cells": [
+    "0x04",
+    "12:0",
+    "LEN",
+    "Length in bytes, 1 to 4096"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.4.1#7",
+   "kind": "row",
+   "section": "5.4.1",
+   "text": "0x04 | 31:13 | Reserved | Ignored",
+   "sha256": "3127e453efc3b2c729c3aaba9c1e69f2a096cd9bffbb19c446e45e7320e5564a",
+   "table": 9,
+   "cells": [
+    "0x04",
+    "31:13",
+    "Reserved",
+    "Ignored"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.4.1#8",
+   "kind": "row",
+   "section": "5.4.1",
+   "text": "0x08 | 31:0 | SRC | Address of the source",
+   "sha256": "ea4629568d3e4c0d73a4421f775a5be661d5c9223ec15a644279912ac2913582",
+   "table": 9,
+   "cells": [
+    "0x08",
+    "31:0",
+    "SRC",
+    "Address of the source"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.4.1#9",
+   "kind": "row",
+   "section": "5.4.1",
+   "text": "0x0C | 31:0 | Reserved | Ignored",
+   "sha256": "4e9fb6f33578fdf1859614791a24dcc25d8b10d466e391bc2bc09370353922e1",
+   "table": 9,
+   "cells": [
+    "0x0C",
+    "31:0",
+    "Reserved",
+    "Ignored"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.4.1#10",
+   "kind": "row",
+   "section": "5.4.1",
+   "text": "0x10 | 31:0 | DST | Address of the destination",
+   "sha256": "f5e421bbb4be5e3cb2834e135ef99242f4c31233422a3499c1f417608715f2bc",
+   "table": 9,
+   "cells": [
+    "0x10",
+    "31:0",
+    "DST",
+    "Address of the destination"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.4.1#11",
+   "kind": "row",
+   "section": "5.4.1",
+   "text": "0x14 | 31:0 | Reserved | Ignored",
+   "sha256": "94500b2e08a4a07a794685e545f2f396adc317f5bae619f291302a98b029f6e3",
+   "table": 9,
+   "cells": [
+    "0x14",
+    "31:0",
+    "Reserved",
+    "Ignored"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.4.1#12",
+   "kind": "row",
+   "section": "5.4.1",
+   "text": "0x18 | 31:0 | PATTERN[31:0] | Low half of the pattern of FILL",
+   "sha256": "3b60d77b17b762afa42b948de935b30ba3ac2e58e7e13ab8a3624262bcc101e2",
+   "table": 9,
+   "cells": [
+    "0x18",
+    "31:0",
+    "PATTERN[31:0]",
+    "Low half of the pattern of FILL"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.4.1#13",
+   "kind": "row",
+   "section": "5.4.1",
+   "text": "0x1C | 31:0 | PATTERN[63:32] | High half of the pattern of FILL",
+   "sha256": "284859d1fbf360d6cd589b458cbb95735cb7c9d08c7189b7b3ad6398c9522114",
+   "table": 9,
+   "cells": [
+    "0x1C",
+    "31:0",
+    "PATTERN[63:32]",
+    "High half of the pattern of FILL"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.4.2#1",
+   "kind": "header",
+   "section": "5.4.2",
+   "text": "OPCODE | Name | Operation | Fields used",
+   "sha256": "afaa188eb013aba595a5195bf011096f7997ff52d5fcf9bb1812679ab4576c29",
+   "table": 10,
+   "cells": [
+    "OPCODE",
+    "Name",
+    "Operation",
+    "Fields used"
+   ]
+  },
+  {
+   "id": "5.4.2#2",
+   "kind": "row",
+   "section": "5.4.2",
+   "text": "0x00 | NOP | None. The engine accesses no data | CID",
+   "sha256": "38d624ed6fd7cac7456c45cc5b3dc968979da05e36e91b4867a522d475871c77",
+   "table": 10,
+   "cells": [
+    "0x00",
+    "NOP",
+    "None. The engine accesses no data",
+    "CID"
+   ],
+   "header": [
+    "OPCODE",
+    "Name",
+    "Operation",
+    "Fields used"
+   ]
+  },
+  {
+   "id": "5.4.2#3",
+   "kind": "row",
+   "section": "5.4.2",
+   "text": "0x01 | COPY | Reads LEN bytes from SRC and writes them to DST | CID, LEN, SRC, DST",
+   "sha256": "a849c3ddb6e9782d2df57beb892a68e83eac83f4a0c45a108ff54cf5b05700d0",
+   "table": 10,
+   "cells": [
+    "0x01",
+    "COPY",
+    "Reads LEN bytes from SRC and writes them to DST",
+    "CID, LEN, SRC, DST"
+   ],
+   "header": [
+    "OPCODE",
+    "Name",
+    "Operation",
+    "Fields used"
+   ]
+  },
+  {
+   "id": "5.4.2#4",
+   "kind": "row",
+   "section": "5.4.2",
+   "text": "0x02 | FILL | Writes LEN bytes to DST. Byte k of the range is byte k mod 8 of PATTERN | CID, LEN, DST, PATTERN",
+   "sha256": "7f7c90c68a49beba3f5e8b1e481bfed7d410b49439385870dd424bec054536f4",
+   "table": 10,
+   "cells": [
+    "0x02",
+    "FILL",
+    "Writes LEN bytes to DST. Byte k of the range is byte k mod 8 of PATTERN",
+    "CID, LEN, DST, PATTERN"
+   ],
+   "header": [
+    "OPCODE",
+    "Name",
+    "Operation",
+    "Fields used"
+   ]
+  },
+  {
+   "id": "5.4.2#5",
+   "kind": "row",
+   "section": "5.4.2",
+   "text": "0x03 | CRC | Reads LEN bytes from SRC and computes their CRC | CID, LEN, SRC",
+   "sha256": "613750dc406bd92db5a0ce4273c9a3df2a950299dad435eb9fea7b246207fc6f",
+   "table": 10,
+   "cells": [
+    "0x03",
+    "CRC",
+    "Reads LEN bytes from SRC and computes their CRC",
+    "CID, LEN, SRC"
+   ],
+   "header": [
+    "OPCODE",
+    "Name",
+    "Operation",
+    "Fields used"
+   ]
+  },
+  {
+   "id": "5.4.3#1",
+   "kind": "paragraph",
+   "section": "5.4.3",
+   "text": "The engine checks each command before it accesses data, in the order of this table. The first check that fails gives the status of the command. The engine then accesses no data for it.",
+   "sha256": "b6b082aeeb80c68a94a73c2388d5b5f9984f16fb0d0803f7382f899bf70c78db"
+  },
+  {
+   "id": "5.4.3#2",
+   "kind": "header",
+   "section": "5.4.3",
+   "text": "Order | The check fails when | Status",
+   "sha256": "079b1c8bb938c107dc0957adac4cc71065eb27550a4972371dc2a366acf0e7e8",
+   "table": 11,
+   "cells": [
+    "Order",
+    "The check fails when",
+    "Status"
+   ]
+  },
+  {
+   "id": "5.4.3#3",
+   "kind": "row",
+   "section": "5.4.3",
+   "text": "1 | OPCODE is none of the values of section 5.4.2 | INVALID_OPCODE",
+   "sha256": "c2bc690d7d515e2d66e3775ddae99d1a0c5f4b82113ffba2aa005722355cc60a",
+   "table": 11,
+   "cells": [
+    "1",
+    "OPCODE is none of the values of section 5.4.2",
+    "INVALID_OPCODE"
+   ],
+   "header": [
+    "Order",
+    "The check fails when",
+    "Status"
+   ]
+  },
+  {
+   "id": "5.4.3#4",
+   "kind": "row",
+   "section": "5.4.3",
+   "text": "2 | The command uses LEN, and LEN is 0 or greater than 4096 | INVALID_LENGTH",
+   "sha256": "bcb2e1e465cc498e0bb2916f149b6c5ab3b639215927f9a54dd2471cd36e9b39",
+   "table": 11,
+   "cells": [
+    "2",
+    "The command uses LEN, and LEN is 0 or greater than 4096",
+    "INVALID_LENGTH"
+   ],
+   "header": [
+    "Order",
+    "The check fails when",
+    "Status"
+   ]
+  },
+  {
+   "id": "5.4.3#5",
+   "kind": "row",
+   "section": "5.4.3",
+   "text": "3 | The command uses SRC or DST, and that address is not a multiple of 8 | INVALID_ADDRESS",
+   "sha256": "f0ed6e72450fc45804d06ebe866c3c750c75f8323d7d140e6d3f607a1d470f83",
+   "table": 11,
+   "cells": [
+    "3",
+    "The command uses SRC or DST, and that address is not a multiple of 8",
+    "INVALID_ADDRESS"
+   ],
+   "header": [
+    "Order",
+    "The check fails when",
+    "Status"
+   ]
+  },
+  {
+   "id": "5.4.3#6",
+   "kind": "row",
+   "section": "5.4.3",
+   "text": "4 | The command uses SRC or DST, and that address + LEN is greater than 0x1_0000_0000 | INVALID_ADDRESS",
+   "sha256": "eaf6943ca354a1f7cbcdb4e5cf094c0ab3db227b5d06156a683f023891127dbf",
+   "table": 11,
+   "cells": [
+    "4",
+    "The command uses SRC or DST, and that address + LEN is greater than 0x1_0000_0000",
+    "INVALID_ADDRESS"
+   ],
+   "header": [
+    "Order",
+    "The check fails when",
+    "Status"
+   ]
+  },
+  {
+   "id": "5.4.3#7",
+   "kind": "paragraph",
+   "section": "5.4.3",
+   "text": "The engine does not check a field that the command does not use.",
+   "sha256": "97ddf3cfcf83e9981fddda0b6c15471b6241336d41d1ed4506ae0b5585afd248"
+  },
+  {
+   "id": "5.4.4#1",
+   "kind": "paragraph",
+   "section": "5.4.4",
+   "text": "The engine executes the commands one at a time, in the order of their fetches. It starts the first data burst of a command after the command before it is completed.",
+   "sha256": "db763aa97840068f10e54a9d632dd671a5d6218ecb436fc6e22ad5dea8ec67bf"
+  },
+  {
+   "id": "5.4.4#2",
+   "kind": "paragraph",
+   "section": "5.4.4",
+   "text": "A command therefore reads the data that all commands before it have written. When several commands write to the same address, the data of the last one stays. This also holds for commands of different queues.",
+   "sha256": "fdabaa7a8b275f790d1aa194b4c96a6f7e3cc803cccd77c93f677c25b3d12e5a"
+  },
+  {
+   "id": "5.5#1",
+   "kind": "paragraph",
+   "section": "5.5",
+   "text": "The engine splits a transfer of LEN bytes into bursts. The first burst starts at SRC or DST, and each other burst starts where the one before it ends. Each burst has as many beats as these three limits allow:",
+   "sha256": "75f7d180f4f6e06714b4a0d7ee79cae2d363185f55bd35b1f16bdc9831d51092"
+  },
+  {
+   "id": "5.5#2",
+   "kind": "list",
+   "section": "5.5",
+   "text": "16 beats",
+   "sha256": "2fe5c0ab162cb33211952ca80048276dba14d50ff109089662a25dd811cd2fa1"
+  },
+  {
+   "id": "5.5#3",
+   "kind": "list",
+   "section": "5.5",
+   "text": "The beats that are left of the transfer",
+   "sha256": "b11220174939ed1acf91934898c084ebd7bdb8ab8c0a3042cf82e359b3905ce8"
+  },
+  {
+   "id": "5.5#4",
+   "kind": "list",
+   "section": "5.5",
+   "text": "The beats up to the next multiple of 4096 bytes",
+   "sha256": "3d85fb15b464ef71a45251572bc3054a4b10ec1c456f1c2a09512fdde3235cb8"
+  },
+  {
+   "id": "5.5#5",
+   "kind": "paragraph",
+   "section": "5.5",
+   "text": "A transfer of LEN bytes has LEN / 8 beats, rounded up.",
+   "sha256": "3863e49ca7582ad31c4a2f6cc6aab39b6ffa9f4c0d97bcd5c7d8498c87e208a3"
+  },
+  {
+   "id": "5.5#6",
+   "kind": "paragraph",
+   "section": "5.5",
+   "text": "When LEN is not a multiple of 8, the last beat of a read brings bytes after the end of the source. The engine ignores them.",
+   "sha256": "62a86b82df6206b5257542e2d10e3cfa44f708b285355320fdd9bf4e85bb7a91"
+  },
+  {
+   "id": "5.5#7",
+   "kind": "paragraph",
+   "section": "5.5",
+   "text": "WSTRB is 0xFF in each beat of a data write, with one exception. When LEN is not a multiple of 8, the last beat of the transfer has 1 in the low LEN mod 8 bits of WSTRB and 0 in the others.",
+   "sha256": "9fbb6330499b8123198dfe0cea7ed1b9ffb00ad556eaaac83494acebbc1ed828"
+  },
+  {
+   "id": "5.5#8",
+   "kind": "paragraph",
+   "section": "5.5",
+   "text": "The value of WDATA in a byte lane whose WSTRB is 0 is not specified.",
+   "sha256": "7e89b64da90228973f09cd2c508bb198c9684b1d955d33b49932880a4e2c8be0"
+  },
+  {
+   "id": "5.5#9",
+   "kind": "paragraph",
+   "section": "5.5",
+   "text": "The engine writes no byte outside the range from DST to DST + LEN - 1.",
+   "sha256": "b46ec8ff3b6198887faf6fcdb7ec99dd8916207fa63bab74c02f7d228bac02ce"
+  },
+  {
+   "id": "5.5#10",
+   "kind": "paragraph",
+   "section": "5.5",
+   "text": "When the source and the destination of a COPY overlap, the content of the destination and the CRC are not specified. The engine does not report the overlap. It completes the command like any other.",
+   "sha256": "ac90c9eedc0b18f3f5705c91582f0b17e9cb760fc42b6153e05a33043c6bd406"
+  },
+  {
+   "id": "5.6#1",
+   "kind": "paragraph",
+   "section": "5.6",
+   "text": "The CRC of a command is the CRC-32C of the LEN bytes read from SRC, in increasing order of their addresses.",
+   "sha256": "20a7c9d787f470eacf99f9a5cf3106ed15311ceddbd2e3cf65e26e0594e36633"
+  },
+  {
+   "id": "5.6#2",
+   "kind": "header",
+   "section": "5.6",
+   "text": "Parameter | Value",
+   "sha256": "89eff56fa3a219752bea82e98f95f03c029430c0db7eadf5f8091bff485bd7a6",
+   "table": 12,
+   "cells": [
+    "Parameter",
+    "Value"
+   ]
+  },
+  {
+   "id": "5.6#3",
+   "kind": "row",
+   "section": "5.6",
+   "text": "Polynomial | 0x1EDC6F41",
+   "sha256": "6646161866015dbaab9bcd33b8ef2f8ebd915a89572fbd3a25ed078595c3a099",
+   "table": 12,
+   "cells": [
+    "Polynomial",
+    "0x1EDC6F41"
+   ],
+   "header": [
+    "Parameter",
+    "Value"
+   ]
+  },
+  {
+   "id": "5.6#4",
+   "kind": "row",
+   "section": "5.6",
+   "text": "Initial value | 0xFFFFFFFF",
+   "sha256": "498cd29775ba71f312271470e59f22dc8bc85283ebaf7ae3a35381919db8082d",
+   "table": 12,
+   "cells": [
+    "Initial value",
+    "0xFFFFFFFF"
+   ],
+   "header": [
+    "Parameter",
+    "Value"
+   ]
+  },
+  {
+   "id": "5.6#5",
+   "kind": "row",
+   "section": "5.6",
+   "text": "Order of the bits in each byte | Least significant bit first",
+   "sha256": "db055157574f27b41f56305a3e765eae443ef29d55da7d4fe9958fd42f221b5f",
+   "table": 12,
+   "cells": [
+    "Order of the bits in each byte",
+    "Least significant bit first"
+   ],
+   "header": [
+    "Parameter",
+    "Value"
+   ]
+  },
+  {
+   "id": "5.6#6",
+   "kind": "row",
+   "section": "5.6",
+   "text": "Order of the bits in the result | Reflected",
+   "sha256": "9ea7757d51807cb722a43de1078fc4a3e90eaa15f4306811c8b2754fdbe21725",
+   "table": 12,
+   "cells": [
+    "Order of the bits in the result",
+    "Reflected"
+   ],
+   "header": [
+    "Parameter",
+    "Value"
+   ]
+  },
+  {
+   "id": "5.6#7",
+   "kind": "row",
+   "section": "5.6",
+   "text": "Final XOR | 0xFFFFFFFF",
+   "sha256": "1548d1e746cb6ebefdc171737f0317590082b2ac652707ea84ef553908e166f8",
+   "table": 12,
+   "cells": [
+    "Final XOR",
+    "0xFFFFFFFF"
+   ],
+   "header": [
+    "Parameter",
+    "Value"
+   ]
+  },
+  {
+   "id": "5.6#8",
+   "kind": "row",
+   "section": "5.6",
+   "text": "Check value, for the nine ASCII characters 123456789 | 0xE3069283",
+   "sha256": "bbd773250d82bbba48f90890fa1e6081f8b382f7fb5d7eae05f59b72df7ae08c",
+   "table": 12,
+   "cells": [
+    "Check value, for the nine ASCII characters 123456789",
+    "0xE3069283"
+   ],
+   "header": [
+    "Parameter",
+    "Value"
+   ]
+  },
+  {
+   "id": "5.7#1",
+   "kind": "paragraph",
+   "section": "5.7",
+   "text": "All submission queues share one completion queue. It is a ring of CQ_SIZE.ENTRIES entries of 16 bytes. Entry i is at the address CQ_BASE + 16 × i.",
+   "sha256": "d0fb28812108b0bac1f6018b55ca70b7f25f8e53d43d5bb6f03dc43fd8c87055"
+  },
+  {
+   "id": "5.7#2",
+   "kind": "header",
+   "section": "5.7",
+   "text": "Offset | Bits | Field | Description",
+   "sha256": "e11a8b53456d80bf265a7f603bda550cb2777544cac32a7d5ef87bef9d084731",
+   "table": 13,
+   "cells": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.7#3",
+   "kind": "row",
+   "section": "5.7",
+   "text": "0x0 | 31:0 | CRC | The CRC of section 5.6 for a COPY or a CRC command whose status is OK, otherwise 0",
+   "sha256": "3f90779e348012dd4178921415f4ff93eabb03dd62085134789dd79ab8de7bab",
+   "table": 13,
+   "cells": [
+    "0x0",
+    "31:0",
+    "CRC",
+    "The CRC of section 5.6 for a COPY or a CRC command whose status is OK, otherwise 0"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.7#4",
+   "kind": "row",
+   "section": "5.7",
+   "text": "0x4 | 31:0 | Reserved | 0",
+   "sha256": "71ac32d9a1a75619dd3ea2552f7724d4eff94608e4054a953e4e80ae355e7ddc",
+   "table": 13,
+   "cells": [
+    "0x4",
+    "31:0",
+    "Reserved",
+    "0"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.7#5",
+   "kind": "row",
+   "section": "5.7",
+   "text": "0x8 | 7:0 | SQ_HEAD | The index after the entry of this command in its submission queue",
+   "sha256": "42c4d407491bfe98ea6f358e21e121df3df0dcc33d10d4d72bd9a2ee9bca8e30",
+   "table": 13,
+   "cells": [
+    "0x8",
+    "7:0",
+    "SQ_HEAD",
+    "The index after the entry of this command in its submission queue"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.7#6",
+   "kind": "row",
+   "section": "5.7",
+   "text": "0x8 | 15:8 | Reserved | 0",
+   "sha256": "73d979dabb51d9fcbc97e95da107aaf6e9a4b96b3ff77e2a6bc3d5ab06fe8ce4",
+   "table": 13,
+   "cells": [
+    "0x8",
+    "15:8",
+    "Reserved",
+    "0"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.7#7",
+   "kind": "row",
+   "section": "5.7",
+   "text": "0x8 | 17:16 | SQ | The number of the submission queue",
+   "sha256": "9d67d334cd33e3cdfcc9748a32e1a5014ba06001b5814d62aef9911b180d1530",
+   "table": 13,
+   "cells": [
+    "0x8",
+    "17:16",
+    "SQ",
+    "The number of the submission queue"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.7#8",
+   "kind": "row",
+   "section": "5.7",
+   "text": "0x8 | 31:18 | Reserved | 0",
+   "sha256": "b6d2d76fcdc13962d2c87195534f08e5629178ec215a9703ab8d7080e195f4e8",
+   "table": 13,
+   "cells": [
+    "0x8",
+    "31:18",
+    "Reserved",
+    "0"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.7#9",
+   "kind": "row",
+   "section": "5.7",
+   "text": "0xC | 15:0 | CID | The CID of the command",
+   "sha256": "9594f9710ec66d297f0647cac9de189f0f85a7ee161dd72e5e9465fc1bf752e2",
+   "table": 13,
+   "cells": [
+    "0xC",
+    "15:0",
+    "CID",
+    "The CID of the command"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.7#10",
+   "kind": "row",
+   "section": "5.7",
+   "text": "0xC | 16 | PHASE | The phase bit",
+   "sha256": "4b66c6fd6117c43294d5bdd1105e84fb5f11b326a2a9f5ba054940fe53035223",
+   "table": 13,
+   "cells": [
+    "0xC",
+    "16",
+    "PHASE",
+    "The phase bit"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.7#11",
+   "kind": "row",
+   "section": "5.7",
+   "text": "0xC | 23:17 | Reserved | 0",
+   "sha256": "edbf921fa1a42431f11c9cecb8f030eab417a11c50cc66e23ac1788cc42c196d",
+   "table": 13,
+   "cells": [
+    "0xC",
+    "23:17",
+    "Reserved",
+    "0"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.7#12",
+   "kind": "row",
+   "section": "5.7",
+   "text": "0xC | 31:24 | STATUS | The status of the command",
+   "sha256": "0aa2a74d5bdee6c957a4b6f7573c43bb7117efdf702de226064f6ee2de41ff2c",
+   "table": 13,
+   "cells": [
+    "0xC",
+    "31:24",
+    "STATUS",
+    "The status of the command"
+   ],
+   "header": [
+    "Offset",
+    "Bits",
+    "Field",
+    "Description"
+   ]
+  },
+  {
+   "id": "5.7#13",
+   "kind": "header",
+   "section": "5.7",
+   "text": "STATUS | Name | Meaning",
+   "sha256": "fb6c9c337aaa341f98a5e0d9d52113df7f5262f5f5f9acc3e700395db6b5d113",
+   "table": 14,
+   "cells": [
+    "STATUS",
+    "Name",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "5.7#14",
+   "kind": "row",
+   "section": "5.7",
+   "text": "0 | OK | The command was executed",
+   "sha256": "7abe93ef773cde3549cbffc1632f17724f506c227f5a237d951f177256e6ff6c",
+   "table": 14,
+   "cells": [
+    "0",
+    "OK",
+    "The command was executed"
+   ],
+   "header": [
+    "STATUS",
+    "Name",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "5.7#15",
+   "kind": "row",
+   "section": "5.7",
+   "text": "1 | INVALID_OPCODE | A check of section 5.4.3 failed",
+   "sha256": "2bf65a36f35bbb1d341774917d5998b02e98323b523b191248e21a241a73d26b",
+   "table": 14,
+   "cells": [
+    "1",
+    "INVALID_OPCODE",
+    "A check of section 5.4.3 failed"
+   ],
+   "header": [
+    "STATUS",
+    "Name",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "5.7#16",
+   "kind": "row",
+   "section": "5.7",
+   "text": "2 | INVALID_LENGTH | A check of section 5.4.3 failed",
+   "sha256": "368f9601cae9b97c46cfd70e1369bfa84a09c895f02044d54ac2da3cdfd8006f",
+   "table": 14,
+   "cells": [
+    "2",
+    "INVALID_LENGTH",
+    "A check of section 5.4.3 failed"
+   ],
+   "header": [
+    "STATUS",
+    "Name",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "5.7#17",
+   "kind": "row",
+   "section": "5.7",
+   "text": "3 | INVALID_ADDRESS | A check of section 5.4.3 failed",
+   "sha256": "353713779ca6310342532a4e874de23b1b06d6ae25e2be8433b29be70ed5b5be",
+   "table": 14,
+   "cells": [
+    "3",
+    "INVALID_ADDRESS",
+    "A check of section 5.4.3 failed"
+   ],
+   "header": [
+    "STATUS",
+    "Name",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "5.7#18",
+   "kind": "row",
+   "section": "5.7",
+   "text": "4 | READ_ERROR | A data read had an error",
+   "sha256": "67d06fe1cf1e596d2525865a9484d6cbb8a394c621ba0c3da2ff633bc1d20d2e",
+   "table": 14,
+   "cells": [
+    "4",
+    "READ_ERROR",
+    "A data read had an error"
+   ],
+   "header": [
+    "STATUS",
+    "Name",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "5.7#19",
+   "kind": "row",
+   "section": "5.7",
+   "text": "5 | WRITE_ERROR | A data write had an error and no data read had one",
+   "sha256": "df3321b35aa60d480650004c3cbf3d982a1ecb086d04444326d4bcbd45f7569a",
+   "table": 14,
+   "cells": [
+    "5",
+    "WRITE_ERROR",
+    "A data write had an error and no data read had one"
+   ],
+   "header": [
+    "STATUS",
+    "Name",
+    "Meaning"
+   ]
+  },
+  {
+   "id": "5.7#20",
+   "kind": "paragraph",
+   "section": "5.7",
+   "text": "The engine writes each entry at CQ_TAIL.INDEX, in one burst of 2 beats with WSTRB 0xFF. It sets AWVALID for this burst after the last beat of every data read and the response of every data write of the command.",
+   "sha256": "80c9cad367d034d1547ceeed6da9de369f57d1556f56de10e7b962cf14bb1a10"
+  },
+  {
+   "id": "5.7#21",
+   "kind": "paragraph",
+   "section": "5.7",
+   "text": "When the response of this burst arrives without an error, the command is completed and CQ_TAIL.INDEX moves to the next index.",
+   "sha256": "a3c61639be23b3f1463cefe3f906bf0a5f140e00422018434e7b340c0788e84b"
+  },
+  {
+   "id": "5.7#22",
+   "kind": "paragraph",
+   "section": "5.7",
+   "text": "The phase bit of the entries is inverted each time CQ_TAIL.INDEX moves to 0. Software finds new entries by it.",
+   "sha256": "fd0d090044272614a4c44f54d816c93ee56716aabd79b6cc9a8faf562e35795e"
+  },
+  {
+   "id": "5.7#23",
+   "kind": "paragraph",
+   "section": "5.7",
+   "text": "Software writes the index of the next entry that it will read to CQ_HEAD.INDEX. This write sets the head of the queue and frees the entries before it.",
+   "sha256": "0b1fffb5db7fab795dde7913298e32ab19418a32b01cc4b62812bed53f56a1b5"
+  },
+  {
+   "id": "5.7#24",
+   "kind": "paragraph",
+   "section": "5.7",
+   "text": "The completion queue is full when the index after CQ_TAIL.INDEX is equal to its head. The engine then waits with the next entry and drops nothing. It goes on when software writes CQ_HEAD.",
+   "sha256": "24d2406e8d48d092820fc589abf754f49606b54c4e47811cafb0551f7f97cae8"
+  },
+  {
+   "id": "5.7#25",
+   "kind": "paragraph",
+   "section": "5.7",
+   "text": "STATUS.CQ_FULL is 1 in each cycle in which an entry waits because the queue is full, and 0 in every other cycle.",
+   "sha256": "cb32452f08274980321f9e6eb0527645b83afce88182b886baa0f86d3fb4e1dc"
+  },
+  {
+   "id": "5.8#1",
+   "kind": "paragraph",
+   "section": "5.8",
+   "text": "irq is 1 in each cycle in which a bit of INT_STATUS and the same bit of INT_ENABLE are both 1. It is 0 in every other cycle.",
+   "sha256": "f5e1c8405ca41e7ba93e64e9f5a7d6bed3db079315068a3542a8f2ea652d3510"
+  },
+  {
+   "id": "5.8#2",
+   "kind": "paragraph",
+   "section": "5.8",
+   "text": "The engine sets the bits of INT_STATUS whatever the value of INT_ENABLE is.",
+   "sha256": "858ac6ddf346d80e4013810854965eafe9477aa73dbc1ae07b58f78e570bbcf7"
+  },
+  {
+   "id": "5.8#3",
+   "kind": "header",
+   "section": "5.8",
+   "text": "Bit | The engine sets it when",
+   "sha256": "55479fee3934d229c5c77cd3e1dc4288585b382c64081fa70eed9ef5f9e471ef",
+   "table": 15,
+   "cells": [
+    "Bit",
+    "The engine sets it when"
+   ]
+  },
+  {
+   "id": "5.8#4",
+   "kind": "row",
+   "section": "5.8",
+   "text": "INT_STATUS.CPL | The count or the timeout below is reached",
+   "sha256": "1a7703ca01935ac65d030cb7a7d91530d9393b112e920127c2dba0a7ec8d2d34",
+   "table": 15,
+   "cells": [
+    "INT_STATUS.CPL",
+    "The count or the timeout below is reached"
+   ],
+   "header": [
+    "Bit",
+    "The engine sets it when"
+   ]
+  },
+  {
+   "id": "5.8#5",
+   "kind": "row",
+   "section": "5.8",
+   "text": "INT_STATUS.CMD_ERR | A command is completed with a status other than OK",
+   "sha256": "cf199372dd86f221f6e438e08f0f3ca092900c747a398e237ea89d346732a528",
+   "table": 15,
+   "cells": [
+    "INT_STATUS.CMD_ERR",
+    "A command is completed with a status other than OK"
+   ],
+   "header": [
+    "Bit",
+    "The engine sets it when"
+   ]
+  },
+  {
+   "id": "5.8#6",
+   "kind": "row",
+   "section": "5.8",
+   "text": "INT_STATUS.FETCH_ERR | A fetch ends with an error",
+   "sha256": "028c3605b8b66a46fa9ccf685e0173d1f01a741d49b14587f76a41d978db8c97",
+   "table": 15,
+   "cells": [
+    "INT_STATUS.FETCH_ERR",
+    "A fetch ends with an error"
+   ],
+   "header": [
+    "Bit",
+    "The engine sets it when"
+   ]
+  },
+  {
+   "id": "5.8#7",
+   "kind": "row",
+   "section": "5.8",
+   "text": "INT_STATUS.CQ_ERR | The write of a completion entry ends with an error",
+   "sha256": "7d09f01b69bdcbfcb16b22e0bd790fdc6d817dca79cb54d09b3ba6e2f40f00b4",
+   "table": 15,
+   "cells": [
+    "INT_STATUS.CQ_ERR",
+    "The write of a completion entry ends with an error"
+   ],
+   "header": [
+    "Bit",
+    "The engine sets it when"
+   ]
+  },
+  {
+   "id": "5.8#8",
+   "kind": "paragraph",
+   "section": "5.8",
+   "text": "The bit is 1 at most 2 cycles after the handshake that brings the event.",
+   "sha256": "52afad174ef4f6f32f265f99dac86a47c259b3780f7d4cf0d89877e84603fcf4"
+  },
+  {
+   "id": "5.8#9",
+   "kind": "paragraph",
+   "section": "5.8",
+   "text": "The engine counts the pending completions. Each completed command adds 1, whatever its status is.",
+   "sha256": "9108ac55aee5531826fead1f0a6e37782d3dd1bda39730068d5ca2cb8528903e"
+  },
+  {
+   "id": "5.8#10",
+   "kind": "paragraph",
+   "section": "5.8",
+   "text": "When the count reaches INT_COALESCE.COUNT, the engine sets INT_STATUS.CPL to 1 and the count to 0.",
+   "sha256": "97b8b3ba27f7784f9b21d3962dbb65d890f5961ed9e677bad922434a003a5162"
+  },
+  {
+   "id": "5.8#11",
+   "kind": "paragraph",
+   "section": "5.8",
+   "text": "When INT_COALESCE.TIMEOUT is not 0, a timer starts at the completion that changes the count from 0 to 1. If the count has not returned to 0 after TIMEOUT cycles, the engine sets INT_STATUS.CPL to 1 and the count to 0. The bit is 1 not earlier than TIMEOUT cycles and not later than TIMEOUT + 2 cycles after the handshake of that completion.",
+   "sha256": "8c7b959cc747ce5411149868c29199fda29259047f052a2faa22a78a86042bcc"
+  },
+  {
+   "id": "5.8#12",
+   "kind": "paragraph",
+   "section": "5.8",
+   "text": "A completion in the cycle in which the timer sets the count to 0 is not lost: the count is then 1, and the timer starts again.",
+   "sha256": "93cd7bf2b7854c6573cf6125fec407b9c3a71594cef3410c370432eb0fc59133"
+  },
+  {
+   "id": "5.8#13",
+   "kind": "paragraph",
+   "section": "5.8",
+   "text": "When INT_COALESCE.TIMEOUT is 0, completions below the count set no bit.",
+   "sha256": "0afa5c2391d7c08a6386144e17ac48af9554d9d80c7679f253edce85a61be391"
+  },
+  {
+   "id": "5.8#14",
+   "kind": "paragraph",
+   "section": "5.8",
+   "text": "The count and the timer go on after CTRL.ENABLE has changed to 0.",
+   "sha256": "fc27913b9065a46de7505b23b2716de94bf4a32c2b87712fffbc00b4a5fac7dc"
+  },
+  {
+   "id": "5.9#1",
+   "kind": "header",
+   "section": "5.9",
+   "text": "Register | Change",
+   "sha256": "17491b7e9b72210f69682dddcd0a95b304c72f1a69e5c9558395758fc6ae226a",
+   "table": 16,
+   "cells": [
+    "Register",
+    "Change"
+   ]
+  },
+  {
+   "id": "5.9#2",
+   "kind": "row",
+   "section": "5.9",
+   "text": "STAT_CPL | Adds 1 for each completed command, whatever its status is",
+   "sha256": "87b3dbc90a26612a7331f7969adabb1f1adef9a738b760b7b79907e9801ccc50",
+   "table": 16,
+   "cells": [
+    "STAT_CPL",
+    "Adds 1 for each completed command, whatever its status is"
+   ],
+   "header": [
+    "Register",
+    "Change"
+   ]
+  },
+  {
+   "id": "5.9#3",
+   "kind": "row",
+   "section": "5.9",
+   "text": "STAT_BYTES | Adds LEN for each COPY, FILL or CRC command completed with the status OK",
+   "sha256": "f9e51ddec98ba7656ee4a8dc10bfdafc0ed774a2014acaefa07cc4a488e929e9",
+   "table": 16,
+   "cells": [
+    "STAT_BYTES",
+    "Adds LEN for each COPY, FILL or CRC command completed with the status OK"
+   ],
+   "header": [
+    "Register",
+    "Change"
+   ]
+  },
+  {
+   "id": "5.9#4",
+   "kind": "row",
+   "section": "5.9",
+   "text": "STAT_CYCLES | Adds 1 in each cycle in which STATUS.BUSY is 1",
+   "sha256": "14be6854b5c1e6c5e16b09560f4c90202f2fad84e52f7af44b63a38d9d9e1e73",
+   "table": 16,
+   "cells": [
+    "STAT_CYCLES",
+    "Adds 1 in each cycle in which STATUS.BUSY is 1"
+   ],
+   "header": [
+    "Register",
+    "Change"
+   ]
+  },
+  {
+   "id": "5.9#5",
+   "kind": "paragraph",
+   "section": "5.9",
+   "text": "The counters have 32 bits and wrap around: they count modulo 2 to the power of 32.",
+   "sha256": "7776b494d0c089ae9c3b43207000803725dc38b58f15b97ed05fdf017bb6e30c"
+  },
+  {
+   "id": "5.9#6",
+   "kind": "paragraph",
+   "section": "5.9",
+   "text": "A write of 1 to STAT_CLEAR.CLEAR sets the three counters to 0. What would be added in the same cycle is lost. A write of 0 changes nothing.",
+   "sha256": "9f46becadc57d6edb3594193ac6dad51a92428aa0f86e89b051c5111d6bde30a"
+  },
+  {
+   "id": "6.1#1",
+   "kind": "header",
+   "section": "6.1",
+   "text": "Error | Detected by | What stops | Reported in | Recovery by software",
+   "sha256": "22f2129df5f83225c4b20ec36275b6d349f4d7fb6e6dc323bc716cf058810fc4",
+   "table": 17,
+   "cells": [
+    "Error",
+    "Detected by",
+    "What stops",
+    "Reported in",
+    "Recovery by software"
+   ]
+  },
+  {
+   "id": "6.1#2",
+   "kind": "row",
+   "section": "6.1",
+   "text": "Refused register access | The rules of section 4.1 | Nothing | PSLVERR | Correct the access",
+   "sha256": "23673085fab5d55f4a4fbeafd9cc1b6695ff22b0c99290f5049a9d4a4ee02209",
+   "table": 17,
+   "cells": [
+    "Refused register access",
+    "The rules of section 4.1",
+    "Nothing",
+    "PSLVERR",
+    "Correct the access"
+   ],
+   "header": [
+    "Error",
+    "Detected by",
+    "What stops",
+    "Reported in",
+    "Recovery by software"
+   ]
+  },
+  {
+   "id": "6.1#3",
+   "kind": "row",
+   "section": "6.1",
+   "text": "Invalid command | The checks of section 5.4.3 | The command | Completion entry, INT_STATUS.CMD_ERR | Submit a correct command",
+   "sha256": "c5d2582ddcbdffa58056ab56a56eed72fd9734b31ee0611f71b3a4a503ddafc9",
+   "table": 17,
+   "cells": [
+    "Invalid command",
+    "The checks of section 5.4.3",
+    "The command",
+    "Completion entry, INT_STATUS.CMD_ERR",
+    "Submit a correct command"
+   ],
+   "header": [
+    "Error",
+    "Detected by",
+    "What stops",
+    "Reported in",
+    "Recovery by software"
+   ]
+  },
+  {
+   "id": "6.1#4",
+   "kind": "row",
+   "section": "6.1",
+   "text": "Error of a data read | RRESP, with RID 1 | The command | Completion entry, INT_STATUS.CMD_ERR, error log | Submit the command again",
+   "sha256": "b3234c05aeaf6faf2ac349363b8e2a322f0be92af2a0cac10a3f7fe04173609c",
+   "table": 17,
+   "cells": [
+    "Error of a data read",
+    "RRESP, with RID 1",
+    "The command",
+    "Completion entry, INT_STATUS.CMD_ERR, error log",
+    "Submit the command again"
+   ],
+   "header": [
+    "Error",
+    "Detected by",
+    "What stops",
+    "Reported in",
+    "Recovery by software"
+   ]
+  },
+  {
+   "id": "6.1#5",
+   "kind": "row",
+   "section": "6.1",
+   "text": "Error of a data write | BRESP, with BID 1 | The command | Completion entry, INT_STATUS.CMD_ERR, error log | Submit the command again",
+   "sha256": "3e7eb4d60c3721a1f08a51ce29fe0f8ddc3af894844c77352bad1c03e73b8fc0",
+   "table": 17,
+   "cells": [
+    "Error of a data write",
+    "BRESP, with BID 1",
+    "The command",
+    "Completion entry, INT_STATUS.CMD_ERR, error log",
+    "Submit the command again"
+   ],
+   "header": [
+    "Error",
+    "Detected by",
+    "What stops",
+    "Reported in",
+    "Recovery by software"
+   ]
+  },
+  {
+   "id": "6.1#6",
+   "kind": "row",
+   "section": "6.1",
+   "text": "Error of a fetch | RRESP, with RID 0 | The submission queue | SQ_STATUS[n].STOPPED, INT_STATUS.FETCH_ERR, error log | Write 0 and then 1 to SQ_CTRL[n].ENABLE",
+   "sha256": "36aa0b0985cae455dc11c80731116143bf4b2f7119651d65a34740053e12ba31",
+   "table": 17,
+   "cells": [
+    "Error of a fetch",
+    "RRESP, with RID 0",
+    "The submission queue",
+    "SQ_STATUS[n].STOPPED, INT_STATUS.FETCH_ERR, error log",
+    "Write 0 and then 1 to SQ_CTRL[n].ENABLE"
+   ],
+   "header": [
+    "Error",
+    "Detected by",
+    "What stops",
+    "Reported in",
+    "Recovery by software"
+   ]
+  },
+  {
+   "id": "6.1#7",
+   "kind": "row",
+   "section": "6.1",
+   "text": "Error of a completion write | BRESP, with BID 0 | The engine | STATUS.HALTED, INT_STATUS.CQ_ERR, error log | Write 0 to CTRL.ENABLE, wait until STATUS.BUSY is 0, set up the queues, write 1 to CTRL.ENABLE",
+   "sha256": "8dad5bcb7a7f8cb0332b9d78986651ea2c228de9d1ac33d1ad590d8088b50432",
+   "table": 17,
+   "cells": [
+    "Error of a completion write",
+    "BRESP, with BID 0",
+    "The engine",
+    "STATUS.HALTED, INT_STATUS.CQ_ERR, error log",
+    "Write 0 to CTRL.ENABLE, wait until STATUS.BUSY is 0, set up the queues, write 1 to CTRL.ENABLE"
+   ],
+   "header": [
+    "Error",
+    "Detected by",
+    "What stops",
+    "Reported in",
+    "Recovery by software"
+   ]
+  },
+  {
+   "id": "6.1#8",
+   "kind": "paragraph",
+   "section": "6.1",
+   "text": "The engine never repeats an AXI burst on its own after an error.",
+   "sha256": "7c7fe7c33a7374f86cfc540defb36e75e173e42c21d0fe651b39ad410d6e6e87"
+  },
+  {
+   "id": "6.2#1",
+   "kind": "paragraph",
+   "section": "6.2",
+   "text": "After an error of a data burst the engine sets ARVALID or AWVALID for no new data burst of the command. This holds from the second cycle after the handshake that brings the error.",
+   "sha256": "920fd2ea506296f801aef316271cf58cef6f7df7b17c01073b6be001bf8607b6"
+  },
+  {
+   "id": "6.2#2",
+   "kind": "paragraph",
+   "section": "6.2",
+   "text": "Bursts that are outstanding run to their end. The engine takes all of their read data, sends all of their write data and takes their responses.",
+   "sha256": "abfca16007af728b7229d329d0a1eca21879092e292e6be54c67e62e31085c61"
+  },
+  {
+   "id": "6.2#3",
+   "kind": "paragraph",
+   "section": "6.2",
+   "text": "The command is completed with the status READ_ERROR if one of its data reads had an error, also when a data write had one. Otherwise the status is WRITE_ERROR.",
+   "sha256": "9977771447729142872457e8a61459b7d68b917369cf6c84564ed8f305220874"
+  },
+  {
+   "id": "6.2#4",
+   "kind": "paragraph",
+   "section": "6.2",
+   "text": "After one of these errors the content of the destination range is not specified. Bytes outside the range do not change.",
+   "sha256": "b7304fa9b74adb61b8269d82ddb58ae41de75d06f05883ee6c5ceab56f7fde8f"
+  },
+  {
+   "id": "6.2#5",
+   "kind": "paragraph",
+   "section": "6.2",
+   "text": "The engine executes the next command as usual.",
+   "sha256": "edd6faada6edf0aae13310150be3226b1b414d87f6bd54bf5cc4887198ac0a1b"
+  },
+  {
+   "id": "6.3#1",
+   "kind": "paragraph",
+   "section": "6.3",
+   "text": "When a fetch ends with an error, the engine discards the data of the fetch. It writes no completion entry, because the CID is not known. SQ_HEAD[n].INDEX does not change.",
+   "sha256": "f7624052535b2e5ad11da3739e6d9bc9da17ec8aa00df2be8f515d09a9f3c741"
+  },
+  {
+   "id": "6.3#2",
+   "kind": "paragraph",
+   "section": "6.3",
+   "text": "The engine sets SQ_STATUS[n].STOPPED to 1 and starts no fetch from queue n while it is 1. The other queues go on.",
+   "sha256": "a4a351c3e84ef27ebfabdcaa39ef5fa7151e7e2b2a05471ea06b31b73126e25a"
+  },
+  {
+   "id": "6.3#3",
+   "kind": "paragraph",
+   "section": "6.3",
+   "text": "After SQ_CTRL[n].ENABLE has changed from 0 to 1, the next fetch from the queue reads the same entry again.",
+   "sha256": "e793b65e17c5bc41cecdb4078c84e263c7f3ba3ecb8731447e6683faea95f6c4"
+  },
+  {
+   "id": "6.3#4",
+   "kind": "paragraph",
+   "section": "6.3",
+   "text": "If a fetch of queue n ends with an error in the cycle in which SQ_CTRL[n].ENABLE changes from 0 to 1, SQ_STATUS[n].STOPPED is 1.",
+   "sha256": "37fa21d3bab4e61a5aa2fc3845c03da0b95d569034397f2db5aef0a69c683161"
+  },
+  {
+   "id": "6.4#1",
+   "kind": "paragraph",
+   "section": "6.4",
+   "text": "When the write of a completion entry ends with an error, the engine treats the entry as not written. CQ_TAIL.INDEX, the phase bit, the statistics of completions and bytes and the count of pending completions do not change.",
+   "sha256": "76d754b228f6e67b32522791ee6d407a27908c3776cd088b980f3c5133475e72"
+  },
+  {
+   "id": "6.4#2",
+   "kind": "paragraph",
+   "section": "6.4",
+   "text": "The engine sets STATUS.HALTED to 1. While it is 1, the engine starts no fetch and executes no command.",
+   "sha256": "4f79a2fdf1ad95dca951a975a287525e88efa88e8d76b0f60753ee8855666804"
+  },
+  {
+   "id": "6.4#3",
+   "kind": "paragraph",
+   "section": "6.4",
+   "text": "The engine drops the commands that it holds. It writes no completion entry for them, and it has not accessed data for a command that was waiting behind the failed one.",
+   "sha256": "137a34b282ec11094dc0d76be507761f19c0c37b98df0c881422641b64ba9277"
+  },
+  {
+   "id": "6.4#4",
+   "kind": "paragraph",
+   "section": "6.4",
+   "text": "A fetch that is outstanding runs to its end. If it ends without an error, the engine drops the command and SQ_HEAD[n].INDEX does not change. If it ends with an error, section 6.3 holds.",
+   "sha256": "2fecc52add93311c5e2599132beaffbc73fc26874b677d83456729da0f43c9e8"
+  },
+  {
+   "id": "6.4#5",
+   "kind": "paragraph",
+   "section": "6.4",
+   "text": "The content of the failed entry in host memory is not specified. The data of the failed command may have been written.",
+   "sha256": "be9bf25110376aca3ee3391d8503ad10a0460ebed694822fe085dff072aa6bc2"
+  },
+  {
+   "id": "6.4#6",
+   "kind": "paragraph",
+   "section": "6.4",
+   "text": "STATUS.HALTED stays 1 until CTRL.ENABLE changes from 0 to 1.",
+   "sha256": "505865c77b14e2adf77404be31ac7f5c4ff29fc036a9b13855433adc7f40ebda"
+  },
+  {
+   "id": "6.5#1",
+   "kind": "paragraph",
+   "section": "6.5",
+   "text": "ERR_INFO and ERR_ADDR are the error log. An AXI burst with at least one error response is one error. The engine takes the error of a read at the handshake of the last beat of the burst, and the error of a write at the handshake of its response.",
+   "sha256": "fb2e33addcd8077d6d871f1e2f5ba050c8d3bbbd4633c64889524b45b814db60"
+  },
+  {
+   "id": "6.5#2",
+   "kind": "paragraph",
+   "section": "6.5",
+   "text": "When ERR_INFO.VALID is 0, the engine writes PLACE, RESP and SQ of ERR_INFO and ERR_ADDR for the error, and sets VALID to 1. RESP is the response of the first beat with an error.",
+   "sha256": "90af47ba60c22c0d23c0957ed3a4d90373759c8f7e17f5aa3ccd948c070d4be2"
+  },
+  {
+   "id": "6.5#3",
+   "kind": "paragraph",
+   "section": "6.5",
+   "text": "When ERR_INFO.VALID is 1, the engine sets ERR_INFO.OVERFLOW to 1 and leaves the rest of the log as it is.",
+   "sha256": "8a13f68cf7f0e289bb0741ffc0382a5df154304f6531c63a85f3d64d5391e551"
+  },
+  {
+   "id": "6.5#4",
+   "kind": "paragraph",
+   "section": "6.5",
+   "text": "If the write that clears VALID takes effect in the cycle in which the engine takes an error, the engine logs this error. VALID stays 1, and this error does not set OVERFLOW.",
+   "sha256": "372feaf0879e837dc1cb18859452cbf21a7d85f70d972cf557127986cba79479"
+  },
+  {
+   "id": "6.5#5",
+   "kind": "paragraph",
+   "section": "6.5",
+   "text": "If the engine takes the error of a read and the error of a write in the same cycle, it takes the read first. The error of the write then sets OVERFLOW.",
+   "sha256": "2963f7aab6fb698f788c1159ead56c84351f4b7cfc8752e2f722608eedac4576"
+  },
+  {
+   "id": "6.5#6",
+   "kind": "paragraph",
+   "section": "6.5",
+   "text": "When software clears VALID, the other fields of ERR_INFO and ERR_ADDR keep their values until the next error.",
+   "sha256": "eb3f30f9d6a670daf7095a08c07c12125a551481e5873a175af6688d1e64e7d3"
+  },
+  {
+   "id": "7.1#1",
+   "kind": "paragraph",
+   "section": "7.1",
+   "text": "The limits of section 7.2 hold with a memory and a setting as follows:",
+   "sha256": "397a15a211ab35ac9a019269f9bf9bbc20424100e03b046dd3684f66acca3cb9"
+  },
+  {
+   "id": "7.1#2",
+   "kind": "list",
+   "section": "7.1",
+   "text": "ARREADY, AWREADY and WREADY are always 1",
+   "sha256": "b3809b518ce424277a3680825c0e4c8353c4d1fb1741065cf46bb690126802d9"
+  },
+  {
+   "id": "7.1#3",
+   "kind": "list",
+   "section": "7.1",
+   "text": "The first beat of the read data of a burst comes in the cycle after the address handshake, or in the cycle after the last beat of the burst before it when that is later. The other beats follow without a gap",
+   "sha256": "fe4f1650d0ff3f19258657887e6228b1d5c47031bb5776e00cd7f77252012f40"
+  },
+  {
+   "id": "7.1#4",
+   "kind": "list",
+   "section": "7.1",
+   "text": "The response of a write burst comes in the cycle after the handshake of its last data beat",
+   "sha256": "95b28f84882f6831c552afb517366c7e1084c7c2e8dfd2a4a34a2388a858f3be"
+  },
+  {
+   "id": "7.1#5",
+   "kind": "list",
+   "section": "7.1",
+   "text": "No response is an error",
+   "sha256": "36c2bcbe9487ead07b22c1624280a2ffbf2d8df06e9be77bdc63928874b720b7"
+  },
+  {
+   "id": "7.1#6",
+   "kind": "list",
+   "section": "7.1",
+   "text": "One submission queue is in use, and the completion queue does not become full",
+   "sha256": "e7243f311b88876bd845bea45949de6bdb856919962965259e3fc9a73532b64b"
+  },
+  {
+   "id": "7.2#1",
+   "kind": "paragraph",
+   "section": "7.2",
+   "text": "The cycles between two events are the rising edges of clk after the first event, up to and including the edge of the second event.",
+   "sha256": "4895dbbc56dc9547e0e7c1a0c1c7106e86448c1a1b8c24eef11c845a444dca0d"
+  },
+  {
+   "id": "7.2#2",
+   "kind": "header",
+   "section": "7.2",
+   "text": "Measure | From | To | Limit",
+   "sha256": "de5a1fcfe73c0061a18877d9d95555874c15bc4c5cc15b1de7b7cfbbe9b56b4d",
+   "table": 18,
+   "cells": [
+    "Measure",
+    "From",
+    "To",
+    "Limit"
+   ]
+  },
+  {
+   "id": "7.2#3",
+   "kind": "row",
+   "section": "7.2",
+   "text": "Latency: one NOP, with STATUS.BUSY at 0 before it | The edge at which the write of SQ_TAIL takes effect | The handshake of the response of the completion entry | At most 40 cycles",
+   "sha256": "55349e9e586a1eea996ee2c14c2975bdc76dea30203e8e0b2493bf65159e6a17",
+   "table": 18,
+   "cells": [
+    "Latency: one NOP, with STATUS.BUSY at 0 before it",
+    "The edge at which the write of SQ_TAIL takes effect",
+    "The handshake of the response of the completion entry",
+    "At most 40 cycles"
+   ],
+   "header": [
+    "Measure",
+    "From",
+    "To",
+    "Limit"
+   ]
+  },
+  {
+   "id": "7.2#4",
+   "kind": "row",
+   "section": "7.2",
+   "text": "Throughput of one transfer: a COPY of 4096 bytes, with SRC and DST multiples of 4096 | The handshake of the first address of a data read | The handshake of the last response of a data write | At most 640 cycles, which is 6.4 bytes per cycle or more",
+   "sha256": "678889b2c8d07603a364963a25cb570d1f0e3fdf2457b0714078db49a6eb4e27",
+   "table": 18,
+   "cells": [
+    "Throughput of one transfer: a COPY of 4096 bytes, with SRC and DST multiples of 4096",
+    "The handshake of the first address of a data read",
+    "The handshake of the last response of a data write",
+    "At most 640 cycles, which is 6.4 bytes per cycle or more"
+   ],
+   "header": [
+    "Measure",
+    "From",
+    "To",
+    "Limit"
+   ]
+  },
+  {
+   "id": "7.2#5",
+   "kind": "row",
+   "section": "7.2",
+   "text": "Throughput of a stream: 64 COPY commands of 512 bytes, announced by one doorbell, with SRC and DST multiples of 512 | The handshake of the address of the first fetch | The handshake of the response of the last completion entry | At most 7168 cycles, which is 112 cycles per command",
+   "sha256": "574dcdedd853be148ff8c99bbf2c274055d94a3a9a0bb2eefe5936dcd0149b95",
+   "table": 18,
+   "cells": [
+    "Throughput of a stream: 64 COPY commands of 512 bytes, announced by one doorbell, with SRC and DST multiples of 512",
+    "The handshake of the address of the first fetch",
+    "The handshake of the response of the last completion entry",
+    "At most 7168 cycles, which is 112 cycles per command"
+   ],
+   "header": [
+    "Measure",
+    "From",
+    "To",
+    "Limit"
+   ]
+  },
+  {
+   "id": "7.2#6",
+   "kind": "paragraph",
+   "section": "7.2",
+   "text": "The second measure leaves out the fetch and the completion entry. The first and the third include them.",
+   "sha256": "794c5b14028040f2bec3dd46aef5d1f2153b990d4e65c84d38a354715ef7d74d"
+  },
+  {
+   "id": "7.2#7",
+   "kind": "paragraph",
+   "section": "7.2",
+   "text": "For other memories and settings this document sets no limit.",
+   "sha256": "19b13eb009bc8c0e816a11201846990b94fb2cb42826a1bcd7ed3ee28a7f9610"
+  },
+  {
+   "id": "8#1",
+   "kind": "header",
+   "section": "8",
+   "text": "Name | Meaning | Range | Default",
+   "sha256": "65c4f8a3914578c6d3d63d60d51fe451993bb956c0f98ac2bcef534d791a48a0",
+   "table": 19,
+   "cells": [
+    "Name",
+    "Meaning",
+    "Range",
+    "Default"
+   ]
+  },
+  {
+   "id": "8#2",
+   "kind": "row",
+   "section": "8",
+   "text": "NUM_SQ | Number of submission queues | 1 to 4 | 2",
+   "sha256": "c00142ee9228024f76ed75a3b5b11f08cecde966b10318d2ee9c59ef1e9a2c46",
+   "table": 19,
+   "cells": [
+    "NUM_SQ",
+    "Number of submission queues",
+    "1 to 4",
+    "2"
+   ],
+   "header": [
+    "Name",
+    "Meaning",
+    "Range",
+    "Default"
+   ]
+  },
+  {
+   "id": "8#3",
+   "kind": "paragraph",
+   "section": "8",
+   "text": "All other sizes and widths are fixed.",
+   "sha256": "354c67c6fc5530262b0a0cc920e101e50220d76cdc451fc58cd9394479c0bec5"
+  },
+  {
+   "id": "9#1",
+   "kind": "paragraph",
+   "section": "9",
+   "text": "If the environment breaks an assumption of this chapter, the behaviour of the block is not specified until the next reset.",
+   "sha256": "0c3ff2725c72bc072bcd6b29b5286c06b6de8147c8b159aec5d04778dad9e052"
+  },
+  {
+   "id": "9.1#1",
+   "kind": "list",
+   "section": "9.1",
+   "text": "The APB requester and the AXI subordinate follow the rules of their protocols",
+   "sha256": "fe1ccf9c0277a846e16e7ffa83f75df6781d6cd112827eceb2954c9cecf7e6c3"
+  },
+  {
+   "id": "9.1#2",
+   "kind": "list",
+   "section": "9.1",
+   "text": "The AXI subordinate answers each burst after a finite time",
+   "sha256": "e5e2578d03736719e84260b60ea3f4023e02f4da91e53982615bf590a56c5632"
+  },
+  {
+   "id": "9.1#3",
+   "kind": "list",
+   "section": "9.1",
+   "text": "A reset of the block also resets what is at the other end of its interfaces. No response of a burst from before the reset arrives after it",
+   "sha256": "93466331d1f566dd21405c4663e73a840495e1fbfeee62a7c63636ac576077fc"
+  },
+  {
+   "id": "9.1#4",
+   "kind": "list",
+   "section": "9.1",
+   "text": "After rst_n is 1 for the first time, no input is X or Z when the block uses it",
+   "sha256": "79eef060d966c69412d7fccfe2f327512ed612ec1d6d7f40cc6a0e12a77b1721"
+  },
+  {
+   "id": "9.2#1",
+   "kind": "list",
+   "section": "9.2",
+   "text": "Software writes the entries of commands before it writes their doorbell. It does not change an entry until the head has passed it",
+   "sha256": "229083c5a8e677a5a89bb0528461d3ed1745584288060230f119dc9bf542eb9d"
+  },
+  {
+   "id": "9.2#2",
+   "kind": "list",
+   "section": "9.2",
+   "text": "Software puts at most ENTRIES - 1 commands into a submission queue",
+   "sha256": "5695dde731243291f3fb2b67c12fa4809fc2ed1c2c9890bdf5aba2c30dc6a93a"
+  },
+  {
+   "id": "9.2#3",
+   "kind": "list",
+   "section": "9.2",
+   "text": "Software moves the head of the completion queue only over entries that the engine has written",
+   "sha256": "32e1458fffb22c3f30ba78168b6401c1b76ae21d372158969ec7b9b869164121"
+  },
+  {
+   "id": "9.2#4",
+   "kind": "list",
+   "section": "9.2",
+   "text": "Software sets the entries of the completion queue to 0 before it changes CTRL.ENABLE from 0 to 1",
+   "sha256": "3ef39c656ee6c5e170e4fbc94aa6d1f5f79bec2ba1a9408f2237b614be0ad979"
+  },
+  {
+   "id": "9.2#5",
+   "kind": "list",
+   "section": "9.2",
+   "text": "The memory of a queue overlaps neither another queue nor the destination of a command, and it ends at or below the address 0xFFFF_FFFF",
+   "sha256": "7d488044a35715fdc5f45fe5e2af603594d715fa2084d0ca6bcd15d7d80033c8"
+  },
+  {
+   "id": "10.1#1",
+   "kind": "paragraph",
+   "section": "10.1",
+   "text": "There is no open point.",
+   "sha256": "060f0e5e85a595efe8e006901fc4c21667c0bbfe15239d89458ca4266c3d6625"
+  },
+  {
+   "id": "10.2#1",
+   "kind": "header",
+   "section": "10.2",
+   "text": "Version | Date | Change",
+   "sha256": "04a8132bdf0f6744a2dc0dcf3809879c7d2e04311a13567ba2467d4bffc5ef5b",
+   "table": 20,
+   "cells": [
+    "Version",
+    "Date",
+    "Change"
+   ]
+  },
+  {
+   "id": "10.2#2",
+   "kind": "row",
+   "section": "10.2",
+   "text": "1.0 | 2026-12-19 | First version",
+   "sha256": "27ded88029c9c13e6039e599518e826e02790626652475bc6e345f496cab5fe3",
+   "table": 20,
+   "cells": [
+    "1.0",
+    "2026-12-19",
+    "First version"
+   ],
+   "header": [
+    "Version",
+    "Date",
+    "Change"
+   ]
+  }
+ ],
+ "left_out": {
+  "figures": 1
+ },
+ "comments": 0
+}

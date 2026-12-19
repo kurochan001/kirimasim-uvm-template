@@ -4,6 +4,7 @@
 
     python3 scripts/dv.py doctor
     python3 scripts/dv.py fetch-uvm [--archive <file>]
+    python3 scripts/dv.py vplan extract <file.docx> [--out <directory>] [--check]
 
 Later milestones add the other commands of section 12 of docs/PLAN.md. Exit codes: 0 done,
 1 the command found a problem, 2 the command line is wrong.
@@ -24,6 +25,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 import toolchain
+import vplan
 from toolchain import ToolError
 
 # The state of a tool. A tool that a later milestone needs may be missing without a problem.
@@ -179,16 +181,49 @@ def _unpack(archive: Path, target: Path, entry: dict[str, Any]) -> None:
         root.replace(target)
 
 
+def vplan_extract(docx: Path, out: Path, check: bool) -> int:
+    """Write the text of a specification to spec.txt and spec.json, or compare them with the Word file."""
+    path = docx.resolve()
+    source = path.relative_to(toolchain.ROOT).as_posix() if path.is_relative_to(toolchain.ROOT) else path.name
+    spec = vplan.extract(path)
+    sha256 = toolchain.sha256_file(path)
+    files = {out / "spec.txt": vplan.as_text(spec, source, sha256), out / "spec.json": vplan.as_json(spec, source, sha256)}
+    print(f"{source}: {len(spec.sections)} sections, {len(spec.items)} paragraphs and rows")
+    for what, count in sorted(spec.left_out.items()):
+        print(f"left out: {count} {what}")
+    for text in spec.comments:
+        print(f"comment in the file: {text}")
+    differing = [target for target, text in files.items() if not target.is_file() or target.read_text(encoding="utf-8") != text]
+    if check:
+        for target in differing:
+            print(f"differs from the Word file: {target}")
+        return 1 if differing else 0
+    out.mkdir(parents=True, exist_ok=True)
+    for target, text in files.items():
+        target.write_text(text, encoding="utf-8")
+        print(f"wrote {target}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="dv.py", description="The entry point of the verification environment.")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor", help="compare the tools present with tools.lock.json")
     fetch = commands.add_parser("fetch-uvm", help="fetch the pinned UVM release and check its SHA-256")
     fetch.add_argument("--archive", type=Path, help="an archive that you downloaded, instead of a download")
+    plan = commands.add_parser("vplan", help="the verification plan").add_subparsers(dest="step", required=True)
+    extract = plan.add_parser("extract", help="extract the text of a specification in Word")
+    extract.add_argument("docx", type=Path, help="the specification, a .docx file without tracked changes")
+    extract.add_argument("--out", type=Path, default=Path("vplan"), help="the directory of spec.txt and spec.json (default: vplan)")
+    extract.add_argument("--check", action="store_true", help="compare the files with the specification and write nothing")
     options = parser.parse_args(argv)
     try:
-        return doctor() if options.command == "doctor" else fetch_uvm(options.archive)
-    except ToolError as error:
+        if options.command == "doctor":
+            return doctor()
+        if options.command == "fetch-uvm":
+            return fetch_uvm(options.archive)
+        return vplan_extract(options.docx, options.out, options.check)
+    except (ToolError, vplan.SpecError) as error:
         print(f"dv.py: {error}", file=sys.stderr)
         return 1
 

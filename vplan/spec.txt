@@ -1,0 +1,450 @@
+Extracted from docs/dut/cmd_dma_spec.docx by dv.py vplan extract. Do not edit.
+SHA-256 57b79fc16fbb6d97d93ffff0e71dc796b7d69f6c301d7227f0fe612b6e149ec1
+Left out: 1 figures
+  [0#1] (title) cmd_dma specification
+  [0#2] Version 1.0, 2026-12-19
+  [0#3] This document defines the block cmd_dma completely. The English version is the main one. Where the Japanese version differs from it, the English text holds.
+
+1 Overview
+
+1.1 Purpose
+  [1.1#1] cmd_dma is a DMA engine that software controls through queues in host memory. Software writes commands into submission queues. The engine fetches each command, copies memory, fills memory or computes a CRC, and writes one completion entry into a completion queue.
+  [1.1#2] The block follows no published standard for its commands and queues.
+
+1.2 Block diagram
+  [1.2#1] Figure 1 shows the parts and the interfaces of the block. The division into parts is informative.
+  [1.2#2] (caption) Figure 1. Parts and interfaces of cmd_dma
+
+1.3 Features
+  [1.3#1] (list) An APB4 completer with 32-bit registers
+  [1.3#2] (list) An AXI4 manager with 64-bit data and 32-bit addresses
+  [1.3#3] (list) One to four submission queues, set by the parameter NUM_SQ, and one completion queue
+  [1.3#4] (list) Four commands: NOP, COPY, FILL and CRC, with lengths of 1 to 4096 bytes
+  [1.3#5] (list) Round robin or weighted round robin arbitration between the submission queues
+  [1.3#6] (list) The CRC-32C of the data read, in the completion entry
+  [1.3#7] (list) One level interrupt, with coalescing of completions by count and by time
+  [1.3#8] (list) An error log and three statistics counters
+
+1.4 Terms
+  [1.4#1] (header) Term | Meaning
+  [1.4#2] (row) Host memory | The memory that the engine reaches through its AXI4 interface
+  [1.4#3] (row) SQ, CQ | Submission queue, completion queue. Each is a ring of entries in host memory
+  [1.4#4] (row) Index | The number of an entry in its queue, from 0
+  [1.4#5] (row) Doorbell | A register to which software writes an index, to announce new commands or free entries
+  [1.4#6] (row) Fetch | The AXI read burst that brings one command
+  [1.4#7] (row) Completed | Said of a command when the write response of its completion entry arrives without an error
+  [1.4#8] (row) Held command | A command whose fetch ended without an error, and that is neither completed nor dropped
+  [1.4#9] (row) Cycle | One period of clk
+  [1.4#10] A number that starts with 0x is hexadecimal. Bit 0 is the least significant bit. Values in host memory are little-endian: the lowest byte is at the lowest address.
+
+2 Interfaces
+
+2.1 Ports
+  [2.1#1] (header) Port | Direction | Width | Clock | Description
+  [2.1#2] (row) clk | Input | 1 | - | Clock
+  [2.1#3] (row) rst_n | Input | 1 | clk | Synchronous reset, active low
+  [2.1#4] (row) paddr | Input | 12 | clk | APB address, in bytes
+  [2.1#5] (row) psel | Input | 1 | clk | APB select
+  [2.1#6] (row) penable | Input | 1 | clk | APB enable
+  [2.1#7] (row) pwrite | Input | 1 | clk | 1 is a write, 0 a read
+  [2.1#8] (row) pwdata | Input | 32 | clk | APB write data
+  [2.1#9] (row) pstrb | Input | 4 | clk | APB write strobes
+  [2.1#10] (row) pready | Output | 1 | clk | APB ready
+  [2.1#11] (row) prdata | Output | 32 | clk | APB read data
+  [2.1#12] (row) pslverr | Output | 1 | clk | APB error
+  [2.1#13] (row) m_axi_arid | Output | 1 | clk | Read address: ID
+  [2.1#14] (row) m_axi_araddr | Output | 32 | clk | Read address: address
+  [2.1#15] (row) m_axi_arlen | Output | 8 | clk | Read address: beats minus 1
+  [2.1#16] (row) m_axi_arsize | Output | 3 | clk | Read address: size
+  [2.1#17] (row) m_axi_arburst | Output | 2 | clk | Read address: burst type
+  [2.1#18] (row) m_axi_arcache | Output | 4 | clk | Read address: memory attributes
+  [2.1#19] (row) m_axi_arprot | Output | 3 | clk | Read address: protection
+  [2.1#20] (row) m_axi_arvalid | Output | 1 | clk | Read address: valid
+  [2.1#21] (row) m_axi_arready | Input | 1 | clk | Read address: ready
+  [2.1#22] (row) m_axi_rid | Input | 1 | clk | Read data: ID
+  [2.1#23] (row) m_axi_rdata | Input | 64 | clk | Read data: data
+  [2.1#24] (row) m_axi_rresp | Input | 2 | clk | Read data: response
+  [2.1#25] (row) m_axi_rlast | Input | 1 | clk | Read data: last beat
+  [2.1#26] (row) m_axi_rvalid | Input | 1 | clk | Read data: valid
+  [2.1#27] (row) m_axi_rready | Output | 1 | clk | Read data: ready
+  [2.1#28] (row) m_axi_awid | Output | 1 | clk | Write address: ID
+  [2.1#29] (row) m_axi_awaddr | Output | 32 | clk | Write address: address
+  [2.1#30] (row) m_axi_awlen | Output | 8 | clk | Write address: beats minus 1
+  [2.1#31] (row) m_axi_awsize | Output | 3 | clk | Write address: size
+  [2.1#32] (row) m_axi_awburst | Output | 2 | clk | Write address: burst type
+  [2.1#33] (row) m_axi_awcache | Output | 4 | clk | Write address: memory attributes
+  [2.1#34] (row) m_axi_awprot | Output | 3 | clk | Write address: protection
+  [2.1#35] (row) m_axi_awvalid | Output | 1 | clk | Write address: valid
+  [2.1#36] (row) m_axi_awready | Input | 1 | clk | Write address: ready
+  [2.1#37] (row) m_axi_wdata | Output | 64 | clk | Write data: data
+  [2.1#38] (row) m_axi_wstrb | Output | 8 | clk | Write data: strobes
+  [2.1#39] (row) m_axi_wlast | Output | 1 | clk | Write data: last beat
+  [2.1#40] (row) m_axi_wvalid | Output | 1 | clk | Write data: valid
+  [2.1#41] (row) m_axi_wready | Input | 1 | clk | Write data: ready
+  [2.1#42] (row) m_axi_bid | Input | 1 | clk | Write response: ID
+  [2.1#43] (row) m_axi_bresp | Input | 2 | clk | Write response: response
+  [2.1#44] (row) m_axi_bvalid | Input | 1 | clk | Write response: valid
+  [2.1#45] (row) m_axi_bready | Output | 1 | clk | Write response: ready
+  [2.1#46] (row) irq | Output | 1 | clk | Interrupt, active high, level
+  [2.1#47] The block has no ports for PPROT of APB, or for the lock, QoS, region and user signals of AXI4.
+  [2.1#48] In this document, signal names in capitals, such as ARVALID, stand for the port of the same name.
+
+2.2 APB4
+  [2.2#1] PREADY is always 1. Each access therefore takes two cycles, the setup phase and the access phase.
+  [2.2#2] A read returns the value that the register has during the access phase.
+  [2.2#3] A write takes effect at the rising edge of clk that ends the access phase.
+  [2.2#4] PSLVERR is 1 in the access phase of a refused access and 0 at every other time. Section 4.1 says which accesses are refused.
+  [2.2#5] PRDATA is 0 except in the access phase of a read that is not refused.
+
+2.3 AXI4
+  [2.3#1] The engine drives these signals with fixed values while the valid signal of their channel is 1.
+  [2.3#2] (header) Signal | Value | Meaning
+  [2.3#3] (row) ARSIZE, AWSIZE | 3 | 8 bytes in each beat
+  [2.3#4] (row) ARBURST, AWBURST | 1 | INCR
+  [2.3#5] (row) ARCACHE, AWCACHE | 3 | Normal memory, non-cacheable, bufferable
+  [2.3#6] (row) ARPROT, AWPROT | 2 | Unprivileged, non-secure, data
+  [2.3#7] (row) ARID | 0 | Command fetch
+  [2.3#8] (row) ARID | 1 | Data read
+  [2.3#9] (row) AWID | 0 | Completion entry
+  [2.3#10] (row) AWID | 1 | Data write
+  [2.3#11] When the engine sets ARVALID, AWVALID or WVALID to 1, it keeps the signal at 1 and the signals of that channel unchanged until the handshake.
+  [2.3#12] The engine does not wait for AWREADY before it sets WVALID. It does not set WVALID for a burst before it sets AWVALID for that burst.
+  [2.3#13] Each burst starts at a multiple of 8, has 1 to 16 beats, and stays within one aligned block of 4 KiB.
+  [2.3#14] At most 4 read bursts are outstanding, the fetch included. A read burst is outstanding from the cycle in which ARVALID becomes 1 until the handshake of its last beat.
+  [2.3#15] At most 2 write bursts are outstanding. A write burst is outstanding from the cycle in which AWVALID becomes 1 until the handshake of its response.
+  [2.3#16] The read data of the two IDs may arrive in any order, also interleaved beat by beat. The engine takes each beat by its RID.
+  [2.3#17] The engine may hold RREADY at 0 while its data buffer is full.
+  [2.3#18] The responses OKAY and EXOKAY are success. SLVERR and DECERR are errors.
+  [2.3#19] Chapter 5 says which bursts the engine starts, and chapter 6 what it does after an error.
+
+3 Clocks and reset
+  [3#1] The block has one clock, clk. All of its state changes at the rising edge of clk only.
+  [3#2] The reset is synchronous. The block is reset at each rising edge of clk at which rst_n is 0. One such edge is enough.
+  [3#3] Before the first reset, the state and the outputs of the block are not specified.
+  [3#4] A reset drops every command and every AXI burst. The engine writes no completion entry for the dropped commands.
+  [3#5] After a reset the block is in this state:
+  [3#6] (header) Item | Value after reset
+  [3#7] (row) Registers | The reset values of section 4.2
+  [3#8] (row) ARVALID, AWVALID, WVALID | 0
+  [3#9] (row) irq, PSLVERR, PRDATA | 0
+  [3#10] (row) PREADY | 1
+  [3#11] (row) Held commands, outstanding bursts | None
+  [3#12] (row) Pending completions (section 5.8) | 0
+  [3#13] (row) Queues | Every head and every tail is 0
+
+4 Registers
+
+4.1 Access rules
+  [4.1#1] Every register has 32 bits. Its offset is a multiple of 4.
+  [4.1#2] (header) Access | Meaning
+  [4.1#3] (row) RO | A read returns the value. A write is ignored, without an error
+  [4.1#4] (row) RW | A read returns the value. A write changes it
+  [4.1#5] (row) W1C | A read returns the value. The engine sets the bit to 1. A write of 1 sets it to 0, and a write of 0 changes nothing
+  [4.1#6] (row) WO | A write starts an action and stores nothing. A read returns 0
+  [4.1#7] If the engine sets a W1C bit in the same cycle in which a write of 1 takes effect, the bit is 1.
+  [4.1#8] Bits that the table of section 4.2 does not list are reserved. They read as 0, and a write to them is ignored.
+  [4.1#9] The block refuses these accesses:
+  [4.1#10] (list) A read or a write at an offset that the table of section 4.2 does not list. This includes an offset that is not a multiple of 4, and the registers of a queue that NUM_SQ leaves out
+  [4.1#11] (list) A write with PSTRB other than 0xF
+  [4.1#12] (list) A write outside the limits of section 4.3
+  [4.1#13] A refused access ends with PSLVERR and changes nothing. A refused read returns 0.
+
+4.2 Register table
+  [4.2#1] The letter n stands for the number of a submission queue, from 0 to NUM_SQ - 1.
+  [4.2#2] (header) Offset | Register | Field | Bits | Access | Reset | Description
+  [4.2#3] (row) 0x000 | ID | DEVICE | 31:16 | RO | 0xCDA0 | Identifies the block.
+  [4.2#4] (row) 0x000 | ID | MAJOR | 15:8 | RO | 0x1 | Major version of the specification.
+  [4.2#5] (row) 0x000 | ID | MINOR | 7:0 | RO | 0x0 | Minor version of the specification.
+  [4.2#6] (row) 0x004 | CTRL | ENABLE | 0 | RW | 0x0 | 1 lets the engine fetch commands. A change from 0 to 1 empties every queue.
+  [4.2#7] (row) 0x008 | STATUS | BUSY | 0 | RO | 0x0 | 1 while the engine has work, as section 5.1 defines.
+  [4.2#8] (row) 0x008 | STATUS | CQ_FULL | 1 | RO | 0x0 | 1 while a completion waits for room in the completion queue.
+  [4.2#9] (row) 0x008 | STATUS | HALTED | 2 | RO | 0x0 | 1 after an error on a write to the completion queue, until CTRL.ENABLE goes from 0 to 1.
+  [4.2#10] (row) 0x00C | ARB | MODE | 0 | RW | 0x0 | 0 is round robin, 1 is weighted round robin.
+  [4.2#11] (row) 0x010 | INT_STATUS | CPL | 0 | W1C | 0x0 | Completions are ready, after coalescing.
+  [4.2#12] (row) 0x010 | INT_STATUS | CMD_ERR | 1 | W1C | 0x0 | A command completed with a status other than OK.
+  [4.2#13] (row) 0x010 | INT_STATUS | FETCH_ERR | 2 | W1C | 0x0 | A submission queue stopped on an error of a command fetch.
+  [4.2#14] (row) 0x010 | INT_STATUS | CQ_ERR | 3 | W1C | 0x0 | The engine halted on an error of a write to the completion queue.
+  [4.2#15] (row) 0x014 | INT_ENABLE | CPL | 0 | RW | 0x0 | Lets INT_STATUS.CPL raise irq.
+  [4.2#16] (row) 0x014 | INT_ENABLE | CMD_ERR | 1 | RW | 0x0 | Lets INT_STATUS.CMD_ERR raise irq.
+  [4.2#17] (row) 0x014 | INT_ENABLE | FETCH_ERR | 2 | RW | 0x0 | Lets INT_STATUS.FETCH_ERR raise irq.
+  [4.2#18] (row) 0x014 | INT_ENABLE | CQ_ERR | 3 | RW | 0x0 | Lets INT_STATUS.CQ_ERR raise irq.
+  [4.2#19] (row) 0x018 | INT_COALESCE | COUNT | 7:0 | RW | 0x1 | Number of completions that sets INT_STATUS.CPL.
+  [4.2#20] (row) 0x018 | INT_COALESCE | TIMEOUT | 31:16 | RW | 0x0 | Clock cycles after which a pending completion sets INT_STATUS.CPL. 0 means no timeout.
+  [4.2#21] (row) 0x020 | ERR_INFO | VALID | 0 | W1C | 0x0 | The error log holds an error.
+  [4.2#22] (row) 0x020 | ERR_INFO | OVERFLOW | 1 | W1C | 0x0 | Another error came while VALID was 1.
+  [4.2#23] (row) 0x020 | ERR_INFO | PLACE | 5:4 | RO | 0x0 | 0 is a command fetch, 1 a data read, 2 a data write, 3 a completion write.
+  [4.2#24] (row) 0x020 | ERR_INFO | RESP | 9:8 | RO | 0x0 | The AXI response: 2 is SLVERR, 3 is DECERR.
+  [4.2#25] (row) 0x020 | ERR_INFO | SQ | 13:12 | RO | 0x0 | Number of the submission queue of the command.
+  [4.2#26] (row) 0x024 | ERR_ADDR | ADDR | 31:0 | RO | 0x0 | Start address of the burst that had the error.
+  [4.2#27] (row) 0x030 | STAT_CPL | COUNT | 31:0 | RO | 0x0 | Completions written without an error.
+  [4.2#28] (row) 0x034 | STAT_BYTES | COUNT | 31:0 | RO | 0x0 | Sum of LEN of the COPY, FILL and CRC commands that completed with OK.
+  [4.2#29] (row) 0x038 | STAT_CYCLES | COUNT | 31:0 | RO | 0x0 | Clock cycles in which STATUS.BUSY was 1.
+  [4.2#30] (row) 0x03C | STAT_CLEAR | CLEAR | 0 | WO | - | Writing 1 sets the three statistics registers to 0.
+  [4.2#31] (row) 0x040 | CQ_BASE | ADDR | 31:4 | RW | 0x0 | Bits 31 to 4 of the address of the completion queue.
+  [4.2#32] (row) 0x044 | CQ_SIZE | ENTRIES | 8:0 | RW | 0x2 | Number of entries of the completion queue.
+  [4.2#33] (row) 0x048 | CQ_HEAD | INDEX | 7:0 | WO | - | Doorbell: the next entry that software will read.
+  [4.2#34] (row) 0x04C | CQ_TAIL | INDEX | 7:0 | RO | 0x0 | The next entry that the engine will write.
+  [4.2#35] (row) 0x100 + 0x20 × n | SQ_BASE[n] | ADDR | 31:5 | RW | 0x0 | Bits 31 to 5 of the address of the submission queue.
+  [4.2#36] (row) 0x104 + 0x20 × n | SQ_SIZE[n] | ENTRIES | 8:0 | RW | 0x2 | Number of entries of the submission queue.
+  [4.2#37] (row) 0x108 + 0x20 × n | SQ_CTRL[n] | ENABLE | 0 | RW | 0x0 | 1 lets the engine fetch commands of this queue. A change from 0 to 1 clears SQ_STATUS.STOPPED.
+  [4.2#38] (row) 0x10C + 0x20 × n | SQ_WEIGHT[n] | WEIGHT | 3:0 | RW | 0x1 | Commands of this queue in one turn of weighted round robin.
+  [4.2#39] (row) 0x110 + 0x20 × n | SQ_TAIL[n] | INDEX | 7:0 | WO | - | Doorbell: the entry after the last command that software wrote.
+  [4.2#40] (row) 0x114 + 0x20 × n | SQ_HEAD[n] | INDEX | 7:0 | RO | 0x0 | The entry after the last command that the engine fetched.
+  [4.2#41] (row) 0x118 + 0x20 × n | SQ_STATUS[n] | STOPPED | 0 | RO | 0x0 | 1 after an error of a command fetch of this queue.
+
+4.3 Limits on writes
+  [4.3#1] If one field of a register is outside its limits, the block refuses the whole write.
+  [4.3#2] (header) Field | Values | When
+  [4.3#3] (row) CTRL.ENABLE | Any | A change from 0 to 1: while CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#4] (row) ARB.MODE | Any | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#5] (row) INT_COALESCE.COUNT | 1 to 255 | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#6] (row) INT_COALESCE.TIMEOUT | Any | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#7] (row) CQ_BASE.ADDR | Any | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#8] (row) CQ_SIZE.ENTRIES | 2 to 256 | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#9] (row) CQ_HEAD.INDEX | 0 to CQ_SIZE.ENTRIES - 1 | While CTRL.ENABLE or STATUS.BUSY is 1
+  [4.3#10] (row) SQ_BASE[n].ADDR | Any | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#11] (row) SQ_SIZE[n].ENTRIES | 2 to 256 | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#12] (row) SQ_WEIGHT[n].WEIGHT | 1 to 15 | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#13] (row) SQ_TAIL[n].INDEX | 0 to SQ_SIZE[n].ENTRIES - 1 | While CTRL.ENABLE is 1
+
+5 Functions
+
+5.1 Enable, disable and busy
+  [5.1#1] When CTRL.ENABLE changes from 0 to 1, the engine takes this state:
+  [5.1#2] (header) Item | Value
+  [5.1#3] (row) Head and tail of every submission queue | 0
+  [5.1#4] (row) Head and tail of the completion queue | 0
+  [5.1#5] (row) Phase bit of the next completion entry | 1
+  [5.1#6] (row) Pending completions (section 5.8) | 0
+  [5.1#7] (row) SQ_STATUS[n].STOPPED of every queue, STATUS.HALTED | 0
+  [5.1#8] (row) Queue with which the arbiter starts its search | 0
+  [5.1#9] This change leaves INT_STATUS, the error log and the statistics as they are.
+  [5.1#10] When CTRL.ENABLE changes from 1 to 0, the engine starts no further fetch. It completes the commands that it holds and a command whose fetch is outstanding.
+  [5.1#11] STATUS.BUSY is 1 in each cycle in which at least one of these statements is true, and 0 in every other cycle:
+  [5.1#12] (list) CTRL.ENABLE is 1, STATUS.HALTED is 0, and at least one queue is eligible (section 5.3)
+  [5.1#13] (list) The engine holds a command
+  [5.1#14] (list) An AXI burst is outstanding
+
+5.2 Submission queues
+  [5.2#1] Submission queue n is a ring of SQ_SIZE[n].ENTRIES entries of 32 bytes. Entry i is at the address SQ_BASE[n] + 32 × i.
+  [5.2#2] The index after ENTRIES - 1 is 0, in submission queues and in the completion queue.
+  [5.2#3] Software writes commands into the entries from the tail on, and then writes the index after the last of them to SQ_TAIL[n].INDEX. This write sets the tail of the queue.
+  [5.2#4] The queue is empty when its head and its tail are equal. A queue therefore holds at most ENTRIES - 1 commands.
+  [5.2#5] The head is in SQ_HEAD[n].INDEX. It moves to the next index when a fetch from the queue ends without an error. From then on software may use that entry again.
+  [5.2#6] While SQ_CTRL[n].ENABLE is 0, the engine starts no fetch from queue n. A fetch that is outstanding and the commands that the engine holds go on.
+  [5.2#7] The engine accepts SQ_TAIL[n] also while SQ_CTRL[n].ENABLE is 0.
+  [5.2#8] When SQ_CTRL[n].ENABLE changes from 0 to 1, SQ_STATUS[n].STOPPED becomes 0. The head and the tail of the queue do not change.
+
+5.3 Arbitration
+  [5.3#1] Queue n is eligible when SQ_CTRL[n].ENABLE is 1, SQ_STATUS[n].STOPPED is 0 and the queue is not empty.
+  [5.3#2] The engine starts a fetch when all of these statements are true:
+  [5.3#3] (list) CTRL.ENABLE is 1 and STATUS.HALTED is 0
+  [5.3#4] (list) At least one queue is eligible
+  [5.3#5] (list) No fetch is outstanding
+  [5.3#6] (list) The engine holds fewer than two commands
+  [5.3#7] (list) Fewer than 4 read bursts are outstanding
+  [5.3#8] The engine sets ARVALID for the fetch at most 4 cycles after these statements have become true, unless ARVALID is 1 for another burst in this time.
+  [5.3#9] For each fetch the arbiter chooses one eligible queue. A fetch reads the entry at the head of that queue, in one burst of 4 beats.
+  [5.3#10] When ARB.MODE is 0, the arbiter works in round robin. It searches the queues in increasing order of their numbers, from the queue after the one chosen last, with queue 0 after the last queue. It chooses the first eligible queue.
+  [5.3#11] When ARB.MODE is 1, the arbiter works in weighted round robin. It chooses the same queue again until it has chosen that queue SQ_WEIGHT[n].WEIGHT times in a row, or until the queue is not eligible when the arbiter chooses. This is the turn of the queue. Then it searches as in round robin, and a new turn starts.
+  [5.3#12] What is left of a turn that ends early is lost.
+
+5.4 Commands
+
+5.4.1 Format
+  [5.4.1#1] A command has 32 bytes. The table gives them as words of 32 bits.
+  [5.4.1#2] (header) Offset | Bits | Field | Description
+  [5.4.1#3] (row) 0x00 | 7:0 | OPCODE | The operation
+  [5.4.1#4] (row) 0x00 | 15:8 | Reserved | Ignored
+  [5.4.1#5] (row) 0x00 | 31:16 | CID | A command ID that software chooses. The engine copies it to the completion entry and does not check it
+  [5.4.1#6] (row) 0x04 | 12:0 | LEN | Length in bytes, 1 to 4096
+  [5.4.1#7] (row) 0x04 | 31:13 | Reserved | Ignored
+  [5.4.1#8] (row) 0x08 | 31:0 | SRC | Address of the source
+  [5.4.1#9] (row) 0x0C | 31:0 | Reserved | Ignored
+  [5.4.1#10] (row) 0x10 | 31:0 | DST | Address of the destination
+  [5.4.1#11] (row) 0x14 | 31:0 | Reserved | Ignored
+  [5.4.1#12] (row) 0x18 | 31:0 | PATTERN[31:0] | Low half of the pattern of FILL
+  [5.4.1#13] (row) 0x1C | 31:0 | PATTERN[63:32] | High half of the pattern of FILL
+
+5.4.2 Operations
+  [5.4.2#1] (header) OPCODE | Name | Operation | Fields used
+  [5.4.2#2] (row) 0x00 | NOP | None. The engine accesses no data | CID
+  [5.4.2#3] (row) 0x01 | COPY | Reads LEN bytes from SRC and writes them to DST | CID, LEN, SRC, DST
+  [5.4.2#4] (row) 0x02 | FILL | Writes LEN bytes to DST. Byte k of the range is byte k mod 8 of PATTERN | CID, LEN, DST, PATTERN
+  [5.4.2#5] (row) 0x03 | CRC | Reads LEN bytes from SRC and computes their CRC | CID, LEN, SRC
+
+5.4.3 Checks
+  [5.4.3#1] The engine checks each command before it accesses data, in the order of this table. The first check that fails gives the status of the command. The engine then accesses no data for it.
+  [5.4.3#2] (header) Order | The check fails when | Status
+  [5.4.3#3] (row) 1 | OPCODE is none of the values of section 5.4.2 | INVALID_OPCODE
+  [5.4.3#4] (row) 2 | The command uses LEN, and LEN is 0 or greater than 4096 | INVALID_LENGTH
+  [5.4.3#5] (row) 3 | The command uses SRC or DST, and that address is not a multiple of 8 | INVALID_ADDRESS
+  [5.4.3#6] (row) 4 | The command uses SRC or DST, and that address + LEN is greater than 0x1_0000_0000 | INVALID_ADDRESS
+  [5.4.3#7] The engine does not check a field that the command does not use.
+
+5.4.4 Order of execution
+  [5.4.4#1] The engine executes the commands one at a time, in the order of their fetches. It starts the first data burst of a command after the command before it is completed.
+  [5.4.4#2] A command therefore reads the data that all commands before it have written. When several commands write to the same address, the data of the last one stays. This also holds for commands of different queues.
+
+5.5 Data transfers
+  [5.5#1] The engine splits a transfer of LEN bytes into bursts. The first burst starts at SRC or DST, and each other burst starts where the one before it ends. Each burst has as many beats as these three limits allow:
+  [5.5#2] (list) 16 beats
+  [5.5#3] (list) The beats that are left of the transfer
+  [5.5#4] (list) The beats up to the next multiple of 4096 bytes
+  [5.5#5] A transfer of LEN bytes has LEN / 8 beats, rounded up.
+  [5.5#6] When LEN is not a multiple of 8, the last beat of a read brings bytes after the end of the source. The engine ignores them.
+  [5.5#7] WSTRB is 0xFF in each beat of a data write, with one exception. When LEN is not a multiple of 8, the last beat of the transfer has 1 in the low LEN mod 8 bits of WSTRB and 0 in the others.
+  [5.5#8] The value of WDATA in a byte lane whose WSTRB is 0 is not specified.
+  [5.5#9] The engine writes no byte outside the range from DST to DST + LEN - 1.
+  [5.5#10] When the source and the destination of a COPY overlap, the content of the destination and the CRC are not specified. The engine does not report the overlap. It completes the command like any other.
+
+5.6 CRC
+  [5.6#1] The CRC of a command is the CRC-32C of the LEN bytes read from SRC, in increasing order of their addresses.
+  [5.6#2] (header) Parameter | Value
+  [5.6#3] (row) Polynomial | 0x1EDC6F41
+  [5.6#4] (row) Initial value | 0xFFFFFFFF
+  [5.6#5] (row) Order of the bits in each byte | Least significant bit first
+  [5.6#6] (row) Order of the bits in the result | Reflected
+  [5.6#7] (row) Final XOR | 0xFFFFFFFF
+  [5.6#8] (row) Check value, for the nine ASCII characters 123456789 | 0xE3069283
+
+5.7 Completion queue
+  [5.7#1] All submission queues share one completion queue. It is a ring of CQ_SIZE.ENTRIES entries of 16 bytes. Entry i is at the address CQ_BASE + 16 × i.
+  [5.7#2] (header) Offset | Bits | Field | Description
+  [5.7#3] (row) 0x0 | 31:0 | CRC | The CRC of section 5.6 for a COPY or a CRC command whose status is OK, otherwise 0
+  [5.7#4] (row) 0x4 | 31:0 | Reserved | 0
+  [5.7#5] (row) 0x8 | 7:0 | SQ_HEAD | The index after the entry of this command in its submission queue
+  [5.7#6] (row) 0x8 | 15:8 | Reserved | 0
+  [5.7#7] (row) 0x8 | 17:16 | SQ | The number of the submission queue
+  [5.7#8] (row) 0x8 | 31:18 | Reserved | 0
+  [5.7#9] (row) 0xC | 15:0 | CID | The CID of the command
+  [5.7#10] (row) 0xC | 16 | PHASE | The phase bit
+  [5.7#11] (row) 0xC | 23:17 | Reserved | 0
+  [5.7#12] (row) 0xC | 31:24 | STATUS | The status of the command
+  [5.7#13] (header) STATUS | Name | Meaning
+  [5.7#14] (row) 0 | OK | The command was executed
+  [5.7#15] (row) 1 | INVALID_OPCODE | A check of section 5.4.3 failed
+  [5.7#16] (row) 2 | INVALID_LENGTH | A check of section 5.4.3 failed
+  [5.7#17] (row) 3 | INVALID_ADDRESS | A check of section 5.4.3 failed
+  [5.7#18] (row) 4 | READ_ERROR | A data read had an error
+  [5.7#19] (row) 5 | WRITE_ERROR | A data write had an error and no data read had one
+  [5.7#20] The engine writes each entry at CQ_TAIL.INDEX, in one burst of 2 beats with WSTRB 0xFF. It sets AWVALID for this burst after the last beat of every data read and the response of every data write of the command.
+  [5.7#21] When the response of this burst arrives without an error, the command is completed and CQ_TAIL.INDEX moves to the next index.
+  [5.7#22] The phase bit of the entries is inverted each time CQ_TAIL.INDEX moves to 0. Software finds new entries by it.
+  [5.7#23] Software writes the index of the next entry that it will read to CQ_HEAD.INDEX. This write sets the head of the queue and frees the entries before it.
+  [5.7#24] The completion queue is full when the index after CQ_TAIL.INDEX is equal to its head. The engine then waits with the next entry and drops nothing. It goes on when software writes CQ_HEAD.
+  [5.7#25] STATUS.CQ_FULL is 1 in each cycle in which an entry waits because the queue is full, and 0 in every other cycle.
+
+5.8 Interrupt
+  [5.8#1] irq is 1 in each cycle in which a bit of INT_STATUS and the same bit of INT_ENABLE are both 1. It is 0 in every other cycle.
+  [5.8#2] The engine sets the bits of INT_STATUS whatever the value of INT_ENABLE is.
+  [5.8#3] (header) Bit | The engine sets it when
+  [5.8#4] (row) INT_STATUS.CPL | The count or the timeout below is reached
+  [5.8#5] (row) INT_STATUS.CMD_ERR | A command is completed with a status other than OK
+  [5.8#6] (row) INT_STATUS.FETCH_ERR | A fetch ends with an error
+  [5.8#7] (row) INT_STATUS.CQ_ERR | The write of a completion entry ends with an error
+  [5.8#8] The bit is 1 at most 2 cycles after the handshake that brings the event.
+  [5.8#9] The engine counts the pending completions. Each completed command adds 1, whatever its status is.
+  [5.8#10] When the count reaches INT_COALESCE.COUNT, the engine sets INT_STATUS.CPL to 1 and the count to 0.
+  [5.8#11] When INT_COALESCE.TIMEOUT is not 0, a timer starts at the completion that changes the count from 0 to 1. If the count has not returned to 0 after TIMEOUT cycles, the engine sets INT_STATUS.CPL to 1 and the count to 0. The bit is 1 not earlier than TIMEOUT cycles and not later than TIMEOUT + 2 cycles after the handshake of that completion.
+  [5.8#12] A completion in the cycle in which the timer sets the count to 0 is not lost: the count is then 1, and the timer starts again.
+  [5.8#13] When INT_COALESCE.TIMEOUT is 0, completions below the count set no bit.
+  [5.8#14] The count and the timer go on after CTRL.ENABLE has changed to 0.
+
+5.9 Statistics
+  [5.9#1] (header) Register | Change
+  [5.9#2] (row) STAT_CPL | Adds 1 for each completed command, whatever its status is
+  [5.9#3] (row) STAT_BYTES | Adds LEN for each COPY, FILL or CRC command completed with the status OK
+  [5.9#4] (row) STAT_CYCLES | Adds 1 in each cycle in which STATUS.BUSY is 1
+  [5.9#5] The counters have 32 bits and wrap around: they count modulo 2 to the power of 32.
+  [5.9#6] A write of 1 to STAT_CLEAR.CLEAR sets the three counters to 0. What would be added in the same cycle is lost. A write of 0 changes nothing.
+
+6 Errors
+
+6.1 Summary
+  [6.1#1] (header) Error | Detected by | What stops | Reported in | Recovery by software
+  [6.1#2] (row) Refused register access | The rules of section 4.1 | Nothing | PSLVERR | Correct the access
+  [6.1#3] (row) Invalid command | The checks of section 5.4.3 | The command | Completion entry, INT_STATUS.CMD_ERR | Submit a correct command
+  [6.1#4] (row) Error of a data read | RRESP, with RID 1 | The command | Completion entry, INT_STATUS.CMD_ERR, error log | Submit the command again
+  [6.1#5] (row) Error of a data write | BRESP, with BID 1 | The command | Completion entry, INT_STATUS.CMD_ERR, error log | Submit the command again
+  [6.1#6] (row) Error of a fetch | RRESP, with RID 0 | The submission queue | SQ_STATUS[n].STOPPED, INT_STATUS.FETCH_ERR, error log | Write 0 and then 1 to SQ_CTRL[n].ENABLE
+  [6.1#7] (row) Error of a completion write | BRESP, with BID 0 | The engine | STATUS.HALTED, INT_STATUS.CQ_ERR, error log | Write 0 to CTRL.ENABLE, wait until STATUS.BUSY is 0, set up the queues, write 1 to CTRL.ENABLE
+  [6.1#8] The engine never repeats an AXI burst on its own after an error.
+
+6.2 Errors of data reads and data writes
+  [6.2#1] After an error of a data burst the engine sets ARVALID or AWVALID for no new data burst of the command. This holds from the second cycle after the handshake that brings the error.
+  [6.2#2] Bursts that are outstanding run to their end. The engine takes all of their read data, sends all of their write data and takes their responses.
+  [6.2#3] The command is completed with the status READ_ERROR if one of its data reads had an error, also when a data write had one. Otherwise the status is WRITE_ERROR.
+  [6.2#4] After one of these errors the content of the destination range is not specified. Bytes outside the range do not change.
+  [6.2#5] The engine executes the next command as usual.
+
+6.3 Errors of fetches
+  [6.3#1] When a fetch ends with an error, the engine discards the data of the fetch. It writes no completion entry, because the CID is not known. SQ_HEAD[n].INDEX does not change.
+  [6.3#2] The engine sets SQ_STATUS[n].STOPPED to 1 and starts no fetch from queue n while it is 1. The other queues go on.
+  [6.3#3] After SQ_CTRL[n].ENABLE has changed from 0 to 1, the next fetch from the queue reads the same entry again.
+  [6.3#4] If a fetch of queue n ends with an error in the cycle in which SQ_CTRL[n].ENABLE changes from 0 to 1, SQ_STATUS[n].STOPPED is 1.
+
+6.4 Errors of completion writes
+  [6.4#1] When the write of a completion entry ends with an error, the engine treats the entry as not written. CQ_TAIL.INDEX, the phase bit, the statistics of completions and bytes and the count of pending completions do not change.
+  [6.4#2] The engine sets STATUS.HALTED to 1. While it is 1, the engine starts no fetch and executes no command.
+  [6.4#3] The engine drops the commands that it holds. It writes no completion entry for them, and it has not accessed data for a command that was waiting behind the failed one.
+  [6.4#4] A fetch that is outstanding runs to its end. If it ends without an error, the engine drops the command and SQ_HEAD[n].INDEX does not change. If it ends with an error, section 6.3 holds.
+  [6.4#5] The content of the failed entry in host memory is not specified. The data of the failed command may have been written.
+  [6.4#6] STATUS.HALTED stays 1 until CTRL.ENABLE changes from 0 to 1.
+
+6.5 Error log
+  [6.5#1] ERR_INFO and ERR_ADDR are the error log. An AXI burst with at least one error response is one error. The engine takes the error of a read at the handshake of the last beat of the burst, and the error of a write at the handshake of its response.
+  [6.5#2] When ERR_INFO.VALID is 0, the engine writes PLACE, RESP and SQ of ERR_INFO and ERR_ADDR for the error, and sets VALID to 1. RESP is the response of the first beat with an error.
+  [6.5#3] When ERR_INFO.VALID is 1, the engine sets ERR_INFO.OVERFLOW to 1 and leaves the rest of the log as it is.
+  [6.5#4] If the write that clears VALID takes effect in the cycle in which the engine takes an error, the engine logs this error. VALID stays 1, and this error does not set OVERFLOW.
+  [6.5#5] If the engine takes the error of a read and the error of a write in the same cycle, it takes the read first. The error of the write then sets OVERFLOW.
+  [6.5#6] When software clears VALID, the other fields of ERR_INFO and ERR_ADDR keep their values until the next error.
+
+7 Performance
+
+7.1 Conditions
+  [7.1#1] The limits of section 7.2 hold with a memory and a setting as follows:
+  [7.1#2] (list) ARREADY, AWREADY and WREADY are always 1
+  [7.1#3] (list) The first beat of the read data of a burst comes in the cycle after the address handshake, or in the cycle after the last beat of the burst before it when that is later. The other beats follow without a gap
+  [7.1#4] (list) The response of a write burst comes in the cycle after the handshake of its last data beat
+  [7.1#5] (list) No response is an error
+  [7.1#6] (list) One submission queue is in use, and the completion queue does not become full
+
+7.2 Limits
+  [7.2#1] The cycles between two events are the rising edges of clk after the first event, up to and including the edge of the second event.
+  [7.2#2] (header) Measure | From | To | Limit
+  [7.2#3] (row) Latency: one NOP, with STATUS.BUSY at 0 before it | The edge at which the write of SQ_TAIL takes effect | The handshake of the response of the completion entry | At most 40 cycles
+  [7.2#4] (row) Throughput of one transfer: a COPY of 4096 bytes, with SRC and DST multiples of 4096 | The handshake of the first address of a data read | The handshake of the last response of a data write | At most 640 cycles, which is 6.4 bytes per cycle or more
+  [7.2#5] (row) Throughput of a stream: 64 COPY commands of 512 bytes, announced by one doorbell, with SRC and DST multiples of 512 | The handshake of the address of the first fetch | The handshake of the response of the last completion entry | At most 7168 cycles, which is 112 cycles per command
+  [7.2#6] The second measure leaves out the fetch and the completion entry. The first and the third include them.
+  [7.2#7] For other memories and settings this document sets no limit.
+
+8 Parameters
+  [8#1] (header) Name | Meaning | Range | Default
+  [8#2] (row) NUM_SQ | Number of submission queues | 1 to 4 | 2
+  [8#3] All other sizes and widths are fixed.
+
+9 Assumptions about the environment
+  [9#1] If the environment breaks an assumption of this chapter, the behaviour of the block is not specified until the next reset.
+
+9.1 Interfaces
+  [9.1#1] (list) The APB requester and the AXI subordinate follow the rules of their protocols
+  [9.1#2] (list) The AXI subordinate answers each burst after a finite time
+  [9.1#3] (list) A reset of the block also resets what is at the other end of its interfaces. No response of a burst from before the reset arrives after it
+  [9.1#4] (list) After rst_n is 1 for the first time, no input is X or Z when the block uses it
+
+9.2 Software
+  [9.2#1] (list) Software writes the entries of commands before it writes their doorbell. It does not change an entry until the head has passed it
+  [9.2#2] (list) Software puts at most ENTRIES - 1 commands into a submission queue
+  [9.2#3] (list) Software moves the head of the completion queue only over entries that the engine has written
+  [9.2#4] (list) Software sets the entries of the completion queue to 0 before it changes CTRL.ENABLE from 0 to 1
+  [9.2#5] (list) The memory of a queue overlaps neither another queue nor the destination of a command, and it ends at or below the address 0xFFFF_FFFF
+
+10 Open points and revision history
+
+10.1 Open points
+  [10.1#1] There is no open point.
+
+10.2 Revision history
+  [10.2#1] (header) Version | Date | Change
+  [10.2#2] (row) 1.0 | 2026-12-19 | First version
