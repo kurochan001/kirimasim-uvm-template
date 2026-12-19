@@ -28,7 +28,7 @@ STATES = ("measured", "refused", "timeout", "error", "not_reported", "not_run")
 FACTS = ("ports", "parameters", "instances", "state_bits", "memory_bits", "accepts.native", "accepts.fork", "accepts.unr",
          "depth.native", "depth.fork", "missed_covers", "unr")
 # The milestone that adds each fact which this version does not gather.
-STATE = "kirimasim's SIR does not tell registers from other variables; the reports of the checkers are not tried yet (M2)"
+STATE = "comes with M6, from the report of kirimasim-formal-native; kirimasim's SIR does not tell registers from other variables"
 LATER = {"state_bits": STATE, "memory_bits": STATE,
          **dict.fromkeys(("accepts.native", "accepts.fork", "accepts.unr", "depth.native", "depth.fork"), "comes with M6"),
          **dict.fromkeys(("missed_covers", "unr"), "comes with M7")}
