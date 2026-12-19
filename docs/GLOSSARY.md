@@ -68,6 +68,10 @@ An argument of a [DPI-C](#dpi-c) function whose size is left open, such as `inpu
 
 The signal of the APB bus with which the completer reports that an access failed. Used by the `apb_agent` and in the trial `registers`.
 
+## Reference model
+
+A second description of what the design does, which gives the expected results. The one of cmd_dma is written in C++ in `tb/refmodel/` and called through [DPI-C](#dpi-c). Used in section 7.4 of the plan.
+
 ## Register model
 
 Objects of UVM that stand for the registers of the design, with their addresses, fields and expected values. Also called RAL. Used in section 7.3 of the plan. IEEE 1800.2.

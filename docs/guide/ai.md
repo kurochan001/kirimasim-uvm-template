@@ -1,0 +1,55 @@
+# Giving work to an AI assistant
+
+[日本語](ai.ja.md) · This English text is the main version; where the two differ, this text holds.
+
+An AI assistant can draft much of the work of a verification project. It also makes mistakes that look like good work. This guide says which work fits, which does not, and how each draft is checked. The template depends on no assistant: the prompts are text, the checks are scripts, and nothing here calls an AI service.
+
+## Before anything else
+
+A real specification or design is confidential. Give it only to an assistant that your organization approves for it. The example design is invented, so you can try any assistant on it.
+
+## What to give, and what checks it
+
+| Work | Prompt | What checks the draft |
+| --- | --- | --- |
+| [Verification items](vplan.md) from a specification | [PROMPT_ITEMS](../ai/PROMPT_ITEMS.md) | `dv.py vplan check` compares each quote, then a person reviews each row |
+| A second opinion on the items | [REVIEW](../ai/REVIEW.md) | A person compares each point with the specification |
+| The [reference model](../GLOSSARY.md#reference-model) | [PROMPT_MODEL](../ai/PROMPT_MODEL.md) | Its unit tests, and the comparison with the RTL in simulation |
+| The bugs to plant as [mutants](../GLOSSARY.md#mutant) | [PROMPT_MUTANTS](../ai/PROMPT_MUTANTS.md) | `scripts/mutate.py`: the good design passes, and the check aimed at the bug fails |
+| The register description from the register table | None yet | The unit tests compare it with the tables of the specification |
+
+Later milestones add the plan, the UVM code, the coverage holes and the reports ([plan](../PLAN.md#21-work-given-to-ai-assistants), section 2.1).
+
+## What not to give
+
+- Whether a test passed, which failure is acceptable, what is excluded, and the sign-off. Scripts judge, and people approve.
+- The meaning of an unclear sentence. It becomes a question to the authors of the specification.
+- A change of an expected value or of a limit so that a test passes.
+- A claim that a case can never happen. A formal tool has to prove it.
+
+## Keep the sessions apart
+
+An assistant does not judge its own work. If one session writes the design and the model, a misreading goes into both, and they agree. So the work is split:
+
+| Session | Sees | Does not see |
+| --- | --- | --- |
+| Writes the design | The specification | |
+| Writes the reference model | The specification and the header of the model | The design, the tests |
+| Chooses the bugs to plant | The specification and the list of blocks | The design, the tests, the properties |
+| Reviews | The specification and the draft | The reasons of the session that wrote the draft |
+
+The easy way is a directory that holds the inputs and nothing else, and a new session that starts there. Some assistants read the instructions of a repository by themselves, so a directory outside the repository is better.
+
+## Steps for each draft
+
+1. Put the inputs together. Take the text that a script extracted, so that the assistant and the check read the same words.
+2. Start a new session with the prompt. Do not tell it what you expect.
+3. Run the checks before you read the draft. Keep their first numbers: they say how far you can trust the next draft.
+4. Read what no check can judge: whether an item verifies its requirement, and what the assistant was unsure about.
+5. Record the assistant, the model, the date and the version of the prompt. In this repository a commit has `Assisted-by`, and a workbook has the sheet `drafting`.
+
+When a check fails, give its message back to the session, and not your guess of the cause. When a draft needs the same correction twice, change the prompt and raise its version.
+
+## What the trials found
+
+[TRIALS](../ai/TRIALS.md) has one row for each trial, with links to the records. They hold for one design and one model of an assistant.
