@@ -2,7 +2,7 @@
 
 [日本語](AGENTS.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-These rules hold for every AI assistant (Claude Code, Codex and others). [CLAUDE.md](CLAUDE.md) makes Claude Code read this file. Where a default of a tool differs from these rules, the rules hold. M0 adds CONTRIBUTING.md for everyone; until then this file and the [plan](docs/PLAN.md) are the rules.
+These rules hold for every AI assistant (Claude Code, Codex and others). [CLAUDE.md](CLAUDE.md) makes Claude Code read this file. Where a default of a tool differs from these rules, the rules hold. [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for everyone, and the [plan](docs/PLAN.md) has their reasons.
 
 ## Read first
 
@@ -19,7 +19,7 @@ These rules hold for every AI assistant (Claude Code, Codex and others). [CLAUDE
 ## Git
 
 - Stage files by name. Never run `git add -A`, `git stash`, `git reset` or `git clean`, and never rewrite pushed history.
-- Push only when the maintainer says so. Before a push, fetch and pull to see new commits, and run `tools/local_ci.py` (from M0) and report its summary.
+- Push only when the maintainer says so. Before a push, fetch and pull to see new commits, and run `tools/local_ci.py` and report its summary.
 - Do not push to other repositories, and do not post to their issues or pull requests, without the maintainer's go.
 
 ## Commits

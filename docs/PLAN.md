@@ -2,7 +2,7 @@
 
 [日本語](PLAN.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Written 2026-12-19. Plan version 0.9, not yet approved by the maintainer. Claude Code and Codex implement the repository from this plan. Version 0.2 adds the block assessment that drafts the choice of methods (section 5.1), as the maintainer chose on 2026-12-19. Version 0.3 takes in the points of a review of 2026-12-19, each checked against its source first ([review record](notes/review-2026-12-19.md)). Version 0.4 adds the documents (section 14.2): a description of the environment, manuals, a guide to building an environment, a course for beginners, a FAQ and a glossary. Version 0.5 takes in a review of plan 0.4 ([review record](notes/review-2026-12-19-plan-0.4.md)): the equivalence example, the form of the formal properties, UVM's DPI, the merging of coverage, and several corrections. Version 0.6, at the maintainer's request, plans the verification plan as it is made in practice today (section 6): the specification comes as a Word file, the verification item table is kept in Excel, and the first draft of the table is often made with an AI assistant such as Claude, ChatGPT or Microsoft 365 Copilot. Version 0.7 adds, as parts of the template, a specification template in Word and an item table template in Excel, each with the example filled in: the specification of the example DUT, and the item table that Claude drafts from it (section 6.1). Version 0.8 adds the verification plan workbook, with the strategy, the completion criteria, the risks and the schedule, drafted with an AI assistant in the same way and checked by scripts (section 5.2). The item table is renamed `cmd_dma_items.xlsx`, and section 6 is called the verification item table. Version 0.9 lists the other work that an AI assistant can draft, with how each draft is checked and when it is tried (section 2.1), and gathers the prompts in `docs/ai/`.
+Written 2026-12-19. Plan version 0.10. The maintainer approved version 0.9 on 2026-12-19. Claude Code and Codex implement the repository from this plan. Version 0.2 adds the block assessment that drafts the choice of methods (section 5.1), as the maintainer chose on 2026-12-19. Version 0.3 takes in the points of a review of 2026-12-19, each checked against its source first ([review record](notes/review-2026-12-19.md)). Version 0.4 adds the documents (section 14.2): a description of the environment, manuals, a guide to building an environment, a course for beginners, a FAQ and a glossary. Version 0.5 takes in a review of plan 0.4 ([review record](notes/review-2026-12-19-plan-0.4.md)): the equivalence example, the form of the formal properties, UVM's DPI, the merging of coverage, and several corrections. Version 0.6, at the maintainer's request, plans the verification plan as it is made in practice today (section 6): the specification comes as a Word file, the verification item table is kept in Excel, and the first draft of the table is often made with an AI assistant such as Claude, ChatGPT or Microsoft 365 Copilot. Version 0.7 adds, as parts of the template, a specification template in Word and an item table template in Excel, each with the example filled in: the specification of the example DUT, and the item table that Claude drafts from it (section 6.1). Version 0.8 adds the verification plan workbook, with the strategy, the completion criteria, the risks and the schedule, drafted with an AI assistant in the same way and checked by scripts (section 5.2). The item table is renamed `cmd_dma_items.xlsx`, and section 6 is called the verification item table. Version 0.9 lists the other work that an AI assistant can draft, with how each draft is checked and when it is tried (section 2.1), and gathers the prompts in `docs/ai/`. Version 0.10 records the approval, the choices of section 16 and the results of M0 (section 17). It changes no milestone and no acceptance criterion.
 
 The plan builds a UVM verification environment that runs end to end on the tools of the kirimasim series alone. The finished repository is a template, copied for each new design under test (DUT).
 
@@ -442,7 +442,7 @@ The agents do not depend on the DUT and live in `tb/agents/`. Each has a configu
 ### 7.8 Rules for running on kirimasim
 
 - UVM is Accellera UVM 2020.3.2, fetched from the official distribution and checked by SHA-256 (section 13). Its sources are never edited and are not committed.
-- UVM's DPI: M0 runs the trials with kirimasim's `--uvm-dpi` and with `-DUVM_NO_DPI`, and `--uvm-dpi` becomes the default if UVM 2020.3.2 passes with it. UVM itself warns that support for `UVM_NO_DPI` may be removed, and kirimasim's README names command-line access, regular expressions and HDL access as what `--uvm-dpi` enables. With UVM 2020.3.1 both conditions ran: `--uvm-dpi` gave no UVM warning and also ran from saved SIR, and `+UVM_TESTNAME` and `+UVM_VERBOSITY` worked in both (section 17). The other condition is kept as a fallback, and its results are recorded apart.
+- UVM's DPI: M0 runs the trials with kirimasim's `--uvm-dpi` and with `-DUVM_NO_DPI`, and `--uvm-dpi` becomes the default if UVM 2020.3.2 passes with it. UVM itself warns that support for `UVM_NO_DPI` may be removed, and kirimasim's README names command-line access, regular expressions and HDL access as what `--uvm-dpi` enables. With UVM 2020.3.1 both conditions ran: `--uvm-dpi` gave no UVM warning and also ran from saved SIR, and `+UVM_TESTNAME` and `+UVM_VERBOSITY` worked in both (section 17). The other condition is kept as a fallback, and its results are recorded apart. M0 confirmed it with UVM 2020.3.2, so `--uvm-dpi` is the default.
 - Old APIs absent from 2020.3, such as `uvm_test_done`, are not used.
 - A variable with an initializer inside a procedure is declared `automatic` or `static` explicitly (kirimasim treats slang's `-Wexplicit-static` as an error; section 17).
 - Watch for collisions with keywords (for example, `small` is a keyword).
@@ -597,9 +597,9 @@ There is one entry point, `scripts/dv.py` (Python 3.11 or later). It uses the st
 ├── vplan/                     the plan workbook, the item table, their text copies, the extracted specification
 ├── regress/                   configuration and runners (the plan is in vplan/)
 ├── mutants/                   patches with planted bugs
-├── scripts/                   dv.py, verdict.py, assess.py, vplan.py and generators
+├── scripts/                   dv.py, toolchain.py, verdict.py, assess.py, vplan.py and generators
 ├── tests/                     unit tests of the scripts (unittest)
-├── tools/local_ci.py          every check before a push
+├── tools/                     local_ci.py (every check before a push), check_docs.py
 └── .github/workflows/
 ```
 
@@ -723,6 +723,8 @@ Stop points besides the end of each milestone:
 
 ## 16. Approvals this plan needs
 
+On 2026-12-19 the maintainer approved plan 0.9 and chose the recommendation of every row below. A recommendation that waits for something still waits for it: the DUT specification for M1a, the form of the formal source for the experiment of M2, each new dependency except openpyxl for the time of its use, each issue in another repository for the maintainer's word, and the rows that M9 decides. The row on UVM's DPI waited for M0, which confirmed it (section 17).
+
 | Item | Choices | Recommendation |
 | --- | --- | --- |
 | Name and visibility | Decided on 2026-12-19: `kurochan001/kirimasim-uvm-template`, a public template repository from the planning stage | As stated |
@@ -765,12 +767,23 @@ Environment: Ubuntu 24.04.5 LTS (x86-64, 2 vCPUs, glibc 2.39), the kirimasim 0.6
 | Merging covergroups (review of plan 0.4) | `tools/merge_coverage.py` of `v0.6.2` matches instances by type and construction order. Two runs that constructed objects of two classes in different orders merged correctly. A run that constructed one more object of a class first put its hits on another instance: the merge showed two instances at 50% where one monitor had seen both values |
 | Feasibility of E1 (review of plan 0.4) | With Z3 5.5.0 (the `z3-solver` package, MIT), outside the checkers, a CRC-32C XOR matrix against a bit-serial form was proved equal in 0.03 s for 8 data bits and in about 11 s for 16, and had no answer in 60 s for 24. A planted fault at 8 bits was found in 0.01 s |
 
+M0 ran on macOS arm64 with the kirimasim 0.6.2 release and UVM 2020.3.2 ([record](notes/m0-probes.md)):
+
+| Trial of M0 | Result |
+| --- | --- |
+| UVM 2020.3.2 | The register test passed. Three faulty designs (a write ignored once, PSLVERR once, X in one read) each failed for the intended reason, all with exit code 0 |
+| Choice of tests and UVM's DPI | `+UVM_TESTNAME` chose each of two tests, from source and from saved SIR. With `--uvm-dpi` there was no warning, with `UVM_NO_DPI` there were 2, and the time was the same. `--uvm-dpi` is the default |
+| Constrained random | With the 4 impossible bins excluded, 200 random calls gave 75.6% to 100% over four seeds, and 9 directed values closed the rest |
+| DPI-C with open arrays | Arrays of fixed size work in both directions, from source and from saved SIR. Dynamic arrays and queues are refused, and the macOS archive does not export the functions of `svdpi.h` ([tool gaps](notes/tool-gaps.md) G1 and G2). The passing runs used kirimasim built from source |
+| Input form of kirimasim-unr | `scan` sorted 1 hit and 3 missed covers of a toy block. It refused a run with `--timescale` |
+
 ## 18. Not confirmed, and how to check
 
 | Not confirmed | How to check | When |
 | --- | --- | --- |
-| Whether this environment runs with UVM 2020.3.2 (the trials used 2020.3.1) | Redo the trials after `fetch-uvm` | M0 |
-| DPI-C open arrays with saved SIR (a scalar function was confirmed) | Compare a trial with an open array from source and from saved SIR | M0 |
+| Whether the checks and trials of M0 pass on Linux x86-64 (M0 ran on macOS) | The first run of `ci.yml`, after a push | M0 |
+| How the reference model takes data whose length varies, as kirimasim 0.6.2 refuses dynamic arrays and queues in DPI-C | Try a fixed-size array of the largest size with the length as an argument | M2 |
+| HDL access through UVM's DPI with UVM 2020.3.2 | A test with `uvm_hdl_read`, if the environment needs it | M4 |
 | How kirimasim's solver spreads values among solutions (FLUSH, which allows one length, came 97 times in 200), and whether that matters for coverage closure | Measure the coverage that seeds reach in M4; record in `docs/notes/tool-gaps.md` if the spread forces `dist` or directed values | M4 |
 | Whether kirimasim's SIR or the formal checkers' reports give the bits of state of a design (needed by sections 5.1 and 8.2) | Run `--dump-sir=1` and each checker on a small block with known state, and compare | M2 |
 | The speed of `--tier=native` with UVM | Compare with the VM on the same test | M4 |

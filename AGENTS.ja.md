@@ -2,7 +2,7 @@
 
 [English](AGENTS.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-この決まりは、すべての AI アシスタント（Claude Code、Codex など）に適用します。[CLAUDE.md](CLAUDE.md) が Claude Code にこのファイルを読ませます。ツールの既定の動作とこの決まりが違うときは、この決まりに従います。全員向けの CONTRIBUTING.md は M0 で作ります。それまでは、このファイルと[計画](docs/PLAN.ja.md)が決まりです。
+この決まりは、すべての AI アシスタント（Claude Code、Codex など）に適用します。[CLAUDE.md](CLAUDE.md) が Claude Code にこのファイルを読ませます。ツールの既定の動作とこの決まりが違うときは、この決まりに従います。全員向けの決まりは [CONTRIBUTING.ja.md](CONTRIBUTING.ja.md) に、その理由は[計画](docs/PLAN.ja.md)にあります。
 
 ## 最初に読むもの
 
@@ -19,7 +19,7 @@
 ## Git
 
 - ファイルは名前を指定してステージします。`git add -A`、`git stash`、`git reset`、`git clean` は使いません。push した履歴は書き換えません。
-- push は保守者が言ったときだけです。push の前に fetch と pull で新しいコミットを確かめ、`tools/local_ci.py`（M0 から）を実行して要約を報告します。
+- push は保守者が言ったときだけです。push の前に fetch と pull で新しいコミットを確かめ、`tools/local_ci.py` を実行して要約を報告します。
 - 保守者の指示なしに、ほかのリポジトリに push したり、Issue や PR に投稿したりしません。
 
 ## コミット

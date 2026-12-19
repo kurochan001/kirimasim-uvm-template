@@ -1,8 +1,8 @@
 # kirimasim-uvm-template
 
-[日本語](README.ja.md) · [Development plan](docs/PLAN.md) · [Handoff](HANDOFF.md)
+[日本語](README.ja.md) · [Documents](docs/README.md) · [Development plan](docs/PLAN.md) · [Handoff](HANDOFF.md)
 
-[![Status: planning](https://img.shields.io/badge/status-planning-875400)](docs/PLAN.md)
+[![Status: M0 foundations](https://img.shields.io/badge/status-M0%20foundations-875400)](docs/PLAN.md#15-milestones)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
 kirimasim-uvm-template will be a template of a UVM verification environment that runs on the open-source tools of the [kirimasim](https://github.com/kurochan001/kirimasim) series. Copy it with "Use this template" when the verification of a new design starts.
@@ -22,7 +22,16 @@ The example design is a small DMA engine with command queues, a kind of block fo
 
 ## Status
 
-Planning. The repository holds the [development plan](docs/PLAN.md) and the records of the [first trials](docs/notes/probes-2026-12-19/README.md). Nothing runs yet. The plan awaits the maintainer's approval; Claude Code and Codex implement it milestone by milestone.
+The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are written. The example design and its environment are not there yet; they come with the next milestones, which Claude Code and Codex implement.
+
+What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md):
+
+- `scripts/dv.py doctor` compares your tools with the pinned versions, and `scripts/dv.py fetch-uvm` fetches UVM and checks it,
+- `scripts/verdict.py` decides whether a UVM run passed,
+- the [trials of M0](docs/notes/m0-probes.md) run a minimal UVM environment on kirimasim, and show that three faulty designs fail,
+- `tools/local_ci.py` runs every check.
+
+What the tools cannot do yet is in the [tool gaps](docs/notes/tool-gaps.md).
 
 ## Tools
 

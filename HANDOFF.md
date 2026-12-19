@@ -6,22 +6,23 @@
 
 ## Where the work stands
 
-The repository holds the [development plan](docs/PLAN.md), version 0.9, and nothing else to run yet. The maintainer has not approved the plan. The [trials of 2026-12-19](docs/notes/probes-2026-12-19/README.md) showed that the kirimasim 0.6.2 release runs `bind` with SVA, DPI-C, coverage output, constrained randomization and a minimal UVM environment with a register model (with UVM 2020.3.1). Plan 0.3 takes in a review of 2026-12-19; the [review record](docs/notes/review-2026-12-19.md) says what was checked and where each point went. Plan 0.4 adds the documents (section 14.2 of the plan); each milestone writes its share of them. Plan 0.5 takes in a review of plan 0.4; its [review record](docs/notes/review-2026-12-19-plan-0.4.md) says what was run and read, and what stays open for M0 and M2. Plan 0.6 plans the verification plan as it is made today: a Word specification, an Excel item table and a first draft by an AI assistant, checked by scripts and approved by people (section 6 of the plan). Plan 0.7 adds a specification template in Word and an item table template in Excel, each with the example filled in. Plan 0.8 adds the verification plan workbook with the strategy, the completion criteria, the risks and the schedule, drafted and checked in the same way (section 5.2 of the plan). Plan 0.9 lists the other work that an AI assistant can draft, how each draft is checked and when it is tried (section 2.1 of the plan).
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this.
+
+M0 is written. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). On macOS arm64 the checks and the trials pass with UVM 2020.3.2. CI has not run yet, as nothing was pushed, so the acceptance of M0 on ubuntu-24.04 is open.
+
+Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim 0.6.2 refuses dynamic arrays and queues in DPI-C (G1), and its macOS archive does not export the functions of `svdpi.h` (G2).
 
 ## First work
 
 1. Read [AGENTS.md](AGENTS.md) and the whole [plan](docs/PLAN.md).
-2. Ask the maintainer, in Japanese, about the approvals of section 16 of the plan that M0 needs: the licence, the kirimasim version policy, and openpyxl, which M1b uses for the workbook and kirimasim-regress depends on. The name and the visibility are already decided. Give the choices and the recommended ones. Stop until the maintainer answers.
-3. Then do M0 (section 15):
-   - CONTRIBUTING.md and its Japanese version, from AGENTS.md and section 3 of the plan.
-   - `tools.lock.json` with the versions of section 13.1, each checked: the kirimasim release and the SHA-256 of its archives, the UVM 2020.3.2 archive and its SHA-256, the commits of the other tools.
-   - `scripts/dv.py` with `doctor` and `fetch-uvm`. `fetch-uvm` fetches UVM 2020.3.2 from Accellera's official download, checks the SHA-256, and unpacks it under `third_party/uvm/2020.3.2/`, which is not committed. Write the script anew; do not copy kirimasim-uvm-tests's `tools/fetch_uvm.py`. `fetch-uvm --archive <file>` takes an archive that the user downloaded and checks the same SHA-256. If accellera.org cannot be reached, stop and ask the maintainer for the archive. Do not substitute another UVM release.
-   - `scripts/verdict.py` (section 10 of the plan): the one implementation of the pass criteria, with unit tests that include the two mock logs of the review.
-   - `tools/local_ci.py`: document checks through `tools/check_docs.py` (links, every `X.md` with an `X.ja.md`, glossary links, and the code blocks marked `<!-- run -->`), the licence lines of source files, Python unit tests, and the smoke run when kirimasim is present.
-   - The first documents of section 14.2, each with its Japanese version: `docs/README.md` (the map of the documents), the set-up part of `docs/manual/USER_MANUAL.md`, `docs/GLOSSARY.md` and `docs/FAQ.md`.
-   - `.github/workflows/ci.yml` on ubuntu-24.04, installing the kirimasim release with the action in kirimasim's `setup/`, pinned as `kurochan001/kirimasim/setup@v0.6.2` with `version: 0.6.2` (section 13.2).
-   - Redo the three trials with UVM 2020.3.2 and the fixes listed in the M0 row of section 15: the register trial with a reset wait, a status check after each operation, X detection and three faulty designs; the randomization trial with counts per bin; DPI-C with open arrays from source and saved SIR; two tests chosen by `+UVM_TESTNAME`, with `--uvm-dpi` and with `UVM_NO_DPI`, and a report of which should be the default (section 7.8); the UNR input form and `scan` on a toy block. Record the results in `docs/notes/m0-probes.md` and its Japanese version.
-4. Report the end of M0 and stop.
+2. Close M0. When the maintainer says so, push, read the first run of CI on ubuntu-24.04, and correct what it finds. Then remove the row on Linux from section 18 of the plan and from the [record](docs/notes/m0-probes.md#not-confirmed).
+3. When the maintainer says to go on, do M1a (section 15 of the plan):
+   - the specification template in Word with its Japanese version, and from it the specification of cmd_dma in both languages, with the decisions of section 4.5 of the plan. The small writer in `tests/` builds the first versions;
+   - the register description and `scripts/gen_regs.py`;
+   - `dv.py vplan extract`, with tests;
+   - the design of the assessment: the block list, the schema of `assess.json` and the first rules;
+   - the first part of `docs/guide/building.md`, with its Japanese version.
+4. Stop when the Word files are ready. The maintainer opens them in Word, saves them, and approves the specification.
 
 ## Where the tools are
 
@@ -33,11 +34,10 @@ The repository holds the [development plan](docs/PLAN.md), version 0.9, and noth
 
 ## Open questions for the maintainer
 
-The approvals of section 16 of the plan, among them these, which come later than M0:
-
-- Whether `--uvm-dpi` is the default (after the comparison of M0).
-- The form of the formal source and the formal scope of E1 (after the experiments of M2).
-- Before M1: the format of the plan's master, the master of the example specification, how Word files are read, how AI assistants are used, and the form of the verification plan and schedule (section 16).
+- Whether to push M0, so that CI runs.
+- Whether to file gap G2 as an issue of kirimasim. It is a candidate with its cause found ([tool gaps](docs/notes/tool-gaps.md)).
+- The form of the formal source, if the experiment of M2 does not confirm the recommendation, and the formal scope of E1.
+- The specification of cmd_dma (at the end of M1a).
 - Small files saved with Word itself, for the tests of the extractor (M1a).
 - Which new dependencies to admit, each just before use.
 
