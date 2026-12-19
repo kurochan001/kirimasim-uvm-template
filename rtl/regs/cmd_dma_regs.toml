@@ -10,6 +10,7 @@
 # less_than  the field that a written value must stay below, of the same queue
 # writable   the condition of [conditions] under which a write is accepted
 # set_when   the condition under which a write may change a field of one bit from 0 to 1
+# rise       true gives the RTL an output that is 1 in the cycle that ends with a change from 0 to 1
 #
 # A write that one of these limits refuses completes with PSLVERR and changes nothing. A register
 # with a limit on its values, with set_when or with a doorbell stays out of UVM's bit-bash sequence.
@@ -61,7 +62,7 @@ field = [
 name = "CTRL"
 offset = 0x004
 field = [
-  { name = "ENABLE", bits = "0", access = "RW", reset = 0, set_when = "idle", text = "1 lets the engine fetch commands. A change from 0 to 1 empties every queue.", text_ja = "1 のとき、エンジンはコマンドを読み出す。0 から 1 への変化で、すべてのキューが空になる。" },
+  { name = "ENABLE", bits = "0", access = "RW", reset = 0, set_when = "idle", rise = true, text = "1 lets the engine fetch commands. A change from 0 to 1 empties every queue.", text_ja = "1 のとき、エンジンはコマンドを読み出す。0 から 1 への変化で、すべてのキューが空になる。" },
 ]
 
 [[register]]
@@ -206,7 +207,7 @@ offset = 0x108
 count = "NUM_SQ"
 stride = 0x20
 field = [
-  { name = "ENABLE", bits = "0", access = "RW", reset = 0, text = "1 lets the engine fetch commands of this queue. A change from 0 to 1 clears SQ_STATUS.STOPPED.", text_ja = "1 のとき、エンジンはこのキューのコマンドを読み出す。0 から 1 への変化で SQ_STATUS.STOPPED が 0 になる。" },
+  { name = "ENABLE", bits = "0", access = "RW", reset = 0, rise = true, text = "1 lets the engine fetch commands of this queue. A change from 0 to 1 clears SQ_STATUS.STOPPED.", text_ja = "1 のとき、エンジンはこのキューのコマンドを読み出す。0 から 1 への変化で SQ_STATUS.STOPPED が 0 になる。" },
 ]
 
 [[register]]

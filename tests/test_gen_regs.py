@@ -38,7 +38,7 @@ text_ja = "CTRL.ON が 0 の間"
 name = "CTRL"
 offset = 0x00
 field = [
-  { name = "ON", bits = "0", access = "RW", reset = 1, text = "On.", text_ja = "動作。" },
+  { name = "ON", bits = "0", access = "RW", reset = 1, rise = true, text = "On.", text_ja = "動作。" },
   { name = "LEVEL", bits = "11:4", access = "RW", reset = 0x10, min = 2, max = 200, writable = "off", text = "Level.", text_ja = "水準。" },
 ]
 [[register]]
@@ -54,7 +54,10 @@ name = "SIZE"
 offset = 0x20
 count = "CH"
 stride = 0x08
-field = [{ name = "N", bits = "3:0", access = "RW", reset = 4, text = "Size.", text_ja = "大きさ。" }]
+field = [
+  { name = "N", bits = "3:0", access = "RW", reset = 4, text = "Size.", text_ja = "大きさ。" },
+  { name = "GO", bits = "8", access = "RW", reset = 0, rise = true, text = "Go.", text_ja = "開始。" },
+]
 [[register]]
 name = "BELL"
 offset = 0x24
@@ -96,6 +99,8 @@ class ReadTest(unittest.TestCase):
                 ('bits = "0", access = "W1C"', 'bits = "2:1", access = "W1C"', "one bit"),
                 ('access = "WO", ', 'access = "WO", reset = 0, ', "no reset"),
                 ('bits = "0", access = "RW", reset = 1', 'bits = "0", access = "RW", constant = true, reset = 1', "constant"),
+                ("reset = 0x10, min", "reset = 0x10, rise = true, min", "rise is true"),
+                ("reset = 1, rise = true", "reset = 1, rise = false", "rise is true"),
                 ('all_zero = ["CTRL.ON"]', 'all_zero = ["CTRL.LEVEL"]', "single bit"),
                 ('all_zero = ["CTRL.ON"]', "", "all_zero or any_one"),
                 ("offset = 0x04", "offset = 0x00", "also that of CTRL"),
@@ -124,6 +129,9 @@ class GenerateTest(unittest.TestCase):
                  "ctrl_level_q <= 8'h10;", "if (write && sel_ctrl) ctrl_level_q <= pwdata[11:4];",
                  "if (sel_ctrl) rdata[11:4] = ctrl_level_q;",
                  "if (pwrite && sel_ctrl && (!cond_off || 32'(pwdata[11:4]) < 32'd2 || 32'(pwdata[11:4]) > 32'd200)) refused = 1'b1;",
+                 # rise: 1 in the cycle that ends with the change from 0 to 1, for one copy or for each
+                 "assign ctrl_on_rise_o = write & sel_ctrl & pwdata[0] & ~ctrl_on_q;",
+                 "assign size_go_rise_o = {CH{write}} & sel_size & {CH{pwdata[8]}} & ~size_go_q;",
                  # W1C: a set wins over a clear
                  "if (event_done_set_i) event_done_q <= 1'b1;", "else if (write && sel_event && pwdata[0]) event_done_q <= 1'b0;",
                  "assign event_done_clear_o = write & sel_event & pwdata[0];",
@@ -139,7 +147,7 @@ class GenerateTest(unittest.TestCase):
     def test_reserved_bits_read_as_zero_and_are_not_stored(self):
         text = self.files["toy_regs.sv"]
         self.assertIn("rdata = 32'h0;", text)
-        self.assertEqual(set(re.findall(r"pwdata\[([0-9:]+)\]", text)), {"0", "11:4", "3:0"})
+        self.assertEqual(set(re.findall(r"pwdata\[([0-9:]+)\]", text)), {"0", "11:4", "3:0", "8"})
 
     def test_uvm_model(self):
         self.has("toy_reg_pkg.sv",

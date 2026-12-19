@@ -20,6 +20,7 @@ module cmd_dma_regs #(
   output logic [31:0]             prdata,
   output logic                    pslverr,
   output logic                    ctrl_enable_o,
+  output logic                    ctrl_enable_rise_o,
   input  logic                    status_busy_i,
   input  logic                    status_cq_full_i,
   input  logic                    status_halted_i,
@@ -65,6 +66,7 @@ module cmd_dma_regs #(
   output logic [NUM_SQ-1:0][26:0] sq_base_addr_o,
   output logic [NUM_SQ-1:0][8:0]  sq_size_entries_o,
   output logic [NUM_SQ-1:0]       sq_ctrl_enable_o,
+  output logic [NUM_SQ-1:0]       sq_ctrl_enable_rise_o,
   output logic [NUM_SQ-1:0][3:0]  sq_weight_weight_o,
   output logic [7:0]              sq_tail_index_o,
   output logic [NUM_SQ-1:0]       sq_tail_index_we_o,
@@ -305,6 +307,7 @@ module cmd_dma_regs #(
   end
 
   assign ctrl_enable_o = ctrl_enable_q;
+  assign ctrl_enable_rise_o = write & sel_ctrl & pwdata[0] & ~ctrl_enable_q;
   assign arb_mode_o = arb_mode_q;
   assign int_status_cpl_o = int_status_cpl_q;
   assign int_status_cpl_clear_o = write & sel_int_status & pwdata[0];
@@ -333,6 +336,7 @@ module cmd_dma_regs #(
   assign sq_base_addr_o = sq_base_addr_q;
   assign sq_size_entries_o = sq_size_entries_q;
   assign sq_ctrl_enable_o = sq_ctrl_enable_q;
+  assign sq_ctrl_enable_rise_o = {NUM_SQ{write}} & sel_sq_ctrl & {NUM_SQ{pwdata[0]}} & ~sq_ctrl_enable_q;
   assign sq_weight_weight_o = sq_weight_weight_q;
   assign sq_tail_index_o = pwdata[7:0];
   assign sq_tail_index_we_o = {NUM_SQ{write}} & sel_sq_tail;

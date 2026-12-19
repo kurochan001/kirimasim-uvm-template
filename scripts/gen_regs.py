@@ -61,6 +61,7 @@ class Field:
     less_than: str | None
     writable: str | None
     set_when: str | None
+    rise: bool
     text: str
     text_ja: str
 
@@ -121,7 +122,7 @@ class Block:
 # Reading the description ---------------------------------------------------------------------------
 
 REGISTER_KEYS = {"name", "offset", "count", "stride", "field"}
-FIELD_KEYS = {"name", "bits", "access", "reset", "constant", "min", "max", "less_than", "writable", "set_when", "text", "text_ja"}
+FIELD_KEYS = {"name", "bits", "access", "reset", "constant", "min", "max", "less_than", "writable", "set_when", "rise", "text", "text_ja"}
 
 
 def _known(entry: dict[str, Any], keys: set[str], where: str) -> None:
@@ -172,12 +173,14 @@ def _field(entry: dict[str, Any], where: str) -> Field:
         raise DescriptionError(f"{where}: a W1C field has one bit")
     if "set_when" in entry and (access != "RW" or msb != lsb):
         raise DescriptionError(f"{where}: set_when is for an RW field of one bit")
+    if "rise" in entry and (entry["rise"] is not True or access != "RW" or msb != lsb):
+        raise DescriptionError(f"{where}: rise is true, for an RW field of one bit")
     if minimum is not None and maximum is not None and minimum > maximum:
         raise DescriptionError(f"{where}: min is greater than max")
     if access == "RW" and not (minimum or 0) <= reset <= (largest if maximum is None else maximum):
         raise DescriptionError(f"{where}: the reset value is outside min and max")
     return Field(name, msb, lsb, access, reset, bool(entry.get("constant")), minimum, maximum, entry.get("less_than"),
-                 entry.get("writable"), entry.get("set_when"), _need(entry, "text", str, where),
+                 entry.get("writable"), entry.get("set_when"), "rise" in entry, _need(entry, "text", str, where),
                  _need(entry, "text_ja", str, where))
 
 
@@ -287,6 +290,8 @@ def _ports(register: Register, field: Field) -> Iterator[tuple[str, str, str]]:
     strobe = f"logic {copied} " if copied else "logic "
     if field.access == "RW":
         yield "output", kind, f"{signal}_o"
+        if field.rise:
+            yield "output", strobe, f"{signal}_rise_o"
     elif field.access == "RO" and not field.constant:
         yield "input ", kind, f"{signal}_i"
     elif field.access == "W1C":
@@ -434,9 +439,12 @@ def rtl(block: Block, source: str) -> str:
             strobe = f"{{{register.count}{{write}}}} & sel_{register.name.lower()}" if register.count else f"write & sel_{register.name.lower()}"
             if field.access in ("RW", "W1C"):
                 out.append(f"  assign {name}_o = {name}_q;")
+            data = f"{{{register.count}{{{_data(field)}}}}}" if register.count else _data(field)
+            if field.rise:
+                # 1 in the cycle that ends with the change from 0 to 1
+                out.append(f"  assign {name}_rise_o = {strobe} & {data} & ~{name}_q;")
             if field.access == "W1C":
                 # 1 in the cycle that ends with a write of 1, also when a set wins over it
-                data = f"{{{register.count}{{{_data(field)}}}}}" if register.count else _data(field)
                 out.append(f"  assign {name}_clear_o = {strobe} & {data};")
             elif field.access == "WO":
                 out += [f"  assign {name}_o = {_data(field)};", f"  assign {name}_we_o = {strobe};"]
