@@ -1,8 +1,8 @@
 Extracted from docs/dut/cmd_dma_spec.docx by dv.py vplan extract. Do not edit.
-SHA-256 3331ed5276b11803a4d18e4bad65e32c7f40837628d0c28ca53b8fae343d02f9
+SHA-256 348fb4496e3a8a3a364b866d69fcb6a226cdef999187fdafb6b5de8def7a622d
 Left out: 1 figures
   [0#1] (title) cmd_dma specification
-  [0#2] Version 1.0, 2026-12-19
+  [0#2] Version 1.1, 2026-12-19
   [0#3] This document defines the block cmd_dma completely. The English version is the main one. Where the Japanese version differs from it, the English text holds.
 
 1 Overview
@@ -110,10 +110,10 @@ Left out: 1 figures
   [2.3#11] When the engine sets ARVALID, AWVALID or WVALID to 1, it keeps the signal at 1 and the signals of that channel unchanged until the handshake.
   [2.3#12] The engine does not wait for AWREADY before it sets WVALID. It does not set WVALID for a burst before it sets AWVALID for that burst.
   [2.3#13] Each burst starts at a multiple of 8, has 1 to 16 beats, and stays within one aligned block of 4 KiB.
-  [2.3#14] At most 4 read bursts are outstanding, the fetch included. A read burst is outstanding from the cycle in which ARVALID becomes 1 until the handshake of its last beat.
-  [2.3#15] At most 2 write bursts are outstanding. A write burst is outstanding from the cycle in which AWVALID becomes 1 until the handshake of its response.
+  [2.3#14] At most 4 read bursts are outstanding, the fetch included. A read burst is outstanding from the cycle in which ARVALID becomes 1 to the cycle of the handshake of its last beat, both included.
+  [2.3#15] At most 2 write bursts are outstanding. A write burst is outstanding from the cycle in which AWVALID becomes 1 to the cycle of the handshake of its response, both included.
   [2.3#16] The read data of the two IDs may arrive in any order, also interleaved beat by beat. The engine takes each beat by its RID.
-  [2.3#17] The engine may hold RREADY at 0 while its data buffer is full.
+  [2.3#17] RREADY and BREADY may be 0 in any cycle. The limits of section 7.2 hold all the same.
   [2.3#18] The responses OKAY and EXOKAY are success. SLVERR and DECERR are errors.
   [2.3#19] Chapter 5 says which bursts the engine starts, and chapter 6 what it does after an error.
 
@@ -126,11 +126,12 @@ Left out: 1 figures
   [3#6] (header) Item | Value after reset
   [3#7] (row) Registers | The reset values of section 4.2
   [3#8] (row) ARVALID, AWVALID, WVALID | 0
-  [3#9] (row) irq, PSLVERR, PRDATA | 0
-  [3#10] (row) PREADY | 1
-  [3#11] (row) Held commands, outstanding bursts | None
-  [3#12] (row) Pending completions (section 5.8) | 0
-  [3#13] (row) Queues | Every head and every tail is 0
+  [3#9] (row) RREADY, BREADY | Not specified
+  [3#10] (row) irq, PSLVERR, PRDATA | 0
+  [3#11] (row) PREADY | 1
+  [3#12] (row) Held commands, outstanding bursts | None
+  [3#13] (row) Pending completions (section 5.8) | 0
+  [3#14] (row) Queues | Every head and every tail is 0
 
 4 Registers
 
@@ -142,12 +143,13 @@ Left out: 1 figures
   [4.1#5] (row) W1C | A read returns the value. The engine sets the bit to 1. A write of 1 sets it to 0, and a write of 0 changes nothing
   [4.1#6] (row) WO | A write starts an action and stores nothing. A read returns 0
   [4.1#7] If the engine sets a W1C bit in the same cycle in which a write of 1 takes effect, the bit is 1.
-  [4.1#8] Bits that the table of section 4.2 does not list are reserved. They read as 0, and a write to them is ignored.
-  [4.1#9] The block refuses these accesses:
-  [4.1#10] (list) A read or a write at an offset that the table of section 4.2 does not list. This includes an offset that is not a multiple of 4, and the registers of a queue that NUM_SQ leaves out
-  [4.1#11] (list) A write with PSTRB other than 0xF
-  [4.1#12] (list) A write outside the limits of section 4.3
-  [4.1#13] A refused access ends with PSLVERR and changes nothing. A refused read returns 0.
+  [4.1#8] When an AXI handshake changes SQ_HEAD[n], SQ_STATUS[n], CQ_TAIL, STATUS.HALTED, STAT_CPL, STAT_BYTES, ERR_INFO or ERR_ADDR, the change takes effect at the edge of that handshake. A bit of INT_STATUS may become 1 later (section 5.8).
+  [4.1#9] Bits that the table of section 4.2 does not list are reserved. They read as 0, and a write to them is ignored.
+  [4.1#10] The block refuses these accesses:
+  [4.1#11] (list) A read or a write at an offset that the table of section 4.2 does not list. This includes an offset that is not a multiple of 4, and the registers of a queue that NUM_SQ leaves out
+  [4.1#12] (list) A write with PSTRB other than 0xF. This includes a write to an RO register
+  [4.1#13] (list) A write outside the limits of section 4.3
+  [4.1#14] A refused access ends with PSLVERR and changes nothing. A refused read returns 0.
 
 4.2 Register table
   [4.2#1] The letter n stands for the number of a submission queue, from 0 to NUM_SQ - 1.
@@ -194,18 +196,19 @@ Left out: 1 figures
 
 4.3 Limits on writes
   [4.3#1] If one field of a register is outside its limits, the block refuses the whole write.
-  [4.3#2] (header) Field | Values | When
-  [4.3#3] (row) CTRL.ENABLE | Any | A change from 0 to 1: while CTRL.ENABLE and STATUS.BUSY are 0
-  [4.3#4] (row) ARB.MODE | Any | While CTRL.ENABLE and STATUS.BUSY are 0
-  [4.3#5] (row) INT_COALESCE.COUNT | 1 to 255 | While CTRL.ENABLE and STATUS.BUSY are 0
-  [4.3#6] (row) INT_COALESCE.TIMEOUT | Any | While CTRL.ENABLE and STATUS.BUSY are 0
-  [4.3#7] (row) CQ_BASE.ADDR | Any | While CTRL.ENABLE and STATUS.BUSY are 0
-  [4.3#8] (row) CQ_SIZE.ENTRIES | 2 to 256 | While CTRL.ENABLE and STATUS.BUSY are 0
-  [4.3#9] (row) CQ_HEAD.INDEX | 0 to CQ_SIZE.ENTRIES - 1 | While CTRL.ENABLE or STATUS.BUSY is 1
-  [4.3#10] (row) SQ_BASE[n].ADDR | Any | While CTRL.ENABLE and STATUS.BUSY are 0
-  [4.3#11] (row) SQ_SIZE[n].ENTRIES | 2 to 256 | While CTRL.ENABLE and STATUS.BUSY are 0
-  [4.3#12] (row) SQ_WEIGHT[n].WEIGHT | 1 to 15 | While CTRL.ENABLE and STATUS.BUSY are 0
-  [4.3#13] (row) SQ_TAIL[n].INDEX | 0 to SQ_SIZE[n].ENTRIES - 1 | While CTRL.ENABLE is 1
+  [4.3#2] The block judges the column When in the access phase, with the values that CTRL.ENABLE and STATUS.BUSY have in that cycle.
+  [4.3#3] (header) Field | Values | When
+  [4.3#4] (row) CTRL.ENABLE | Any | A change from 0 to 1: while CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#5] (row) ARB.MODE | Any | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#6] (row) INT_COALESCE.COUNT | 1 to 255 | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#7] (row) INT_COALESCE.TIMEOUT | Any | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#8] (row) CQ_BASE.ADDR | Any | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#9] (row) CQ_SIZE.ENTRIES | 2 to 256 | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#10] (row) CQ_HEAD.INDEX | 0 to CQ_SIZE.ENTRIES - 1 | While CTRL.ENABLE or STATUS.BUSY is 1
+  [4.3#11] (row) SQ_BASE[n].ADDR | Any | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#12] (row) SQ_SIZE[n].ENTRIES | 2 to 256 | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#13] (row) SQ_WEIGHT[n].WEIGHT | 1 to 15 | While CTRL.ENABLE and STATUS.BUSY are 0
+  [4.3#14] (row) SQ_TAIL[n].INDEX | 0 to SQ_SIZE[n].ENTRIES - 1 | While CTRL.ENABLE is 1
 
 5 Functions
 
@@ -219,7 +222,7 @@ Left out: 1 figures
   [5.1#7] (row) SQ_STATUS[n].STOPPED of every queue, STATUS.HALTED | 0
   [5.1#8] (row) Queue with which the arbiter starts its search | 0
   [5.1#9] This change leaves INT_STATUS, the error log and the statistics as they are.
-  [5.1#10] When CTRL.ENABLE changes from 1 to 0, the engine starts no further fetch. It completes the commands that it holds and a command whose fetch is outstanding.
+  [5.1#10] When CTRL.ENABLE changes from 1 to 0, the engine starts no further fetch (section 5.3 gives the first cycle). It completes the commands that it holds and a command whose fetch is outstanding.
   [5.1#11] STATUS.BUSY is 1 in each cycle in which at least one of these statements is true, and 0 in every other cycle:
   [5.1#12] (list) CTRL.ENABLE is 1, STATUS.HALTED is 0, and at least one queue is eligible (section 5.3)
   [5.1#13] (list) The engine holds a command
@@ -231,7 +234,7 @@ Left out: 1 figures
   [5.2#3] Software writes commands into the entries from the tail on, and then writes the index after the last of them to SQ_TAIL[n].INDEX. This write sets the tail of the queue.
   [5.2#4] The queue is empty when its head and its tail are equal. A queue therefore holds at most ENTRIES - 1 commands.
   [5.2#5] The head is in SQ_HEAD[n].INDEX. It moves to the next index when a fetch from the queue ends without an error. From then on software may use that entry again.
-  [5.2#6] While SQ_CTRL[n].ENABLE is 0, the engine starts no fetch from queue n. A fetch that is outstanding and the commands that the engine holds go on.
+  [5.2#6] While SQ_CTRL[n].ENABLE is 0, the engine starts no fetch from queue n (section 5.3 gives the first cycle). A fetch that is outstanding and the commands that the engine holds go on.
   [5.2#7] The engine accepts SQ_TAIL[n] also while SQ_CTRL[n].ENABLE is 0.
   [5.2#8] When SQ_CTRL[n].ENABLE changes from 0 to 1, SQ_STATUS[n].STOPPED becomes 0. The head and the tail of the queue do not change.
 
@@ -243,11 +246,14 @@ Left out: 1 figures
   [5.3#5] (list) No fetch is outstanding
   [5.3#6] (list) The engine holds fewer than two commands
   [5.3#7] (list) Fewer than 4 read bursts are outstanding
-  [5.3#8] The engine sets ARVALID for the fetch at most 4 cycles after these statements have become true, unless ARVALID is 1 for another burst in this time.
-  [5.3#9] For each fetch the arbiter chooses one eligible queue. A fetch reads the entry at the head of that queue, in one burst of 4 beats.
-  [5.3#10] When ARB.MODE is 0, the arbiter works in round robin. It searches the queues in increasing order of their numbers, from the queue after the one chosen last, with queue 0 after the last queue. It chooses the first eligible queue.
-  [5.3#11] When ARB.MODE is 1, the arbiter works in weighted round robin. It chooses the same queue again until it has chosen that queue SQ_WEIGHT[n].WEIGHT times in a row, or until the queue is not eligible when the arbiter chooses. This is the turn of the queue. Then it searches as in round robin, and a new turn starts.
-  [5.3#12] What is left of a turn that ends early is lost.
+  [5.3#8] The engine sets ARVALID for the fetch at most 4 cycles after these statements have become true. If ARVALID is 1 for another burst in this time, the 4 cycles start again at the handshake of that burst.
+  [5.3#9] After CTRL.ENABLE or SQ_CTRL[n].ENABLE has changed to 0, or STATUS.HALTED or SQ_STATUS[n].STOPPED to 1, ARVALID does not become 1 for a fetch that this change forbids. This holds from the second cycle after the edge at which the change takes effect. A fetch whose ARVALID becomes 1 in the first cycle is treated like one that was outstanding at the change.
+  [5.3#10] For each fetch the arbiter chooses one eligible queue. A fetch reads the entry at the head of that queue, in one burst of 4 beats.
+  [5.3#11] The arbiter makes this choice in one cycle, among the queues that are eligible in that cycle. It is one of the cycles from the first in which the statements above are true to the last before ARVALID becomes 1. Which of them it is, is not specified.
+  [5.3#12] When ARB.MODE is 0, the arbiter works in round robin. It searches the queues in increasing order of their numbers, from the queue after the one chosen last, with queue 0 after the last queue. It chooses the first eligible queue.
+  [5.3#13] When ARB.MODE is 1, the arbiter works in weighted round robin. It chooses the same queue again until it has chosen that queue SQ_WEIGHT[n].WEIGHT times in a row, or until the queue is not eligible when the arbiter chooses. This is the turn of the queue. Then it searches as in round robin, and a new turn starts.
+  [5.3#14] What is left of a turn that ends early is lost.
+  [5.3#15] The arbiter chooses only when at least one queue is eligible. A turn therefore does not end while no queue is eligible. If its queue is eligible at the next choice, the turn goes on with what is left of it.
 
 5.4 Commands
 
@@ -333,7 +339,7 @@ Left out: 1 figures
   [5.7#22] The phase bit of the entries is inverted each time CQ_TAIL.INDEX moves to 0. Software finds new entries by it.
   [5.7#23] Software writes the index of the next entry that it will read to CQ_HEAD.INDEX. This write sets the head of the queue and frees the entries before it.
   [5.7#24] The completion queue is full when the index after CQ_TAIL.INDEX is equal to its head. The engine then waits with the next entry and drops nothing. It goes on when software writes CQ_HEAD.
-  [5.7#25] STATUS.CQ_FULL is 1 in each cycle in which an entry waits because the queue is full, and 0 in every other cycle.
+  [5.7#25] STATUS.CQ_FULL is 1 in each cycle in which an entry waits because the queue is full, and 0 in every other cycle. An entry waits from the cycle in which the engine would set AWVALID for it if the queue had room. When a write of CQ_HEAD frees an entry, STATUS.CQ_FULL is 0 from the first cycle after the edge at which the write takes effect.
 
 5.8 Interrupt
   [5.8#1] irq is 1 in each cycle in which a bit of INT_STATUS and the same bit of INT_ENABLE are both 1. It is 0 in every other cycle.
@@ -349,7 +355,9 @@ Left out: 1 figures
   [5.8#11] When INT_COALESCE.TIMEOUT is not 0, a timer starts at the completion that changes the count from 0 to 1. If the count has not returned to 0 after TIMEOUT cycles, the engine sets INT_STATUS.CPL to 1 and the count to 0. The bit is 1 not earlier than TIMEOUT cycles and not later than TIMEOUT + 2 cycles after the handshake of that completion.
   [5.8#12] A completion in the cycle in which the timer sets the count to 0 is not lost: the count is then 1, and the timer starts again.
   [5.8#13] When INT_COALESCE.TIMEOUT is 0, completions below the count set no bit.
-  [5.8#14] The count and the timer go on after CTRL.ENABLE has changed to 0.
+  [5.8#14] The count and the timer go on after CTRL.ENABLE has changed to 0, and while STATUS.HALTED is 1.
+  [5.8#15] If the timer sets the count to 0 in the cycle in which CTRL.ENABLE changes from 0 to 1, the engine still sets INT_STATUS.CPL to 1. The count is 0 after this cycle.
+  [5.8#16] If software writes INT_COALESCE while completions are pending, it is not specified whether and when they set INT_STATUS.CPL. This holds until CTRL.ENABLE changes from 0 to 1, which sets the count to 0.
 
 5.9 Statistics
   [5.9#1] (header) Register | Change
@@ -372,7 +380,7 @@ Left out: 1 figures
   [6.1#8] The engine never repeats an AXI burst on its own after an error.
 
 6.2 Errors of data reads and data writes
-  [6.2#1] After an error of a data burst the engine sets ARVALID or AWVALID for no new data burst of the command. This holds from the second cycle after the handshake that brings the error.
+  [6.2#1] After an error of a data burst the engine sets ARVALID or AWVALID for no new data burst of the command. This holds from the second cycle after the handshake at which the engine takes the error (section 6.5).
   [6.2#2] Bursts that are outstanding run to their end. The engine takes all of their read data, sends all of their write data and takes their responses.
   [6.2#3] The command is completed with the status READ_ERROR if one of its data reads had an error, also when a data write had one. Otherwise the status is WRITE_ERROR.
   [6.2#4] After one of these errors the content of the destination range is not specified. Bytes outside the range do not change.
@@ -380,15 +388,15 @@ Left out: 1 figures
 
 6.3 Errors of fetches
   [6.3#1] When a fetch ends with an error, the engine discards the data of the fetch. It writes no completion entry, because the CID is not known. SQ_HEAD[n].INDEX does not change.
-  [6.3#2] The engine sets SQ_STATUS[n].STOPPED to 1 and starts no fetch from queue n while it is 1. The other queues go on.
+  [6.3#2] The engine sets SQ_STATUS[n].STOPPED to 1 and starts no fetch from queue n while it is 1 (section 5.3 gives the first cycle). The other queues go on.
   [6.3#3] After SQ_CTRL[n].ENABLE has changed from 0 to 1, the next fetch from the queue reads the same entry again.
   [6.3#4] If a fetch of queue n ends with an error in the cycle in which SQ_CTRL[n].ENABLE changes from 0 to 1, SQ_STATUS[n].STOPPED is 1.
 
 6.4 Errors of completion writes
   [6.4#1] When the write of a completion entry ends with an error, the engine treats the entry as not written. CQ_TAIL.INDEX, the phase bit, the statistics of completions and bytes and the count of pending completions do not change.
-  [6.4#2] The engine sets STATUS.HALTED to 1. While it is 1, the engine starts no fetch and executes no command.
+  [6.4#2] The engine sets STATUS.HALTED to 1. While it is 1, the engine starts no fetch (section 5.3 gives the first cycle) and executes no command.
   [6.4#3] The engine drops the commands that it holds. It writes no completion entry for them, and it has not accessed data for a command that was waiting behind the failed one.
-  [6.4#4] A fetch that is outstanding runs to its end. If it ends without an error, the engine drops the command and SQ_HEAD[n].INDEX does not change. If it ends with an error, section 6.3 holds.
+  [6.4#4] A fetch that is outstanding runs to its end. If it ends without an error, the engine drops the command and SQ_HEAD[n].INDEX does not change. If it ends with an error, section 6.3 holds. A fetch whose last beat arrives in the cycle in which the write of the completion entry ends with an error counts as outstanding here.
   [6.4#5] The content of the failed entry in host memory is not specified. The data of the failed command may have been written.
   [6.4#6] STATUS.HALTED stays 1 until CTRL.ENABLE changes from 0 to 1.
 
@@ -398,7 +406,7 @@ Left out: 1 figures
   [6.5#3] When ERR_INFO.VALID is 1, the engine sets ERR_INFO.OVERFLOW to 1 and leaves the rest of the log as it is.
   [6.5#4] If the write that clears VALID takes effect in the cycle in which the engine takes an error, the engine logs this error. VALID stays 1, and this error does not set OVERFLOW.
   [6.5#5] If the engine takes the error of a read and the error of a write in the same cycle, it takes the read first. The error of the write then sets OVERFLOW.
-  [6.5#6] When software clears VALID, the other fields of ERR_INFO and ERR_ADDR keep their values until the next error.
+  [6.5#6] When software clears VALID, PLACE, RESP and SQ of ERR_INFO and ERR_ADDR keep their values until the next error. OVERFLOW stays 1 until software clears it, also when the engine logs the next error.
 
 7 Performance
 
@@ -411,7 +419,7 @@ Left out: 1 figures
   [7.1#6] (list) One submission queue is in use, and the completion queue does not become full
 
 7.2 Limits
-  [7.2#1] The cycles between two events are the rising edges of clk after the first event, up to and including the edge of the second event.
+  [7.2#1] The cycles between two events are the rising edges of clk after the first event, up to and including the edge of the second event. Every number of cycles in this document is counted in this way. When an event is that a signal or a bit becomes 1, or that a statement becomes true, its edge is the first rising edge of clk that samples it so. The first cycle after an edge is the cycle that begins at this edge.
   [7.2#2] (header) Measure | From | To | Limit
   [7.2#3] (row) Latency: one NOP, with STATUS.BUSY at 0 before it | The edge at which the write of SQ_TAIL takes effect | The handshake of the response of the completion entry | At most 40 cycles
   [7.2#4] (row) Throughput of one transfer: a COPY of 4096 bytes, with SRC and DST multiples of 4096 | The handshake of the first address of a data read | The handshake of the last response of a data write | At most 640 cycles, which is 6.4 bytes per cycle or more
@@ -423,6 +431,7 @@ Left out: 1 figures
   [8#1] (header) Name | Meaning | Range | Default
   [8#2] (row) NUM_SQ | Number of submission queues | 1 to 4 | 2
   [8#3] All other sizes and widths are fixed.
+  [8#4] When NUM_SQ is outside its range, the elaboration of the block stops with an error.
 
 9 Assumptions about the environment
   [9#1] If the environment breaks an assumption of this chapter, the behaviour of the block is not specified until the next reset.
@@ -448,3 +457,4 @@ Left out: 1 figures
 10.2 Revision history
   [10.2#1] (header) Version | Date | Change
   [10.2#2] (row) 1.0 | 2026-12-19 | First version
+  [10.2#3] (row) 1.1 | 2026-12-19 | Answers to 20 points that version 1.0 left open or unclear: sections 2.3, 3, 4.1, 4.3, 5.1 to 5.3, 5.7, 5.8, 6.2 to 6.5, 7.2 and 8

@@ -1,10 +1,10 @@
-# Proposal: answers to the questions on the specification
+# Answers to the questions on the specification
 
 [日本語](m1b-questions.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-19. State: waits for the maintainer, who is the author of the specification of cmd_dma.
+2026-12-19. State: the maintainer, who is the author of the specification of cmd_dma, approved all 23 recommended answers on 2026-12-19. They are in version 1.1 of the specification, which waits for its approval.
 
-The [trial of the item table](m1b-trial-items.md) raised 23 questions on version 1.0 of the [specification](../dut/cmd_dma_spec.docx). The sheet `questions` of the [item table](../../vplan/cmd_dma_items.xlsx) has their full text. Q-01 to Q-18 come from the English draft, Q-19 to Q-23 from the Japanese one. No design exists yet except the register block, so each answer is still free. This note recommends one for each. The cells Answer and Answered by stay empty until the maintainer has decided.
+The [trial of the item table](m1b-trial-items.md) raised 23 questions on version 1.0 of the [specification](../dut/cmd_dma_spec.docx). The sheet `questions` of the [item table](../../vplan/cmd_dma_items.xlsx) has their full text. Q-01 to Q-18 come from the English draft, Q-19 to Q-23 from the Japanese one. No design exists yet except the register block, so each answer was still free. This note recommends one for each. The cells Answer and Answered by have held these answers since the approval.
 
 The recommendations follow three rules: say it once and use it everywhere, prefer what a plain register design does, and leave open what no software can see.
 
@@ -26,7 +26,7 @@ The recommendations follow three rules: say it once and use it everywhere, prefe
 | Q-14 | In which cycle do STAT_CPL and STAT_BYTES add? | At the edge of the handshake that completes the command, together with CQ_TAIL | The cycle in which STAT_CLEAR loses something is then exact |
 | Q-15 | Which handshake brings the error of a data read? | The one of the last beat of the burst, as in section 6.5 | One meaning of "the error of a read". An engine that stops earlier is right too |
 | Q-16 | OVERFLOW after only VALID was cleared | OVERFLOW stays 1 until software clears it. The next error does not change it | No other W1C bit goes to 0 by itself |
-| Q-17 | NUM_SQ outside 1 to 4 | The elaboration stops with an error | A wrong build is found before a test runs. That kirimasim and the formal tools accept such a check is not confirmed, and is tried in M2 |
+| Q-17 | NUM_SQ outside 1 to 4 | The elaboration stops with an error | A wrong build is found before a test runs. kirimasim 0.7.0 accepts such a check: with `$error` in a generate block, the values 0 and 5 stop the elaboration and 2 runs. That the formal tools accept it is not confirmed, and is tried in M2 |
 | Q-18 | A fetch ends well in the cycle of a failed completion write | The fetch counts as outstanding at the halt: SQ_HEAD[n].INDEX does not change, and the command is dropped | It follows from Q-03 |
 | Q-20 | A write to an RO register with PSTRB other than 0xF | It is refused, as for every register | The generated register block does this already |
 | Q-21 | A weighted turn while no queue is eligible | The arbiter chooses only when a queue is eligible. If the same queue is eligible again at the next choice, its turn goes on with what is left | The arbiter then needs no state for "nothing to choose" |
@@ -41,8 +41,8 @@ The recommendations follow three rules: say it once and use it everywhere, prefe
 | Q-11 | The timer ends in the cycle in which the count would reach INT_COALESCE.COUNT | The sentence on that cycle holds: INT_STATUS.CPL is set, the count is then 1 and the timer starts again | That sentence names this very cycle, and the general rule does not. With COUNT 1 the count is never pending, so the timer does not run |
 | Q-19 | Is WDATA kept in byte lanes whose WSTRB is 0? | Yes. Section 2.3 keeps all signals of the channel, so the value is free but does not change during the wait | It is also what AXI4 asks of a source |
 
-## After the answer
+## What followed
 
-1. The approved answers go into both Word files, as version 1.1 of the specification, for the maintainer to open, save and approve.
-2. `dv.py vplan diff --mark` marks the rows that rest on the changed texts, and those rows are corrected. The sheet `questions` gets the answers, with the role `maintainer`.
-3. The notes of the items that avoid a case because of an open question are removed, and their checks become exact.
+1. The answers went into both Word files as version 1.1. 16 texts and cells changed, and 8 paragraphs and 2 table rows were added. The maintainer still has to open, save and approve the files.
+2. `dv.py vplan diff --mark` marked 16 requirements and 26 items, which were read again and corrected. 7 requirements, 4 items and 2 notes are new. The sheet `questions` has the answers, with the role `maintainer`.
+3. The notes of the items that avoided a case because of an open question are gone, and their checks are exact. `diff` does not find these items when their own requirements did not change, so they were found by the IDs of the questions in their notes.

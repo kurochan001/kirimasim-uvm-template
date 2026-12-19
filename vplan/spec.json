@@ -1,7 +1,7 @@
 {
  "schema": "kirimasim-uvm-template.spec/1",
  "source": "docs/dut/cmd_dma_spec.docx",
- "source_sha256": "3331ed5276b11803a4d18e4bad65e32c7f40837628d0c28ca53b8fae343d02f9",
+ "source_sha256": "348fb4496e3a8a3a364b866d69fcb6a226cdef999187fdafb6b5de8def7a622d",
  "sections": [
   {
    "number": "1",
@@ -406,8 +406,8 @@
    "id": "0#2",
    "kind": "paragraph",
    "section": "",
-   "text": "Version 1.0, 2026-12-19",
-   "sha256": "39fe8d73d88788b8b131d04e648decfe693cde011e34846c10d81a4d0c911427"
+   "text": "Version 1.1, 2026-12-19",
+   "sha256": "b48224562d91354e04bc379909cbd99a4833e6d3ed7f106f879e76076547e0b9"
   },
   {
    "id": "0#3",
@@ -1890,15 +1890,15 @@
    "id": "2.3#14",
    "kind": "paragraph",
    "section": "2.3",
-   "text": "At most 4 read bursts are outstanding, the fetch included. A read burst is outstanding from the cycle in which ARVALID becomes 1 until the handshake of its last beat.",
-   "sha256": "2d7963ac0822837b63aa86420b7117656d001441a0ae2eb83c149d5452df2365"
+   "text": "At most 4 read bursts are outstanding, the fetch included. A read burst is outstanding from the cycle in which ARVALID becomes 1 to the cycle of the handshake of its last beat, both included.",
+   "sha256": "1832ad7089b27e356d5053c55fbfef3fcac9cb05bbb5a22434ed47942abc9359"
   },
   {
    "id": "2.3#15",
    "kind": "paragraph",
    "section": "2.3",
-   "text": "At most 2 write bursts are outstanding. A write burst is outstanding from the cycle in which AWVALID becomes 1 until the handshake of its response.",
-   "sha256": "85027266fec21c913fcaf3a9917d2636ffa351fcb879866c49845789f4d03cf4"
+   "text": "At most 2 write bursts are outstanding. A write burst is outstanding from the cycle in which AWVALID becomes 1 to the cycle of the handshake of its response, both included.",
+   "sha256": "4ccc5f559acae3ce20c76ef1de83c74b85370b7099799b5b602a84b73aaa3e29"
   },
   {
    "id": "2.3#16",
@@ -1911,8 +1911,8 @@
    "id": "2.3#17",
    "kind": "paragraph",
    "section": "2.3",
-   "text": "The engine may hold RREADY at 0 while its data buffer is full.",
-   "sha256": "96f663952a821ba56a0c3d022e2efa1c2596afbc9c632204199490e5b7c1bc75"
+   "text": "RREADY and BREADY may be 0 in any cycle. The limits of section 7.2 hold all the same.",
+   "sha256": "246caae6dc19dc9ba92e55eb137700ee400fd59f765a899b672eff2345b72ee7"
   },
   {
    "id": "2.3#18",
@@ -2011,6 +2011,22 @@
    "id": "3#9",
    "kind": "row",
    "section": "3",
+   "text": "RREADY, BREADY | Not specified",
+   "sha256": "e369251792211d66f3198b40f6ba992c112cd921d8f121e4ea12b3c70156ff9a",
+   "table": 4,
+   "cells": [
+    "RREADY, BREADY",
+    "Not specified"
+   ],
+   "header": [
+    "Item",
+    "Value after reset"
+   ]
+  },
+  {
+   "id": "3#10",
+   "kind": "row",
+   "section": "3",
    "text": "irq, PSLVERR, PRDATA | 0",
    "sha256": "21b9085ae990c33e630a20dcc49fc8f52a3686647c6c3776a0cf14a8d65e11be",
    "table": 4,
@@ -2024,7 +2040,7 @@
    ]
   },
   {
-   "id": "3#10",
+   "id": "3#11",
    "kind": "row",
    "section": "3",
    "text": "PREADY | 1",
@@ -2040,7 +2056,7 @@
    ]
   },
   {
-   "id": "3#11",
+   "id": "3#12",
    "kind": "row",
    "section": "3",
    "text": "Held commands, outstanding bursts | None",
@@ -2056,7 +2072,7 @@
    ]
   },
   {
-   "id": "3#12",
+   "id": "3#13",
    "kind": "row",
    "section": "3",
    "text": "Pending completions (section 5.8) | 0",
@@ -2072,7 +2088,7 @@
    ]
   },
   {
-   "id": "3#13",
+   "id": "3#14",
    "kind": "row",
    "section": "3",
    "text": "Queues | Every head and every tail is 0",
@@ -2181,39 +2197,46 @@
    "id": "4.1#8",
    "kind": "paragraph",
    "section": "4.1",
+   "text": "When an AXI handshake changes SQ_HEAD[n], SQ_STATUS[n], CQ_TAIL, STATUS.HALTED, STAT_CPL, STAT_BYTES, ERR_INFO or ERR_ADDR, the change takes effect at the edge of that handshake. A bit of INT_STATUS may become 1 later (section 5.8).",
+   "sha256": "b932a3910cfd079ced7d2028bf9556fc3fbbe59598d8d2eab40f330a9e127ddb"
+  },
+  {
+   "id": "4.1#9",
+   "kind": "paragraph",
+   "section": "4.1",
    "text": "Bits that the table of section 4.2 does not list are reserved. They read as 0, and a write to them is ignored.",
    "sha256": "d20a16dab00cdb693b15661cbf9494149ab7cda864850289580d32c7c6665866"
   },
   {
-   "id": "4.1#9",
+   "id": "4.1#10",
    "kind": "paragraph",
    "section": "4.1",
    "text": "The block refuses these accesses:",
    "sha256": "3dbb870e1a4409810bad626797970b635cd7f9fbf4d50bc62bc53b0c339a218b"
   },
   {
-   "id": "4.1#10",
+   "id": "4.1#11",
    "kind": "list",
    "section": "4.1",
    "text": "A read or a write at an offset that the table of section 4.2 does not list. This includes an offset that is not a multiple of 4, and the registers of a queue that NUM_SQ leaves out",
    "sha256": "fe271afeca78e55e0c318eb9aada4587cadec4a7d0774f01eaf7ce3cb702f614"
   },
   {
-   "id": "4.1#11",
+   "id": "4.1#12",
    "kind": "list",
    "section": "4.1",
-   "text": "A write with PSTRB other than 0xF",
-   "sha256": "c485ec279862ca6acd2e1e02beeba3d9983647565604da0753d973d1f3d1e910"
+   "text": "A write with PSTRB other than 0xF. This includes a write to an RO register",
+   "sha256": "63474d00557644d7bc9e938008eebcb86852d25f60be8b2e2b95196c4a59f6cb"
   },
   {
-   "id": "4.1#12",
+   "id": "4.1#13",
    "kind": "list",
    "section": "4.1",
    "text": "A write outside the limits of section 4.3",
    "sha256": "e66eb65a1d4024c8664e9f4c7d151097ef5c5d415c2475822af49153c009e73f"
   },
   {
-   "id": "4.1#13",
+   "id": "4.1#14",
    "kind": "paragraph",
    "section": "4.1",
    "text": "A refused access ends with PSLVERR and changes nothing. A refused read returns 0.",
@@ -3266,6 +3289,13 @@
   },
   {
    "id": "4.3#2",
+   "kind": "paragraph",
+   "section": "4.3",
+   "text": "The block judges the column When in the access phase, with the values that CTRL.ENABLE and STATUS.BUSY have in that cycle.",
+   "sha256": "f96b34750f63e90c83bcaa0d3c8183cfbf5c5e4ea249eccb686e5c8830403719"
+  },
+  {
+   "id": "4.3#3",
    "kind": "header",
    "section": "4.3",
    "text": "Field | Values | When",
@@ -3278,7 +3308,7 @@
    ]
   },
   {
-   "id": "4.3#3",
+   "id": "4.3#4",
    "kind": "row",
    "section": "4.3",
    "text": "CTRL.ENABLE | Any | A change from 0 to 1: while CTRL.ENABLE and STATUS.BUSY are 0",
@@ -3296,7 +3326,7 @@
    ]
   },
   {
-   "id": "4.3#4",
+   "id": "4.3#5",
    "kind": "row",
    "section": "4.3",
    "text": "ARB.MODE | Any | While CTRL.ENABLE and STATUS.BUSY are 0",
@@ -3314,7 +3344,7 @@
    ]
   },
   {
-   "id": "4.3#5",
+   "id": "4.3#6",
    "kind": "row",
    "section": "4.3",
    "text": "INT_COALESCE.COUNT | 1 to 255 | While CTRL.ENABLE and STATUS.BUSY are 0",
@@ -3332,7 +3362,7 @@
    ]
   },
   {
-   "id": "4.3#6",
+   "id": "4.3#7",
    "kind": "row",
    "section": "4.3",
    "text": "INT_COALESCE.TIMEOUT | Any | While CTRL.ENABLE and STATUS.BUSY are 0",
@@ -3350,7 +3380,7 @@
    ]
   },
   {
-   "id": "4.3#7",
+   "id": "4.3#8",
    "kind": "row",
    "section": "4.3",
    "text": "CQ_BASE.ADDR | Any | While CTRL.ENABLE and STATUS.BUSY are 0",
@@ -3368,7 +3398,7 @@
    ]
   },
   {
-   "id": "4.3#8",
+   "id": "4.3#9",
    "kind": "row",
    "section": "4.3",
    "text": "CQ_SIZE.ENTRIES | 2 to 256 | While CTRL.ENABLE and STATUS.BUSY are 0",
@@ -3386,7 +3416,7 @@
    ]
   },
   {
-   "id": "4.3#9",
+   "id": "4.3#10",
    "kind": "row",
    "section": "4.3",
    "text": "CQ_HEAD.INDEX | 0 to CQ_SIZE.ENTRIES - 1 | While CTRL.ENABLE or STATUS.BUSY is 1",
@@ -3404,7 +3434,7 @@
    ]
   },
   {
-   "id": "4.3#10",
+   "id": "4.3#11",
    "kind": "row",
    "section": "4.3",
    "text": "SQ_BASE[n].ADDR | Any | While CTRL.ENABLE and STATUS.BUSY are 0",
@@ -3422,7 +3452,7 @@
    ]
   },
   {
-   "id": "4.3#11",
+   "id": "4.3#12",
    "kind": "row",
    "section": "4.3",
    "text": "SQ_SIZE[n].ENTRIES | 2 to 256 | While CTRL.ENABLE and STATUS.BUSY are 0",
@@ -3440,7 +3470,7 @@
    ]
   },
   {
-   "id": "4.3#12",
+   "id": "4.3#13",
    "kind": "row",
    "section": "4.3",
    "text": "SQ_WEIGHT[n].WEIGHT | 1 to 15 | While CTRL.ENABLE and STATUS.BUSY are 0",
@@ -3458,7 +3488,7 @@
    ]
   },
   {
-   "id": "4.3#13",
+   "id": "4.3#14",
    "kind": "row",
    "section": "4.3",
    "text": "SQ_TAIL[n].INDEX | 0 to SQ_SIZE[n].ENTRIES - 1 | While CTRL.ENABLE is 1",
@@ -3601,8 +3631,8 @@
    "id": "5.1#10",
    "kind": "paragraph",
    "section": "5.1",
-   "text": "When CTRL.ENABLE changes from 1 to 0, the engine starts no further fetch. It completes the commands that it holds and a command whose fetch is outstanding.",
-   "sha256": "9cb096a5b0150cabda969aad7faedcd21d4a384c9bb50664b47653c24c37c580"
+   "text": "When CTRL.ENABLE changes from 1 to 0, the engine starts no further fetch (section 5.3 gives the first cycle). It completes the commands that it holds and a command whose fetch is outstanding.",
+   "sha256": "d7bb32e317250c2077c8bbab29f38e2a3c3bc5c100264a3ca4ce642996640444"
   },
   {
    "id": "5.1#11",
@@ -3671,8 +3701,8 @@
    "id": "5.2#6",
    "kind": "paragraph",
    "section": "5.2",
-   "text": "While SQ_CTRL[n].ENABLE is 0, the engine starts no fetch from queue n. A fetch that is outstanding and the commands that the engine holds go on.",
-   "sha256": "ee749509ac9094188f46e2c694f7a82c97faf78c31435913eccc5d7671275033"
+   "text": "While SQ_CTRL[n].ENABLE is 0, the engine starts no fetch from queue n (section 5.3 gives the first cycle). A fetch that is outstanding and the commands that the engine holds go on.",
+   "sha256": "1d55d25250099ec74f08ba558495c6c168821fca84e8c502a5b59bbf7542a432"
   },
   {
    "id": "5.2#7",
@@ -3741,36 +3771,57 @@
    "id": "5.3#8",
    "kind": "paragraph",
    "section": "5.3",
-   "text": "The engine sets ARVALID for the fetch at most 4 cycles after these statements have become true, unless ARVALID is 1 for another burst in this time.",
-   "sha256": "2b4f4c67e8cbd28bdd563a7ac505bdf191aa3f3762989a52e2478c40653e9090"
+   "text": "The engine sets ARVALID for the fetch at most 4 cycles after these statements have become true. If ARVALID is 1 for another burst in this time, the 4 cycles start again at the handshake of that burst.",
+   "sha256": "3d62f9557e5fcf1f9a645cb260994383cb4b53062f8b8a634137003585a6cc04"
   },
   {
    "id": "5.3#9",
+   "kind": "paragraph",
+   "section": "5.3",
+   "text": "After CTRL.ENABLE or SQ_CTRL[n].ENABLE has changed to 0, or STATUS.HALTED or SQ_STATUS[n].STOPPED to 1, ARVALID does not become 1 for a fetch that this change forbids. This holds from the second cycle after the edge at which the change takes effect. A fetch whose ARVALID becomes 1 in the first cycle is treated like one that was outstanding at the change.",
+   "sha256": "065f3726a70092c55e13941c2388e0170247c47fed62bf6c941c50786af58d24"
+  },
+  {
+   "id": "5.3#10",
    "kind": "paragraph",
    "section": "5.3",
    "text": "For each fetch the arbiter chooses one eligible queue. A fetch reads the entry at the head of that queue, in one burst of 4 beats.",
    "sha256": "e3d4e56f08c3f1ab4fee8f33a108f2db8af7d2ba722b084786c1a9735f2d694c"
   },
   {
-   "id": "5.3#10",
+   "id": "5.3#11",
+   "kind": "paragraph",
+   "section": "5.3",
+   "text": "The arbiter makes this choice in one cycle, among the queues that are eligible in that cycle. It is one of the cycles from the first in which the statements above are true to the last before ARVALID becomes 1. Which of them it is, is not specified.",
+   "sha256": "69138542621b716f3395d3b935bbd1ee1d16dbe25f4f98b717e5104fdb20b565"
+  },
+  {
+   "id": "5.3#12",
    "kind": "paragraph",
    "section": "5.3",
    "text": "When ARB.MODE is 0, the arbiter works in round robin. It searches the queues in increasing order of their numbers, from the queue after the one chosen last, with queue 0 after the last queue. It chooses the first eligible queue.",
    "sha256": "a0b83d4b70218581251bb1c0b560f8359b7d3a5a77549257348a0096288a9392"
   },
   {
-   "id": "5.3#11",
+   "id": "5.3#13",
    "kind": "paragraph",
    "section": "5.3",
    "text": "When ARB.MODE is 1, the arbiter works in weighted round robin. It chooses the same queue again until it has chosen that queue SQ_WEIGHT[n].WEIGHT times in a row, or until the queue is not eligible when the arbiter chooses. This is the turn of the queue. Then it searches as in round robin, and a new turn starts.",
    "sha256": "938c87c02c90a1f2bbf655322d07d28537189387cd82b931e5ea7e07dc39efc2"
   },
   {
-   "id": "5.3#12",
+   "id": "5.3#14",
    "kind": "paragraph",
    "section": "5.3",
    "text": "What is left of a turn that ends early is lost.",
    "sha256": "cc1aef0fd2145ad14d8725e3dd53e09ba11e483d9fefd2b9dce1625e45a185a0"
+  },
+  {
+   "id": "5.3#15",
+   "kind": "paragraph",
+   "section": "5.3",
+   "text": "The arbiter chooses only when at least one queue is eligible. A turn therefore does not end while no queue is eligible. If its queue is eligible at the next choice, the turn goes on with what is left of it.",
+   "sha256": "a88dd129b08c44d9cb9e7b8698e9500e2263be02debc835fc30bc7d1303c07de"
   },
   {
    "id": "5.4.1#1",
@@ -4786,8 +4837,8 @@
    "id": "5.7#25",
    "kind": "paragraph",
    "section": "5.7",
-   "text": "STATUS.CQ_FULL is 1 in each cycle in which an entry waits because the queue is full, and 0 in every other cycle.",
-   "sha256": "cb32452f08274980321f9e6eb0527645b83afce88182b886baa0f86d3fb4e1dc"
+   "text": "STATUS.CQ_FULL is 1 in each cycle in which an entry waits because the queue is full, and 0 in every other cycle. An entry waits from the cycle in which the engine would set AWVALID for it if the queue had room. When a write of CQ_HEAD frees an entry, STATUS.CQ_FULL is 0 from the first cycle after the edge at which the write takes effect.",
+   "sha256": "e582c75efb8604b0a506519caac78d3c597f56d3ffe6d2bc4ce9877110fbdd9a"
   },
   {
    "id": "5.8#1",
@@ -4925,8 +4976,22 @@
    "id": "5.8#14",
    "kind": "paragraph",
    "section": "5.8",
-   "text": "The count and the timer go on after CTRL.ENABLE has changed to 0.",
-   "sha256": "fc27913b9065a46de7505b23b2716de94bf4a32c2b87712fffbc00b4a5fac7dc"
+   "text": "The count and the timer go on after CTRL.ENABLE has changed to 0, and while STATUS.HALTED is 1.",
+   "sha256": "c1251bd181cc707582e64a97898dfc5e364995936bee4a31b5d9b96fdb26ce45"
+  },
+  {
+   "id": "5.8#15",
+   "kind": "paragraph",
+   "section": "5.8",
+   "text": "If the timer sets the count to 0 in the cycle in which CTRL.ENABLE changes from 0 to 1, the engine still sets INT_STATUS.CPL to 1. The count is 0 after this cycle.",
+   "sha256": "be1f4d93540e74b2f14135dc1fcdaa6bffd2719ee3175ee5daab02410208083c"
+  },
+  {
+   "id": "5.8#16",
+   "kind": "paragraph",
+   "section": "5.8",
+   "text": "If software writes INT_COALESCE while completions are pending, it is not specified whether and when they set INT_STATUS.CPL. This holds until CTRL.ENABLE changes from 0 to 1, which sets the count to 0.",
+   "sha256": "49ed534c835c057bf6db8e383bd7c2b133015274816067358bcb834b99c84908"
   },
   {
    "id": "5.9#1",
@@ -5160,8 +5225,8 @@
    "id": "6.2#1",
    "kind": "paragraph",
    "section": "6.2",
-   "text": "After an error of a data burst the engine sets ARVALID or AWVALID for no new data burst of the command. This holds from the second cycle after the handshake that brings the error.",
-   "sha256": "920fd2ea506296f801aef316271cf58cef6f7df7b17c01073b6be001bf8607b6"
+   "text": "After an error of a data burst the engine sets ARVALID or AWVALID for no new data burst of the command. This holds from the second cycle after the handshake at which the engine takes the error (section 6.5).",
+   "sha256": "4da4c24768d22f7021d67d9c2d66f87c60e8c1ca63330d50be79180a0e8ffbab"
   },
   {
    "id": "6.2#2",
@@ -5202,8 +5267,8 @@
    "id": "6.3#2",
    "kind": "paragraph",
    "section": "6.3",
-   "text": "The engine sets SQ_STATUS[n].STOPPED to 1 and starts no fetch from queue n while it is 1. The other queues go on.",
-   "sha256": "a4a351c3e84ef27ebfabdcaa39ef5fa7151e7e2b2a05471ea06b31b73126e25a"
+   "text": "The engine sets SQ_STATUS[n].STOPPED to 1 and starts no fetch from queue n while it is 1 (section 5.3 gives the first cycle). The other queues go on.",
+   "sha256": "1028f4e8e8a6a3bfdfc259997709b54224981aefffd2f7a229b925f996a0da97"
   },
   {
    "id": "6.3#3",
@@ -5230,8 +5295,8 @@
    "id": "6.4#2",
    "kind": "paragraph",
    "section": "6.4",
-   "text": "The engine sets STATUS.HALTED to 1. While it is 1, the engine starts no fetch and executes no command.",
-   "sha256": "4f79a2fdf1ad95dca951a975a287525e88efa88e8d76b0f60753ee8855666804"
+   "text": "The engine sets STATUS.HALTED to 1. While it is 1, the engine starts no fetch (section 5.3 gives the first cycle) and executes no command.",
+   "sha256": "69adbdbd78e67f086f0d0e0767b728584a8116a5db417fa9dff92cd696524862"
   },
   {
    "id": "6.4#3",
@@ -5244,8 +5309,8 @@
    "id": "6.4#4",
    "kind": "paragraph",
    "section": "6.4",
-   "text": "A fetch that is outstanding runs to its end. If it ends without an error, the engine drops the command and SQ_HEAD[n].INDEX does not change. If it ends with an error, section 6.3 holds.",
-   "sha256": "2fecc52add93311c5e2599132beaffbc73fc26874b677d83456729da0f43c9e8"
+   "text": "A fetch that is outstanding runs to its end. If it ends without an error, the engine drops the command and SQ_HEAD[n].INDEX does not change. If it ends with an error, section 6.3 holds. A fetch whose last beat arrives in the cycle in which the write of the completion entry ends with an error counts as outstanding here.",
+   "sha256": "f7e947a52603dafe40e7017b5600a92629bf10e40850b1deb94771f160565fa7"
   },
   {
    "id": "6.4#5",
@@ -5300,8 +5365,8 @@
    "id": "6.5#6",
    "kind": "paragraph",
    "section": "6.5",
-   "text": "When software clears VALID, the other fields of ERR_INFO and ERR_ADDR keep their values until the next error.",
-   "sha256": "eb3f30f9d6a670daf7095a08c07c12125a551481e5873a175af6688d1e64e7d3"
+   "text": "When software clears VALID, PLACE, RESP and SQ of ERR_INFO and ERR_ADDR keep their values until the next error. OVERFLOW stays 1 until software clears it, also when the engine logs the next error.",
+   "sha256": "039bcae1f2468255bd7308985e1f52a90b918c25714947e17ba120d86ff2428a"
   },
   {
    "id": "7.1#1",
@@ -5349,8 +5414,8 @@
    "id": "7.2#1",
    "kind": "paragraph",
    "section": "7.2",
-   "text": "The cycles between two events are the rising edges of clk after the first event, up to and including the edge of the second event.",
-   "sha256": "4895dbbc56dc9547e0e7c1a0c1c7106e86448c1a1b8c24eef11c845a444dca0d"
+   "text": "The cycles between two events are the rising edges of clk after the first event, up to and including the edge of the second event. Every number of cycles in this document is counted in this way. When an event is that a signal or a bit becomes 1, or that a statement becomes true, its edge is the first rising edge of clk that samples it so. The first cycle after an edge is the cycle that begins at this edge.",
+   "sha256": "c57cbb0ff883b44bb1458315b3f1a3eb2daf40fbb3e58693a9e1e17dde2c5452"
   },
   {
    "id": "7.2#2",
@@ -5482,6 +5547,13 @@
    "sha256": "354c67c6fc5530262b0a0cc920e101e50220d76cdc451fc58cd9394479c0bec5"
   },
   {
+   "id": "8#4",
+   "kind": "paragraph",
+   "section": "8",
+   "text": "When NUM_SQ is outside its range, the elaboration of the block stops with an error.",
+   "sha256": "799bef8a26f93ad552431cad71790f92317a9a189ff80aa860802b30acb7dbf8"
+  },
+  {
    "id": "9#1",
    "kind": "paragraph",
    "section": "9",
@@ -5582,6 +5654,24 @@
     "1.0",
     "2026-12-19",
     "First version"
+   ],
+   "header": [
+    "Version",
+    "Date",
+    "Change"
+   ]
+  },
+  {
+   "id": "10.2#3",
+   "kind": "row",
+   "section": "10.2",
+   "text": "1.1 | 2026-12-19 | Answers to 20 points that version 1.0 left open or unclear: sections 2.3, 3, 4.1, 4.3, 5.1 to 5.3, 5.7, 5.8, 6.2 to 6.5, 7.2 and 8",
+   "sha256": "59af0e7c516c05050c2be39a8d3ec3647b5d76d4b2bcff95192fdaae1a63244a",
+   "table": 20,
+   "cells": [
+    "1.1",
+    "2026-12-19",
+    "Answers to 20 points that version 1.0 left open or unclear: sections 2.3, 3, 4.1, 4.3, 5.1 to 5.3, 5.7, 5.8, 6.2 to 6.5, 7.2 and 8"
    ],
    "header": [
     "Version",

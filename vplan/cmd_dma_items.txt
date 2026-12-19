@@ -399,6 +399,7 @@ Statement: Once ARVALID, AWVALID or WVALID is 1, it stays 1 and the signals of i
 Kind: interface
 Status: draft
 Drafted by: Claude, claude-opus-5-5
+Notes: WDATA in the byte lanes whose WSTRB is 0 is one of these signals (Q-19).
 
 Req ID: RQ-AXI-04
 Section: 2.3 AXI4
@@ -418,21 +419,19 @@ Drafted by: Claude, claude-opus-5-5
 
 Req ID: RQ-AXI-06
 Section: 2.3 AXI4
-Quote: At most 4 read bursts are outstanding, the fetch included. A read burst is outstanding from the cycle in which ARVALID becomes 1 until the handshake of its last beat.
-Statement: At most 4 read bursts, the fetch included, are outstanding between the cycle in which their ARVALID becomes 1 and the handshake of their last beat.
+Quote: At most 4 read bursts are outstanding, the fetch included. A read burst is outstanding from the cycle in which ARVALID becomes 1 to the cycle of the handshake of its last beat, both included.
+Statement: At most 4 read bursts, the fetch included, are outstanding, each from the cycle in which its ARVALID becomes 1 to the cycle of the handshake of its last beat.
 Kind: interface
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-03 on the cycle of the handshake itself.
 
 Req ID: RQ-AXI-07
 Section: 2.3 AXI4
-Quote: At most 2 write bursts are outstanding. A write burst is outstanding from the cycle in which AWVALID becomes 1 until the handshake of its response.
-Statement: At most 2 write bursts are outstanding between the cycle in which their AWVALID becomes 1 and the handshake of their response.
+Quote: At most 2 write bursts are outstanding. A write burst is outstanding from the cycle in which AWVALID becomes 1 to the cycle of the handshake of its response, both included.
+Statement: At most 2 write bursts are outstanding, each from the cycle in which its AWVALID becomes 1 to the cycle of the handshake of its response.
 Kind: interface
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-03 on the cycle of the handshake itself.
 
 Req ID: RQ-AXI-08
 Section: 2.3 AXI4
@@ -484,7 +483,7 @@ Statement: After a reset ARVALID, AWVALID, WVALID, irq, PSLVERR and PRDATA are 0
 Kind: reset
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: RREADY and BREADY are not listed, see Q-04.
+Notes: The values of RREADY and BREADY after a reset are not specified.
 
 Req ID: RQ-RST-04
 Section: 3 Clocks and reset
@@ -559,8 +558,8 @@ Drafted by: Claude, claude-opus-5-5
 Req ID: RQ-ACC-08
 Section: 4.1 Access rules
 Quote: The block refuses these accesses:
-    A write with PSTRB other than 0xF
-Statement: The block refuses a write with PSTRB other than 0xF.
+    A write with PSTRB other than 0xF. This includes a write to an RO register
+Statement: The block refuses a write with PSTRB other than 0xF, to an RO register too.
 Kind: error
 Status: draft
 Drafted by: Claude, claude-opus-5-5
@@ -618,7 +617,7 @@ Statement: When CTRL.ENABLE changes from 0 to 1, the count of pending completion
 Kind: function
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-06 on a timer that ends in the same cycle.
+Notes: RQ-INT-13 holds for a timer that ends in the same cycle.
 
 Req ID: RQ-EN-04
 Section: 5.1 Enable, disable and busy
@@ -648,12 +647,12 @@ Drafted by: Claude, claude-opus-5-5
 
 Req ID: RQ-EN-07
 Section: 5.1 Enable, disable and busy
-Quote: When CTRL.ENABLE changes from 1 to 0, the engine starts no further fetch. It completes the commands that it holds and a command whose fetch is outstanding.
+Quote: When CTRL.ENABLE changes from 1 to 0, the engine starts no further fetch (section 5.3 gives the first cycle). It completes the commands that it holds and a command whose fetch is outstanding.
 Statement: After CTRL.ENABLE has changed from 1 to 0, the engine starts no further fetch and completes the commands that it holds and a command whose fetch is outstanding.
 Kind: function
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-05 on the first cycle in which no fetch may start.
+Notes: RQ-ARB-08 gives the first cycle without a new fetch.
 
 Req ID: RQ-EN-08
 Section: 5.1 Enable, disable and busy
@@ -665,7 +664,7 @@ Statement: STATUS.BUSY is 1 in exactly those cycles in which an enabled engine t
 Kind: function
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-03 on the last cycle of an outstanding burst.
+Notes: RQ-AXI-06 and RQ-AXI-07 give the last cycle of an outstanding burst.
 
 Req ID: RQ-SQ-01
 Section: 5.2 Submission queues
@@ -709,12 +708,12 @@ Drafted by: Claude, claude-opus-5-5
 
 Req ID: RQ-SQ-06
 Section: 5.2 Submission queues
-Quote: While SQ_CTRL[n].ENABLE is 0, the engine starts no fetch from queue n. A fetch that is outstanding and the commands that the engine holds go on.
+Quote: While SQ_CTRL[n].ENABLE is 0, the engine starts no fetch from queue n (section 5.3 gives the first cycle). A fetch that is outstanding and the commands that the engine holds go on.
 Statement: While SQ_CTRL[n].ENABLE is 0, the engine starts no fetch from queue n, and an outstanding fetch and the held commands go on.
 Kind: function
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-05 on the first cycle in which no fetch may start.
+Notes: RQ-ARB-08 gives the first cycle without a new fetch.
 
 Req ID: RQ-SQ-07
 Section: 5.2 Submission queues
@@ -755,12 +754,12 @@ Drafted by: Claude, claude-opus-5-5
 
 Req ID: RQ-ARB-03
 Section: 5.3 Arbitration
-Quote: The engine sets ARVALID for the fetch at most 4 cycles after these statements have become true, unless ARVALID is 1 for another burst in this time.
-Statement: The engine sets ARVALID for the fetch at most 4 cycles after the statements for a fetch have become true, unless ARVALID is 1 for another burst in this time.
+Quote: The engine sets ARVALID for the fetch at most 4 cycles after these statements have become true. If ARVALID is 1 for another burst in this time, the 4 cycles start again at the handshake of that burst.
+Statement: The engine sets ARVALID for the fetch at most 4 cycles after the statements for a fetch have become true, or after the handshake of another burst whose ARVALID was 1 in this time.
 Kind: performance
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-07 on how the 4 cycles are counted and on the case of the last clause.
+Notes: RQ-PERF-02 quotes how cycles are counted.
 
 Req ID: RQ-ARB-04
 Section: 5.3 Arbitration
@@ -777,7 +776,7 @@ Statement: When ARB.MODE is 0, the arbiter chooses the first eligible queue in i
 Kind: function
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-08 on the cycle in which the arbiter chooses.
+Notes: RQ-ARB-09 gives the cycle in which the arbiter chooses.
 
 Req ID: RQ-ARB-06
 Section: 5.3 Arbitration
@@ -786,7 +785,7 @@ Statement: When ARB.MODE is 1, the arbiter chooses the same queue until it has c
 Kind: function
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-08 on the cycle in which the arbiter chooses.
+Notes: RQ-ARB-09 gives the cycle in which the arbiter chooses.
 
 Req ID: RQ-ARB-07
 Section: 5.3 Arbitration
@@ -1099,16 +1098,15 @@ Statement: While the index after CQ_TAIL.INDEX is equal to the head, the engine 
 Kind: function
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-10 on the time within which it goes on.
+Notes: The specification sets no limit on the time within which it goes on (Q-10).
 
 Req ID: RQ-CQ-12
 Section: 5.7 Completion queue
-Quote: STATUS.CQ_FULL is 1 in each cycle in which an entry waits because the queue is full, and 0 in every other cycle.
-Statement: STATUS.CQ_FULL is 1 in exactly those cycles in which an entry waits because the completion queue is full.
+Quote: STATUS.CQ_FULL is 1 in each cycle in which an entry waits because the queue is full, and 0 in every other cycle. An entry waits from the cycle in which the engine would set AWVALID for it if the queue had room. When a write of CQ_HEAD frees an entry, STATUS.CQ_FULL is 0 from the first cycle after the edge at which the write takes effect.
+Statement: STATUS.CQ_FULL is 1 in exactly those cycles in which an entry waits because the completion queue is full, from the cycle in which the engine would set AWVALID for it if there were room, until the edge at which a write of CQ_HEAD frees an entry.
 Kind: function
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-09 on the first cycle of the wait.
 
 Req ID: RQ-INT-01
 Section: 5.8 Interrupt
@@ -1192,7 +1190,7 @@ Statement: After a completion in the cycle in which the timer sets the count to 
 Kind: function
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-11 on a completion that would also reach INT_COALESCE.COUNT.
+Notes: This also holds for a completion that would bring the count to INT_COALESCE.COUNT (Q-11).
 
 Req ID: RQ-INT-11
 Section: 5.8 Interrupt
@@ -1205,8 +1203,8 @@ Notes: The bit meant is INT_STATUS.CPL. A completion with an error still sets CM
 
 Req ID: RQ-INT-12
 Section: 5.8 Interrupt
-Quote: The count and the timer go on after CTRL.ENABLE has changed to 0.
-Statement: The count of pending completions and the timer go on after CTRL.ENABLE has changed to 0.
+Quote: The count and the timer go on after CTRL.ENABLE has changed to 0, and while STATUS.HALTED is 1.
+Statement: The count of pending completions and the timer go on after CTRL.ENABLE has changed to 0 and while STATUS.HALTED is 1.
 Kind: function
 Status: draft
 Drafted by: Claude, claude-opus-5-5
@@ -1250,7 +1248,7 @@ Statement: A write of 1 to STAT_CLEAR.CLEAR sets the three counters to 0 and los
 Kind: function
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-14 on the cycle in which a counter adds.
+Notes: RQ-ACC-12 gives the cycle in which STAT_CPL and STAT_BYTES add.
 
 Req ID: RQ-ERR-01
 Section: 6.1 Summary
@@ -1262,12 +1260,12 @@ Drafted by: Claude, claude-opus-5-5
 
 Req ID: RQ-ERR-02
 Section: 6.2 Errors of data reads and data writes
-Quote: After an error of a data burst the engine sets ARVALID or AWVALID for no new data burst of the command. This holds from the second cycle after the handshake that brings the error.
-Statement: From the second cycle after the handshake that brings an error of a data burst, the engine sets ARVALID or AWVALID for no new data burst of the command.
+Quote: After an error of a data burst the engine sets ARVALID or AWVALID for no new data burst of the command. This holds from the second cycle after the handshake at which the engine takes the error (section 6.5).
+Statement: From the second cycle after the handshake at which the engine takes an error of a data burst, it sets ARVALID or AWVALID for no new data burst of the command.
 Kind: error
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-15 on which handshake of a read burst is meant.
+Notes: RQ-LOG-01 says at which handshake the engine takes an error.
 
 Req ID: RQ-ERR-03
 Section: 6.2 Errors of data reads and data writes
@@ -1311,11 +1309,12 @@ Drafted by: Claude, claude-opus-5-5
 
 Req ID: RQ-ERR-08
 Section: 6.3 Errors of fetches
-Quote: The engine sets SQ_STATUS[n].STOPPED to 1 and starts no fetch from queue n while it is 1. The other queues go on.
+Quote: The engine sets SQ_STATUS[n].STOPPED to 1 and starts no fetch from queue n while it is 1 (section 5.3 gives the first cycle). The other queues go on.
 Statement: When a fetch from queue n ends with an error, the engine sets SQ_STATUS[n].STOPPED to 1 and starts no fetch from queue n while it is 1, and the other queues go on.
 Kind: error
 Status: draft
 Drafted by: Claude, claude-opus-5-5
+Notes: RQ-ARB-08 gives the first cycle without a new fetch.
 
 Req ID: RQ-ERR-09
 Section: 6.3 Errors of fetches
@@ -1344,12 +1343,12 @@ Notes: The statistics meant are STAT_CPL and STAT_BYTES.
 
 Req ID: RQ-ERR-12
 Section: 6.4 Errors of completion writes
-Quote: The engine sets STATUS.HALTED to 1. While it is 1, the engine starts no fetch and executes no command.
+Quote: The engine sets STATUS.HALTED to 1. While it is 1, the engine starts no fetch (section 5.3 gives the first cycle) and executes no command.
 Statement: When the write of a completion entry ends with an error, the engine sets STATUS.HALTED to 1 and, while it is 1, starts no fetch and executes no command.
 Kind: error
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-05 on the first cycle in which no fetch may start.
+Notes: RQ-ARB-08 gives the first cycle without a new fetch.
 
 Req ID: RQ-ERR-13
 Section: 6.4 Errors of completion writes
@@ -1361,12 +1360,11 @@ Drafted by: Claude, claude-opus-5-5
 
 Req ID: RQ-ERR-14
 Section: 6.4 Errors of completion writes
-Quote: A fetch that is outstanding runs to its end. If it ends without an error, the engine drops the command and SQ_HEAD[n].INDEX does not change. If it ends with an error, section 6.3 holds.
-Statement: A fetch that is outstanding when the engine halts runs to its end, and the engine then drops its command without a change of SQ_HEAD[n].INDEX or, after an error of the fetch, acts as section 6.3 says.
+Quote: A fetch that is outstanding runs to its end. If it ends without an error, the engine drops the command and SQ_HEAD[n].INDEX does not change. If it ends with an error, section 6.3 holds. A fetch whose last beat arrives in the cycle in which the write of the completion entry ends with an error counts as outstanding here.
+Statement: A fetch that is outstanding when the engine halts, or whose last beat arrives in that cycle, runs to its end, and the engine then drops its command without a change of SQ_HEAD[n].INDEX or, after an error of the fetch, acts as section 6.3 says.
 Kind: error
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-18 on a fetch that ends in the same cycle as the failed write.
 
 Req ID: RQ-ERR-15
 Section: 6.4 Errors of completion writes
@@ -1418,12 +1416,11 @@ Drafted by: Claude, claude-opus-5-5
 
 Req ID: RQ-LOG-06
 Section: 6.5 Error log
-Quote: When software clears VALID, the other fields of ERR_INFO and ERR_ADDR keep their values until the next error.
-Statement: After software has cleared VALID, the other fields of ERR_INFO and ERR_ADDR keep their values until the next error.
+Quote: When software clears VALID, PLACE, RESP and SQ of ERR_INFO and ERR_ADDR keep their values until the next error. OVERFLOW stays 1 until software clears it, also when the engine logs the next error.
+Statement: After software has cleared VALID, PLACE, RESP, SQ and ERR_ADDR keep their values until the next error, and OVERFLOW stays 1 until software clears it, also at the next error.
 Kind: error
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-16 on OVERFLOW at the next error.
 
 Req ID: RQ-PERF-01
 Section: 7.1 Conditions
@@ -1441,7 +1438,7 @@ Notes: Conditions on the environment, cited with each limit. The limits are in R
 
 Req ID: RQ-PERF-02
 Section: 7.2 Limits
-Quote: The cycles between two events are the rising edges of clk after the first event, up to and including the edge of the second event.
+Quote: The cycles between two events are the rising edges of clk after the first event, up to and including the edge of the second event. Every number of cycles in this document is counted in this way. When an event is that a signal or a bit becomes 1, or that a statement becomes true, its edge is the first rising edge of clk that samples it so. The first cycle after an edge is the cycle that begins at this edge.
     Latency: one NOP, with STATUS.BUSY at 0 before it | The edge at which the write of SQ_TAIL takes effect | The handshake of the response of the completion entry | At most 40 cycles
 Statement: From the edge at which the write of SQ_TAIL for one NOP takes effect, with STATUS.BUSY at 0 before it, to the handshake of the response of its completion entry there are at most 40 cycles.
 Kind: performance
@@ -1450,7 +1447,7 @@ Drafted by: Claude, claude-opus-5-5
 
 Req ID: RQ-PERF-03
 Section: 7.2 Limits
-Quote: The cycles between two events are the rising edges of clk after the first event, up to and including the edge of the second event.
+Quote: The cycles between two events are the rising edges of clk after the first event, up to and including the edge of the second event. Every number of cycles in this document is counted in this way. When an event is that a signal or a bit becomes 1, or that a statement becomes true, its edge is the first rising edge of clk that samples it so. The first cycle after an edge is the cycle that begins at this edge.
     Throughput of one transfer: a COPY of 4096 bytes, with SRC and DST multiples of 4096 | The handshake of the first address of a data read | The handshake of the last response of a data write | At most 640 cycles, which is 6.4 bytes per cycle or more
 Statement: For a COPY of 4096 bytes with SRC and DST multiples of 4096 there are at most 640 cycles from the handshake of the first address of a data read to the handshake of the last response of a data write.
 Kind: performance
@@ -1459,7 +1456,7 @@ Drafted by: Claude, claude-opus-5-5
 
 Req ID: RQ-PERF-04
 Section: 7.2 Limits
-Quote: The cycles between two events are the rising edges of clk after the first event, up to and including the edge of the second event.
+Quote: The cycles between two events are the rising edges of clk after the first event, up to and including the edge of the second event. Every number of cycles in this document is counted in this way. When an event is that a signal or a bit becomes 1, or that a statement becomes true, its edge is the first rising edge of clk that samples it so. The first cycle after an edge is the cycle that begins at this edge.
     Throughput of a stream: 64 COPY commands of 512 bytes, announced by one doorbell, with SRC and DST multiples of 512 | The handshake of the address of the first fetch | The handshake of the response of the last completion entry | At most 7168 cycles, which is 112 cycles per command
 Statement: For 64 COPY commands of 512 bytes, announced by one doorbell, with SRC and DST multiples of 512, there are at most 7168 cycles from the handshake of the address of the first fetch to the handshake of the response of the last completion entry.
 Kind: performance
@@ -1473,12 +1470,68 @@ Statement: The parameter NUM_SQ sets the number of submission queues in the rang
 Kind: configuration
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: See Q-17 on a value outside the range.
+Notes: RQ-PAR-03 says what happens outside the range.
 
 Req ID: RQ-PAR-02
 Section: 8 Parameters
 Quote: All other sizes and widths are fixed.
 Statement: NUM_SQ is the only size or width of the block that can be set.
+Kind: configuration
+Status: draft
+Drafted by: Claude, claude-opus-5-5
+
+Req ID: RQ-ACC-12
+Section: 4.1 Access rules
+Quote: When an AXI handshake changes SQ_HEAD[n], SQ_STATUS[n], CQ_TAIL, STATUS.HALTED, STAT_CPL, STAT_BYTES, ERR_INFO or ERR_ADDR, the change takes effect at the edge of that handshake. A bit of INT_STATUS may become 1 later (section 5.8).
+Statement: A change of SQ_HEAD[n], SQ_STATUS[n], CQ_TAIL, STATUS.HALTED, STAT_CPL, STAT_BYTES, ERR_INFO or ERR_ADDR by an AXI handshake takes effect at the edge of that handshake.
+Kind: register
+Status: draft
+Drafted by: Claude, claude-opus-5-5
+
+Req ID: RQ-ACC-13
+Section: 4.3 Limits on writes
+Quote: The block judges the column When in the access phase, with the values that CTRL.ENABLE and STATUS.BUSY have in that cycle.
+Statement: Whether a write comes at the time that the column When allows depends on the values of CTRL.ENABLE and STATUS.BUSY in its access phase.
+Kind: register
+Status: draft
+Drafted by: Claude, claude-opus-5-5
+
+Req ID: RQ-ARB-08
+Section: 5.3 Arbitration
+Quote: After CTRL.ENABLE or SQ_CTRL[n].ENABLE has changed to 0, or STATUS.HALTED or SQ_STATUS[n].STOPPED to 1, ARVALID does not become 1 for a fetch that this change forbids. This holds from the second cycle after the edge at which the change takes effect. A fetch whose ARVALID becomes 1 in the first cycle is treated like one that was outstanding at the change.
+Statement: From the second cycle after the edge at which a disable of the engine or of the queue, a halt or a stop takes effect, ARVALID does not become 1 for a fetch that this change forbids, and a fetch whose ARVALID becomes 1 in the first cycle is treated as outstanding at the change.
+Kind: function
+Status: draft
+Drafted by: Claude, claude-opus-5-5
+
+Req ID: RQ-ARB-09
+Section: 5.3 Arbitration
+Quote: The arbiter makes this choice in one cycle, among the queues that are eligible in that cycle. It is one of the cycles from the first in which the statements above are true to the last before ARVALID becomes 1. Which of them it is, is not specified.
+Statement: The arbiter chooses among the queues that are eligible in one cycle, which lies between the first in which the statements for a fetch are true and the last before ARVALID becomes 1.
+Kind: function
+Status: draft
+Drafted by: Claude, claude-opus-5-5
+
+Req ID: RQ-ARB-10
+Section: 5.3 Arbitration
+Quote: The arbiter chooses only when at least one queue is eligible. A turn therefore does not end while no queue is eligible. If its queue is eligible at the next choice, the turn goes on with what is left of it.
+Statement: A turn does not end while no queue is eligible, and goes on with what is left of it if its queue is eligible at the next choice.
+Kind: function
+Status: draft
+Drafted by: Claude, claude-opus-5-5
+
+Req ID: RQ-INT-13
+Section: 5.8 Interrupt
+Quote: If the timer sets the count to 0 in the cycle in which CTRL.ENABLE changes from 0 to 1, the engine still sets INT_STATUS.CPL to 1. The count is 0 after this cycle.
+Statement: If the timer sets the count to 0 in the cycle in which CTRL.ENABLE changes from 0 to 1, the engine sets INT_STATUS.CPL to 1, and the count is 0 after this cycle.
+Kind: function
+Status: draft
+Drafted by: Claude, claude-opus-5-5
+
+Req ID: RQ-PAR-03
+Section: 8 Parameters
+Quote: When NUM_SQ is outside its range, the elaboration of the block stops with an error.
+Statement: The elaboration of the block stops with an error when NUM_SQ is outside 1 to 4.
 Kind: configuration
 Status: draft
 Drafted by: Claude, claude-opus-5-5
@@ -1625,14 +1678,13 @@ Drafted by: Claude, claude-opus-5-5
 ID: ACC-04
 Title: One illegal field refuses the whole write
 Priority: 1
-Refs: RQ-ACC-09; RQ-ACC-10; RQ-ACC-11
+Refs: RQ-ACC-09; RQ-ACC-10; RQ-ACC-11; RQ-ACC-13
 Method: simulation
-Scenario: Write INT_COALESCE with COUNT 0 and a new TIMEOUT of 100, then with COUNT 1 and with COUNT 255 and TIMEOUT 0xFFFF. Repeat the legal write while CTRL.ENABLE is 1, and while CTRL.ENABLE is 0 and STATUS.BUSY is still 1.
-Check: The write with COUNT 0 and the writes outside the time end with PSLVERR, and neither COUNT nor TIMEOUT changes. The legal writes change both.
-To cover: A refused write had one legal field with a new value. A write was refused only because of STATUS.BUSY.
+Scenario: Write INT_COALESCE with COUNT 0 and a new TIMEOUT of 100, then with COUNT 1 and with COUNT 255 and TIMEOUT 0xFFFF. Repeat the legal write while CTRL.ENABLE is 1, and while CTRL.ENABLE is 0 and STATUS.BUSY is still 1. Let STATUS.BUSY go to 0 in the setup phase of a legal write, in its access phase and in the cycle after it.
+Check: The write with COUNT 0 and the writes outside the time end with PSLVERR, and neither COUNT nor TIMEOUT changes. The legal writes change both. The values of CTRL.ENABLE and STATUS.BUSY in the access phase decide.
+To cover: A refused write had one legal field with a new value. A write was refused only because of STATUS.BUSY. STATUS.BUSY changed between the setup phase and the access phase.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Q-01 is open on a STATUS.BUSY that changes during the access. The test keeps it stable.
 
 ID: ACC-05
 Title: Offsets and strobes that are refused
@@ -1691,7 +1743,7 @@ Check: In the cycle after each rising edge of clk with rst_n at 0, ARVALID, AWVA
 To cover: A reset came while each of these outputs, except PREADY, was 1 or not 0.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Assertion: a rule of signals that must hold at every reset. RREADY and BREADY are left out, see Q-04.
+Notes: Assertion: a rule of signals that must hold at every reset. RREADY and BREADY are left out, because section 3 does not specify them.
 
 ID: AXI-01
 Title: Fixed values of the address channels
@@ -1722,8 +1774,8 @@ Priority: 1
 Refs: RQ-AXI-03
 Method: assertion
 Scenario: Runs in every test. Some tests hold ARREADY, AWREADY and WREADY at 0 for 1 to 20 cycles at random.
-Check: After a cycle with valid 1 and ready 0 and no reset, valid is 1 and every signal of the channel has the same value.
-To cover: Each of the three channels waited for at least 1 and for at least 10 cycles.
+Check: After a cycle with valid 1 and ready 0 and no reset, valid is 1 and every signal of the channel has the same value. This includes WDATA in the byte lanes whose WSTRB is 0.
+To cover: Each of the three channels waited for at least 1 and for at least 10 cycles. A beat with a WSTRB other than 0xFF waited.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
 Notes: Assertion: a rule of signals that must hold in every test.
@@ -1738,7 +1790,7 @@ Check: WVALID becomes 1 while AWREADY is still 0, and the burst ends correctly a
 To cover: WVALID was 1 before the address handshake, for a data write and for a completion entry.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: The time limit of the wait is a choice of the test, see Q-10.
+Notes: The specification sets no limit on the wait (Q-10). The test uses the limit of the environment.
 
 ID: AXI-05
 Title: No write data before the write address
@@ -1770,11 +1822,11 @@ Priority: 1
 Refs: RQ-AXI-06; RQ-AXI-07
 Method: assertion
 Scenario: Runs in every test. Some tests delay the read data and the write responses by 50 to 200 cycles.
-Check: The number of read bursts between ARVALID and the last beat is never above 4, the fetch included. The number of write bursts between AWVALID and the response is never above 2.
+Check: The number of read bursts between ARVALID and the last beat is never above 4, the fetch included. The number of write bursts between AWVALID and the response is never above 2. The cycle in which the valid signal becomes 1 and the cycle of the last handshake both count.
 To cover: The numbers 4 and 2 were reached, the 4 both with and without a fetch among them.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Assertion: a rule of signals that must hold in every test. Q-03 decides whether the cycle of the last handshake counts.
+Notes: Assertion: a rule of signals that must hold in every test.
 
 ID: AXI-08
 Title: Read data in any order and interleaved
@@ -1786,7 +1838,7 @@ Check: The destination, the CRC and the next command are correct.
 To cover: A change of RID from beat to beat in both directions, and a fetch that ended before and after a data burst that started earlier.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Q-02 is open on RREADY for a fetch while the data buffer is full.
+Notes: RREADY may be 0 in any cycle, for the beats of a fetch too.
 
 ID: AXI-09
 Title: Meaning of the four responses
@@ -1832,7 +1884,7 @@ Check: INT_STATUS.CPL stays 0 until the fourth completion after the enable. In t
 To cover: The count was 3 at the first enable, and a timer was running at the second.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: The enable does not fall into the cycle in which the timer ends, see Q-06.
+Notes: The enable does not fall into the cycle in which the timer ends. INT-10 has that case.
 
 ID: EN-03
 Title: Enable leaves status, log and statistics
@@ -1848,14 +1900,13 @@ Drafted by: Claude, claude-opus-5-5
 ID: EN-04
 Title: Disable in the middle of the work
 Priority: 1
-Refs: RQ-EN-07; RQ-EN-08; RQ-CQ-11
+Refs: RQ-EN-07; RQ-EN-08; RQ-CQ-11; RQ-ARB-08
 Method: simulation
 Scenario: With 5 commands in each queue, write 0 to CTRL.ENABLE while a fetch is outstanding and one command is held, while two commands are held, during the data of a COPY, and while an entry waits on a full completion queue. In the last case write CQ_HEAD after the disable.
-Check: No new fetch starts. The held commands and the command of the outstanding fetch complete, and no other. STATUS.BUSY then goes to 0 and stays 0 although commands are left in the queues.
-To cover: The disable hit each of the four cases. CQ_HEAD was written with CTRL.ENABLE 0 and STATUS.BUSY 1.
+Check: No new fetch starts from the second cycle after the write takes effect. The held commands and the command of the outstanding fetch complete, and no other. STATUS.BUSY then goes to 0 and stays 0 although commands are left in the queues.
+To cover: The disable hit each of the four cases. CQ_HEAD was written with CTRL.ENABLE 0 and STATUS.BUSY 1. A fetch started in the first cycle after the write, if the design does so.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Q-05 decides whether ARVALID for a fetch may still come just after the write. Until it is answered, the check ignores the first cycles after the write.
 
 ID: EN-05
 Title: STATUS.BUSY in every cycle
@@ -1863,11 +1914,11 @@ Priority: 1
 Refs: RQ-EN-08
 Method: assertion
 Scenario: Runs in every test, bound to the block.
-Check: In each cycle STATUS.BUSY equals: enabled, not halted and a queue eligible, or a command held, or an AXI burst outstanding, as a model works them out from the bus and the registers.
+Check: In each cycle STATUS.BUSY equals: enabled, not halted and a queue eligible, or a command held, or an AXI burst outstanding, as a model works them out from the bus and the registers. A burst counts up to and including the cycle of its last handshake.
 To cover: Each of the three statements was the only true one in some cycle. STATUS.BUSY went to 0 and to 1 at least 10 times.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Assertion: an exact rule for each cycle in every test. Reads over APB see only some cycles. Q-03 decides the last cycle of a burst.
+Notes: Assertion: an exact rule for each cycle in every test. Reads over APB see only some cycles.
 
 ID: EN-06
 Title: Enable is refused while the engine is busy
@@ -1917,14 +1968,14 @@ Drafted by: Claude, claude-opus-5-5
 ID: SQ-04
 Title: Disable and enable one queue
 Priority: 1
-Refs: RQ-SQ-06; RQ-SQ-07; RQ-SQ-08; RQ-ARB-01
+Refs: RQ-SQ-06; RQ-SQ-07; RQ-SQ-08; RQ-ARB-01; RQ-ARB-08
 Method: simulation
 Scenario: With commands in two queues, write 0 to SQ_CTRL[1].ENABLE while a fetch from queue 1 is outstanding and while commands of queue 1 are held. Write SQ_TAIL[1] with 2 more commands, wait 500 cycles and write 1 to SQ_CTRL[1].ENABLE.
-Check: The outstanding fetch and the held commands complete. No fetch from queue 1 starts while the queue is off, and queue 0 goes on. SQ_TAIL[1] is accepted. After the enable the fetches go on at the old head, and no command is lost or repeated.
+Check: The outstanding fetch and the held commands complete. No fetch from queue 1 starts from the second cycle after the queue is turned off, and queue 0 goes on. SQ_TAIL[1] is accepted. After the enable the fetches go on at the old head, and no command is lost or repeated.
 To cover: The write of 0 came during a fetch of the queue and with a held command of the queue. The doorbell came while the queue was off.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Q-05 is open on the first cycle in which no fetch may start. STOPPED is tested in ERR-08.
+Notes: STOPPED is tested in ERR-08.
 
 ID: SQ-05
 Title: Sizes and positions of the queues that the tests have seen
@@ -1948,7 +1999,7 @@ Check: The order of the queues in the fetches is the one of the rule: 0, 1, 2, 3
 To cover: The search went past the last queue to queue 0, past 1, 2 and 3 queues that were not eligible, and back to the same queue.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: The queues become eligible well before a choice, because Q-08 is open on the cycle of the choice.
+Notes: The queues become eligible well before a choice, so that the order does not depend on the cycle of the choice. ARB-09 has the other case.
 
 ID: ARB-02
 Title: Weighted round robin
@@ -1960,26 +2011,26 @@ Check: The fetches come in runs of 1, 2, 5 and 15. The turn of 2 fetches ends ea
 To cover: A turn ended by the weight and one ended early. The weights 1 and 15 were used to the end. A queue alone had two turns in a row.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: The queues become eligible well before a choice, because Q-08 is open on the cycle of the choice.
+Notes: The queues become eligible well before a choice, so that the order does not depend on the cycle of the choice. ARB-09 has the other case.
 
 ID: ARB-03
-Title: Turn that ends early because the queue is turned off
+Title: Turn that ends early, and turn that goes on after a pause
 Priority: 2
-Refs: RQ-ARB-01; RQ-ARB-06; RQ-ARB-07
+Refs: RQ-ARB-01; RQ-ARB-06; RQ-ARB-07; RQ-ARB-10
 Method: simulation
-Scenario: With ARB.MODE 1 and a weight of 8 for queue 0, write 0 to SQ_CTRL[0].ENABLE after 3 fetches of its turn, and 1 again during the turn of queue 1. In another run let the fourth fetch of the turn end with an error.
-Check: The arbiter goes on with queue 1. The next turn of queue 0 has 8 fetches.
-To cover: A turn ended early for each of the three reasons: queue off, queue stopped, queue empty (ARB-02).
+Scenario: With ARB.MODE 1 and a weight of 8 for queue 0, write 0 to SQ_CTRL[0].ENABLE after 3 fetches of its turn, and 1 again during the turn of queue 1. In another run let the fourth fetch of the turn end with an error. In a third run let queue 0 become empty after 3 fetches while no other queue is eligible, wait 50 cycles, and ring the doorbells of queues 0 and 1 so that both are eligible at the next choice.
+Check: The arbiter goes on with queue 1. The next turn of queue 0 has 8 fetches. In the third run queue 0 goes on with the 5 fetches that are left, and then queue 1 follows.
+To cover: A turn ended early for each of the three reasons: queue off, queue stopped, queue empty (ARB-02). A pause without an eligible queue in the middle of a turn.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
 
 ID: ARB-04
 Title: Choice of the arbiter in every state
 Priority: 2
-Refs: RQ-ARB-01; RQ-ARB-04; RQ-ARB-05; RQ-ARB-06; RQ-ARB-07; RQ-EN-05
+Refs: RQ-ARB-01; RQ-ARB-04; RQ-ARB-05; RQ-ARB-06; RQ-ARB-07; RQ-EN-05; RQ-ARB-10
 Method: formal property
 Scenario: The arbiter alone, with free eligible bits, weights of 1 to 15 and mode, for NUM_SQ 1 to 4.
-Check: The queue chosen is eligible and is the one that the rule of the mode names, from the queue chosen last and the number of choices in the turn. After a change of CTRL.ENABLE from 0 to 1 the search starts with queue 0 and a new turn. An eligible queue is chosen after a bounded number of choices.
+Check: The queue chosen is eligible and is the one that the rule of the mode names, from the queue chosen last and the number of choices in the turn. After a change of CTRL.ENABLE from 0 to 1 the search starts with queue 0 and a new turn. An eligible queue is chosen after a bounded number of choices. A turn goes on over cycles in which no queue is eligible.
 To cover: Each mode, each queue as the one chosen last, and a turn ended by the weight and by the loss of eligibility are reachable.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
@@ -1988,14 +2039,14 @@ Notes: Formal property: a small block with control logic. The start with queue 0
 ID: ARB-05
 Title: A fetch starts only when it may
 Priority: 1
-Refs: RQ-ARB-01; RQ-ARB-02; RQ-EN-07; RQ-SQ-06
+Refs: RQ-ARB-01; RQ-ARB-02; RQ-EN-07; RQ-SQ-06; RQ-ARB-08
 Method: assertion
 Scenario: Runs in every test.
-Check: When ARVALID becomes 1 with ARID 0, the engine is enabled and not halted, the queue of the address is eligible, no other fetch is outstanding, fewer than two commands are held and fewer than 4 other read bursts are outstanding.
+Check: ARVALID becomes 1 with ARID 0 only after a cycle in which the five statements were true and the queue of the address was eligible, and not from the second cycle after a change that forbids the fetch. No other fetch is then outstanding, fewer than two commands are held and fewer than 4 other read bursts are outstanding.
 To cover: Each of the five statements was the only false one for at least 10 cycles.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Assertion: a rule that must hold in every test. Q-05 decides how many cycles before ARVALID the statements are looked at.
+Notes: Assertion: a rule that must hold in every test.
 
 ID: ARB-06
 Title: A fetch starts within 4 cycles
@@ -2003,11 +2054,11 @@ Priority: 1
 Refs: RQ-ARB-02; RQ-ARB-03
 Method: assertion
 Scenario: Runs in every test, with ARREADY at 1 and with delays.
-Check: When the five statements are true and ARVALID is not 1 for another burst, ARVALID for a fetch is 1 at most 4 cycles later.
+Check: When the five statements are true and ARVALID is not 1 for another burst, ARVALID for a fetch is 1 at most 4 cycles later. The 4 cycles start again at the handshake of another burst.
 To cover: The statements became true by a doorbell, by the enable of a queue, by the end of a fetch, by the completion of a command and by the end of a read burst.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Assertion: a limit in cycles that must hold in every test. Q-07 decides how the cycles are counted and what holds after another burst.
+Notes: Assertion: a limit in cycles that must hold in every test. Cycles are counted as section 7.2 says.
 
 ID: ARB-07
 Title: Form of a fetch
@@ -2323,11 +2374,11 @@ Priority: 1
 Refs: RQ-CQ-10; RQ-CQ-11; RQ-CQ-12; RQ-SQ-02
 Method: simulation
 Scenario: With CQ_SIZE 2, 3 and 256, submit ENTRIES + 2 commands and leave CQ_HEAD alone for 500 cycles. Then move it by one, and later over all entries that were written. Let the full queue have its head at 0 and at another index.
-Check: Exactly ENTRIES - 1 entries are written, and then none. STATUS.CQ_FULL is 1 during the wait. After each write of CQ_HEAD as many entries follow as were freed. No command is lost, repeated or out of order.
+Check: Exactly ENTRIES - 1 entries are written, and then none. STATUS.CQ_FULL is 1 during the wait, and 0 from the first cycle after a write of CQ_HEAD that frees an entry takes effect. After each write of CQ_HEAD as many entries follow as were freed. No command is lost, repeated or out of order.
 To cover: The queue was full at each size, also across the wrap. CQ_HEAD freed one entry and several entries.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Q-09 is open on the first cycle of CQ_FULL, and Q-10 on the time until the engine goes on.
+Notes: The specification sets no limit on the time until the engine goes on (Q-10).
 
 ID: CQ-06
 Title: CQ_HEAD is written at the edge of full
@@ -2335,7 +2386,7 @@ Priority: 2
 Refs: RQ-CQ-10; RQ-CQ-11; RQ-CQ-12
 Method: simulation
 Scenario: With CQ_SIZE 3, let the write of CQ_HEAD take effect in the cycles around the response that would fill the queue and around the cycle in which the next entry is ready: from 3 before to 3 after.
-Check: Every command gets one entry at the right index. No entry is written over one that is not freed. STATUS.CQ_FULL never stays 1 with a free entry.
+Check: Every command gets one entry at the right index. No entry is written over one that is not freed. STATUS.CQ_FULL is 0 in every cycle with a free entry.
 To cover: The write of CQ_HEAD and the move of CQ_TAIL in the same cycle.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
@@ -2346,11 +2397,11 @@ Priority: 2
 Refs: RQ-CQ-11; RQ-CQ-12
 Method: assertion
 Scenario: Runs in every test, bound to the block.
-Check: While STATUS.CQ_FULL is 1, the index after CQ_TAIL equals the head and a command is held. While the queue is full, AWVALID with AWID 0 does not become 1.
+Check: While STATUS.CQ_FULL is 1, the index after CQ_TAIL equals the head and a command is held. While the queue is full, AWVALID with AWID 0 does not become 1. STATUS.CQ_FULL is 0 in the first cycle after the edge at which a write of CQ_HEAD frees an entry.
 To cover: STATUS.CQ_FULL was 1 for 1 cycle and for more than 100. The queue was full without an entry that waited.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Assertion: a rule that must hold in every test. Q-09 decides whether an exact rule for the first cycle can be added.
+Notes: Assertion: a rule that must hold in every test. The first cycle of the wait depends on the pipeline of the design, so that no exact rule for it is checked at the ports.
 
 ID: INT-01
 Title: irq in every cycle
@@ -2414,36 +2465,36 @@ Title: Completion in the cycle in which the timer ends
 Priority: 2
 Refs: RQ-INT-10; RQ-INT-09
 Method: simulation
-Scenario: With COUNT 255 and TIMEOUT 50, let the handshake of a second completion fall into each cycle from 3 before to 3 after the cycle in which the timer sets the count to 0. Wait for the next end of the timer.
+Scenario: With COUNT 255, then with COUNT 2, and with TIMEOUT 50, let the handshake of a second completion fall into each cycle from 3 before to 3 after the cycle in which the timer sets the count to 0. Wait for the next end of the timer.
 Check: No completion is lost: the second one is either part of the first event or causes a second CPL between 50 and 52 cycles after its own handshake.
-To cover: The completion fell into exactly the cycle in which the timer set the count to 0.
+To cover: The completion fell into exactly the cycle in which the timer set the count to 0, for both values of COUNT.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: COUNT is large, because Q-11 is open on the case in which the count is also reached.
+Notes: With COUNT 2 the completion would also reach the count. In the cycle in which the timer ends, the count is then 1 (Q-11).
 
 ID: INT-07
-Title: Count and timer after a disable
+Title: Count and timer after a disable and after a halt
 Priority: 2
 Refs: RQ-INT-12
 Method: simulation
-Scenario: With COUNT 3 and TIMEOUT 500, disable the engine while a fetch is outstanding and one command is held, after one completion. In another run disable with one completion pending and nothing else to do.
-Check: The completions after the disable are counted and set CPL at the third. In the other run the timer sets CPL between 500 and 502 cycles after the completion, with CTRL.ENABLE at 0.
-To cover: The count was reached, and the timer ended, with CTRL.ENABLE at 0. The timer ended with STATUS.BUSY at 0.
+Scenario: With COUNT 3 and TIMEOUT 500, disable the engine while a fetch is outstanding and one command is held, after one completion. In another run disable with one completion pending and nothing else to do. In a third run let the write of a completion entry fail with one completion pending.
+Check: The completions after the disable are counted and set CPL at the third. In the other run the timer sets CPL between 500 and 502 cycles after the completion, with CTRL.ENABLE at 0. In the third run the timer sets CPL in the same time, with STATUS.HALTED at 1.
+To cover: The count was reached, and the timer ended, with CTRL.ENABLE at 0. The timer ended with STATUS.BUSY at 0. The timer ended with STATUS.HALTED at 1.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: INT_COALESCE is not written while completions are pending, see Q-12.
+Notes: INT_COALESCE is not written while completions are pending, because section 5.8 does not specify the result.
 
 ID: INT-08
 Title: Coalescing in every order of events
 Priority: 2
-Refs: RQ-INT-07; RQ-INT-08; RQ-INT-09; RQ-INT-10; RQ-INT-11
+Refs: RQ-INT-07; RQ-INT-08; RQ-INT-09; RQ-INT-10; RQ-INT-11; RQ-INT-13
 Method: formal property
-Scenario: The logic of the count and the timer alone, with free completions, COUNT from 1 to 255 and small values of TIMEOUT, 0 included.
-Check: The count is always below COUNT. No completion stays pending longer than TIMEOUT + 2 cycles when TIMEOUT is not 0. CPL is set only by a count that is reached or a timer that ends.
+Scenario: The logic of the count and the timer alone, with free completions, a free enable, COUNT from 1 to 255 and small values of TIMEOUT, 0 included.
+Check: The count is always below COUNT. No completion stays pending longer than TIMEOUT + 2 cycles when TIMEOUT is not 0. CPL is set only by a count that is reached or a timer that ends. An enable sets the count to 0 and does not hide a timer that ends in the same cycle.
 To cover: A completion in the cycle in which the timer ends, and a count that is reached in the cycle before it, are reachable.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Formal property: a small block with control logic, whose rule must hold for every order of events. Leave out the case of Q-11 until it is answered.
+Notes: Formal property: a small block with control logic, whose rule must hold for every order of events.
 
 ID: INT-09
 Title: Interrupt cases that the tests have seen
@@ -2478,19 +2529,18 @@ Check: STAT_CYCLES equals the number of cycles in which the monitor saw STATUS.B
 To cover: A pause between two busy times. A wait on a full queue was counted.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Q-03 decides the last cycle of STATUS.BUSY. The test compares the two signals with each other only.
+Notes: The test compares the two signals with each other. EN-05 checks STATUS.BUSY itself.
 
 ID: STAT-03
 Title: Clearing the statistics
 Priority: 1
-Refs: RQ-STAT-05
+Refs: RQ-STAT-05; RQ-ACC-12
 Method: simulation
 Scenario: Write 1 and then 0 to STAT_CLEAR with counters other than 0, when idle and during a stream. Let the write of 1 take effect in each cycle from 2 before to 2 after the completion of a COPY.
-Check: A write of 1 sets the three counters to 0, and what would be added in that cycle is lost. A write of 0 changes nothing. Later events count from 0.
+Check: A write of 1 sets the three counters to 0, and what would be added in that cycle is lost. A write of 0 changes nothing. Later events count from 0. STAT_CPL and STAT_BYTES add at the edge of the handshake that completes the command.
 To cover: The clear fell into the cycle in which each of the three counters would add.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Q-14 is open on the cycle in which STAT_CPL and STAT_BYTES add. The test accepts both values for the cycles around it until then.
 
 ID: STAT-04
 Title: Wrap of the counters
@@ -2543,11 +2593,11 @@ Priority: 1
 Refs: RQ-ERR-01; RQ-ERR-02
 Method: assertion
 Scenario: Runs in every test.
-Check: From the second cycle after the handshake that brings an error of a data burst until the completion entry of the command, neither ARVALID with ARID 1 nor AWVALID with AWID 1 becomes 1.
+Check: From the second cycle after the handshake at which the engine takes an error of a data burst, the last beat of a read or the response of a write, until the completion entry of the command, neither ARVALID with ARID 1 nor AWVALID with AWID 1 becomes 1.
 To cover: An error came while beats of the transfer were left, for a read and for a write. A new burst started in the first cycle after the handshake, if the design does so.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Assertion: a rule of signals that must hold in every test. Q-15 decides whether the first beat with an error or the last beat of the burst counts.
+Notes: Assertion: a rule of signals that must hold in every test.
 
 ID: ERR-05
 Title: Outstanding bursts end after an error
@@ -2614,7 +2664,7 @@ Check: STATUS.HALTED and INT_STATUS.CQ_ERR are 1. CQ_TAIL, STAT_CPL, STAT_BYTES 
 To cover: Each of the three indexes. Commands were left in the queues. HALTED was read with CTRL.ENABLE 1 and 0.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Q-13 is open on the timer while the engine is halted. TIMEOUT is 0 here.
+Notes: TIMEOUT is 0 here. INT-07 has the timer while the engine is halted.
 
 ID: ERR-11
 Title: Held commands are dropped at a halt
@@ -2633,11 +2683,10 @@ Priority: 1
 Refs: RQ-ERR-14
 Method: simulation
 Scenario: Let the completion write of a command fail while a fetch from queue 1 is outstanding. End the fetch 1 and 100 cycles later, without an error and with an error. Let the last beat of the fetch come in the cycle of the failed response too.
-Check: Without an error SQ_HEAD[1] does not change, the command is dropped and STOPPED stays 0. With an error STOPPED and FETCH_ERR are 1 and SQ_HEAD[1] does not change. STATUS.BUSY is 1 until the fetch ends.
+Check: Without an error SQ_HEAD[1] does not change, the command is dropped and STOPPED stays 0. With an error STOPPED and FETCH_ERR are 1 and SQ_HEAD[1] does not change. STATUS.BUSY is 1 until the fetch ends. The same holds when both come in the same cycle.
 To cover: Both ends of the fetch. The end of the fetch and the failed response in the same cycle.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Q-18 is open on SQ_HEAD when both come in the same cycle. The test then checks only that the command is dropped.
 
 ID: ERR-13
 Title: Recovery from a halt
@@ -2689,12 +2738,11 @@ Title: Log after VALID is cleared
 Priority: 1
 Refs: RQ-LOG-06; RQ-LOG-02
 Method: simulation
-Scenario: After an error write 1 to VALID, read the log, wait 100 cycles and read it again. Then cause another error.
-Check: VALID is 0, and PLACE, RESP, SQ and ERR_ADDR keep their values until the next error, which replaces them and sets VALID.
-To cover: The next error had other values in every field.
+Scenario: After an error write 1 to VALID, read the log, wait 100 cycles and read it again. Then cause another error. Repeat with OVERFLOW at 1, clearing VALID alone, and clear OVERFLOW after the next error.
+Check: VALID is 0, and PLACE, RESP, SQ and ERR_ADDR keep their values until the next error, which replaces them and sets VALID. OVERFLOW stays 1 through the clear of VALID and the next error, until it is cleared.
+To cover: The next error had other values in every field. OVERFLOW was 1 when VALID alone was cleared.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Clear OVERFLOW together with VALID where its value would matter, because Q-16 is open.
 
 ID: LOG-04
 Title: Error in the cycle in which VALID is cleared
@@ -2728,7 +2776,7 @@ Check: The log equals that of a model with the rules of section 6.5 after every 
 To cover: An error of a read, an error of a write and a clear of VALID in the same cycle are reachable together.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Formal property: a small block, whose rule must hold for every order of events. Leave out OVERFLOW after a clear of VALID alone until Q-16 is answered.
+Notes: Formal property: a small block, whose rule must hold for every order of events.
 
 ID: PERF-01
 Title: Latency of one NOP
@@ -2774,7 +2822,7 @@ Check: Each queue below NUM_SQ works. The registers of the others are refused. T
 To cover: The four values and the default.
 Status: draft
 Drafted by: Claude, claude-opus-5-5
-Notes: Values outside 1 to 4 are not built, see Q-17.
+Notes: PAR-03 has the values outside 1 to 4.
 
 ID: PAR-02
 Title: No other parameter
@@ -2788,10 +2836,58 @@ Status: draft
 Drafted by: Claude, claude-opus-5-5
 Notes: Review: a test cannot show that a parameter does not exist.
 
+ID: ACC-07
+Title: Registers change at the edge of the handshake
+Priority: 2
+Refs: RQ-ACC-12; RQ-SQ-05; RQ-CQ-09
+Method: assertion
+Scenario: Runs in every test, bound to the block.
+Check: In the first cycle after an AXI handshake, SQ_HEAD[n], SQ_STATUS[n], CQ_TAIL, STATUS.HALTED, STAT_CPL, STAT_BYTES, ERR_INFO and ERR_ADDR have the values that the event of this handshake gives them, and no earlier.
+To cover: Each of the registers changed by a handshake.
+Status: draft
+Drafted by: Claude, claude-opus-5-5
+Notes: Assertion: an exact rule for each cycle in every test. It looks at registers inside the block, because reads over APB see only some cycles.
+
+ID: ARB-09
+Title: Eligibility that changes around the choice
+Priority: 2
+Refs: RQ-ARB-05; RQ-ARB-06; RQ-ARB-08; RQ-ARB-09
+Method: simulation
+Scenario: In both modes, with one queue eligible, let the doorbell of another queue, its enable and its disable take effect in each cycle from 2 before to 5 after the one in which the statements for a fetch become true.
+Check: The queue of the fetch is the one that the rule of the mode names for the eligible queues of at least one of the cycles that section 5.3 allows for the choice.
+To cover: A queue became eligible, and another stopped being eligible, between the first cycle of the statements and ARVALID.
+Status: draft
+Drafted by: Claude, claude-opus-5-5
+Notes: The model keeps every choice that one of these cycles allows, until the address of the fetch shows which one was made.
+
+ID: INT-10
+Title: Timer that ends in the cycle of an enable
+Priority: 2
+Refs: RQ-INT-13; RQ-EN-03; RQ-EN-06
+Method: simulation
+Scenario: With COUNT 255 and TIMEOUT 500, leave one completion pending, disable, wait for STATUS.BUSY 0 and let the write of 1 to CTRL.ENABLE take effect in each cycle from 3 before to 3 after the one in which the timer sets the count to 0.
+Check: INT_STATUS.CPL becomes 1 when the enable comes in this cycle or later, and stays 0 when it comes earlier. After the enable the count is 0: the next CPL needs new completions.
+To cover: The enable in exactly the cycle in which the timer set the count to 0.
+Status: draft
+Drafted by: Claude, claude-opus-5-5
+Notes: The test takes that cycle from the count inside the block.
+
+ID: PAR-03
+Title: NUM_SQ outside its range
+Priority: 2
+Refs: RQ-PAR-03
+Method: simulation
+Scenario: Build the block with NUM_SQ 0 and with NUM_SQ 5.
+Check: Each build stops in the elaboration with an error, and no simulation starts.
+To cover: Both values.
+Status: draft
+Drafted by: Claude, claude-opus-5-5
+Notes: kirimasim 0.7.0 accepts such a check in a small trial. Not confirmed: that the formal tools accept it. M2 tries them.
+
 == spec_notes
 
 Section: 0
-Paragraph: Version 1.0, 2026-12-19
+Paragraph: Version 1.1, 2026-12-19
 Reason: The version of the document. It stands before chapter 1, so that no section can be named.
 Drafted by: Claude, claude-opus-5-5
 
@@ -2859,8 +2955,8 @@ Reason: A convention of notation.
 Drafted by: Claude, claude-opus-5-5
 
 Section: 2.3 AXI4
-Paragraph: The engine may hold RREADY at 0
-Reason: A permission, not an obligation. What it leaves open is in Q-02.
+Paragraph: RREADY and BREADY may be 0 in any cycle.
+Reason: A permission, not an obligation. No check may depend on when they are 1. The limits are in RQ-PERF-02 to RQ-PERF-04.
 Drafted by: Claude, claude-opus-5-5
 
 Section: 2.3 AXI4
@@ -2930,7 +3026,7 @@ Drafted by: Claude, claude-opus-5-5
 
 Section: 7.2 Limits
 Paragraph: For other memories and settings this document sets no limit.
-Reason: It says that there is no requirement. See Q-10 on the limit that a test needs to find a hang.
+Reason: It says that there is no requirement. The environment sets a limit of its own to find a hang (Q-10).
 Drafted by: Claude, claude-opus-5-5
 
 Section: 9 Assumptions about the environment
@@ -2941,122 +3037,178 @@ Section: 10 Open points and revision history
 Reason: About the document. It names no open point and lists its versions.
 Drafted by: Claude, claude-opus-5-5
 
+Section: 3 Clocks and reset
+Paragraph: RREADY, BREADY | Not specified
+Reason: It leaves the values open. The checks of the state after a reset leave the two signals out.
+Drafted by: Claude, claude-opus-5-5
+
+Section: 5.8 Interrupt
+Paragraph: If software writes INT_COALESCE while completions are pending
+Reason: It leaves the behaviour open. No test writes INT_COALESCE while completions are pending and then checks INT_STATUS.CPL.
+Drafted by: Claude, claude-opus-5-5
+
 == questions
 
 ID: Q-01
 Section: 4.3 Limits on writes
 Question: In which cycle of an access does the block look at the column When: the setup phase or the access phase? The answer decides whether a write is refused when STATUS.BUSY changes between the two, for example a write of ARB whose access phase is the first cycle with STATUS.BUSY at 0.
 Raised by: Claude, claude-opus-5-5
+Answer: In the access phase, with the values that CTRL.ENABLE and STATUS.BUSY have in that cycle. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-02
 Section: 2.3 AXI4
 Question: The engine may hold RREADY at 0 while its data buffer is full. May RREADY be 0 for another reason, such as no outstanding read? Does a full data buffer also hold back the beats of a fetch (RID 0)? The document does not say how large the buffer is, and says nothing on when BREADY may be 0.
 Raised by: Claude, claude-opus-5-5
+Answer: In any cycle. The limits of section 7.2 still hold. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-03
 Section: 2.3 AXI4
 Question: A burst is outstanding "until the handshake" of its last beat or its response. Does the cycle of that handshake still count? It decides whether ARVALID for a fifth read burst may become 1 in that cycle, and whether STATUS.BUSY and STAT_CYCLES include that cycle.
 Raised by: Claude, claude-opus-5-5
+Answer: Yes. The burst is no longer outstanding in the cycle after it. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-04
 Section: 3 Clocks and reset
 Question: The table of the state after a reset does not list RREADY and BREADY. Which values do they have after a reset, or are they not specified?
 Raised by: Claude, claude-opus-5-5
+Answer: Not specified. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-05
 Section: 5.1 Enable, disable and busy
 Question: After CTRL.ENABLE changes from 1 to 0 the engine "starts no further fetch". Which is the first cycle in which ARVALID may not become 1 for a fetch: the cycle after the edge at which the write takes effect, or a later one when the arbiter chose before that edge? The same question holds for SQ_CTRL[n].ENABLE (5.2) and for STATUS.HALTED (6.4).
 Raised by: Claude, claude-opus-5-5
+Answer: From the second cycle after the edge at which the change takes effect, ARVALID does not become 1 for a fetch. The same holds for SQ_CTRL[n].ENABLE, STOPPED and HALTED. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-06
 Section: 5.1 Enable, disable and busy
 Question: The timer of section 5.8 goes on after a disable. If it ends in the cycle in which CTRL.ENABLE changes from 0 to 1, is INT_STATUS.CPL set, or does the change only set the count to 0 and leave INT_STATUS as it is?
 Raised by: Claude, claude-opus-5-5
+Answer: INT_STATUS.CPL is set, and the count is 0. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-07
 Section: 5.3 Arbitration
 Question: How are the "at most 4 cycles" until ARVALID counted: is the first cycle in which all statements are true number 0 or number 1? Which limit holds when ARVALID is 1 for another burst in this time: do the 4 cycles start again after its handshake, or is there no limit?
 Raised by: Claude, claude-opus-5-5
+Answer: As section 7.2 counts cycles, from the first edge at which the statements are true. If ARVALID is 1 for another burst in this time, the 4 cycles start again after its handshake. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-08
 Section: 5.3 Arbitration
 Question: In which cycle does the arbiter choose, relative to the cycle in which ARVALID for the fetch becomes 1? A queue may become eligible, or stop being eligible, between the first cycle in which the statements are true and ARVALID. The expected order of the queues and the end of a turn depend on it.
 Raised by: Claude, claude-opus-5-5
+Answer: In one cycle from the one in which the statements become true to the one before ARVALID becomes 1. Which one is not specified. The choice is right for the queues that are eligible in that cycle. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-09
 Section: 5.7 Completion queue
 Question: From which cycle on does an entry "wait because the queue is full"? After the last beat of the data reads and the last response of the data writes there may be cycles in which the engine prepares the entry. Is STATUS.CQ_FULL already 1 in them? And how soon after the write of CQ_HEAD is it 0?
 Raised by: Claude, claude-opus-5-5
+Answer: An entry waits from the cycle in which the engine would set AWVALID for it if the queue had room. CQ_FULL is 0 from the cycle after the edge at which a write of CQ_HEAD frees an entry. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-10
 Section: 5.7 Completion queue
 Question: The document limits the time to a fetch (5.3), to a bit of INT_STATUS (5.8) and the measures of section 7.2. It sets no limit for the other steps: from the end of a fetch to the first data burst, from the last response to the completion entry, and from the write of CQ_HEAD to the entry that waited. After how many cycles without progress may a test report a hang?
 Raised by: Claude, claude-opus-5-5
+Answer: The specification sets no limit. The environment sets one of its own in M4, far above the longest wait that its memory model makes. No change of the specification.
+Answered by: maintainer
 
 ID: Q-11
 Section: 5.8 Interrupt
 Question: The timer sets the count to 0 in the same cycle in which a completion would bring the count to INT_COALESCE.COUNT. Section 5.8 says both that the count is then 0 ("When the count reaches") and that it is 1 ("is not lost"). Which one holds?
 Raised by: Claude, claude-opus-5-5
+Answer: The sentence on that cycle holds: INT_STATUS.CPL is set, the count is then 1 and the timer starts again. No change of the specification.
+Answered by: maintainer
 
 ID: Q-12
 Section: 5.8 Interrupt
 Question: The count and the timer go on after a disable, and software may write INT_COALESCE while CTRL.ENABLE and STATUS.BUSY are 0. What does such a write do to completions that are pending: does a running timer use the old or the new TIMEOUT, does a timer start when TIMEOUT changes from 0, and what happens when the count is already equal to or greater than the new COUNT?
 Raised by: Claude, claude-opus-5-5
+Answer: What the pending completions do is not specified until CTRL.ENABLE changes from 0 to 1, which drops them. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-13
 Section: 5.8 Interrupt
 Question: Do the count and the timer go on while STATUS.HALTED is 1? Section 5.8 says so only for CTRL.ENABLE at 0, and section 6.4 says only that the failed entry does not change the count.
 Raised by: Claude, claude-opus-5-5
+Answer: Yes, as after a disable. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-14
 Section: 5.9 Statistics
 Question: In which cycle do STAT_CPL and STAT_BYTES add: at the edge of the handshake that completes the command, or later, as section 5.8 allows for INT_STATUS? It decides what a write of STAT_CLEAR in the same cycle loses, and from when a read shows the new value.
 Raised by: Claude, claude-opus-5-5
+Answer: At the edge of the handshake that completes the command, together with CQ_TAIL. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-15
 Section: 6.2 Errors of data reads and data writes
 Question: Which handshake "brings the error" of a data read: the first beat whose RRESP is an error, or the last beat of the burst, at which section 6.5 takes the error? No new data burst may start from the second cycle after it.
 Raised by: Claude, claude-opus-5-5
+Answer: The one of the last beat of the burst, as in section 6.5. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-16
 Section: 6.5 Error log
 Question: Software clears ERR_INFO.VALID but leaves OVERFLOW at 1. Is OVERFLOW still 1 after the next error is logged? Section 6.5 lists PLACE, RESP, SQ and ERR_ADDR as written for that error, but also says that the other fields of ERR_INFO keep their values "until the next error".
 Raised by: Claude, claude-opus-5-5
+Answer: OVERFLOW stays 1 until software clears it. The next error does not change it. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-17
 Section: 8 Parameters
 Question: What does the block do when NUM_SQ is outside 1 to 4: does the elaboration stop with an error, or is the result not specified?
 Raised by: Claude, claude-opus-5-5
+Answer: The elaboration stops with an error. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-18
 Section: 6.4 Errors of completion writes
 Question: A fetch ends without an error in the same cycle in which the write of a completion entry ends with an error. Is the fetch still outstanding at the halt, so that SQ_HEAD[n].INDEX does not change (6.4), or has it ended, so that the head moves (5.2) and the command is dropped as a held one?
 Raised by: Claude, claude-opus-5-5
+Answer: The fetch counts as outstanding at the halt: SQ_HEAD[n].INDEX does not change, and the command is dropped. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-19
 Section: 2.3 AXI4
 Question: While WVALID is 1 and waits for the handshake, the engine keeps the signals of the channel unchanged. Does this include WDATA in a byte lane whose WSTRB is 0? Section 5.5 says that its value is not specified.
 Raised by: Claude, claude-opus-5-5 (Japanese draft)
+Answer: Yes. Section 2.3 keeps all signals of the channel, so the value is free but does not change during the wait. No change of the specification.
+Answered by: maintainer
 
 ID: Q-20
 Section: 4.1 Access rules
 Question: A write to an RO register is ignored without an error, and a write with PSTRB other than 0xF is refused. Does a write to an RO register with PSTRB other than 0xF end with PSLVERR?
 Raised by: Claude, claude-opus-5-5 (Japanese draft)
+Answer: It is refused, as for every register. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-21
 Section: 5.3 Arbitration
 Question: In weighted round robin a queue becomes empty in the middle of its turn, and no other queue is eligible, so nothing is chosen. Then the same queue is eligible again. Does its turn go on with what is left, or has it ended?
 Raised by: Claude, claude-opus-5-5 (Japanese draft)
+Answer: The arbiter chooses only when a queue is eligible. If the same queue is eligible again at the next choice, its turn goes on with what is left. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-22
 Section: 5.7 Completion queue
 Question: Within how many cycles after the handshake that causes it do SQ_HEAD[n], CQ_TAIL, SQ_STATUS[n].STOPPED, STATUS.HALTED and the error log change? INT_STATUS has a limit of 2 cycles (5.8), and these have none. Does software that reads them after the interrupt always see the new value? Q-14 asks the same for the statistics.
 Raised by: Claude, claude-opus-5-5 (Japanese draft)
+Answer: At the edge of the handshake that causes the change. In the specification from version 1.1.
+Answered by: maintainer
 
 ID: Q-23
 Section: 7.2 Limits
 Question: Does the way in which section 7.2 counts cycles also hold for the limits of sections 5.3, 5.8 and 6.2? When an event is that a signal becomes 1: is it the edge at which the value changes, or the first edge at which the 1 is sampled?
 Raised by: Claude, claude-opus-5-5 (Japanese draft)
+Answer: Yes, and an event "a signal becomes 1" is the first edge at which the 1 is sampled. In the specification from version 1.1.
+Answered by: maintainer
 
 == drafting
 
@@ -3080,7 +3232,7 @@ Field: source.spec
 Value: docs/dut/cmd_dma_spec.docx
 
 Field: source.spec_sha256
-Value: 3331ed5276b11803a4d18e4bad65e32c7f40837628d0c28ca53b8fae343d02f9
+Value: 348fb4496e3a8a3a364b866d69fcb6a226cdef999187fdafb6b5de8def7a622d
 
 Field: source.registers
 Value: rtl/regs/cmd_dma_regs.toml
