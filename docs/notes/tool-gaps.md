@@ -8,6 +8,8 @@ What the template needs and the tools of the kirimasim series do not do yet (pri
 | --- | --- | --- | --- |
 | G1 Dynamic arrays and queues as open arrays of DPI-C | kirimasim 0.6.2 and 0.7.0 | Open | [kirimasim #242](https://github.com/kurochan001/kirimasim/issues/242), open before M0 |
 | G2 The macOS archive does not export the functions of `svdpi.h` | kirimasim 0.6.2, macOS arm64 archive | Fixed in the archive of 0.7.0 | [kirimasim #289](https://github.com/kurochan001/kirimasim/issues/289), filed and closed on 2026-12-19 |
+| G3 Arrays of queues of unpacked structures | kirimasim 0.7.0 | Open | None. The maintainer decides |
+| G4 A variable index inside a concurrent assertion | kirimasim 0.7.0 | Open | [kirimasim #228](https://github.com/kurochan001/kirimasim/issues/228), open before M2 |
 
 ## G1 Dynamic arrays and queues as open arrays of DPI-C
 
@@ -16,7 +18,7 @@ Found on 2026-12-19, in the [trials of M0](m0-probes.md#dpi-c-with-open-arrays).
 - What happens: a dynamic array or a queue passed to an [open array](../GLOSSARY.md#open-array) ends the run before simulation, with exit code 2 and `unsupported: DPI-C open array actual without fixed unpacked storage (not implemented yet)`. A slice of a fixed-size array is refused with the same message. kirimasim's reference manual names fixed-size arrays alone as supported.
 - Reproduction: [gap_dynamic.sv](m0-probes/dpi_arrays/gap_dynamic.sv) and [gap_queue.sv](m0-probes/dpi_arrays/gap_queue.sv). The trial `dpi_arrays` checks that both are still refused, so a release that accepts them makes it fail and this record is updated.
 - Effect: the reference model (section 7.4 of the plan) takes data of 1 to 4096 bytes.
-- Workaround: pass a fixed-size array of the largest size, with the length as another argument. Arrays of fixed size work in both directions. This is a proposal for M2 and has not been tried with the reference model.
+- Workaround: pass a fixed-size array of the largest size, with the length as another argument. Arrays of fixed size work in both directions. The reference model of cmd_dma takes its data this way since M2, with arrays of 4096 bytes.
 
 ## G2 The macOS archive does not export the functions of svdpi.h
 
@@ -28,3 +30,23 @@ Found on 2026-12-19, in the [trials of M0](m0-probes.md#dpi-c-with-open-arrays).
 - Proposed in the issue: `strip -x` on macOS. An executable treated so and signed again ran a small example with an open array.
 - Fixed: the archives of 0.7.0 were built with `strip -x` on macOS. The macOS archive exports the functions, and the trial `dpi_arrays` passes with it (2026-12-19).
 - Workaround for 0.6.2: build kirimasim from source at `v0.6.2`. The scripts look for `include/svdpi.h` beside the directory of the executable, as in an archive, so copy the executable to `<directory>/bin/` and `svdpi.h` to `<directory>/include/`. All trials pass with such a build.
+
+## G3 Arrays of queues of unpacked structures
+
+Found on 2026-12-19, while the testbench of cmd_dma was written.
+
+- What happens: a fixed-size array whose elements are queues of an unpacked structure stops the run before simulation, with exit code 2 and `unsupported: type 'struct{...}' (not implemented yet)`. The message names only the structure. Each of these works: a variable of the structure, one queue of it, an array of queues of `int`, and an array of queues of a packed structure.
+- Reproduction: [array_of_queues.sv](tool-gaps/array_of_queues.sv).
+- Effect: a scoreboard often keeps one queue of expected transactions for each channel. Queues of class handles were not tried.
+- Workaround: a packed structure, where every member is integral. `tests/sims/dma/tb_dma.sv` does so.
+
+## G4 A variable index inside a concurrent assertion
+
+Found on 2026-12-19, while the properties of the arbiter were written.
+
+- What happens: a property with `value[index]`, where `index` is a signal, stops the run before simulation, with exit code 2 and `unsupported: runtime selection in a sampled operand (not implemented yet)`. A constant index works.
+- Reproduction: [sampled_index.sv](tool-gaps/sampled_index.sv).
+- Effect: properties about the chosen one of several requests.
+- Workaround: select the bit in an `assign` outside the property, and use that signal. Its sampled value is the same, as it changes with its inputs. `rtl/cmd_dma_arb.sv` does so.
+
+The simulation `gaps` of `tests/sims/run.py` checks that both are still refused, so a release that accepts one makes it fail, and this record is updated.
