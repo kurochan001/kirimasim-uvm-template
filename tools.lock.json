@@ -72,7 +72,12 @@
       "role": "formal checker",
       "needed_from": "M2",
       "repository": "https://github.com/kurochan001/kirimasim-formal-native",
-      "commit": "1cecfc1441c5ddbf17314d57e6d51d0dad388bf1"
+      "commit": "1cecfc1441c5ddbf17314d57e6d51d0dad388bf1",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "built_with": {
+        "slang": "12.2.0, https://github.com/kurochan001/slang at 1340a98f4ff8bf99fbde96724772d7c2caace103, MIT",
+        "z3-solver": "5.3.3.0 from pypi.org, MIT"
+      }
     },
     "kirimasim-regress": {
       "role": "regressions and reports",

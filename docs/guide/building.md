@@ -94,7 +94,7 @@ The blocks come from section 4.4 of the [plan](../PLAN.md#44-blocks-and-size). T
 
 ### How it was checked
 
-The list is checked by a unit test, and `dv.py assess` reads each block with `kirimasim inspect`. It gathers the ports, the parameters and the instances. The facts of the formal tools come later, so today the draft names simulation alone.
+The list is checked by a unit test, and `dv.py assess` reads each block with `kirimasim inspect`. It gathers the ports, the parameters and the instances. The facts of the formal tools come later, so today the draft names simulation alone. A [trial](../notes/m2-formal.md) with one formal tool has shown that it reads the five small blocks.
 
 ## Step 4: the verification item table
 
@@ -135,7 +135,34 @@ python3 scripts/dv.py vplan template --kind items --out docs/templates/items_tem
 
 ## Step 5: the verification plan
 
-The plan with the strategy and the schedule comes with M1c. This step is empty until then.
+The table says what to verify. The plan says how, by whom and until when. The example has no plan yet: its draft waits for the review of the item table. The commands and the empty workbook are ready.
+
+### What to do
+
+1. Write an empty workbook, and let the scripts fill in what they know:
+
+   ```sh
+   python3 scripts/dv.py vplan template --kind plan --name my_block --out vplan/my_block_plan.xlsx
+   python3 scripts/dv.py assess
+   python3 scripts/dv.py vplan sources
+   python3 scripts/dv.py vplan assess
+   ```
+
+2. Write down what only the team knows: the days of each person, the weeks in which the RTL arrives, and the effort of earlier work.
+3. Draft the strategy, the criteria, the risks and the schedule, by hand or with the [prompt](../ai/PROMPT_PLAN.md).
+4. Run `dv.py vplan check`, correct the rows, and review each one with the [checklist](../ai/REVIEW.md#checklist-for-the-plan).
+
+### What was decided here
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Who chooses the methods? | A person. The candidates of the assessment stand beside the choice | A difference between the two has to be explained |
+| How is a week written? | As a number, W1, W2 and so on | A project that starts later changes one cell |
+| Who says how far the work is? | kirimasim-regress, through `dv.py vplan progress` | A person who reports progress from memory is too kind |
+
+### How it was checked
+
+The unit tests give the checks a small plan without an error, and then one fault at a time. One test runs a small regression and adds it to a plan. How the bars and the chart look in Excel is not confirmed.
 
 ## Step 6: the design and its properties
 
@@ -145,14 +172,15 @@ You have a design already. This step is about what to add to it. For the example
 
 1. Keep the blocks that a formal tool should read in files of their own, without packages or interfaces.
 2. Write the rules of each such block as [SVA](../GLOSSARY.md#sva), next to the code. Give each a label. Assertions start with `ap_`, what the block expects of its inputs with `am_`, and covers with `cp_`.
-3. Simulate each of these blocks with random inputs that meet its `am_` rules, and see that each cover is hit.
-4. Simulate the whole design with a short directed test before you build an environment around it.
+3. Add the assumption that the first sample is in reset. A formal tool starts from any state.
+4. Simulate each of these blocks with random inputs that meet its `am_` rules, and see that each cover is hit.
+5. Simulate the whole design with a short directed test before you build an environment around it.
 
 ### What was decided here
 
 | Question | Decision | Why |
 | --- | --- | --- |
-| Where do the properties stand? | In the module, behind the logic | Simulation and the formal tools then read one file. The trial on the checkers of M2 has to confirm this ([plan](../PLAN.md#81-property-checks), section 8.1) |
+| Where do the properties stand? | In the module, behind the logic | Simulation and the formal tools then read one file. The [trial](../notes/m2-formal.md) confirmed this for one of the two formal tools |
 | Who controls the order of a command? | The top alone, with three states | Each other block has one task and few signals |
 | When may a COPY start a write burst? | When the reads for all its beats have been asked for | Otherwise a write burst could wait for data that the read side cannot fetch |
 | How is the CRC computed? | XOR matrices for 64 bits, written by a script, with a second form built from steps of one bit | The two forms can be compared. An error in the script would have to be in both |
@@ -162,7 +190,7 @@ You have a design already. This step is about what to add to it. For the example
 - `tests/sims/run.py` runs `blocks`, with random inputs for five blocks and for the CRC, and `dma_1`, `dma_2` and `dma_4`, with the whole design. The memory of the test answers with changing delays and can give errors.
 - The test found a real bug in the first version. After an error of the memory, the flag that stops the transfer was still set when the next command began, and its data was lost. An `am_` rule of the burst block would have found it earlier, so it was added.
 - The limits of chapter 7 of the specification were estimates. The design meets them in simulation: 4096 bytes take 515 cycles of the 640 allowed.
-- The formal tools have not read the blocks yet. They need more tools, which the maintainer has to admit first.
+- One formal tool read the five small blocks to the depth of 16 samples, and compared the two forms of the CRC for 8 and 16 bits ([record](../notes/m2-formal.md)). The second one waits for tools that the maintainer has to admit first.
 
 ## Step 7: the reference model and the planted bugs
 

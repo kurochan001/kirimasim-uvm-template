@@ -28,7 +28,7 @@ Each fact has a state. Only `measured` has a value.
 | `ports` | The name, the direction and the width of each port | `kirimasim inspect` | M2 |
 | `parameters` | The name and the value of each parameter | `kirimasim inspect` | M2 |
 | `instances` | The paths of the instances below the block | `kirimasim inspect` | M2 |
-| `state_bits`, `memory_bits` | Bits of registers and of memories | Not the SIR of kirimasim, which lists registers and other variables alike. The reports of the checkers are not tried yet (section 18 of the plan) | M2 |
+| `state_bits`, `memory_bits` | Bits of registers and of memories | The report of kirimasim-formal-native, which lists each state signal with its width ([trial](../notes/m2-formal.md#bits-of-state)). Not the SIR of kirimasim, which lists registers and other variables alike | M6 |
 | `accepts.native`, `accepts.fork`, `accepts.unr` | True when kirimasim-formal-native, kirimasim-formal or kirimasim-unr takes the block | A run of the tool | M6 |
 | `depth.native`, `depth.fork` | The greatest depth that the checker finished within the limit | A run of the checker | M6 |
 | `missed_covers` | The cover points that no test hit | Merged coverage | M7 |

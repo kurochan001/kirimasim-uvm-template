@@ -34,7 +34,7 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Run every check before a push | [User manual](manual/USER_MANUAL.md#run-every-check) |
 | Look up a term | [Glossary](GLOSSARY.md) |
 | Find out why something does not run | [FAQ](FAQ.md), then the [tool gaps](notes/tool-gaps.md) |
-| See what was tried, with the results | [Trials of M0](notes/m0-probes.md), [of AI assistants](ai/TRIALS.md), [trials before the plan](notes/probes-2026-12-19/README.md) |
+| See what was tried, with the results | [Trials of M0](notes/m0-probes.md), [of the formal checkers](notes/m2-formal.md), [of AI assistants](ai/TRIALS.md), [trials before the plan](notes/probes-2026-12-19/README.md) |
 | See why the plan is as it is | [Review of plan 0.2](notes/review-2026-12-19.md), [review of plan 0.4](notes/review-2026-12-19-plan-0.4.md) |
 
 ## Still to come

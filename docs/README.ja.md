@@ -34,7 +34,7 @@
 | プッシュの前にすべてのチェックを実行する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#すべてのチェックを実行する) |
 | 用語を調べる | [用語集](GLOSSARY.ja.md) |
 | 動かない理由を調べる | [FAQ](FAQ.ja.md)、次に[ツールの不足](notes/tool-gaps.ja.md) |
-| 試したことと結果を見る | [M0 の試行](notes/m0-probes.ja.md)、[AI アシスタントの試行](ai/TRIALS.ja.md)、[計画前の試行](notes/probes-2026-12-19/README.ja.md) |
+| 試したことと結果を見る | [M0 の試行](notes/m0-probes.ja.md)、[フォーマルの検査器の実験](notes/m2-formal.ja.md)、[AI アシスタントの試行](ai/TRIALS.ja.md)、[計画前の試行](notes/probes-2026-12-19/README.ja.md) |
 | 計画がこうなった理由を見る | [計画0.2のレビュー](notes/review-2026-12-19.ja.md)、[計画0.4のレビュー](notes/review-2026-12-19-plan-0.4.ja.md) |
 
 ## これから加わる文書

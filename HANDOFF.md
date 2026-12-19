@@ -2,11 +2,11 @@
 
 [日本語](HANDOFF.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-19 · For Claude Code and Codex
+2026-12-20 · For Claude Code and Codex
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, and plan 0.11 the layout of the item table.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, and plan 0.12 the layout of the plan workbook.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS the trial of open arrays needs kirimasim built from source (G2).
 
@@ -23,9 +23,9 @@ The text that `dv.py vplan extract` reads from the files saved by Word is the sa
 
 Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim refuses dynamic arrays and queues in DPI-C (G1, open in 0.7.0), and the macOS archive of 0.6.2 did not export the functions of `svdpi.h` (G2, fixed in the archive of 0.7.0). The pin moved from 0.6.2 to 0.7.0 on 2026-12-19, at the maintainer's request.
 
-M1b is in review. The commands `template`, `registers`, `check`, `diff` and `export` of `dv.py vplan` are written (`scripts/items.py`, `scripts/items_check.py`), with the empty workbooks in `docs/templates/`, the [guide](docs/guide/vplan.md), the [reference](docs/manual/REFERENCE.md) and the [prompts](docs/ai/PROMPT_ITEMS.md). Two sessions of Claude tried the prompt ([record](docs/notes/m1b-trial-items.md)). The English draft, with small corrections, is `vplan/cmd_dma_items.xlsx`: 171 requirements, 117 items, 30 of them with the priority 1, no row reviewed. Its 23 questions have answers, which the maintainer approved on 2026-12-19 ([note](docs/notes/m1b-questions.md)). They made version 1.1 of both Word files, which the maintainer has not yet opened, saved and approved. The workbooks need openpyxl, so run the checks with a Python that has the packages of `requirements.txt`.
+M1b is in review. The commands `template`, `registers`, `check`, `diff` and `export` of `dv.py vplan` are written (`scripts/items.py`, `scripts/items_check.py`), with the empty workbooks in `docs/templates/`, the [guide](docs/guide/vplan.md), the [reference](docs/manual/REFERENCE.md) and the [prompts](docs/ai/PROMPT_ITEMS.md). Two sessions of Claude tried the prompt ([record](docs/notes/m1b-trial-items.md)). The English draft, with small corrections, is `vplan/cmd_dma_items.xlsx`: 172 requirements, 117 items, 30 of them with the priority 1, no row reviewed. Its 25 questions have answers, which the maintainer approved on 2026-12-19 and 2026-12-20 ([note](docs/notes/m1b-questions.md)). They made version 1.1 of both Word files, which the maintainer has not yet approved. The last two answers went into the files after the maintainer had saved them on 2026-12-20. The workbooks need openpyxl, so run the checks with a Python that has the packages of `requirements.txt`.
 
-M1c waits for the maintainer: the [proposal](docs/notes/m1c-layout-proposal.md) for the layout of the plan workbook is a stop point. Nothing else of M1c is written.
+M1c is written up to its example. The maintainer approved the [layout](docs/notes/m1c-layout-proposal.md) of the plan workbook on 2026-12-20. The commands `template --kind plan`, `sources`, `assess`, `progress`, `check` and `export` of `dv.py vplan` handle it (`scripts/plan.py`, `scripts/plan_check.py`, `scripts/progress.py`), with the empty workbooks in `docs/templates/`, the [manual](docs/manual/USER_MANUAL.md#keep-the-verification-plan), the [reference](docs/manual/REFERENCE.md#verification-plan-workbook) and the [prompt](docs/ai/PROMPT_PLAN.md), which nobody has tried. The example `vplan/cmd_dma_plan.xlsx` and the trial of the prompt wait for the review of the item table.
 
 M2 is written as far as it needs no new dependency. It holds:
 
@@ -35,7 +35,7 @@ M2 is written as far as it needs no new dependency. It holds:
 - `dv.py assess` with the ports, the parameters and the instances of each block;
 - the [record of two trials](docs/notes/m2-trials.md), the [guide to AI assistants](docs/guide/ai.md), and steps 6 and 7 of the guide to building an environment.
 
-Still open in M2: the three experiments on the formal checkers (sections 8.1, 8.2 and 18 of the plan), which need Rust for kirimasim-formal, and slang and Z3 for kirimasim-formal-native, and the sheet `strategy`, which needs the workbook of M1c. The checks of M2 pass on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50501886197) on ubuntu-24.04.
+The experiments of M2 on the checkers have run on kirimasim-formal-native ([record](docs/notes/m2-formal.md)): it reads the RTL files of the five formal targets, E1 completes at 8 and 16 bits, and its report gives the bits of state. Still open in M2: the same on kirimasim-formal, which needs CaDiCaL and Tcl besides Rust, and the sheet `strategy` of the example. The checks of M2 pass on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50501886197) on ubuntu-24.04.
 
 ## First work
 
@@ -45,12 +45,11 @@ Still open in M2: the three experiments on the formal checkers (sections 8.1, 8.
    - after each change of a Word file, run `dv.py vplan extract docs/dut/cmd_dma_spec.docx` and `tools/local_ci.py`. Its check `content` refuses a Word file that names a person.
    A change that the maintainer asks for goes into the Word files of both languages, and into the register description when it touches a register. Do not build the files again with `tests/docx_writer.py`.
 3. Close M1b (section 15 of the plan). It waits for the maintainer:
-   - version 1.1 of the specification: open both Word files in Word, save them and approve them. Then run `dv.py vplan extract` and see that the text is the same;
+   - version 1.1 of the specification: open both Word files in Word, save them and approve them. Then run `dv.py vplan diff` with `--mark`, `extract` and `export`, and see that the text is the same;
    - the review of the item table with the [checklist](docs/ai/REVIEW.md). Never fill Reviewed by, Review date, Answer or Answered by for the maintainer without a clear word. Write what the review changed into the record of the trial;
-   - two questions on the specification from the [trials of M2](docs/notes/m2-trials.md#questions-for-the-maintainer), best answered before version 1.1 is approved;
    - the workbook saved once with Excel, to see that its tables and lists stay (section 18 of the plan).
    After each change of the workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit the three files together.
-4. Go on with M1c when its layout is approved, and with the experiments of M2 when the new tools are admitted. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
+4. Close M1c when the item table is reviewed: draft the example plan in a new session with the [prompt](docs/ai/PROMPT_PLAN.md) and a brief of two engineers over 20 weeks, one of them for half the time. Go on with the experiments of M2 on kirimasim-formal when its tools are admitted. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
 
 ## Where the tools are
 
@@ -62,10 +61,10 @@ Still open in M2: the three experiments on the formal checkers (sections 8.1, 8.
 
 ## Open questions for the maintainer
 
-- The form of the formal source, if the experiment of M2 does not confirm the recommendation, and the formal scope of E1.
-- The approval of version 1.1 of the specification, with two [questions](docs/notes/m2-trials.md#questions-for-the-maintainer) on it, and the review of the item table.
-- The layout of the plan workbook ([proposal](docs/notes/m1c-layout-proposal.md)).
-- The Rust toolchain, and building kirimasim-formal-native with slang and Z3, for the experiments of M2.
+- The formal scope of E1, 16 bits, and the [proposal](docs/notes/m2-formal.md#proposal) for the 64 bits of the design.
+- The approval of version 1.1 of the specification, and the review of the item table.
+- How the bars and the chart of the [plan template](docs/templates/plan_template.xlsx) look in Excel.
+- CaDiCaL and Tcl, which [kirimasim-formal needs](docs/notes/m2-formal.md#what-kirimasim-formal-needs) besides Rust.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.
 
