@@ -28,7 +28,7 @@
 | `ports` | 各ポートの名前、方向、幅 | `kirimasim inspect` | M2 |
 | `parameters` | 各パラメータの名前と値 | `kirimasim inspect` | M2 |
 | `instances` | ブロックの下のインスタンスのパス | `kirimasim inspect` | M2 |
-| `state_bits`、`memory_bits` | レジスタとメモリのビット数 | kirimasim の SIR では分からない。レジスタとほかの変数を区別せずに並べるためである。検査器の報告はまだ試していない（計画の 18 節） | M2 |
+| `state_bits`、`memory_bits` | レジスタとメモリのビット数 | kirimasim-formal-native の報告。状態の信号を、それぞれの幅とともに並べる（[試行](../notes/m2-formal.ja.md#状態のビット数)）。kirimasim の SIR では分からない。レジスタとほかの変数を区別せずに並べるためである | M6 |
 | `accepts.native`、`accepts.fork`、`accepts.unr` | kirimasim-formal-native、kirimasim-formal、kirimasim-unr がブロックを受け付ければ真 | ツールの実行 | M6 |
 | `depth.native`、`depth.fork` | 制限時間の中で検査器が終えた最大の深さ | 検査器の実行 | M6 |
 | `missed_covers` | どのテストも届かなかったカバーの点 | 統合したカバレッジ | M7 |
