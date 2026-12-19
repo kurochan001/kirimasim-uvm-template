@@ -72,9 +72,22 @@ kirimasim-formal にも、同じファイルを同じ深さで渡しました。
 - 違いは、片方が答えを出せなかったところだけです。`cmd_dma_burst` の `ap_place` と `ap_total` は、kirimasim-formal だけが答えを出しました。この 2 つは、もう一方の検査器では確かめられていません。
 - 入れたバグでも同じです。両方が読めるバグでは、同じプロパティが同じサンプルで失敗します。kirimasim-formal は `arb_turn_not_loaded` も読め、`ap_turn_kept` がサンプル 4 で失敗します（最初のサンプルを 0 と数えます）。上の表の最後の 2 行のバグは、こちらでも反例が出ません。
 - `cmd_dma_fetch` は、プロパティを持たないので、`no assertion or cover goals` と拒否されます。
-- CRC の比較は、子のインスタンスを 2 つ持つトップです。kirimasim-formal はこれを受け付けます。子のインスタンスの中にあるプロパティは試していません。
+- CRC の比較は、子のインスタンスを 2 つ持つトップです。kirimasim-formal はこれを受け付けます。子のインスタンスの中に、プロパティはありません。
 
 以上から、8.1 節の形 (a)、つまり RTL のモジュールの中にプロパティを書く形は、シミュレーションと 2 つの検査器のすべてで成り立ちます。
+
+### ほかのブロック
+
+2026-12-20 に、[計画のブック](m1c-trial-plan.ja.md)のために、フォーマルの対象ではないブロックも試しました。それぞれの写しに、必ず成り立つアサーションとカバーを 1 つずつ足し、深さは 4 にしました。見たのは、受け付けるかどうかだけです。
+
+| ブロック | kirimasim-formal-native | kirimasim-formal のコマンドライン |
+| --- | --- | --- |
+| `cmd_dma_regs` | 拒否：`expected a scalar or one packed dimension` | 受け付ける |
+| `cmd_dma_fetch` | 拒否。文面は同じ | 受け付ける |
+| `cmd_dma_rd` | 拒否：`unconnected port: empty` | 拒否：`expected simple explicit label: cmd_dma_rd.u_burst.ap_beats` |
+| `cmd_dma_wr` | 拒否。文面は同じ | 拒否：`expected simple explicit label: cmd_dma_wr.u_burst.ap_beats` |
+
+つまり、子のインスタンスの中にあるプロパティは、kirimasim-formal のコマンドラインが拒否します。この 4 つをすべて含む `cmd_dma_top` は試していません。
 
 ## CRC の 2 つの形を比べる
 

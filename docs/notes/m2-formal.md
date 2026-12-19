@@ -72,9 +72,22 @@ kirimasim-formal got the same files, at the same depth. Its command line allows 
 - The two differ only where one has no answer. `ap_place` and `ap_total` of `cmd_dma_burst` have the answer of kirimasim-formal alone, so nothing confirms these two.
 - The planted bugs give the same picture. For each bug that both read, the same properties fail at the same samples. kirimasim-formal also reads `arb_turn_not_loaded`, and `ap_turn_kept` fails at sample 4 (the first sample is 0). The bugs of the last two rows above have no counterexample here either.
 - `cmd_dma_fetch` is refused with `no assertion or cover goals`, because it has no properties.
-- The comparison of the CRC is a top with two child instances, and kirimasim-formal takes it. Properties inside a child instance were not tried.
+- The comparison of the CRC is a top with two child instances, and kirimasim-formal takes it. Its child instances hold no properties.
 
 So form (a) of section 8.1, properties inside the RTL module, holds for simulation and for both checkers.
+
+### Other blocks
+
+On 2026-12-20 the blocks that are no formal targets were tried too, for the [plan workbook](m1c-trial-plan.md). One trivial assertion and one cover were added to a copy of each, with a depth of 4. Only the acceptance was looked at.
+
+| Block | kirimasim-formal-native | kirimasim-formal, command line |
+| --- | --- | --- |
+| `cmd_dma_regs` | Refused: `expected a scalar or one packed dimension` | Accepted |
+| `cmd_dma_fetch` | Refused, with the same text | Accepted |
+| `cmd_dma_rd` | Refused: `unconnected port: empty` | Refused: `expected simple explicit label: cmd_dma_rd.u_burst.ap_beats` |
+| `cmd_dma_wr` | Refused, with the same text | Refused: `expected simple explicit label: cmd_dma_wr.u_burst.ap_beats` |
+
+So a property inside a child instance is refused by the command line of kirimasim-formal. `cmd_dma_top`, which contains all four, was not tried.
 
 ## Comparing the two forms of the CRC
 
