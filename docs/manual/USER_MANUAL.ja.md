@@ -1,0 +1,145 @@
+# ユーザーマニュアル
+
+[English](USER_MANUAL.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
+
+確認した版：kirimasim 0.6.2、UVM 2020.3.2。
+
+これは M0 で書いた最初の部分で、ツールの導入、実行の判定、すべてのチェックの実行を扱います。後のマイルストーンがそれぞれのコマンドを加え、M8 で完成します。コマンドは macOS arm64 で実行しました。Linux x86-64 では CI のワークフローが実行します。Linux だけのコマンドには、ここでは実行していないと書きます。
+
+## 導入
+
+### 必要なもの
+
+- glibc 2.38 以降の Linux x86-64、または Apple シリコンの macOS。
+- Python 3.12。スクリプトは 3.11 でも動きますが、kirimasim-unr に 3.12 が必要です。
+- Git と、ダウンロードに使う `gh` コマンドまたはブラウザ。
+- `c++` という名前の C++ コンパイラ、または環境変数 `CXX` で指定したもの。[DPI-C](../GLOSSARY.ja.md#dpi-c) のライブラリのビルドに使います。
+
+すべてのツールの版は [tools.lock.json](../../tools.lock.json) にあります。
+
+### kirimasim を入れる
+
+このリポジトリの外の新しいディレクトリにリリースをダウンロードし、アーカイブをリリースの SHA256SUMS と照合します。Apple シリコンでは次のとおりです。
+
+```sh
+gh release download v0.6.2 --repo kurochan001/kirimasim \
+  --pattern '*macos-arm64.tar.gz' --pattern '*SHA256SUMS'
+shasum -a 256 -c --ignore-missing kirimasim-0.6.2-SHA256SUMS
+tar -xzf kirimasim-0.6.2-macos-arm64.tar.gz
+```
+
+Linux では、アーカイブは `kirimasim-0.6.2-linux-x86_64.tar.gz`、照合のコマンドは `sha256sum -c --ignore-missing` です（ここでは実行していません）。
+
+次に、実行ファイルを指定します。スクリプトは `KIRIMASIM` を読み、なければ `PATH` から `kirimasim` を探します。
+
+```sh
+export KIRIMASIM="$PWD/kirimasim-0.6.2-macos-arm64/bin/kirimasim"
+```
+
+0.6.2 の macOS 用アーカイブでは、`svdpi.h` の関数を使う DPI-C のコード（オープン配列を使うものなど）が動きません。[ツールの不足](../notes/tool-gaps.ja.md)の G2 を見てください。
+
+### UVM を取得する
+
+```sh
+python3 scripts/dv.py fetch-uvm
+```
+
+[UVM](../GLOSSARY.ja.md#uvm) 2020.3.2 を Accellera から取得し、SHA-256 を照合して `third_party/uvm/2020.3.2/` に展開します。このディレクトリは Git の対象外です。もう一度実行しても、ライブラリがあることを確かめるだけで、何も変えません。
+
+accellera.org に接続できない場合は、別の場所で [UVM のページ](https://www.accellera.org/downloads/standards/uvm)からアーカイブをダウンロードして渡します。同じ SHA-256 を照合します。
+
+```sh
+python3 scripts/dv.py fetch-uvm --archive <ファイル>
+```
+
+すでに持っている UVM を使うには、`src/` を含むディレクトリを `UVM_HOME` に設定します。リリースとファイルが異なる場合は、`dv.py doctor` が報告します。
+
+### シリーズのほかのツール
+
+このリポジトリの外に並べてクローンし、`tools.lock.json` のコミットに合わせます。クローンを置いたディレクトリを `KIRIMA_TOOLS` に設定します。M0 で使うのは kirimasim-unr だけです。
+
+```sh
+git clone https://github.com/kurochan001/kirimasim-unr.git
+git -C kirimasim-unr checkout c29566a78510920cc439b3a1803522062d56a07e
+export KIRIMA_TOOLS="$PWD"
+```
+
+### 版を確かめる
+
+<!-- run: kirimasim uvm -->
+```sh
+python3 scripts/dv.py doctor
+```
+
+macOS で、`KIRIMA_TOOLS` に kirimasim-unr だけを置いたときの出力です。
+
+```text
+Darwin arm64; pinned versions from tools.lock.json
+ok         python                   pinned 3.12 (3.11 or later); found 3.14
+ok         kirimasim                pinned 0.6.2 (e5be7a7c9d8d); found 0.6.2 (e5be7a7c9d8d)
+ok         uvm                      pinned 2020.3.2; found 2020.3.2
+not found  openpyxl                 pinned 3.1.5; needed from M1b
+not found  et-xmlfile               pinned 2.0.0; needed from M1b
+ok         kirimasim-unr            pinned c29566a78510; found c29566a78510
+not found  kirimasim-formal         pinned 5cca4536bf33; needed from M2; set KIRIMA_TOOLS
+not found  kirimasim-formal-native  pinned 1cecfc1441c5; needed from M2; set KIRIMA_TOOLS
+not found  kirimasim-regress        pinned ee3f6afd4d00; needed from M4; set KIRIMA_TOOLS
+not found  kirimasim-vscode         pinned 19292db81765; needed from M7; set KIRIMA_TOOLS
+0 problem(s)
+```
+
+| 状態 | 意味 |
+| --- | --- |
+| `ok` | 固定した版と同じ。Python は受け入れる版 |
+| `DIFFERS` | 版やコミットが異なる、またはファイルが変更されている |
+| `MISSING` | 見つからず、いま必要 |
+| `not found` | 見つからないが、必要なのは後のマイルストーンから、または一部のチェックだけ |
+
+`DIFFERS` か `MISSING` の行があると、終了値は1です。
+
+## 実行を判定する
+
+`scripts/verdict.py` は、ログ、結果ファイル、終了値から、シミュレーションの合否を決めます。UVM のテストはエラーを報告しても終了値0で終わるので、終了値だけでは合否が分かりません。
+
+テストは `--fail-on-error`、`--result=<ファイル>`、`--max-time=<時間>` を付けて実行し、標準出力と標準エラーをファイルに残します。そのあと次を実行します。
+
+```sh
+python3 scripts/verdict.py --test t_regs --kind register --log run.log --result result.json --exit-code 0
+```
+
+| オプション | 値 |
+| --- | --- |
+| `--test` | 指定したテスト。ログにこの名前が必要 |
+| `--kind` | `uvm` は共通の条件だけ。`register` と `dma` は、共通の条件に加えて、レジスタテストの行または[スコアボード](../GLOSSARY.ja.md#scoreboard)の行も見る |
+| `--log`、`--result` | 出力と結果ファイル |
+| `--exit-code` | kirimasim の終了値 |
+
+`PASS` か `FAIL` と、すべての理由を表示します。終了値は、合格なら0、不合格なら1です。サマリー、結果ファイル、件数のどれかがなければ不合格です。条件は[計画](../PLAN.ja.md)の 10 節にあります。
+
+## すべてのチェックを実行する
+
+```sh
+python3 tools/local_ci.py
+```
+
+| チェック | 内容 |
+| --- | --- |
+| `licence` | ソースファイルのライセンスの2行 |
+| `content` | 特定のマシンのパスがないこと |
+| `commits` | まだプッシュしていないコミットのアドレス、1行目、トレーラー |
+| `docs` | `tools/check_docs.py --run`: リンク、英日の対、用語集の項目、印を付けたコマンド |
+| `tests` | 単体試験 |
+| `trials` | kirimasim での [M0 の試行](../notes/m0-probes.ja.md) |
+
+まとめの `PART` は、そのチェックの一部を実行しなかったという意味です。何を実行しなかったかを表示し、合格とは扱いません。CI と同じ `--strict` を付けると不合格になります。`--only <チェック>` で一部だけを実行できます。不合格のときのログは `work/` に残ります。
+
+## 困ったとき
+
+| メッセージ | 対処 |
+| --- | --- |
+| `kirimasim is not found` | `KIRIMASIM` に実行ファイルを設定するか、`PATH` に置く |
+| `UVM is not found` | `dv.py fetch-uvm` を実行するか、`UVM_HOME` を直す |
+| `the download failed` | `fetch-uvm --archive` を使う |
+| `differs from the release` | UVM のファイルが変更されている。ディレクトリを移してから取得し直す |
+| `gap G2: this kirimasim executable does not export the functions of svdpi.h` | 0.6.2 の macOS 用アーカイブでは想定どおり。[ツールの不足](../notes/tool-gaps.ja.md)を参照 |
+| `cannot open DPI library` | `-sv_lib` には拡張子なしの名前を渡す。ファイルの拡張子は Linux が `.so`、macOS が `.dylib` |
