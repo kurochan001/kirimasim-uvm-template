@@ -729,7 +729,7 @@ On 2026-12-19 the maintainer approved plan 0.9 and chose the recommendation of e
 | --- | --- | --- |
 | Name and visibility | Decided on 2026-12-19: `kurochan001/kirimasim-uvm-template`, a public template repository from the planning stage | As stated |
 | License | `Apache-2.0 WITH LLVM-exception`, as the series | As stated. UVM is not committed; users fetch it |
-| DUT specification | `docs/dut/cmd_dma_spec.docx` and its Japanese version, M1a | Approved at the end of M1a |
+| DUT specification | `docs/dut/cmd_dma_spec.docx` and its Japanese version, M1a | Approved at the end of M1a. The maintainer approved version 1.0 on 2026-12-19 |
 | Format of the plan's master | (a) An Excel workbook as the master, with text copies beside it. (b) TOML only | (a), as in practice: the specification comes as a Word file, the item table is kept in Excel, and assistants read and write both. The first workbook comes from `dv.py vplan template` |
 | Verification plan and schedule | (a) One Excel workbook with the strategy, the criteria, the risks, the schedule and the progress. (b) A Word document for the plan, and Excel for the schedule. (c) Markdown in the repository | (a). One file for an assistant to fill and for scripts to check. A Word document can be written from it when an organization needs one |
 | Master of the specification template and the example | (a) The Word files, with the extracted text of the example committed beside it. (b) A text source from which the Word file is generated | (a). The flow is tried on a Word file as people write it, and git still shows each change through `spec.txt` |

@@ -10,7 +10,7 @@
 
 M0 は終わりました。決まり（[CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)）、[tools.lock.json](tools.lock.json)、`scripts/dv.py`（`doctor` と `fetch-uvm`）、`scripts/verdict.py`、`scripts/toolchain.py`、`tools/check_docs.py`、`tools/local_ci.py`、CI のワークフロー、単体試験、最初の文書（[案内](docs/README.ja.md)）、[M0 の試行](docs/notes/m0-probes.ja.md)があります。検査と試行は、UVM 2020.3.2 を使って、macOS arm64 と ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) で通ります。macOS では、オープン配列の試行に、ソースからビルドした kirimasim が要ります（G2）。
 
-M1a を書きました。保守者は 2026-12-19 に、4 つの Word ファイルを Word で開いて保存しました。仕様の承認はまだです。できているものは次のとおりです。
+M1a を書きました。保守者は 2026-12-19 に、4 つの Word ファイルを Word で開いて保存し、cmd_dma の仕様の 1.0 版（コミット `26113b8`）を承認しました。7 章の限度は見積もりで、満たす RTL はまだありません。M2 で満たせないものがあれば、保守者に尋ねます。できているものは次のとおりです。
 
 - Word の cmd_dma の仕様書（[英語](docs/dut/cmd_dma_spec.docx)、[日本語](docs/dut/cmd_dma_spec.ja.docx)）。計画の 4.5 節の決定を入れた。もとにした[テンプレート](docs/templates/spec_template.ja.docx)もある。最初の版は `tests/docx_writer.py` で作った
 - [レジスタ記述](rtl/regs/cmd_dma_regs.toml)と `scripts/gen_regs.py`。RTL のレジスタブロック、レジスタモデル、C のヘッダー、レジスタの表を書く
@@ -26,7 +26,7 @@ Word が保存したファイルから `dv.py vplan extract` が読み取る文�
 ## 最初の作業
 
 1. [AGENTS.md](AGENTS.ja.md) と[計画](docs/PLAN.ja.md)の全体を読みます。
-2. 保守者が仕様を承認したら、M1a を閉じます。
+2. M1a を閉じます。残っているのは、Word が保存した小さなファイルと、M1a のファイルを含む CI の合格です。
    - Word が保存した小さなファイルを取り出しの試験に加え、計画の 18 節からその行を消す。
    - Word のファイルを変えるたびに、`dv.py vplan extract docs/dut/cmd_dma_spec.docx` と `tools/local_ci.py` を動かす。`content` の検査は、人の名前が入った Word ファイルを拒否する。
    保守者が求めた変更は、日英両方の Word ファイルに入れます。レジスタに関わるときは、レジスタ記述にも入れます。`tests/docx_writer.py` でファイルを作り直してはいけません。
@@ -44,7 +44,6 @@ Word が保存したファイルから `dv.py vplan extract` が読み取る文�
 
 - 固定する kirimasim を、0.6.2 から、2026-12-19 に出た 0.7.0 に上げるか。0.7.0 のリリースノートに、G1 と G2 の修正はありません。
 - M2 の実験でおすすめを確かめられなかったときの、フォーマル用のソースの形。E1 のフォーマルの範囲。
-- cmd_dma の仕様の承認。[手引き](docs/guide/building.ja.md#ここで決めたこと)に挙げた決定と、7 章の限度を含む。この限度を満たす RTL はまだない。
 - 取り出しの試験のため、Word 自身で保存した小さなファイル。相互参照と、表の中の表。
 - どの新しい依存を認めるか（使う直前に 1 つずつ）。
 

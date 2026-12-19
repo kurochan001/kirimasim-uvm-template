@@ -22,7 +22,7 @@ The example design is a small DMA engine with command queues, a kind of block fo
 
 ## Status
 
-The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and waits for the maintainer's approval. Of the design itself only the register block exists, and the environment is not there yet; they come with the next milestones, which Claude Code and Codex implement.
+The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and approved. Of the design itself only the register block exists, and the environment is not there yet; they come with the next milestones, which Claude Code and Codex implement.
 
 What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md):
 
