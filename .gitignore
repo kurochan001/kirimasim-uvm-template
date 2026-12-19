@@ -1,0 +1,23 @@
+# Fetched third-party libraries (UVM is fetched by scripts/dv.py fetch-uvm)
+/third_party/uvm/
+
+# Build, run and regression outputs
+/build/
+/out/
+/runs/
+/work/
+*.so
+*.dylib
+*.o
+*.vcd
+*.fst
+
+# Python
+__pycache__/
+*.pyc
+/.venv/
+
+# Editors and systems
+.DS_Store
+*.swp
+.idea/

@@ -1,0 +1,13 @@
+// Copyright (c) 2026 The kirimasim-uvm-template Authors
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+module regs (input logic pclk, presetn, psel, penable, pwrite, input logic [7:0] paddr,
+             input logic [31:0] pwdata, output logic [31:0] prdata, output logic pready, pslverr);
+  logic [31:0] ctrl; logic [15:0] thr;
+  assign pready = 1'b1;
+  assign pslverr = psel && penable && !(paddr inside {8'h00, 8'h04});
+  always_ff @(posedge pclk or negedge presetn)
+    if (!presetn) begin ctrl <= 32'h0000_0001; thr <= 16'h0010; end
+    else if (psel && penable && pwrite) case (paddr)
+      8'h00: ctrl <= pwdata; 8'h04: thr <= pwdata[15:0]; default: ; endcase
+  always_comb case (paddr) 8'h00: prdata = ctrl; 8'h04: prdata = {16'h0, thr}; default: prdata = '0; endcase
+endmodule
