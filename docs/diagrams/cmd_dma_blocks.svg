@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-label="Parts and interfaces of cmd_dma" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker></defs>
+<rect width="960" height="500" fill="#ffffff"/>
+<rect x="180" y="30" width="540" height="450" rx="8" fill="#f3f6fc" stroke="#8eaadb" stroke-width="1.6"/>
+<text x="196" y="54" font-size="15" fill="#1f3864">cmd_dma</text>
+<rect x="20" y="110" width="110" height="70" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="75.0" y="150" text-anchor="middle" font-size="14" fill="#1b1b1b">Software</text>
+<rect x="210" y="100" width="190" height="90" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="305.0" y="132" text-anchor="middle" font-size="14" fill="#1b1b1b">Registers</text>
+<text x="305.0" y="150" text-anchor="middle" font-size="12" fill="#505050">control, status, doorbells,</text>
+<text x="305.0" y="168" text-anchor="middle" font-size="12" fill="#505050">error log, statistics</text>
+<rect x="210" y="250" width="190" height="60" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="305.0" y="276" text-anchor="middle" font-size="14" fill="#1b1b1b">Arbiter</text>
+<text x="305.0" y="294" text-anchor="middle" font-size="12" fill="#505050">RR or WRR</text>
+<rect x="210" y="408" width="190" height="60" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="305.0" y="434" text-anchor="middle" font-size="14" fill="#1b1b1b">Interrupt</text>
+<text x="305.0" y="452" text-anchor="middle" font-size="12" fill="#505050">coalescing</text>
+<rect x="500" y="60" width="190" height="56" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="595.0" y="84" text-anchor="middle" font-size="14" fill="#1b1b1b">Command fetch</text>
+<text x="595.0" y="102" text-anchor="middle" font-size="12" fill="#505050">4 beats, ID 0</text>
+<rect x="500" y="144" width="190" height="56" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="595.0" y="168" text-anchor="middle" font-size="14" fill="#1b1b1b">Execution</text>
+<text x="595.0" y="186" text-anchor="middle" font-size="12" fill="#505050">checks, burst splitting</text>
+<rect x="500" y="228" width="190" height="50" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="595.0" y="249" text-anchor="middle" font-size="14" fill="#1b1b1b">Data read</text>
+<text x="595.0" y="267" text-anchor="middle" font-size="12" fill="#505050">ID 1</text>
+<rect x="500" y="300" width="90" height="40" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="545.0" y="325" text-anchor="middle" font-size="14" fill="#1b1b1b">CRC-32C</text>
+<rect x="500" y="362" width="190" height="40" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="595.0" y="387" text-anchor="middle" font-size="14" fill="#1b1b1b">Data write, ID 1</text>
+<rect x="500" y="416" width="190" height="44" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="595.0" y="434" text-anchor="middle" font-size="14" fill="#1b1b1b">Completion</text>
+<text x="595.0" y="452" text-anchor="middle" font-size="12" fill="#505050">2 beats, ID 0</text>
+<rect x="786" y="30" width="160" height="450" rx="6" fill="#eef7ee" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="866" y="54" text-anchor="middle" font-size="15" fill="#2f5d2e">Host memory</text>
+<rect x="798" y="66" width="136" height="44" rx="5" fill="#ffffff" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="866.0" y="93" text-anchor="middle" font-size="14" fill="#1b1b1b">Submission queues</text>
+<rect x="798" y="228" width="136" height="174" rx="5" fill="#ffffff" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="866.0" y="320" text-anchor="middle" font-size="14" fill="#1b1b1b">Data</text>
+<rect x="798" y="416" width="136" height="44" rx="5" fill="#ffffff" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="866.0" y="443" text-anchor="middle" font-size="14" fill="#1b1b1b">Completion queue</text>
+<polyline points="130,145 210,145" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="154" y="136" text-anchor="middle" font-size="12" fill="#1f3864">APB4</text>
+<polyline points="305,190 305,250" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="400,280 450,280 450,88 500,88" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="595,116 595,144" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="595,200 595,228" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="545,278 545,300" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="645,278 645,362" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="595,402 595,416" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="500,438 400,438" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="798,88 690,88" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="753" y="80" text-anchor="middle" font-size="12" fill="#1f3864">AXI4</text>
+<polyline points="798,253 690,253" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="753" y="245" text-anchor="middle" font-size="12" fill="#1f3864">AXI4</text>
+<polyline points="690,382 798,382" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="753" y="374" text-anchor="middle" font-size="12" fill="#1f3864">AXI4</text>
+<polyline points="690,438 798,438" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="753" y="430" text-anchor="middle" font-size="12" fill="#1f3864">AXI4</text>
+<polyline points="210,438 75,438 75,180" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="154" y="430" text-anchor="middle" font-size="12" fill="#1f3864">irq</text>
+</svg>
