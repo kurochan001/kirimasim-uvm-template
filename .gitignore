@@ -19,5 +19,6 @@ __pycache__/
 
 # Editors and systems
 .DS_Store
+~$*
 *.swp
 .idea/

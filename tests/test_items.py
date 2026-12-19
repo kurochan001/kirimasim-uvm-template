@@ -428,6 +428,8 @@ class CommandTest(Base):
             items.find_workbook(self.work)
         self.book()
         self.assertEqual(items.find_workbook(self.work), self.path)
+        (self.work / "~$toy_items.xlsx").write_bytes(b"")  # Excel has the workbook open
+        self.assertEqual(items.find_workbook(self.work), self.path)
 
 
 class PinTest(unittest.TestCase):

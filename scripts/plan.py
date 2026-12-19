@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import items
 from items import Column
@@ -284,7 +284,7 @@ def write_candidates(book: Plan, assessment: dict[str, Any]) -> list[str]:
 
 def find_workbook(directory: Path) -> Path | None:
     """The plan of a repository: the one file vplan/*_plan.xlsx, or None when there is none."""
-    found: Sequence[Path] = sorted(directory.glob("*_plan.xlsx"))
+    found = items.workbooks(directory, "*_plan.xlsx")
     if len(found) > 1:
         raise ToolError(f"{directory.name}/ has {len(found)} files *_plan.xlsx. Name the plan with --plan")
     return found[0] if found else None

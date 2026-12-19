@@ -505,9 +505,14 @@ def as_text(book: Book, source: str) -> str:
     return "\n".join(out) + "\n"
 
 
+def workbooks(directory: Path, pattern: str) -> list[Path]:
+    """The workbooks that match, without the files ~$... that Excel keeps beside an open workbook."""
+    return sorted(path for path in directory.glob(pattern) if not path.name.startswith("~$"))
+
+
 def find_workbook(directory: Path) -> Path:
     """The item table of a repository: the one file vplan/*_items.xlsx."""
-    found: Sequence[Path] = sorted(directory.glob("*_items.xlsx"))
+    found = workbooks(directory, "*_items.xlsx")
     if len(found) != 1:
         raise ToolError(f"{directory.name}/ has {len(found)} files *_items.xlsx. Name the item table with --workbook")
     return found[0]
