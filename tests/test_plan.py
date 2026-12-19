@@ -23,6 +23,7 @@ import toolchain  # noqa: E402
 
 try:
     import openpyxl
+    from openpyxl.chart.data_source import AxDataSource, StrRef
 except ImportError:
     openpyxl = None
 
@@ -113,6 +114,30 @@ class LayoutTest(Base):
         self.assertEqual(len(after["schedule"]["bars"]), len(plan.COLOURS))
         self.assertEqual(len(after["progress"]["charts"][0]), 3)
         self.assertIn("overview!$B$10", after["schedule"]["cells"]["O2"])
+
+    def test_the_chart_ends_at_the_last_snapshot(self):
+        def ranges():
+            chart = openpyxl.load_workbook(self.path)["progress"]._charts[0]
+            sources = [(series.val.numRef, series.cat.numRef or series.cat.strRef) for series in chart.series]
+            return {reference.f.replace("'", "") for pair in sources for reference in pair}
+
+        def expected(last):
+            return {f"progress!${column}$2:${column}${last}" for column in "ADEF"}
+        self.assertEqual(ranges(), expected(2))
+        for number in range(1, 4):
+            book = plan.Plan(self.path)
+            book.add("progress", {"date": f"2027-01-0{number}", "run": f"run {number}", "planned": 3})
+            book.save()
+            self.assertEqual(ranges(), expected(number + 1))
+        # Excel writes the name of the sheet without quotes, and text categories as strRef.
+        workbook = openpyxl.load_workbook(self.path)
+        for series in workbook["progress"]._charts[0].series:
+            series.val.numRef.f = series.val.numRef.f.replace("'", "").replace("$4", "$200")
+            series.cat = AxDataSource(strRef=StrRef("progress!$A$2:$A$200"))
+        workbook.save(self.path)
+        self.assertEqual(ranges(), expected(200))
+        plan.Plan(self.path).save()
+        self.assertEqual(ranges(), expected(4))
 
     def test_the_dates_point_at_the_first_week(self):
         rows = plan.Plan(self.path).rows["overview"]

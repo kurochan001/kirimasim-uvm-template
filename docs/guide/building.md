@@ -162,7 +162,7 @@ The table says what to verify. The plan says how, by whom and until when. The ex
 
 ### How it was checked
 
-The unit tests give the checks a small plan without an error, and then one fault at a time. One test runs a small regression and adds it to a plan. How the bars and the chart look in Excel is not confirmed.
+The unit tests give the checks a small plan without an error, and then one fault at a time. One test runs a small regression and adds it to a plan. The maintainer looked at the bars and the chart in Excel, in a sample with made-up rows. How they look in LibreOffice is not confirmed.
 
 ## Step 6: the design and its properties
 

@@ -218,7 +218,7 @@ The verification plan and its schedule are kept in Excel, like the item table, a
 | `environment` | Tool | Name, version, role, filled from `tools.lock.json` |
 | `team` | Owner | The role, and the person-days of each week beside the table |
 | `schedule` | Task | ID, task, the blocks, items or areas of items covered, depends on, effort in person-days, basis of the estimate, owner, start week, end week, status, the review columns. Beside the table stand the dates and a bar for each task over 52 weeks, drawn by conditional formatting from its start and end weeks |
-| `progress` | Snapshot | Date, week, regression, items planned, with a test and passed, functional and code coverage, open questions, open failures. Filled by `dv.py vplan progress`, with a chart of the items |
+| `progress` | Snapshot | Date, week, regression, items planned, with a test and passed, functional and code coverage, open questions, open failures. Filled by `dv.py vplan progress`, with a chart of the items that ends at the last snapshot |
 | `drafting` | Drafting session | As in the item table |
 
 The maintainer approved this layout on 2026-12-20 ([proposal](notes/m1c-layout-proposal.md)). The [reference](manual/REFERENCE.md#verification-plan-workbook) has every column.
@@ -825,7 +825,7 @@ M2 has run so far with the kirimasim 0.7.0 archives, on macOS arm64 and in [CI](
 | Whether kirimasim-formal-native's `tools/replay.py` fits the blocks here | Replay one counterexample of a mutant with it | M6 |
 | Whether Excel keeps the tables and the lists of allowed values of a workbook that `dv.py vplan template` wrote. openpyxl and the report of kirimasim-regress keep them, and so do the four empty workbooks after a save with Excel on 2026-12-20 | The maintainer saves the reviewed item table with Excel, then `dv.py vplan check` and `export` read it | M1b |
 | How cross-references and tables inside tables extract from a file that Word itself saved. Automatic heading numbers, the table of contents and plain tables extract correctly from the four files that the maintainer saved on 2026-12-19 | A small file that the maintainer saves with Word | M1a |
-| Whether the bars of the schedule and the chart of progress show the same in Excel and LibreOffice | Open the template and the example in both | M1c |
+| Whether the bars of the schedule and the chart of progress show the same in LibreOffice as in Excel. In Excel, the maintainer found them in order on 2026-12-20, in a sample with made-up rows | Open the example in both. The template has no rows, so it shows neither | M1c |
 | How well an assistant does each work of section 2.1 | The trials recorded in `docs/ai/TRIALS.md` | M1a to M9 |
 | How ChatGPT and Microsoft 365 Copilot handle the example specification and the prompt | The maintainer repeats the trial of section 6.5 | M1b or later |
 | Whether it runs on Windows (WSL2) | kirimasim targets Linux and macOS. Try WSL2 | M9 or later |

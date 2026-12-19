@@ -7,11 +7,13 @@ items.py reads and writes the workbook, as it does the item table. plan_check.py
 In the sheets schedule and team the weeks W1, W2 and so on stand to the right of the Excel table. In
 schedule they hold no value: conditional formatting draws a bar from the start week and the end week. In
 team they hold person-days. The dates beside the schedule are formulas, which no script reads: a script
-gets no value from them until Excel has saved the file.
+gets no value from them until Excel has saved the file. The chart of the sheet progress ends at the last
+snapshot, because empty rows would take up its width. Plan.save sees to it.
 """
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -21,7 +23,6 @@ from toolchain import ToolError
 
 WEEKS = 52
 LAST_BAR_ROW = 400  # The bars and the dates reach this row.
-LAST_SNAPSHOT_ROW = 200  # The chart reaches this row.
 METHODS = ("simulation", "assertion", "covergroup", "formal property", "equivalence", "UNR", "review")
 MEASURES = ("regression", "functional coverage", "code coverage", "UNR", "formal", "mutants", "review", "questions", "manual")
 LEVELS = ("low", "medium", "high")
@@ -116,6 +117,12 @@ class Plan(items.Book):
         return (sheet in ("schedule", "team") and week_number(heading, "W") is not None
                 or sheet == "schedule" and heading in [name for pair in DATES for name in pair])
 
+    def save(self) -> None:
+        if "progress" in self.workbook:
+            rows = self.rows["progress"]
+            _end_charts(self.workbook["progress"], rows[-1].number if rows else 2)
+        super().save()
+
     def more_text(self, row: items.Row) -> list[str]:
         days = self.days.get(row.get("owner"), {}) if row.sheet == "team" else {}
         return ["Days: " + ", ".join(f"W{week} {value:g}" for week, value in sorted(days.items()))] if days else []
@@ -139,6 +146,19 @@ class Plan(items.Book):
                 else:
                     days[number] = value
         return found
+
+
+def _end_charts(sheet: Any, last: int) -> None:
+    """Let each chart that reads this sheet from row 2 end at the row `last`."""
+    for chart in sheet._charts:
+        for series in chart.series:
+            for source in (series.val, series.cat):
+                for name, cache in (("numRef", "numCache"), ("strRef", "strCache")):
+                    reference = getattr(source, name, None)
+                    found = re.fullmatch(rf"('?{sheet.title}'?!\$([A-Z]+)\$2)(?::\$\2\$\d+)?", reference.f) if reference else None
+                    if found:
+                        reference.f = f"{found[1]}:${found[2]}${last}"
+                        setattr(reference, cache, None)  # the values that Excel kept of the old range
 
 
 def number_of(text: str) -> float | None:
@@ -197,9 +217,10 @@ def new_workbook(japanese: bool, name: str) -> Any:
     chart.x_axis.delete = chart.y_axis.delete = False  # openpyxl leaves it out, and Excel then hides the axes
     places = [column.key for column in SHEETS["progress"]]
     first, last = places.index("planned") + 1, places.index("passed") + 1
-    chart.add_data(Reference(progress, min_col=first, max_col=last, min_row=1, max_row=LAST_SNAPSHOT_ROW), titles_from_data=True)
-    chart.set_categories(Reference(progress, min_col=1, min_row=2, max_row=LAST_SNAPSHOT_ROW))
+    chart.add_data(Reference(progress, min_col=first, max_col=last, min_row=1, max_row=2), titles_from_data=True)
+    chart.set_categories(Reference(progress, min_col=1, min_row=2, max_row=2))
     progress.add_chart(chart, f"{get_column_letter(len(places) + 2)}2")
+    _end_charts(progress, 2)
     return workbook
 
 

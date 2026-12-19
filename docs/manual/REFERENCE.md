@@ -95,8 +95,8 @@ An Excel workbook with the strategy, the completion criteria, the risks and the 
 | `risks` | Risk | ID, Risk, Impact, Likelihood, Mitigation, Owner, Status |
 | `environment` | Tool of `tools.lock.json` | Name, Version, Role |
 | `team` | Owner | Owner, Notes. Beside the table, the person-days under W1 to W52 |
-| `schedule` | Task or milestone | ID, Task, Covers, Depends on, Effort, Basis, Owner, Start week, End week, Status. Beside the table, two dates and the bars |
-| `progress` | Snapshot of a regression | Date, Week, Run, Items planned, Items with a test, Items passed, Functional coverage, Code coverage, Open questions, Open failures |
+| `schedule` | Task or milestone | ID, Task, Covers, Depends on, Effort, Basis, Owner, Start week, End week, Status. Beside the table, two dates and the bars. Without rows there are no bars |
+| `progress` | Snapshot of a regression | Date, Week, Run, Items planned, Items with a test, Items passed, Functional coverage, Code coverage, Open questions, Open failures. Beside the table, a chart of the items up to the last row |
 | `drafting` | Session that drafted rows | As in the item table |
 
 `strategy`, `criteria`, `risks` and `schedule` also have Drafted by, Reviewed by and Review date.

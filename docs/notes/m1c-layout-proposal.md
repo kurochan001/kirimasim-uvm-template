@@ -12,7 +12,7 @@ The layout of section 5.2 of the plan was tried with sample rows on openpyxl 3.1
 | --- | --- |
 | Can bars be drawn from the start and end weeks? | Yes, with conditional formatting: one column for each week, and one rule for each colour. The rules stay when openpyxl loads and saves the workbook |
 | Can formulas show the dates? | Yes. A script that reads the workbook gets no value from them until Excel has saved it. So a script has to compute a date from the week itself |
-| Does the chart of progress stay? | Yes, with its title and its three series. It can name rows that are still empty, so a new snapshot needs no change of the chart |
+| Does the chart of progress stay? | Yes, with its title and its three series. It can name rows that are still empty, so a new snapshot needs no change of the chart. Changed on 2026-12-20: the script ends the chart at the last snapshot, so that the lines use its whole width |
 | Do tables and lists of allowed values stay? | Yes, as in the item table |
 | How does it look in Excel and in LibreOffice? | Not confirmed. LibreOffice is not on the machine of the trial, and the maintainer opens the files in Excel |
 
