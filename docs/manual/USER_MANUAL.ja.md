@@ -4,7 +4,7 @@
 
 確認した版：kirimasim 0.7.0、UVM 2020.3.2。
 
-最初の部分として、ツールの導入、実行の判定、すべてのチェックの実行（M0）と、仕様書の文章の取り出し、レジスタのファイルの生成（M1a）を書きました。後のマイルストーンがそれぞれのコマンドを加え、M8 で完成します。コマンドは macOS arm64 で実行しました。Linux x86-64 では CI のワークフローが実行します。Linux だけのコマンドには、ここでは実行していないと書きます。
+最初の部分として、ツールの導入、実行の判定、すべてのチェックの実行（M0）、仕様書の文章の取り出しとレジスタのファイルの生成（M1a）、検証項目表の管理（M1b）を書きました。後のマイルストーンがそれぞれのコマンドを加え、M8 で完成します。コマンドは macOS arm64 で実行しました。Linux x86-64 では CI のワークフローが実行します。Linux だけのコマンドには、ここでは実行していないと書きます。
 
 ## 導入
 
@@ -36,6 +36,18 @@ Linux では、アーカイブは `kirimasim-0.7.0-linux-x86_64.tar.gz`、照合
 export KIRIMASIM="$PWD/kirimasim-0.7.0-macos-arm64/bin/kirimasim"
 ```
 
+### Python のパッケージを入れる
+
+ブックを読み書きするコマンドは openpyxl を使います。固定した版を、このリポジトリ用の環境に入れて有効にします。環境のディレクトリは Git の対象外です。以後は `python3` がパッケージを見つけます。
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install --require-hashes -r requirements.txt
+```
+
+ほかのコマンドは、これがなくても動きます。
+
 ### UVM を取得する
 
 ```sh
@@ -54,34 +66,36 @@ python3 scripts/dv.py fetch-uvm --archive <ファイル>
 
 ### シリーズのほかのツール
 
-このリポジトリの外に並べてクローンし、`tools.lock.json` のコミットに合わせます。クローンを置いたディレクトリを `KIRIMA_TOOLS` に設定します。M0 で使うのは kirimasim-unr だけです。
+このリポジトリの外に並べてクローンし、`tools.lock.json` のコミットに合わせます。クローンを置いたディレクトリを `KIRIMA_TOOLS` に設定します。いまのチェックが使うのは kirimasim-unr と kirimasim-regress です。
 
 ```sh
 git clone https://github.com/kurochan001/kirimasim-unr.git
 git -C kirimasim-unr checkout c29566a78510920cc439b3a1803522062d56a07e
+git clone https://github.com/kurochan001/kirimasim-regress.git
+git -C kirimasim-regress checkout ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13
 export KIRIMA_TOOLS="$PWD"
 ```
 
 ### 版を確かめる
 
-<!-- run: kirimasim uvm -->
+<!-- run: kirimasim uvm openpyxl -->
 ```sh
 python3 scripts/dv.py doctor
 ```
 
-macOS で、`KIRIMA_TOOLS` に kirimasim-unr だけを置いたときの出力です。
+macOS で、`KIRIMA_TOOLS` にこの 2 つを置いたときの出力です。
 
 ```text
 Darwin arm64; pinned versions from tools.lock.json
-ok         python                   pinned 3.12 (3.11 or later); found 3.14
+ok         python                   pinned 3.12 (3.11 or later); found 3.13
 ok         kirimasim                pinned 0.7.0 (2171f3d256e4); found 0.7.0 (2171f3d256e4)
 ok         uvm                      pinned 2020.3.2; found 2020.3.2
-not found  openpyxl                 pinned 3.1.5; needed from M1b
-not found  et-xmlfile               pinned 2.0.0; needed from M1b
+ok         openpyxl                 pinned 3.1.5; found 3.1.5
+ok         et-xmlfile               pinned 2.0.0; found 2.0.0
 ok         kirimasim-unr            pinned c29566a78510; found c29566a78510
 not found  kirimasim-formal         pinned 5cca4536bf33; needed from M2; set KIRIMA_TOOLS
 not found  kirimasim-formal-native  pinned 1cecfc1441c5; needed from M2; set KIRIMA_TOOLS
-not found  kirimasim-regress        pinned ee3f6afd4d00; needed from M4; set KIRIMA_TOOLS
+ok         kirimasim-regress        pinned ee3f6afd4d00; found ee3f6afd4d00
 not found  kirimasim-vscode         pinned 19292db81765; needed from M7; set KIRIMA_TOOLS
 0 problem(s)
 ```
@@ -140,6 +154,62 @@ python3 scripts/gen_regs.py rtl/regs/cmd_dma_regs.toml
 
 RTL のレジスタブロック、UVM のレジスタモデル、C のヘッダー、日英の[レジスタの表](../dut/registers.ja.md)を書きます。`--check` を付けると、比べるだけで何も書きません。レジスタ記述の説明は[手引き](../guide/building.ja.md#段階-2レジスタ記述)にあります。
 
+## 検証項目表を管理する
+
+検証項目表は Excel のブックです。仕様書の要求を文そのままの引用とともに並べ、それを確かめる検証項目を並べます。シートと列は[リファレンス](REFERENCE.ja.md#検証項目表)に、作業の流れは[手引き](../guide/vplan.ja.md)にあります。
+
+コマンドは、ただ 1 つの `vplan/*_items.xlsx` と `vplan/spec.json` を使います。別のファイルは `--workbook` と `--spec` で指定します。コマンドがブックに書き込む前に、Excel で保存して閉じておきます。
+
+### 表を始める
+
+```sh
+python3 scripts/dv.py vplan template --kind items --name my_block --out vplan/my_block_items.xlsx
+python3 scripts/dv.py vplan registers --registers rtl/regs/my_block_regs.toml
+```
+
+1 つ目のコマンドは空のブックを書きます。`--headings ja` を付けると、見出しが日本語になります。2 つ目は、[レジスタ記述](#レジスタのファイルを生成する)から、レジスタごとの要求と、それらをまとめて確かめる検証項目を書きます。レジスタを変えたら、もう一度実行します。自分が書いた行だけを直し、足した参照は残します。
+
+ほかの行は、人が書くか、AI アシスタントに[プロンプト](../ai/PROMPT_ITEMS.ja.md)で下書きさせます。
+
+### 表を検査する
+
+```sh
+python3 scripts/dv.py vplan check
+```
+
+すべての引用を仕様書と比べ、だれも引用していない文章を見つけ、参照をたどります。kirimasim-regress の `plan validate` も実行します。
+
+| オプション | 意味 |
+| --- | --- |
+| `--signoff` | 残っていることもエラーにする。レビューのない行、テストのない検証項目、回答のない質問 |
+
+| 終了値 | 意味 |
+| --- | --- |
+| 0 | エラーなし。警告はあり得る |
+| 1 | エラーあり |
+| 3 | エラーはないが、一部を実行しなかった。たとえば kirimasim-regress がなく `plan validate` を実行できない。合格ではない |
+
+### 仕様書の新しい版を取り入れる
+
+比べるには古い文章が要るので、この順に実行します。
+
+```sh
+python3 scripts/dv.py vplan diff docs/dut/my_block_spec.docx
+python3 scripts/dv.py vplan diff docs/dut/my_block_spec.docx --mark
+python3 scripts/dv.py vplan extract docs/dut/my_block_spec.docx
+python3 scripts/dv.py vplan check
+```
+
+`diff` は、変わった文章、移った文章、消えた文章、足された文章を、それを引用する要求と、その要求を参照する検証項目とともに挙げます。`--mark` を付けると、それらの行の状態を `changed` にし、新しい版を `about` に書きます。`extract` の後の `check` が、直すべき引用と、要求のない新しい文章を示します。
+
+### テキストの写しを書く
+
+```sh
+python3 scripts/dv.py vplan export
+```
+
+git で変更が見えるよう、ブックの横に `.txt` と `.toml` を書きます。3 つのファイルを一緒にコミットします。`--check` を付けると、比べるだけで何も書きません。
+
 ## すべてのチェックを実行する
 
 ```sh
@@ -150,7 +220,8 @@ python3 tools/local_ci.py
 | --- | --- |
 | `licence` | ソースファイルのライセンスの2行 |
 | `content` | 特定のマシンのパスがないこと。Word と Excel のファイルのプロパティ、コメント、変更履歴に、人や会社の名前がないこと |
-| `generated` | レジスタのファイルがレジスタ記述と合い、`vplan/` が Word のファイルと合うこと |
+| `generated` | レジスタのファイルがレジスタ記述と合い、`vplan/` が Word のファイルと合い、ブックのテンプレートがコマンドの書くものと合うこと |
+| `items` | 検証項目表があれば、それに対する `dv.py vplan check` と `export --check` |
 | `commits` | まだプッシュしていないコミットのアドレス、1行目、トレーラー |
 | `docs` | `tools/check_docs.py --run`: リンク、英日の対、用語集の項目、印を付けたコマンド |
 | `tests` | 単体試験 |
@@ -169,6 +240,9 @@ python3 tools/local_ci.py
 | `the file has ... tracked change(s)` | Word で変更履歴を承諾するか元に戻し、保存してから取り出し直す |
 | `it names a person or a company` | Word か Excel がファイルに名前を書き込んでいる。Word で個人情報を削除して保存し直す |
 | `differs from the Word file` | `--check` なしで `dv.py vplan extract` を実行し、2 つのファイルを Word のファイルと一緒にコミットする |
+| `the workbooks need openpyxl` | [Python のパッケージを入れ](#python-のパッケージを入れる)、環境を有効にする |
+| `the specification does not have this text` | Word のファイルから、その箇所を写し直す。1 行に 1 か所ずつ、すべてその行の節から取る |
+| `is not the version that was extracted` | Word のファイルが変わった。[新しい版を取り入れる](#仕様書の新しい版を取り入れる) |
 | `differs from the release` | UVM のファイルが変更されている。ディレクトリを移してから取得し直す |
 | `gap G2: this kirimasim executable does not export the functions of svdpi.h` | 0.6.2 の macOS 用アーカイブにある不足。固定した版を使う。[ツールの不足](../notes/tool-gaps.ja.md)を参照 |
 | `cannot open DPI library` | `-sv_lib` には拡張子なしの名前を渡す。ファイルの拡張子は Linux が `.so`、macOS が `.dylib` |

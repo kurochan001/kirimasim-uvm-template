@@ -22,6 +22,9 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Write a specification | The template in Word, in [English](templates/spec_template.docx) and [Japanese](templates/spec_template.ja.docx) |
 | Read the specification of the example design | [cmd_dma](dut/cmd_dma_spec.docx) in Word, its [text](../vplan/spec.txt), its [registers](dut/registers.md) |
 | Extract the text of a specification | [User manual](manual/USER_MANUAL.md#extract-a-specification) |
+| Write or draft verification items | [Guide to the verification item table](guide/vplan.md), the empty workbook in [English](templates/items_template.xlsx) and [Japanese](templates/items_template.ja.xlsx), the [prompt](ai/PROMPT_ITEMS.md) |
+| Review verification items | [Checklist and prompt](ai/REVIEW.md) |
+| Look up a column, a check or a file format | [Reference](manual/REFERENCE.md) |
 | Change a register | [User manual](manual/USER_MANUAL.md#generate-the-register-files) |
 | See how methods will be drafted for each block | [Rules of the assessment](strategy/assessment-rules.md) |
 | Decide whether a run passed | [User manual](manual/USER_MANUAL.md#judge-a-run) |
@@ -35,7 +38,6 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 
 | Document | Milestone |
 | --- | --- |
-| Guide to the verification plan, `guide/vplan.md`, and the reference, `manual/REFERENCE.md` | M1b |
 | Guide to AI assistants, `guide/ai.md` | M2 |
 | Description of the environment, `guide/environment.md`, and the course for beginners, `learn/` | M3 |
 | How to use the template for a new design, `ADAPTING.md` | M9 |

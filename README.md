@@ -28,6 +28,7 @@ What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md)
 
 - `scripts/dv.py doctor` compares your tools with the pinned versions, and `scripts/dv.py fetch-uvm` fetches UVM and checks it,
 - `scripts/dv.py vplan extract` extracts the text of a [specification in Word](docs/dut/cmd_dma_spec.docx), and `scripts/gen_regs.py` generates the register block, the register model and the [register table](docs/dut/registers.md) from one description,
+- `scripts/dv.py vplan` also starts and checks the [verification item table](docs/guide/vplan.md), an Excel workbook whose rows quote the specification, and lists what a new version of the specification touches,
 - `scripts/verdict.py` decides whether a UVM run passed,
 - the [trials of M0](docs/notes/m0-probes.md) run a minimal UVM environment on kirimasim, and show that three faulty designs fail,
 - `tools/local_ci.py` runs every check.

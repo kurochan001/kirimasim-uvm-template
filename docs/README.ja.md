@@ -22,6 +22,9 @@
 | 仕様書を書く | Word のテンプレート。[日本語](templates/spec_template.ja.docx)と[英語](templates/spec_template.docx) |
 | 題材の設計の仕様書を読む | Word の [cmd_dma](dut/cmd_dma_spec.ja.docx)、英語版から取り出した[文章](../vplan/spec.txt)、[レジスタ](dut/registers.ja.md) |
 | 仕様書の文章を取り出す | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#仕様書の文章を取り出す) |
+| 検証項目を書く、下書きさせる | [検証項目表の手引き](guide/vplan.ja.md)、空のブック（[日本語](templates/items_template.ja.xlsx)、[英語](templates/items_template.xlsx)）、[プロンプト](ai/PROMPT_ITEMS.ja.md) |
+| 検証項目をレビューする | [チェックリストとプロンプト](ai/REVIEW.ja.md) |
+| 列、検査、ファイルの形式を調べる | [リファレンス](manual/REFERENCE.ja.md) |
 | レジスタを変える | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#レジスタのファイルを生成する) |
 | ブロックごとの手段をどう下書きするかを見る | [評価の規則](strategy/assessment-rules.ja.md) |
 | 実行の合否を決める | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行を判定する) |
@@ -35,7 +38,6 @@
 
 | 文書 | マイルストーン |
 | --- | --- |
-| 検証計画の手引き `guide/vplan.md`、リファレンス `manual/REFERENCE.md` | M1b |
 | AI アシスタントの手引き `guide/ai.md` | M2 |
 | 環境の説明 `guide/environment.md`、初心者向けの講座 `learn/` | M3 |
 | 新しい設計にテンプレートを使う方法 `ADAPTING.md` | M9 |

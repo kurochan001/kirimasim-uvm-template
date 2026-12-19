@@ -108,6 +108,10 @@ Universal Verification Methodology。環境の土台になる、SystemVerilog �
 
 判定。1 回の実行の合否と、その理由。決めるのは `scripts/verdict.py` だけ（[ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行を判定する)）。
 
+## Verification item
+
+検証項目。検証項目表の 1 行。何を、どの要求のために、どの手段で確かめ、何が合否を分けるかを書く。計画の 6 節で使う（[手引き](guide/vplan.ja.md)）。
+
 ## Witness
 
 到達例。カバーに到達する入力の列。[反例](#counterexample)と対になる。計画の 9 節で使う。

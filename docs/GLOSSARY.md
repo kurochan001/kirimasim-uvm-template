@@ -108,6 +108,10 @@ Universal Verification Methodology: the library of SystemVerilog classes on whic
 
 Pass or fail of one run, with the reasons. `scripts/verdict.py` is the only place that decides it ([user manual](manual/USER_MANUAL.md#judge-a-run)).
 
+## Verification item
+
+One row of the verification item table: what is verified, for which requirements, with which method, and what decides between pass and fail. Used in section 6 of the plan ([guide](guide/vplan.md)).
+
 ## Witness
 
 A sequence of inputs that reaches a cover. The counterpart of a [counterexample](#counterexample). Used in section 9 of the plan.

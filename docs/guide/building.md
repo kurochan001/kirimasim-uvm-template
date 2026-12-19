@@ -4,7 +4,7 @@
 
 Checked with: kirimasim 0.7.0, UVM 2020.3.2.
 
-How this verification environment is built, step by step, in the order in which you would build one for your own design. Each step says what to do, what was decided here and why, and how it was checked. Each milestone of the [plan](../PLAN.md#15-milestones) adds its steps. This first part, from M1a, goes from the specification to the registers.
+How this verification environment is built, step by step, in the order in which you would build one for your own design. Each step says what to do, what was decided here and why, and how it was checked. Each milestone of the [plan](../PLAN.md#15-milestones) adds its steps. The parts written so far, from M1a and M1b, go from the specification to the verification items.
 
 ## Step 1: the specification
 
@@ -96,6 +96,43 @@ The blocks come from section 4.4 of the [plan](../PLAN.md#44-blocks-and-size). T
 
 The list is checked by a unit test. The rules are a design only: the script that applies them comes in M2.
 
+## Step 4: the verification item table
+
+Before a test is written, the table says what has to be verified, and from which words of the specification that follows. The [guide to the table](vplan.md) explains the work in full. This step says what was done for the example.
+
+### What to do
+
+1. Write an empty workbook, and the register rows from the register description:
+
+   ```sh
+   python3 scripts/dv.py vplan template --kind items --name my_block --out vplan/my_block_items.xlsx
+   python3 scripts/dv.py vplan registers --registers rtl/regs/my_block_regs.toml
+   ```
+
+2. Draft the other rows, by hand or with an AI assistant and the [prompt](../ai/PROMPT_ITEMS.md).
+3. Run `dv.py vplan check` and correct the rows until no error is left.
+4. Review each row with the [checklist](../ai/REVIEW.md), and answer the questions with the authors of the specification.
+
+### What was decided here
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Where do the requirements live? | In the same workbook as the items and the tests | One file to review, and references that a script can follow |
+| How is a requirement tied to the specification? | By an exact quote and its section, not by the number of a paragraph | The number changes when a text is added. The words do not |
+| What happens to text that states no requirement? | A note says why | Otherwise a forgotten paragraph looks the same as an unimportant one |
+| How many methods has an item? | One | Each result, and the limits of each method, stay visible |
+
+### How it was checked
+
+- The unit tests give the checks a small table without an error, and then one fault at a time. Sixteen faults were planted in the scripts themselves, once, by hand. The unit tests found fourteen. Tests for the other two were added.
+- The committed templates are compared with the command that writes them, and kirimasim-regress reads both:
+
+<!-- run: openpyxl kirimasim-regress -->
+```sh
+python3 scripts/dv.py vplan template --kind items --out docs/templates/items_template.xlsx --check
+python3 scripts/dv.py vplan template --kind items --out docs/templates/items_template.ja.xlsx --headings ja --check
+```
+
 ## Next
 
-Step 4, the verification item table, comes with M1b.
+Step 5, the verification plan with the strategy and the schedule, comes with M1c.

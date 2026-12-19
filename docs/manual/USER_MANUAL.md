@@ -4,7 +4,7 @@
 
 Checked with: kirimasim 0.7.0, UVM 2020.3.2.
 
-The first parts are written: setting up the tools, judging a run and running every check (M0), and extracting a specification and generating the register files (M1a). Later milestones add their commands, and M8 completes the manual. The commands were run on macOS arm64. On Linux x86-64 the workflow of CI runs them; a command for Linux alone is marked as not run here.
+The first parts are written: setting up the tools, judging a run and running every check (M0), extracting a specification and generating the register files (M1a), and keeping the verification item table (M1b). Later milestones add their commands, and M8 completes the manual. The commands were run on macOS arm64. On Linux x86-64 the workflow of CI runs them; a command for Linux alone is marked as not run here.
 
 ## Set up
 
@@ -36,6 +36,18 @@ Then name the executable. The scripts read `KIRIMASIM`, and without it they look
 export KIRIMASIM="$PWD/kirimasim-0.7.0-macos-arm64/bin/kirimasim"
 ```
 
+### Install the Python packages
+
+The commands that read or write workbooks use openpyxl. Install the pinned packages into an environment of this repository, which git ignores, and activate it. `python3` then finds them:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install --require-hashes -r requirements.txt
+```
+
+The other commands run without them.
+
 ### Fetch UVM
 
 ```sh
@@ -54,34 +66,36 @@ To use a copy of UVM that you already have, set `UVM_HOME` to the directory that
 
 ### The other tools of the series
 
-Clone them side by side, outside this repository, at the commits of `tools.lock.json`, and set `KIRIMA_TOOLS` to the directory that holds the clones. M0 uses kirimasim-unr alone:
+Clone them side by side, outside this repository, at the commits of `tools.lock.json`, and set `KIRIMA_TOOLS` to the directory that holds the clones. The checks use kirimasim-unr and kirimasim-regress now:
 
 ```sh
 git clone https://github.com/kurochan001/kirimasim-unr.git
 git -C kirimasim-unr checkout c29566a78510920cc439b3a1803522062d56a07e
+git clone https://github.com/kurochan001/kirimasim-regress.git
+git -C kirimasim-regress checkout ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13
 export KIRIMA_TOOLS="$PWD"
 ```
 
 ### Check the versions
 
-<!-- run: kirimasim uvm -->
+<!-- run: kirimasim uvm openpyxl -->
 ```sh
 python3 scripts/dv.py doctor
 ```
 
-Output on macOS, with kirimasim-unr alone under `KIRIMA_TOOLS`:
+Output on macOS, with these two under `KIRIMA_TOOLS`:
 
 ```text
 Darwin arm64; pinned versions from tools.lock.json
-ok         python                   pinned 3.12 (3.11 or later); found 3.14
+ok         python                   pinned 3.12 (3.11 or later); found 3.13
 ok         kirimasim                pinned 0.7.0 (2171f3d256e4); found 0.7.0 (2171f3d256e4)
 ok         uvm                      pinned 2020.3.2; found 2020.3.2
-not found  openpyxl                 pinned 3.1.5; needed from M1b
-not found  et-xmlfile               pinned 2.0.0; needed from M1b
+ok         openpyxl                 pinned 3.1.5; found 3.1.5
+ok         et-xmlfile               pinned 2.0.0; found 2.0.0
 ok         kirimasim-unr            pinned c29566a78510; found c29566a78510
 not found  kirimasim-formal         pinned 5cca4536bf33; needed from M2; set KIRIMA_TOOLS
 not found  kirimasim-formal-native  pinned 1cecfc1441c5; needed from M2; set KIRIMA_TOOLS
-not found  kirimasim-regress        pinned ee3f6afd4d00; needed from M4; set KIRIMA_TOOLS
+ok         kirimasim-regress        pinned ee3f6afd4d00; found ee3f6afd4d00
 not found  kirimasim-vscode         pinned 19292db81765; needed from M7; set KIRIMA_TOOLS
 0 problem(s)
 ```
@@ -140,6 +154,62 @@ python3 scripts/gen_regs.py rtl/regs/cmd_dma_regs.toml
 
 It writes the RTL register block, the register model of UVM, a C header and the [register table](../dut/registers.md) in both languages. With `--check` it compares them and writes nothing. The [guide](../guide/building.md#step-2-the-register-description) explains the register description.
 
+## Keep the verification item table
+
+The table is an Excel workbook: the requirements of the specification, each with an exact quote, and the items that verify them. The [reference](REFERENCE.md#verification-item-table) has its sheets and columns, and the [guide](../guide/vplan.md) goes through the work.
+
+The commands take the one file `vplan/*_items.xlsx` and `vplan/spec.json`. Name others with `--workbook` and `--spec`. Save and close the workbook in Excel before a command writes to it.
+
+### Start a table
+
+```sh
+python3 scripts/dv.py vplan template --kind items --name my_block --out vplan/my_block_items.xlsx
+python3 scripts/dv.py vplan registers --registers rtl/regs/my_block_regs.toml
+```
+
+The first command writes an empty workbook. `--headings ja` gives Japanese headings. The second one writes a requirement for each register and the items that check them all, from the [register description](#generate-the-register-files). Run it again after a change of the registers: it corrects its own rows and keeps the references that you added.
+
+The other rows come from you, or from an AI assistant with the [prompt](../ai/PROMPT_ITEMS.md).
+
+### Check the table
+
+```sh
+python3 scripts/dv.py vplan check
+```
+
+It compares every quote with the specification, finds the texts that nobody quotes, and follows the references. It also runs `plan validate` of kirimasim-regress.
+
+| Option | Meaning |
+| --- | --- |
+| `--signoff` | What is still open is an error too: rows without a review, items without a test, questions without an answer |
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | No error. There may be warnings |
+| 1 | Errors |
+| 3 | No error, but a part was not run, such as `plan validate` without kirimasim-regress. This is not a pass |
+
+### Take in a new version of the specification
+
+Keep the order: the comparison needs the old text.
+
+```sh
+python3 scripts/dv.py vplan diff docs/dut/my_block_spec.docx
+python3 scripts/dv.py vplan diff docs/dut/my_block_spec.docx --mark
+python3 scripts/dv.py vplan extract docs/dut/my_block_spec.docx
+python3 scripts/dv.py vplan check
+```
+
+`diff` lists each changed, moved, removed and added text, with the requirements that quote it and the items that cite them. With `--mark` it sets the Status of those rows to `changed` and writes the new version into `about`. After `extract`, `check` shows the quotes to correct and the new texts without a requirement.
+
+### Write the text copies
+
+```sh
+python3 scripts/dv.py vplan export
+```
+
+It writes a `.txt` and a `.toml` file beside the workbook, so that git shows what changed. Commit the three files together. `--check` compares them and writes nothing.
+
 ## Run every check
 
 ```sh
@@ -150,7 +220,8 @@ python3 tools/local_ci.py
 | --- | --- |
 | `licence` | The licence lines of the source files |
 | `content` | No path of one machine. No name of a person or a company in the properties, the comments and the changes of a Word or Excel file |
-| `generated` | The register files match the register description, and `vplan/` matches the Word file |
+| `generated` | The register files match the register description, `vplan/` matches the Word file, and the templates of the workbooks are those that the command writes |
+| `items` | `dv.py vplan check` and `export --check` on the verification item table, when there is one |
 | `commits` | Addresses, first lines and trailers of the commits that are not pushed yet |
 | `docs` | `tools/check_docs.py --run`: links, pairs of languages, glossary entries, and the marked commands |
 | `tests` | The unit tests |
@@ -169,6 +240,9 @@ python3 tools/local_ci.py
 | `the file has ... tracked change(s)` | Accept or reject the changes in Word, save the file, and extract it again |
 | `it names a person or a company` | Word or Excel wrote a name into the file. Remove the personal information in Word and save it again |
 | `differs from the Word file` | Run `dv.py vplan extract` without `--check`, and commit the two files with the Word file |
+| `the workbooks need openpyxl` | [Install the Python packages](#install-the-python-packages), and activate the environment |
+| `the specification does not have this text` | Copy the passage again from the Word file. Write one passage on each line, all from the section that the row names |
+| `is not the version that was extracted` | The Word file changed. [Take in the new version](#take-in-a-new-version-of-the-specification) |
 | `differs from the release` | A file of UVM was changed. Move the directory away and fetch again |
 | `gap G2: this kirimasim executable does not export the functions of svdpi.h` | The macOS archive of 0.6.2 has this gap. Use the pinned version. See the [tool gaps](../notes/tool-gaps.md) |
 | `cannot open DPI library` | `-sv_lib` takes the name without its suffix. The file ends in `.so` on Linux and in `.dylib` on macOS |
