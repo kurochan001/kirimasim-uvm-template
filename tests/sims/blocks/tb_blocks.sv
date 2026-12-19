@@ -152,7 +152,14 @@ module tb;
   logic [63:0] r_data = '0;
   crc32c_x64 u_matrix (.crc_in(r_in), .data(r_data), .crc_out(r_matrix));
   crc32c_ref u_steps (.crc_in(r_in), .data(r_data), .crc_out(r_steps));
-  always @(negedge clk) begin r_in = $urandom; r_data = {$urandom, $urandom}; end
+  // Zero and each of the 96 input bits alone come first. Both forms are built from XOR alone
+  // (tests/test_crc.py reads them), so forms that agree on these 97 inputs agree on every input.
+  int r_next = 0;
+  always @(negedge clk) begin
+    if (r_next < 96) {r_in, r_data} = 96'd1 << r_next;
+    else begin r_in = $urandom; r_data = {$urandom, $urandom}; end
+    r_next++;
+  end
   always @(posedge clk) begin
     checks++;
     if (r_matrix !== r_steps) $error("CRC_EQUAL: %h after %h and %h, expected %h", r_matrix, r_in, r_data, r_steps);

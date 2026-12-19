@@ -6,7 +6,7 @@
 
 `regs_access` checks the generated register block without UVM. `regs_model` runs UVM's register
 sequences with the generated register model. `blocks` gives the formal targets random inputs, and
-their own properties are the checks. `dma_1`, `dma_2` and `dma_4` check the whole design with that
+their own properties are the checks. It also compares the two forms of the CRC. `dma_1`, `dma_2` and `dma_4` check the whole design with that
 many submission queues against the C++ reference model, without UVM. Exit codes: 0 each one passed,
 1 one failed, 3 a tool is missing, so something was not run. `gaps` sees that kirimasim still refuses
 what docs/notes/tool-gaps.md says.

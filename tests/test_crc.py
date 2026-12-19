@@ -42,6 +42,21 @@ class CrcTest(unittest.TestCase):
                 crc, data = chosen.getrandbits(32), chosen.getrandbits(width)
                 self.assertEqual(matrix_value(text, width, crc, data), gen_crc.advance(crc, data, width), f"{width} bits")
 
+    def test_both_forms_are_built_from_xor_alone(self):
+        """The fixed inputs of tests/sims/blocks/tb_blocks.sv show equality for this reason only."""
+        for width in gen_crc.WIDTHS:
+            body = gen_crc.matrix(width).split(");\n", 1)[1]
+            statements = [" ".join(statement.split()) for statement in body.split(";")]
+            term = r"(?:x|crc_in)\[\d+\]"
+            head = rf"wire \[{width - 1}:0\] x = data \^ (?:\{{{width - 32}'d0, crc_in\}}|crc_in(?:\[{width - 1}:0\])?)"
+            self.assertRegex(statements[0], rf"^{head}$")
+            for statement in statements[1:33]:
+                self.assertRegex(statement, rf"^wire out\d+ = {term}(?: \^ {term})*$")
+            self.assertEqual((statements[33][:18], statements[34]), ("assign crc_out = {", "endmodule"))
+            # The other form: the test below reads each step, a shift and the polynomial times one XOR.
+            self.assertIn("  wire [31:0] s0 = crc_in;\n", gen_crc.reference(width))
+            self.assertIn(f"  assign crc_out = s{width};\nendmodule", gen_crc.reference(width))
+
     def test_reference_has_one_step_for_each_bit(self):
         for width in gen_crc.WIDTHS:
             steps = re.findall(r"wire \[31:0\] s(\d+) = \{1'b0, s(\d+)\[31:1\]\} \^ \(\{32\{s(\d+)\[0\] \^ data\[(\d+)\]\}\} & 32'h82f63b78\);",
