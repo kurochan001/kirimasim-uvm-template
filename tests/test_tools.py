@@ -1,0 +1,114 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+"""Tests of tools/check_docs.py and tools/local_ci.py."""
+
+import contextlib
+import io
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "scripts")]
+
+import check_docs  # noqa: E402
+import local_ci  # noqa: E402
+
+
+class WorkingDirectory(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.root = Path(work.name).resolve()
+
+    def write(self, name, text):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return path
+
+
+class DocumentTest(WorkingDirectory):
+    def problems(self, **texts):
+        paths = [self.write(name.replace("_ja", ".ja") + ".md", text) for name, text in texts.items()]
+        return check_docs.check_static(paths, self.root)
+
+    def test_good_pair(self):
+        self.assertEqual(self.problems(
+            A="# A b\n[x](#a-b) [y](A.ja.md#日本語の-見出し)\n```text\n# not a heading **x** [z](no.md)\n```\n`**x**` [w](https://example.com/#q)\n",
+            A_ja="# 日本語の 見出し\n"), [])
+
+    def test_missing_partner_and_headings(self):
+        self.assertIn("there is no A.ja.md", self.problems(A="# A\n")[0])
+        self.assertIn("there is no B.md", self.problems(B_ja="# B\n")[0])
+        self.assertIn("headings", self.problems(C="# C\n## D\n", C_ja="# C\n")[0])
+
+    def test_broken_links(self):
+        found = self.problems(A="# A\n[x](no.md) [y](#no) [z](GLOSSARY.md#no) [o](../../etc)\n", A_ja="# A\n",
+                              GLOSSARY="# G\n## UVM\n", GLOSSARY_ja="# G\n## UVM\n")
+        self.assertEqual(len(found), 4)
+        self.assertIn("no file", found[0])
+        self.assertIn("no heading", found[1])
+        self.assertIn("no glossary entry", found[2])
+        self.assertIn("no file", found[3])
+
+    def test_bold(self):
+        self.assertIn("bold", self.problems(A="# A\nsome **bold** text\n", A_ja="# A\n")[0])
+
+    def test_slugs(self):
+        for heading, anchor in (("7.7 Sequences and tests", "77-sequences-and-tests"), ("`dv.py` (entry)", "dvpy-entry"),
+                                ("The [plan](x.md), again", "the-plan-again"), ("用語集（その1）", "用語集その1")):
+            self.assertEqual(check_docs.slug(heading), anchor)
+        self.assertEqual(check_docs.anchors("# A\n# A\n"), {"a", "a-1"})
+
+    def test_versions(self):
+        path = self.write("A.md", "Checked with: kirimasim 0.6.1, UVM 2020.3.2.\n")
+        found = check_docs.stale([path], self.root, {"kirimasim": "0.6.2", "uvm": "2020.3.2"})
+        self.assertEqual(len(found), 1)
+        self.assertIn("kirimasim 0.6.1", found[0])
+
+    def test_marked_blocks(self):
+        path = self.write("A.md", "<!-- run: kirimasim uvm -->\n```sh\n# note\npython3 a.py \\\n  --x 'b c'\n```\n"
+                                  "<!-- run -->\n```sh\npython3 a.py | tee log\n```\n<!-- run -->\ntext\n")
+        blocks, problems = check_docs.run_blocks(path, self.root)
+        self.assertEqual(blocks[0].needs, ("kirimasim", "uvm"))
+        self.assertEqual(blocks[0].commands, (("python3", "a.py", "--x", "b c"),))
+        self.assertEqual(len(problems), 2)
+
+    def test_run(self):
+        self.write("good.py", "")
+        self.write("bad.py", "raise SystemExit('broken')\n")
+        path = self.write("A.md", "<!-- run -->\n```sh\npython3 good.py\n```\n<!-- run -->\n```sh\npython3 bad.py\n```\n"
+                                  "<!-- run: kirimasim -->\n```sh\npython3 good.py\n```\n")
+        with mock.patch.object(check_docs, "present_tools", return_value=set()), contextlib.redirect_stdout(io.StringIO()):
+            problems, not_run = check_docs.run_documents([path], self.root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("broken", problems[0])
+        self.assertEqual(len(not_run), 1)
+
+
+class LocalCiTest(WorkingDirectory):
+    def test_licence_lines(self):
+        good = "".join(f"// {line}\n" for line in local_ci.LICENCE)
+        files = [self.write("a.sv", good), self.write("b.sv", "module b;\n"), self.write("c.py", good), self.write("d.md", "x\n")]
+        found = local_ci.licence_problems(files, self.root)
+        self.assertEqual([line.split(":")[0] for line in found], ["b.sv", "c.py"])
+
+    def test_machine_paths(self):
+        home = "/".join(("", "Users", "someone", "x"))
+        files = [self.write("a.md", f"ok\nsee {home}\n"), self.write("b.md", "see /usr/bin and docs/home/x\n")]
+        self.assertEqual(local_ci.content_problems(files, self.root), ["a.md:2: a path of one machine"])
+
+    def test_commits(self):
+        good = ("noreply@example.com", "1+name@users.noreply.github.com")
+        self.assertEqual(local_ci.commit_problems("c", good, "Add a thing\n\nAssisted-by: X:y\n"), [])
+        self.assertEqual(len(local_ci.commit_problems("c", ("name@example.com", good[0]), "Add a thing\n")), 1)
+        self.assertEqual(len(local_ci.commit_problems("c", good, "x" * 73)), 1)
+        for trailer in ("Co-Authored-By: A <a@example.com>", "Signed-off-by: A <a@example.com>"):
+            self.assertEqual(len(local_ci.commit_problems("c", good, f"Add a thing\n\n{trailer}\n")), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
