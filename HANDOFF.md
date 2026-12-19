@@ -23,7 +23,7 @@ The text that `dv.py vplan extract` reads from the files saved by Word is the sa
 
 Two [tool gaps](docs/notes/tool-gaps.md) were found: kirimasim refuses dynamic arrays and queues in DPI-C (G1, open in 0.7.0), and the macOS archive of 0.6.2 did not export the functions of `svdpi.h` (G2, fixed in the archive of 0.7.0). The pin moved from 0.6.2 to 0.7.0 on 2026-12-19, at the maintainer's request.
 
-M1b waits for the approval of version 1.1 of the specification. The commands `template`, `registers`, `check`, `diff` and `export` of `dv.py vplan` are written (`scripts/items.py`, `scripts/items_check.py`), with the empty workbooks in `docs/templates/`, the [guide](docs/guide/vplan.md), the [reference](docs/manual/REFERENCE.md) and the [prompts](docs/ai/PROMPT_ITEMS.md). Two sessions of Claude tried the prompt ([record](docs/notes/m1b-trial-items.md)). The English draft, with small corrections, is `vplan/cmd_dma_items.xlsx`: 172 requirements, 117 items, 30 of them with the priority 1. The maintainer approved the whole table on 2026-12-20, without a change. Its 25 questions have answers, which the maintainer approved on 2026-12-19 and 2026-12-20 ([note](docs/notes/m1b-questions.md)). They made version 1.1 of both Word files, which the maintainer has not yet approved. The maintainer opened and saved both files in Word on 2026-12-20, and the extracted text is the same as before. The workbooks need openpyxl, so run the checks with a Python that has the packages of `requirements.txt`.
+M1b is written and approved. Only one check is open: a save of the item table with Excel. The commands `template`, `registers`, `check`, `diff` and `export` of `dv.py vplan` are written (`scripts/items.py`, `scripts/items_check.py`), with the empty workbooks in `docs/templates/`, the [guide](docs/guide/vplan.md), the [reference](docs/manual/REFERENCE.md) and the [prompts](docs/ai/PROMPT_ITEMS.md). Two sessions of Claude tried the prompt ([record](docs/notes/m1b-trial-items.md)). The English draft, with small corrections, is `vplan/cmd_dma_items.xlsx`: 172 requirements, 117 items, 30 of them with the priority 1. The maintainer approved the whole table on 2026-12-20, without a change. Its 25 questions have answers, which the maintainer approved on 2026-12-19 and 2026-12-20 ([note](docs/notes/m1b-questions.md)). They made version 1.1 of both Word files, which the maintainer saved in Word and approved on 2026-12-20, as committed in `8bc0d16`. The workbooks need openpyxl, so run the checks with a Python that has the packages of `requirements.txt`.
 
 M1c is written up to its example. The maintainer approved the [layout](docs/notes/m1c-layout-proposal.md) of the plan workbook on 2026-12-20. The commands `template --kind plan`, `sources`, `assess`, `progress`, `check` and `export` of `dv.py vplan` handle it (`scripts/plan.py`, `scripts/plan_check.py`, `scripts/progress.py`), with the empty workbooks in `docs/templates/`, the [manual](docs/manual/USER_MANUAL.md#keep-the-verification-plan), the [reference](docs/manual/REFERENCE.md#verification-plan-workbook) and the [prompt](docs/ai/PROMPT_PLAN.md), which nobody has tried. The example `vplan/cmd_dma_plan.xlsx` and the trial of the prompt come next.
 
@@ -44,9 +44,7 @@ The experiments of M2 have run on both checkers, on macOS arm64 ([record](docs/n
    - add the small files saved by Word to the tests of the extractor, and remove the row on them from section 18 of the plan;
    - after each change of a Word file, run `dv.py vplan extract docs/dut/cmd_dma_spec.docx` and `tools/local_ci.py`. Its check `content` refuses a Word file that names a person.
    A change that the maintainer asks for goes into the Word files of both languages, and into the register description when it touches a register. Do not build the files again with `tests/docx_writer.py`.
-3. Close M1b (section 15 of the plan). It waits for the maintainer:
-   - the approval of version 1.1 of the specification, in clear words. Both Word files are saved, and `diff`, `extract` and `export` have run;
-   - the workbook saved once with Excel, to see that its tables and lists stay (section 18 of the plan).
+3. Close M1b (section 15 of the plan). One check waits for the maintainer: the item table saved once with Excel, to see that its tables and lists stay (section 18 of the plan).
    Never fill Reviewed by, Review date, Answer or Answered by for the maintainer without a clear word. A row that changes after the approval needs a new one. Write to the workbook only while Excel has it closed.
    After each change of the workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit the three files together.
 4. Close M1c: draft the example plan in a new session with the [prompt](docs/ai/PROMPT_PLAN.md) and a brief of two engineers over 20 weeks, one of them for half the time. With its sheet `strategy`, M2 is complete too. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
@@ -61,7 +59,6 @@ The experiments of M2 have run on both checkers, on macOS arm64 ([record](docs/n
 
 ## Open questions for the maintainer
 
-- The approval of version 1.1 of the specification.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.
 

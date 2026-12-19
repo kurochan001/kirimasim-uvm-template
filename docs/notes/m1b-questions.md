@@ -2,7 +2,7 @@
 
 [日本語](m1b-questions.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-19. State: the maintainer, who is the author of the specification of cmd_dma, approved all 23 recommended answers on 2026-12-19. They are in version 1.1 of the specification, which waits for its approval.
+2026-12-19. State: the maintainer, who is the author of the specification of cmd_dma, approved all 23 recommended answers on 2026-12-19. They are in version 1.1 of the specification, which the maintainer approved on 2026-12-20.
 
 The [trial of the item table](m1b-trial-items.md) raised 23 questions on version 1.0 of the [specification](../dut/cmd_dma_spec.docx). The sheet `questions` of the [item table](../../vplan/cmd_dma_items.xlsx) has their full text. Q-01 to Q-18 come from the English draft, Q-19 to Q-23 from the Japanese one. No design exists yet except the register block, so each answer was still free. This note recommends one for each. The cells Answer and Answered by have held these answers since the approval.
 
@@ -45,6 +45,6 @@ The recommendations follow three rules: say it once and use it everywhere, prefe
 
 Two more questions came from the [trials of M2](m2-trials.md#questions-for-the-maintainer): Q-24 on `ID.MINOR` and Q-25 on the cycle of the timer. Their answers are in version 1.1 too.
 
-1. The answers went into both Word files as version 1.1. 16 texts and cells changed, and 8 paragraphs and 2 table rows were added. The maintainer opened and saved them on 2026-12-20. Their approval is open.
+1. The answers went into both Word files as version 1.1. 16 texts and cells changed, and 8 paragraphs and 2 table rows were added. The maintainer opened and saved them on 2026-12-20, and approved version 1.1 as committed in `8bc0d16`.
 2. `dv.py vplan diff --mark` marked 16 requirements and 26 items, which were read again and corrected. 7 requirements, 4 items and 2 notes are new. The sheet `questions` has the answers, with the role `maintainer`.
 3. The notes of the items that avoided a case because of an open question are gone, and their checks are exact. `diff` does not find these items when their own requirements did not change, so they were found by the IDs of the questions in their notes.
