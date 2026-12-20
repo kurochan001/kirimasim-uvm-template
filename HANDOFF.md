@@ -6,7 +6,7 @@
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, and plan 0.17 the milestone M3b.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, and plan 0.18 the results of M4.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS the trial of open arrays needs kirimasim built from source (G2).
 
@@ -54,7 +54,18 @@ M3b is written: a copy of the template becomes a project of its own. The maintai
 - the states `none` and `off` of `tools/local_ci.py`, and its check `init` (`tests/init_trial.py`), which makes a project out of a copy and runs the checks there;
 - the steps for a copy in the README, the [manual](docs/manual/USER_MANUAL.md#make-a-project-from-a-copy) and the [guide](docs/guide/building.md).
 
-The checks of M3b pass on macOS arm64. M3b was pushed as `97798e8` on 2026-12-20, and its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50571438348), the first with M3 too, was waiting for a machine when this was written. The maintainer approved the words on the licence in `init/README.md.tmpl` on the same day. Nobody has tried the steps with "Use this template" on GitHub yet.
+The checks of M3b pass on macOS arm64. M3b was pushed as `97798e8` on 2026-12-20, and the checks pass in its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50571438348), the first with M3 too, on ubuntu-24.04. The maintainer approved the words on the licence in `init/README.md.tmpl` on the same day. Nobody has tried the steps with "Use this template" on GitHub yet.
+
+M4 is in progress. The maintainer gave the go on 2026-12-20, without waiting for CI. It holds so far:
+
+- the environment of cmd_dma in `tb/` with 29 tests, its scoreboard, coverage and two checkers for the ports and the register accesses ([description](docs/guide/environment.md)), and a test of the scoreboard itself in `tests/sims/scoreboard/`;
+- `dv.py` commands that build, run, add up coverage and run a regression with kirimasim-regress (`scripts/sim.py`, `scripts/cov_report.py`, `regress/runners/`), with the list of builds and tests in `tb/sim.toml`, and the check `smoke` of `tools/local_ci.py`;
+- a second design, a timer, in `tests/reuse/`, whose register test uses the shared parts alone;
+- chapters 2 and 4 to 8 of the course, step 9 of the guide, and the prompts for tests, covergroups and the sorting of failures;
+- the [record of the first regression](docs/notes/m4-environment.md): 67 runs and 7 items that rest on assertions and covers pass, and the tests alone find 31 of the 35 mutants;
+- six new [tool gaps](docs/notes/tool-gaps.md), G10 to G15, each with a way around it. No issue has been filed for them.
+
+That regression ran before three waits in `tb/seq/` got a limit. The two tests concerned pass with seeds 1 and 2 since then. The whole regression has not been repeated. CI runs on macOS (`macos-26`) too from this push on, which is not confirmed yet.
 
 ## First work
 
@@ -67,9 +78,13 @@ The checks of M3b pass on macOS arm64. M3b was pushed as `97798e8` on 2026-12-20
    Never fill Reviewed by, Review date, Answer or Answered by for the maintainer without a clear word. A row that changes after the approval needs a new one. Write to the workbook only while Excel has it closed.
    After each change of the workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit the three files together.
 4. Keep the plan workbook right. A row that changes after the approval needs a new one. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
-5. Close M3b. Look at its run of CI. The maintainer tries the README on a repository made with "Use this template".
+5. Close M3b. The maintainer tries the README on a repository made with "Use this template".
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
-6. Start M4 (section 15 of the plan) when CI has passed and the trial of step 5 is done. The maintainer gave the go for this on 2026-12-20. The agents are ready for it. `cmd_dma` refuses a write with partial strobes, so the environment sets `supports_byte_enable` of `apb_reg_adapter` to 0, as `tests/sims/regs/tb_model.sv` does.
+6. Finish M4 (section 15 of the plan):
+   - evaluate the three trials (tests, covergroups, sorting of failures), and record them in `docs/ai/TRIALS.md` and a note. A test that is taken in changes rows of the item table;
+   - repeat the whole regression on the final files, and take the first snapshot of progress from it;
+   - look at the bars of the schedule and the chart of progress in LibreOffice;
+   - see that CI passes on both systems, then report and stop.
 
 ## Where the tools are
 
@@ -81,6 +96,8 @@ The checks of M3b pass on macOS arm64. M3b was pushed as `97798e8` on 2026-12-20
 
 ## Open questions for the maintainer
 
+- The approval of 34 rows of the item table with the Status `changed`. M4 linked them to tests, checks and covers.
+- Whether to file issues on kirimasim for the gaps G10 to G15.
 - CMD-09, LOG-06 and STAT-04 ask for a formal property on logic inside `cmd_dma_top`, which is no formal target. Before M6: modules of their own for this logic, or another method for the items.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.
