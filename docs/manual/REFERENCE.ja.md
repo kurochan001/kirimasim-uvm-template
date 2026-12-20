@@ -77,6 +77,7 @@ Excel のブックです。空のブックは `dv.py vplan template --kind items
 | 網羅すること | 合格を数えるために、起きていなければならないこと | 任意 |
 | 状態、下書き、レビュー、レビュー日、備考 | `requirements` と同じ | 同じ |
 | テスト、ビルド、スクリプト、引数、種、時間の上限、タグ、カバレッジの目標、スキップ、既知の問題 | kirimasim-regress の形。テストができてから書く | 任意 |
+| 測定値 | [測定値の上限](../guide/vplan.ja.md#測定値の上限)を JSON で。この列ができる前の表も読める | 任意 |
 
 ### ほかのシートの列
 
@@ -283,9 +284,22 @@ git とスクリプトのためのものです。正本はブックです。初�
 | `run.json` | スキーマは `kirimasim-uvm-template.run/1`。テスト、ビルド、シード、`passed`、不合格の理由、UVM のエラーの ID、カバレッジを測ったか、ビルドのダイジェスト |
 | `coverage.json` | `--cov` のとき。kirimasim のカバレッジファイル |
 | `waves.fst` | `--waves` のとき。波形 |
+| `perf.json` | 測るテストベンチが書く。[測定値](#測定値) |
+| `measurements.json` | 同じ値を、kirimasim-regress が読む形で書いたもの |
 | `junit.xml` | ランナーが書く。kirimasim-regress のための、テストケース 1 つ |
 
 ダイジェストは、オプション、ツールの版、ビルドのすべてのファイルの内容から求めます。`dv.py cov-report` は、これを使って、違うソースの実行を断ります。
+
+## 測定値
+
+テストベンチは plusarg `+PERF_FILE=<ファイル>` を受け取り、測ったものをそこに書けます。`dv.py perf <ディレクトリ>` で表示します。スキーマは `kirimasim-uvm-template.perf/1` です。
+
+| キー | 内容 |
+| --- | --- |
+| `values` | `name`、`unit`、`value` を文字列で持つオブジェクトの並び。値は符号のない十進数。同じ名前は 1 度だけ |
+| `commands` | 完了したコマンドごとに 1 つのオブジェクト。`sq`、`opcode`、`len`、`status` と、クロックのエッジ `ring`、`fetch`、`first_read`、`last_write`、`done`、`notice`。そのコマンドにない段階は 0 |
+
+この形でないファイルがあると、実行は不合格です。`dv.py sim` とランナーは、この値から `measurements.json` を書きます。スキーマは `kirimasim-regress.measurements/1` です。kirimasim-regress が「測定値」の列と比べます。
 
 ## カバレッジのまとめ
 
@@ -322,7 +336,7 @@ git とスクリプトのためのものです。正本はブックです。初�
 | --- | --- |
 | `What` | バグ。1 文で書く |
 | `Block` | 変える `blocks.toml` のブロック |
-| `Check` | 失敗するはずの `tests/sims/run.py` のシミュレーション |
+| `Check` | 失敗するはずの `tests/sims/run.py` のシミュレーション。または項目の ID。その項目のテストを、kirimasim-regress が上限も含めて不合格と判定するはず |
 | `Expects` | バグを報告するはずのプロパティのラベル、またはメッセージの一部 |
 
 ## ブロック評価

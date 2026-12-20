@@ -77,6 +77,7 @@ An Excel workbook. An empty one comes from `dv.py vplan template --kind items`, 
 | To cover | What must have happened for a pass to count | No |
 | Status, Drafted by, Reviewed by, Review date, Notes | As in `requirements` | As there |
 | Test, Build, Script, Args, Seeds, Timeout, Tags, Coverage goals, Skip, Known issue | As kirimasim-regress reads them, when the test exists | No |
+| Measurements | The [limits of measured values](../guide/vplan.md#limits-of-measured-values) as JSON. A table from before this column is still read | No |
 
 ### Columns of the other sheets
 
@@ -283,9 +284,22 @@ The test prints them in its report phase, and `scripts/verdict.py` reads them. A
 | `run.json` | The schema `kirimasim-uvm-template.run/1`: test, build, seed, `passed`, the reasons of a failure, the IDs of the errors of UVM, whether coverage was measured, and the digest of the build |
 | `coverage.json` | With `--cov`: the coverage file of kirimasim |
 | `waves.fst` | With `--waves`: the waveforms |
+| `perf.json` | From a testbench that measures: the [measured values](#measured-values) |
+| `measurements.json` | The same values in the form that kirimasim-regress reads |
 | `junit.xml` | From the runner: one test case, for kirimasim-regress |
 
 The digest covers the options, the versions of the tools and the content of every file of the build. `dv.py cov-report` uses it to refuse runs of other sources.
+
+## Measured values
+
+A testbench gets the plusarg `+PERF_FILE=<file>`, and may write there what it measured. `dv.py perf <directory>` shows it. The schema is `kirimasim-uvm-template.perf/1`:
+
+| Key | Content |
+| --- | --- |
+| `values` | A list of objects with `name`, `unit` and `value`, each a text. The value is a decimal number without a sign. A name stands there once |
+| `commands` | A list with one object for each completed command: `sq`, `opcode`, `len`, `status`, and the edges of the clock `ring`, `fetch`, `first_read`, `last_write`, `done` and `notice`. 0 stands for a stage that the command does not have |
+
+A file that does not have this form fails the run. From the values `dv.py sim` and the runner write `measurements.json`, with the schema `kirimasim-regress.measurements/1`. kirimasim-regress compares it with the column Measurements.
 
 ## Coverage summary
 
@@ -322,7 +336,7 @@ A file `mutants/<name>.patch` starts with four lines, each with one key, and the
 | --- | --- |
 | `What` | The bug, in one sentence |
 | `Block` | The block of `blocks.toml` that it changes |
-| `Check` | The simulation of `tests/sims/run.py` that must fail |
+| `Check` | The simulation of `tests/sims/run.py` that must fail. Or the ID of an item, whose tests kirimasim-regress must judge as failed, with their limits |
 | `Expects` | The label of the property, or a part of the message, that must report it |
 
 ## Block assessment

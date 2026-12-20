@@ -71,6 +71,16 @@ Then read it again and imagine a test that never reaches the case. It passes, an
 | `UNR` | A cover is never hit, and you think that it cannot be | It is used late, when coverage is there |
 | `review` | No tool here can decide | It rests on the person |
 
+### Limits of measured values
+
+A limit of the specification belongs into the table, where a reviewer sees it, and not into the code of a test. The column Measurements takes it as JSON:
+
+```json
+{"manifest": "measurements.json", "rules": [{"name": "nop_latency", "unit": "cycles", "max": "40"}]}
+```
+
+The name and the unit are those that the test hands over ([format](../manual/REFERENCE.md#measured-values)). A rule has `min`, `max` or both, or `target` with `tolerance`. Each number is a text, so that no digit is lost. kirimasim-regress fails the run when a value is outside its limits, and calls it an error when the value or its unit is missing.
+
 ### A question
 
 A question names the case and what hangs on it: "What does STATUS.BUSY read while the engine is halted? A test of the recovery waits for it." Do not write the answer that you expect into a requirement. If you are wrong, the test and the misunderstanding agree with each other.

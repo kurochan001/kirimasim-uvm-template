@@ -38,6 +38,7 @@
 | バスを駆動する、観測する、メモリの遅れとエラーを設定する | [検証環境の説明](guide/environment.ja.md#設定) |
 | テストを動かす、回帰を動かしてカバレッジを見る | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#テストを実行する) |
 | 実行が不合格になった理由を調べる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行が不合格のとき)、[検証環境の説明](guide/environment.ja.md#エラーの現れ方)、[講座の第 5 章](learn/05-scoreboard.ja.md) |
+| 性能を測る、上限を外れた理由を説明する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#性能を測る)、[講座の第 9 章](learn/09-performance.ja.md) |
 | 部品をシミュレーションする、入れたバグで確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#部品をシミュレーションする) |
 | AI アシスタントに作業を頼む | [AI アシスタントの手引き](guide/ai.ja.md)、[検証項目](ai/PROMPT_ITEMS.ja.md)・[計画](ai/PROMPT_PLAN.ja.md)・[参照モデル](ai/PROMPT_MODEL.ja.md)・[エージェント](ai/PROMPT_AGENT.ja.md)・[テスト](ai/PROMPT_TESTS.ja.md)・[カバーグループ](ai/PROMPT_COVERAGE.ja.md)・[入れるバグ](ai/PROMPT_MUTANTS.ja.md)・[失敗の切り分け](ai/PROMPT_TRIAGE.ja.md)のプロンプト、[試行](ai/TRIALS.ja.md) |
 | 実行の合否を決める | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行を判定する) |
@@ -69,5 +70,5 @@
 
 | 文書 | マイルストーン |
 | --- | --- |
-| 初心者向けの講座の、ほかの章 | M5 から M8 |
+| 初心者向けの講座の、ほかの章 | M6 から M8 |
 | 新しい設計にテンプレートを使う方法 `ADAPTING.md` | M9 |

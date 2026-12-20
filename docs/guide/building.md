@@ -22,6 +22,7 @@ How this verification environment is built, step by step, in the order in which 
 | [7](#step-7-the-reference-model-and-the-planted-bugs) | The specification alone | The reference model, and bugs to plant | `scripts/mutate.py` |
 | [8](#step-8-the-agents) | The signals and the role of each bus | The agents | Their self-tests and rule tests |
 | [9](#step-9-the-environment-the-tests-and-the-first-regression) | All of the above | The environment, the tests and the first regression | `dv.py regress`, and the planted bugs |
+| [10](#step-10-the-performance) | Step 9, and limits in the specification | Measured values, judged against the limits | `dv.py regress`, and a bug that is only slow |
 
 The order is that of the dependencies, and not a timetable. Steps 6, 7 and 8 can go on side by side. A question to the authors of the specification can come out of any step.
 
@@ -261,7 +262,7 @@ You have a design already. This step is about what to add to it. For the example
 ### How it was checked
 
 - A session that saw the specification and the header alone wrote the model. It agrees with the design in simulation with 1, 2 and 4 submission queues.
-- `scripts/mutate.py` plants 35 bugs, and each is found by the check aimed at it.
+- `scripts/mutate.py` plants 38 bugs, and each is found by the check aimed at it.
 - A bug can be found by luck. Only 4 of 12 seeds found `cq_no_wait_for_response`. With a direct check of the end of each completion entry, every seed tried finds it. So try a planted bug with several seeds.
 - The bugs came from two sessions. The checks found 16 of the 17 that the session of the RTL had chosen, and 13 of the 20 that a session without sight of the design had chosen. The seven others showed real gaps, such as a test whose base addresses were all round numbers. The [record](../notes/m2-trials.md) has each gap and the check that closed it.
 
@@ -331,6 +332,37 @@ Now the parts come together: the agents, the register model and the reference mo
 - A second small design in `tests/reuse/` runs a register test with the shared parts, the same scripts and no change in them.
 - Two assertions were too strict, and the tests showed it ([record](../notes/m2-formal.md#properties-changed-in-m4)). Three waits of the tests had no limit. With a bug that stops the engine, these runs went on until the limit of time. So try the tests on a design that hangs.
 
+## Step 10: the performance
+
+A design can be right and too slow. The scoreboard does not see that, so the time needs a check of its own. [Chapter 9 of the course](../learn/09-performance.md) explains the words with an example.
+
+### What to do
+
+1. Take each limit from the specification with its two events and its conditions. If one of them is missing, ask the authors. "Fast" cannot be checked.
+2. Write a monitor that notes the edges of these events. Let it watch the conditions too, in each cycle of the measurement.
+3. Let the monitor count what the statistics registers of the design count, and compare each read with its own count.
+4. Write one test for each limit, with fixed delays of the memory. It hands its value over and knows no limit.
+5. Put the limit into the column Measurements of the item table ([how](vplan.md#limits-of-measured-values)).
+6. Plant a bug that leaves the data right and makes the design slow. The regression has to fail with the limit.
+7. Break each condition once, and see that the monitor says so.
+
+### What was decided here
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Where does the limit stand? | In the item table | A reviewer sees it, and a change of it needs a new approval |
+| Who compares? | kirimasim-regress | The same tool judges every item, and its report keeps the value |
+| What does a test do when the memory was slower than the limit assumes? | It fails with a message of its own | The value would say nothing about the limit |
+| Where does the monitor take the busy cycles from? | From the pins, by the definition of the specification | With the register itself, a wrong counter would confirm itself |
+| When does the monitor look? | In the middle of each cycle | Every other monitor has reported the edge by then, so no order of processes matters |
+
+### How it was checked
+
+- The three limits of the example hold: 11 of 40, 515 of 640 and 4993 of 7168 cycles.
+- With the bug `wr_half_rate` the test itself passes, and the regression fails with 1026 cycles.
+- Eight ways to break a condition were tried by hand, and the monitor named each ([record](../notes/m5-performance.md)).
+- Every test of the example reads the statistics at its end, and the monitor compares them. The test with a short pulse on the reset found an error of the new monitor: it had taken the pulse for a reset.
+
 ## Next
 
-Step 10, the performance monitor and its limits, comes with M5.
+Step 11, the formal checks of the small blocks, comes with M6.

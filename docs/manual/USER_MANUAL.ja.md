@@ -25,9 +25,10 @@
 | [テストを実行する](#テストを実行する) | `dv.py sim --test <名前>` | kirimasim、UVM、C++ コンパイラ | `work/sim/<テスト>-<シード>/` |
 | [回帰を実行する](#回帰を実行する) | `dv.py regress --tag <タグ> --out <ディレクトリ>` | 上と同じものと、kirimasim-regress、kirimasim のソース | `--out` のディレクトリ |
 | [実行のカバレッジを足し合わせる](#回帰を実行する) | `dv.py cov-report <ディレクトリ>` | kirimasim、UVM、kirimasim のソース | `work/coverage/` |
+| [実行が測った値を見る](#性能を測る) | `dv.py perf <ディレクトリ>` | - | 何も書かない |
 | [回帰を計画に足す](#回帰の結果を足す) | `dv.py vplan progress <ディレクトリ>` | openpyxl、kirimasim-regress | シート `progress` の 1 行 |
 | [部品をシミュレーションする](#部品をシミュレーションする) | `tests/sims/run.py` | kirimasim。一部は UVM も | `--out` のディレクトリ |
-| [入れたバグで確かめる](#入れたバグで確かめる) | `mutate.py` | kirimasim、コマンド `patch` | `--out` のディレクトリ |
+| [入れたバグで確かめる](#入れたバグで確かめる) | `mutate.py` | kirimasim、コマンド `patch`。一部は UVM と kirimasim-regress も | `--out` のディレクトリ |
 | [すべてのチェックを実行する](#すべてのチェックを実行する) | `tools/local_ci.py` | 上のすべて | `work/` |
 
 `dv.py`、`gen_regs.py`、`mutate.py` は `scripts/` にあります。`dv.py` と `local_ci.py` の終了値は次のとおりです。
@@ -278,9 +279,10 @@ python3 scripts/dv.py regress --tag functional --evidence --out work/regress/<�
 | --- | --- |
 | `smoke` | 短いテスト 7 本。チェック `smoke` と CI が実行する |
 | `functional` | すべての機能テスト |
+| `perf` | 仕様書の 7.2 節に上限があるテスト |
 | `evidence` | 段階 3 の項目 |
 
-2026-12-20 のタグ `functional` は 67 回の実行でした。18 コアのマシンで 12 並列のとき、2 分半かかりました。同じ日に足したテストを合わせると、いまは 85 回です。並列数は `--jobs` で決めます。
+2026-12-20 のタグ `functional` は 67 回の実行でした。18 コアのマシンで 12 並列のとき、2 分半かかりました。同じ日に足したテストを合わせると、いまは 94 回です。並列数は `--jobs` で決めます。
 
 テストか項目が不合格なら、終了値は 1 です。回帰は TOML の写しを読むので、ブックを変えたら、先に `dv.py vplan export` を実行します。
 
@@ -291,6 +293,23 @@ python3 scripts/dv.py cov-report work/sim --out work/coverage
 ```
 
 いまと違うソースの実行は断ります。カバレッジの点が違うかもしれないためです。
+
+## 性能を測る
+
+```sh
+python3 scripts/dv.py sim --test t_perf_copy
+python3 scripts/dv.py perf work/sim/t_perf_copy-1
+```
+
+2 つ目のコマンドは、[性能モニタ](../guide/environment.ja.md#性能モニタ)が測った値と、最初のほうのコマンドの各段階をサイクルで表示します。`--commands <n>` で、もっと多く表示できます。エンジンを使うテストは、どれもこの値を書きます。
+
+`dv.py sim` は上限と比べません。上限は検証項目表にあり、回帰が判定します。
+
+```sh
+python3 scripts/dv.py regress --tag perf --out work/regress/<名前>
+```
+
+上限を外れると、その項目が不合格になり、`copy_4096: 1026 cycles is outside its limits` のような行が出ます。理由の探し方は、[講座の第 9 章](../learn/09-performance.ja.md)にあります。
 
 ## 仕様書の文章を取り出す
 
@@ -374,7 +393,7 @@ python3 scripts/mutate.py --out work/mutants
 python3 scripts/mutate.py --list
 ```
 
-`mutants/` の各ファイルは、バグを 1 つ入れるパッチです（[ミュータント](../GLOSSARY.ja.md#mutant)）。スクリプトは、設計の写しにそれを入れ、パッチが指定するシミュレーションを動かします。検出と数えるのは、元の設計が同じシミュレーションに通り、パッチが指定したプロパティかメッセージがバグを報告したときだけです。形式は[リファレンス](REFERENCE.ja.md#ミュータントの先頭)にあります。
+`mutants/` の各ファイルは、バグを 1 つ入れるパッチです（[ミュータント](../GLOSSARY.ja.md#mutant)）。スクリプトは、設計の写しにそれを入れ、パッチが指定するシミュレーションを動かします。パッチは、検証項目表の項目を指定することもできます。その場合は、kirimasim-regress がその項目のテストを動かし、上限も含めて判定します。設計を遅くするだけのバグは、これで見つかります。検出と数えるのは、元の設計が同じシミュレーションに通り、パッチが指定したプロパティかメッセージがバグを報告したときだけです。形式は[リファレンス](REFERENCE.ja.md#ミュータントの先頭)にあります。
 
 | 結果 | 意味 |
 | --- | --- |

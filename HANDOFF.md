@@ -6,7 +6,7 @@
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, and plan 0.18 the results of M4.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, and plan 0.19 those of M5.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS the trial of open arrays needs kirimasim built from source (G2).
 
@@ -56,7 +56,7 @@ M3b is written: a copy of the template becomes a project of its own. The maintai
 
 The checks of M3b pass on macOS arm64. M3b was pushed as `97798e8` on 2026-12-20, and the checks pass in its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50571438348), the first with M3 too, on ubuntu-24.04. The maintainer approved the words on the licence in `init/README.md.tmpl` on the same day. Nobody has tried the steps with "Use this template" on GitHub yet.
 
-M4 is written. The maintainer gave the go for it on 2026-12-20, without waiting for CI. It holds:
+M4 is done. The maintainer gave the go for it on 2026-12-20, without waiting for CI. It holds:
 
 - the environment of cmd_dma in `tb/` with 35 tests, its scoreboard, coverage and two checkers for the ports and the register accesses ([description](docs/guide/environment.md)), and a test of the scoreboard itself in `tests/sims/scoreboard/`;
 - `dv.py` commands that build, run, add up coverage and run a regression with kirimasim-regress (`scripts/sim.py`, `scripts/cov_report.py`, `regress/runners/`), with the list of builds and tests in `tb/sim.toml`, and the check `smoke` of `tools/local_ci.py`;
@@ -65,9 +65,17 @@ M4 is written. The maintainer gave the go for it on 2026-12-20, without waiting 
 - the [record of the regression](docs/notes/m4-environment.md): 85 runs and 7 items that rest on assertions and covers pass, and the tests alone find 34 of the 35 mutants. It is the first snapshot in the sheet `progress` of the plan workbook;
 - the [record of three trials](docs/notes/m4-trials.md). A session wrote six of the tests and found an error of the scoreboard, one wrote covergroups, which are kept as a draft for M7, and one found the three bugs that were planted for it;
 - six new [tool gaps](docs/notes/tool-gaps.md), G10 to G15, each with a way around it. They are the issues #316 to #321 of kirimasim, filed on 2026-12-20 with the maintainer's go;
-- [cmd_dma at a glance](docs/dut/overview.md), 14 figures, and more of the glossary, the FAQ, the manual, the guides and the course, written at the maintainer's request on 2026-12-20. The session had no UVM library, so it ran no exercise of the course again. Section 14.2 of the plan does not name the overview yet.
+- [cmd_dma at a glance](docs/dut/overview.md), 14 figures, and more of the glossary, the FAQ, the manual, the guides and the course, written at the maintainer's request on 2026-12-20. The session had no UVM library, so it ran no exercise of the course again.
 
-The first part of M4 was pushed as `21f98ec` on 2026-12-20. From this push on CI runs on macOS (`macos-26`) too, and the checks pass in its [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50580851216) on both systems. The trials, the six tests and the snapshot came after that push.
+The first part of M4 was pushed as `21f98ec` on 2026-12-20. From this push on CI runs on macOS (`macos-26`) too, and the checks pass in its [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50580851216) on both systems. The trials, the six tests and the snapshot were pushed as `9e7c7e4` on the same day, and the checks pass in their [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50595195338) on both systems. Version 1.2 of the specification came after that push.
+
+M5 is written. The maintainer gave the go for it on 2026-12-20. It is not pushed yet. It holds:
+
+- the performance monitor `tb/env/cmd_dma_perf_monitor.svh`, which measures, compares the statistics registers with its own count in every test, and watches the conditions of section 7.1 of the specification ([description](docs/guide/environment.md#the-performance-monitor));
+- five tests, for PERF-01 to PERF-03, STAT-02 and STAT-03, and the sequences in `tb/seq/cmd_dma_perf_vseqs.svh`;
+- `scripts/perf.py` and `dv.py perf`, and the new column Measurements of the item table with the limits, which kirimasim-regress judges;
+- three mutants. `scripts/mutate.py` can now judge a mutant by an item of the table, with its limits. `wr_half_rate` is found by a limit alone;
+- chapter 9 of the course, step 10 of the guide, and the [record](docs/notes/m5-performance.md): 94 runs and 7 items that rest on assertions and covers pass, the third snapshot in the sheet `progress`.
 
 ## First work
 
@@ -82,7 +90,7 @@ The first part of M4 was pushed as `21f98ec` on 2026-12-20. From this push on CI
 4. Keep the plan workbook right. A row that changes after the approval needs a new one. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
 5. Close M3b. The maintainer tries the README on a repository made with "Use this template".
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
-6. Close M4: after the push of its last part, see that CI passes on both systems. Then start M5 (section 15 of the plan) when the maintainer gives the go.
+6. Close M5: after its push, see that CI passes on both systems, with the same values of the three limits. Then start M6 (section 15 of the plan) when the maintainer gives the go.
    A change of a test or of the environment needs the whole regression again: `dv.py regress --tag functional --evidence`, and then `dv.py vplan progress`.
 
 ## Where the tools are
@@ -96,7 +104,7 @@ The first part of M4 was pushed as `21f98ec` on 2026-12-20. From this push on CI
 ## Open questions for the maintainer
 
 - Version 1.2 of the specification: the maintainer opens both Word files, saves them, and approves the version. It has the answers to two [questions of the trials of M4](docs/notes/m4-trials.md#questions-on-the-specification), which the maintainer gave on 2026-12-20, and `ID.MINOR` is 2.
-- The approval of the rows of the item table with the Status `changed`: 43 items and 3 requirements. M4 linked 40 of the items to tests, checks and covers, and changed nothing else in them. The other 3 items and the 3 requirements rest on texts that version 1.2 changes.
+- The approval of the rows of the item table with the Status `changed`: 48 items and 3 requirements. M4 linked 40 of the items to tests, checks and covers, and M5 linked 5 to tests, 3 of them with the limits of section 7.2. Nothing else in them changed. The other 3 items and the 3 requirements rest on texts that version 1.2 changes.
 - CMD-09, LOG-06 and STAT-04 ask for a formal property on logic inside `cmd_dma_top`, which is no formal target. Before M6: modules of their own for this logic, or another method for the items.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.

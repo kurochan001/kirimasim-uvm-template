@@ -25,9 +25,10 @@ Run every command from the top of the repository. The column Needs names what th
 | [Run a test](#run-a-test) | `dv.py sim --test <name>` | kirimasim, UVM, a C++ compiler | `work/sim/<test>-<seed>/` |
 | [Run a regression](#run-a-regression) | `dv.py regress --tag <tag> --out <directory>` | The same, kirimasim-regress and the sources of kirimasim | The directory of `--out` |
 | [Add the coverage of runs](#run-a-regression) | `dv.py cov-report <directory>` | kirimasim, UVM and the sources of kirimasim | `work/coverage/` |
+| [See what a run measured](#measure-the-performance) | `dv.py perf <directory>` | - | Nothing |
 | [Add a regression to the plan](#add-the-results-of-a-regression) | `dv.py vplan progress <directory>` | openpyxl, kirimasim-regress | A row of the sheet `progress` |
 | [Simulate the parts](#simulate-the-parts) | `tests/sims/run.py` | kirimasim, and UVM for some | The directory of `--out` |
-| [Check with planted bugs](#check-with-planted-bugs) | `mutate.py` | kirimasim, the command `patch` | The directory of `--out` |
+| [Check with planted bugs](#check-with-planted-bugs) | `mutate.py` | kirimasim, the command `patch`, and for some UVM and kirimasim-regress | The directory of `--out` |
 | [Run every check](#run-every-check) | `tools/local_ci.py` | All of the above | `work/` |
 
 `dv.py`, `gen_regs.py` and `mutate.py` are in `scripts/`. `dv.py` and `local_ci.py` use these exit codes:
@@ -278,9 +279,10 @@ The [item table](../guide/vplan.md) says which tests belong to an item, with the
 | --- | --- |
 | `smoke` | Seven short tests. The check `smoke` and CI run them |
 | `functional` | Every functional test |
+| `perf` | The tests with a limit of section 7.2 of the specification |
 | `evidence` | The items of step 3 |
 
-On 2026-12-20 the tag `functional` had 67 runs. They took two and a half minutes with 12 at a time, on a machine with 18 cores. With the tests added later that day it has 85 runs. `--jobs` sets the number of runs at a time.
+On 2026-12-20 the tag `functional` had 67 runs. They took two and a half minutes with 12 at a time, on a machine with 18 cores. With the tests added later that day it has 94 runs. `--jobs` sets the number of runs at a time.
 
 The exit code is 1 when a test or an item failed. A change of the workbook needs `dv.py vplan export` first, because the regression reads the TOML copy.
 
@@ -291,6 +293,23 @@ python3 scripts/dv.py cov-report work/sim --out work/coverage
 ```
 
 Runs of other sources than the present ones are refused, since their points may be others.
+
+## Measure the performance
+
+```sh
+python3 scripts/dv.py sim --test t_perf_copy
+python3 scripts/dv.py perf work/sim/t_perf_copy-1
+```
+
+The second command shows what the [performance monitor](../guide/environment.md#the-performance-monitor) measured, and the stages of the first commands in cycles. `--commands <n>` shows more of them. Every test of the engine writes these values.
+
+`dv.py sim` does not compare them with a limit. The limits stand in the item table, and the regression judges them:
+
+```sh
+python3 scripts/dv.py regress --tag perf --out work/regress/<name>
+```
+
+A value that misses its limit fails its item, with a line such as `copy_4096: 1026 cycles is outside its limits`. [Chapter 9 of the course](../learn/09-performance.md) shows how to find the reason.
 
 ## Extract a specification
 
@@ -374,7 +393,7 @@ python3 scripts/mutate.py --out work/mutants
 python3 scripts/mutate.py --list
 ```
 
-Each file of `mutants/` is a patch with one bug ([mutant](../GLOSSARY.md#mutant)). The script plants it in a copy of the design and runs the simulation that the patch names. The mutant counts as detected only when the good design passes the same simulation, and the property or the message that the patch names reports the bug. The [reference](REFERENCE.md#head-of-a-mutant) has the format.
+Each file of `mutants/` is a patch with one bug ([mutant](../GLOSSARY.md#mutant)). The script plants it in a copy of the design and runs the simulation that the patch names. A patch can also name an item of the item table. Then kirimasim-regress runs the tests of this item and judges them with their limits, which finds a bug that only makes the design slow. The mutant counts as detected only when the good design passes the same simulation, and the property or the message that the patch names reports the bug. The [reference](REFERENCE.md#head-of-a-mutant) has the format.
 
 | Result | Meaning |
 | --- | --- |

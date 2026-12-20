@@ -2,7 +2,7 @@
 
 [English](README.md) · [文書](docs/README.ja.md) · [開発計画](docs/PLAN.ja.md) · [引き継ぎ](HANDOFF.ja.md)
 
-[![Status: M4 environment](https://img.shields.io/badge/status-M4%20environment-875400)](docs/PLAN.ja.md#15-マイルストーン)
+[![Status: M5 performance](https://img.shields.io/badge/status-M5%20performance-875400)](docs/PLAN.ja.md#15-マイルストーン)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
 kirimasim-uvm-template は、[kirimasim](https://github.com/kurochan001/kirimasim) シリーズのオープンソースのツールで動く UVM 検証環境のテンプレートになる予定です。新しい設計の検証を始めるときに、「Use this template」で複製し、最初に `dv.py init` を実行します（[手順](#自分の案件を始める)）。題材の設計の UVM 環境が、機能テストと回帰とともに動きます。性能モニタ、CI でのフォーマルの検査、カバレッジを仕上げる作業、サインオフはこれからです。
@@ -54,7 +54,7 @@ SoC のブロック検証の作業を、最初から最後まで扱います。
 
 ## 現状
 
-土台の部分（[開発計画](docs/PLAN.ja.md#15-マイルストーン)の M0）は終わりました。題材の設計の仕様書（M1a）を書き、保守者が承認しました。M1b の検証項目表は、保守者が承認しました。M2 の RTL と参照モデルがあり、直接のテストに通ります。フォーマルの検査器は、2 つとも[小さなブロックを調べ終えました](docs/notes/m2-formal.ja.md)。M3 の[エージェント](docs/guide/environment.ja.md)は、APB4、AXI4、割り込みの 3 つがあり、単独のテストに通ります。M3b で、複製を自分の案件に変えられるようになりました。M4 の[検証環境](docs/guide/environment.ja.md)が、これらの部品を設計とつなぎます。スコアボード、端子のチェッカー、カバレッジ、35 のテスト、検証項目ごとに合否を出す回帰があります。この後のマイルストーンも、Claude Code と Codex が実装します。
+土台の部分（[開発計画](docs/PLAN.ja.md#15-マイルストーン)の M0）は終わりました。題材の設計の仕様書（M1a）を書き、保守者が承認しました。M1b の検証項目表は、保守者が承認しました。M2 の RTL と参照モデルがあり、直接のテストに通ります。フォーマルの検査器は、2 つとも[小さなブロックを調べ終えました](docs/notes/m2-formal.ja.md)。M3 の[エージェント](docs/guide/environment.ja.md)は、APB4、AXI4、割り込みの 3 つがあり、単独のテストに通ります。M3b で、複製を自分の案件に変えられるようになりました。M4 の[検証環境](docs/guide/environment.ja.md)が、これらの部品を設計とつなぎます。スコアボード、端子のチェッカー、カバレッジ、検証項目ごとに合否を出す回帰があります。M5 では、[性能モニタ](docs/guide/environment.ja.md#性能モニタ)がエンジンを測り、回帰がその値を検証項目表の上限と比べます。テストは 40 になりました。この後のマイルストーンも、Claude Code と Codex が実装します。
 
 | マイルストーン | 内容 | 状態 |
 | --- | --- | --- |
@@ -62,8 +62,8 @@ SoC のブロック検証の作業を、最初から最後まで扱います。
 | M1a、M1b、M1c | 仕様書、検証項目表、スケジュールの入った検証計画 | 承認済み |
 | M2 | RTL、参照モデル、入れたバグ | 終わり |
 | M3、M3b | エージェントと、複製から案件を作ること | M3 は終わり。M3b は書き終え、GitHub での手順はまだ試していない |
-| M4 | 検証環境、テスト、最初の回帰 | 途中 |
-| M5 | 性能モニタ | まだ |
+| M4 | 検証環境、テスト、最初の回帰 | 終わり |
+| M5 | 性能モニタ | 書き終えた |
 | M6 | フォーマルの検査と等価性 | 小さなブロックで試した。コマンドと CI はまだ |
 | M7 | 届かないカバレッジと UNR | まだ |
 | M8 | 回帰の全体、報告書、サインオフ | まだ |

@@ -15,6 +15,7 @@
 | 入力 | [入力](#stimulus)、[ダイレクトテスト](#directed-test)、[制約付きランダム](#constrained-random)、[制約](#constraint)、[シード](#seed)、[目標](#goal) |
 | カバレッジ | [カバレッジ](#coverage)、[機能カバレッジ](#functional-coverage)、[コードカバレッジ](#code-coverage)、[カバーグループ](#covergroup)、[カバーポイント](#coverpoint)、[ビン](#bin)、[クロス](#cross)、[cover property](#cover-property)、[証跡](#evidence) |
 | フォーマル | [フォーマル検証](#formal-verification)、[仮定](#assumption)、[有界の検査](#bounded-check)、[深さ](#depth)、[証明](#proof)、[反例](#counterexample)、[到達例](#witness)、[等価性の検査](#equivalence-check)、[マイター](#miter)、[UNR](#unr) |
+| 性能 | [性能モニタ](#performance-monitor)、[レイテンシ](#latency)、[スループット](#throughput)、[上限](#limit) |
 | 実行 | [ビルド](#build)、[保存 SIR](#saved-sir)、[ティア](#tier)、[結果のファイル](#result-file)、[判定](#verdict)、[波形](#waveform)、[スモークテスト](#smoke-test)、[回帰](#regression)、[ランナー](#runner)、[タグ](#tag)、[固定した版](#pinned-version)、[ミュータント](#mutant) |
 | バス | [APB](#apb)、[ウェイトステート](#wait-state)、[AXI4](#axi4)、[ハンドシェイク](#handshake)、[バースト](#burst)、[ビート](#beat)、[ストローブ](#strobe)、[応答](#response)、[未完了](#outstanding)、[インターリーブ](#interleaving)、[バックプレッシャー](#back-pressure) |
 | 題材の cmd_dma | [DUT](#dut)、[キュー](#queue)、[ドアベル](#doorbell)、[フェッチ](#fetch)、[完了エントリ](#completion-entry)、[フェーズビット](#phase-bit)、[調停](#arbitration)、[ホスト](#host) |
@@ -35,6 +36,7 @@
 | [ドライバ](#driver)、ドライバソフトウェア | 1 つのバスを受け持つ UVM のコンポーネント。ホストのプログラムで、`cmd_dma_host` がその役をする |
 | [結果のファイル](#result-file)、[判定](#verdict) | シミュレータが報告すること。すべての証跡からスクリプトが出す結論 |
 | [ビルド](#build)、実行 | コンパイルは一度だけ。実行はテストとシードごと |
+| [レイテンシ](#latency)、[スループット](#throughput) | 1 つの仕事にかかる時間。一定の時間にこなす仕事の量 |
 
 ## Adapter
 
@@ -220,6 +222,14 @@ SystemVerilog と C・C++ の関数が互いに呼び出すためのインタフ
 
 アイテム。1 つのトランザクションを表す UVM のオブジェクト。たとえば APB の 1 回の読み出し。クラスは `uvm_sequence_item` から作る。[検証項目](#verification-item)（verification item）とは別のもの。IEEE 1800.2。
 
+## Latency
+
+レイテンシ。要求から結果までの時間。ここではサイクルで数える。コマンドでは、[ドアベル](#doorbell)から[完了エントリ](#completion-entry)の応答まで。
+
+## Limit
+
+上限、下限。測った値に許される最大または最小の値。cmd_dma の上限は、仕様書の 7.2 節と、検証項目表の「測定値」の列にある。7.1 節の条件のもとでだけ成り立つ。
+
 ## Mirror
 
 ミラー。設計が持っていると[レジスタモデル](#register-model)が思っている値。モデルに伝わったアクセスで変わり、ハードウェアがレジスタを変えても変わらない。[講座の第 4 章](learn/04-register-model.ja.md)で説明する。
@@ -251,6 +261,10 @@ SystemVerilog と C・C++ の関数が互いに呼び出すためのインタフ
 ## Passive agent
 
 受動のエージェント。バスを見るだけで、何も駆動しない[エージェント](#agent)。設定は `UVM_PASSIVE`。`irq_agent` はいつも受動。
+
+## Performance monitor
+
+性能モニタ。正しいかどうかではなく、いつ起きたかを記録する[モニタ](#monitor)。`cmd_dma_perf_monitor` は、測った値を `perf.json` に書く。
 
 ## Phase
 
@@ -371,6 +385,10 @@ SystemVerilog のアサーション。クロックをまたいで成り立つべ
 ## Testbench
 
 テストベンチ。設計を囲み、入力を動かして出力を見るプログラム。ここでは `tb/tb_top.sv` のモジュールと、`tb/` の UVM のクラス（[図](guide/environment.ja.md#部品)）。
+
+## Throughput
+
+スループット。一定の時間にこなす仕事の量。ここでは busy の 1 サイクルあたりのバイト数。cmd_dma では、バスの幅の 8 が最大。
 
 ## Tier
 

@@ -16,6 +16,7 @@ Each chapter takes about an hour with its exercise, and ends with questions and 
 | [6](06-assertions.md) | Assertions | Written |
 | [7](07-random.md) | Random stimulus and seeds | Written |
 | [8](08-coverage.md) | Coverage | Written |
+| [9](09-performance.md) | Measuring performance | Written |
 
 What you do in each chapter, and what you need for it:
 
@@ -29,6 +30,7 @@ What you do in each chapter, and what you need for it:
 | 6 | Write an assertion and its cover, and attach them without changing the design | As in chapter 2, and the sources of kirimasim |
 | 7 | Change a constraint, and measure what the tests lose | As in chapter 6 |
 | 8 | Add a coverpoint, and close the hole that it shows | As in chapter 6 |
+| 9 | Explain a throughput that misses its limit | As in chapter 6, kirimasim-regress, and a viewer for FST |
 
 The chapters build on each other in this order. Chapters 1 and 3 need no knowledge of cmd_dma. For the others, read [cmd_dma at a glance](../dut/overview.md) first. The [glossary](../GLOSSARY.md#words-that-are-easily-mixed-up) has a table of words that are easily mixed up.
 

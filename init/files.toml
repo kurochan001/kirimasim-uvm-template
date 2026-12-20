@@ -48,6 +48,8 @@ example = [
   "docs/learn/07-random.md",
   "docs/learn/08-coverage.ja.md",
   "docs/learn/08-coverage.md",
+  "docs/learn/09-performance.ja.md",
+  "docs/learn/09-performance.md",
   "docs/learn/README.ja.md",
   "docs/learn/README.md",
   "docs/learn/apb_access/tb_apb_access.sv",

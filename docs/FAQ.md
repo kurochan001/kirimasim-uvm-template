@@ -264,7 +264,11 @@ That no input breaks the property within the depth, 16 samples in the trials her
 
 ### What are the planted bugs for?
 
-They test the tests. A check that never fails may be right, or blind. Of the 35 [mutants](GLOSSARY.md#mutant), the check aimed at each finds it, and the functional tests alone find 34 as of 2026-12-20. The first 29 tests had found 31. Three of the other four showed items that had no test yet. The last one cannot be seen at the pins, and a property finds it ([record](notes/m4-environment.md)).
+They test the tests. A check that never fails may be right, or blind. Of the 38 [mutants](GLOSSARY.md#mutant), the check aimed at each finds it, and the functional tests alone find 36 as of 2026-12-20. One of the other two cannot be seen at the pins, and a property finds it ([record](notes/m4-environment.md)). The other one only makes the design slow, and a limit of the item table finds it ([record](notes/m5-performance.md)).
+
+### A test of the performance passes, and the design is too slow. Why?
+
+The test only measures. The limit stands in the column Measurements of the item table, and the regression compares the two. Run `dv.py regress --tag perf`, as the [user manual](manual/USER_MANUAL.md#measure-the-performance) says.
 
 ### `mutate.py` says `MISSED`. What do I do?
 

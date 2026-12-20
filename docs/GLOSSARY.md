@@ -15,6 +15,7 @@ The terms of this repository: a short definition, where it is used, and the clau
 | Stimulus | [Stimulus](#stimulus), [Directed test](#directed-test), [Constrained random](#constrained-random), [Constraint](#constraint), [Seed](#seed), [Goal](#goal) |
 | Coverage | [Coverage](#coverage), [Functional coverage](#functional-coverage), [Code coverage](#code-coverage), [Covergroup](#covergroup), [Coverpoint](#coverpoint), [Bin](#bin), [Cross](#cross), [Cover property](#cover-property), [Evidence](#evidence) |
 | Formal | [Formal verification](#formal-verification), [Assumption](#assumption), [Bounded check](#bounded-check), [Depth](#depth), [Proof](#proof), [Counterexample](#counterexample), [Witness](#witness), [Equivalence check](#equivalence-check), [Miter](#miter), [UNR](#unr) |
+| Performance | [Performance monitor](#performance-monitor), [Latency](#latency), [Throughput](#throughput), [Limit](#limit) |
 | Runs | [Build](#build), [Saved SIR](#saved-sir), [Tier](#tier), [Result file](#result-file), [Verdict](#verdict), [Waveform](#waveform), [Smoke test](#smoke-test), [Regression](#regression), [Runner](#runner), [Tag](#tag), [Pinned version](#pinned-version), [Mutant](#mutant) |
 | Buses | [APB](#apb), [Wait state](#wait-state), [AXI4](#axi4), [Handshake](#handshake), [Burst](#burst), [Beat](#beat), [Strobe](#strobe), [Response](#response), [Outstanding](#outstanding), [Interleaving](#interleaving), [Back-pressure](#back-pressure) |
 | The example cmd_dma | [DUT](#dut), [Queue](#queue), [Doorbell](#doorbell), [Fetch](#fetch), [Completion entry](#completion-entry), [Phase bit](#phase-bit), [Arbitration](#arbitration), [Host](#host) |
@@ -35,6 +36,7 @@ The terms of this repository: a short definition, where it is used, and the clau
 | [Driver](#driver), driver software | A component of UVM for one bus. The program of the host, which `cmd_dma_host` plays |
 | [Result file](#result-file), [verdict](#verdict) | What the simulator reports. What the script concludes from all the evidence |
 | [Build](#build), run | Compiled once. Started for each test and seed |
+| [Latency](#latency), [throughput](#throughput) | How long one piece of work takes. How much work is done in a time |
 
 ## Adapter
 
@@ -220,6 +222,14 @@ Read data of two [bursts](#burst) with different IDs, mixed beat by beat. AXI4 a
 
 One transaction as an object of UVM, such as one read on APB. Its class is derived from `uvm_sequence_item`. Not to be mixed up with a [verification item](#verification-item). IEEE 1800.2.
 
+## Latency
+
+The time from a request to its result, here in cycles. For a command it runs from the [doorbell](#doorbell) to the response of the [completion entry](#completion-entry).
+
+## Limit
+
+The largest or the smallest value that a measurement may have. The limits of cmd_dma are in section 7.2 of its specification and in the column Measurements of the item table. They hold only under the conditions of section 7.1.
+
 ## Mirror
 
 The value that the [register model](#register-model) believes the design holds. It changes with the accesses that the model hears of, and not when the hardware changes the register. Explained in [chapter 4 of the course](learn/04-register-model.md).
@@ -251,6 +261,10 @@ Said of a [burst](#burst) that has begun and has not ended. cmd_dma has at most 
 ## Passive agent
 
 An [agent](#agent) that watches a bus and drives nothing. The setting is `UVM_PASSIVE`. `irq_agent` is always one.
+
+## Performance monitor
+
+A [monitor](#monitor) that notes when things happen, and not whether they are right. `cmd_dma_perf_monitor` writes its values into `perf.json`.
 
 ## Phase
 
@@ -371,6 +385,10 @@ A word in the item table that puts a test into a group. `dv.py regress --tag smo
 ## Testbench
 
 The program around the design that drives its inputs and looks at its outputs. Here: the modules of `tb/tb_top.sv` and the UVM classes of `tb/` ([figure](guide/environment.md#the-parts)).
+
+## Throughput
+
+The amount of work in a time, here the bytes in each busy cycle. cmd_dma can move at most 8, the width of its bus.
 
 ## Tier
 

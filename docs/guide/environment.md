@@ -4,7 +4,7 @@
 
 Checked with: kirimasim 0.7.0, UVM 2020.3.2.
 
-What the verification environment is made of, and how a check works from one end to the other. The performance monitor comes with M5, and M7 completes this text.
+What the verification environment is made of, and how a check works from one end to the other. M7 completes this text.
 
 ## The parts
 
@@ -22,10 +22,10 @@ The lower part consists of modules: the design and the interfaces with the signa
 | Host | `tb/env/cmd_dma_host.svh` | Does what driver software does: writes commands into memory, rings doorbells, takes completion entries | Used by every test |
 | [Scoreboard](../GLOSSARY.md#scoreboard) | `tb/env/` | Compares what the design did with what the specification asks | Tested |
 | Coverage of the commands | `tb/env/` | Counts which cases have happened | Used by every test |
-| Sequences and tests | `tb/seq/`, `tb/tests/` | Say what the software does, one sequence for each test | 35 tests |
+| Sequences and tests | `tb/seq/`, `tb/tests/` | Say what the software does, one sequence for each test | 40 tests |
 | Checkers | `tb/sva/` | Assertions on the pins of the design, attached with `bind` | Used by every test |
 | `clk_rst_if`, `tb_util_pkg` | `tb/common/` | Clock and reset, register accesses with a look at their status, the goals of a test | Used by the second design too |
-| Performance monitor | `tb/env/` | Measures times | M5 |
+| [Performance monitor](../GLOSSARY.md#performance-monitor) | `tb/env/` | Measures times and amounts, and compares the statistics registers with its own count | Used by every test |
 
 ## An agent
 
@@ -136,6 +136,7 @@ Each test builds the same environment and runs one sequence. So the coverage of 
 | Interrupt | `t_irq_sources`, `t_irq_coalesce`, `t_irq_timeout` |
 | Errors | `t_err_read`, `t_err_write`, `t_err_fetch`, `t_err_entry`, `t_axi_error` |
 | Delays on the bus | `t_backpressure` |
+| Statistics and performance | `t_stat_cycles`, `t_stat_clear`, `t_perf_nop`, `t_perf_copy`, `t_perf_stream` |
 
 A test passes only when all of this holds:
 
@@ -157,6 +158,27 @@ A test passes only when all of this holds:
 
 Each rule has [cover](../GLOSSARY.md#cover-property) statements beside it. They show that the case has happened at all. The runner `regress/runners/evidence.py` judges an item by them, after the simulations.
 
+## The performance monitor
+
+`cmd_dma_perf_monitor` watches the same buses as the scoreboard, and drives nothing. It has three tasks.
+
+It compares the statistics. It counts completions, bytes and busy cycles by itself, from the pins and from the state of the scoreboard. Each read of STAT_CPL, STAT_BYTES and STAT_CYCLES has to give its count at the edge of this read. Every test ends with a read of the three.
+
+It measures. The run writes `perf.json` ([format](../manual/REFERENCE.md#measured-values)):
+
+| Value | Meaning |
+| --- | --- |
+| `commands`, `bytes`, `busy` | Completed commands, their bytes, the cycles in which the engine was busy |
+| `throughput` | Bytes in each busy cycle. The bus can move 8 |
+| `read_use`, `write_use` | Data beats in each busy cycle, the fetches and the completion entries included |
+| `most_reads`, `most_writes` | The largest number of [outstanding](../GLOSSARY.md#outstanding) bursts |
+| `latency_mean`, `latency_max` | From the doorbell to the response of the completion entry |
+| `notice_mean`, `notice_max` | From this response to the first edge that sees `irq` at 1. It shows what the coalescing costs. The values are there when the interrupt for completions was enabled |
+
+It watches the conditions. The limits of section 7.2 of the specification hold for one memory and one setting. A performance test calls `watch_conditions()` before the measurement and `judge_conditions()` after it. In between, the monitor looks in each cycle for a READY at 0, a late read beat, a late response, an error, a second queue in use and a full completion queue.
+
+The limits themselves are not in the testbench. A test hands its value over with `measure()`, and the [item table](vplan.md#limits-of-measured-values) has the limit.
+
 ## Where an error shows
 
 The [user manual](../manual/USER_MANUAL.md#when-a-run-fails) shows where to begin. This table has every message of the testbench.
@@ -176,6 +198,8 @@ The [user manual](../manual/USER_MANUAL.md#when-a-run-fails) shows where to begi
 | `SCB_AFTER_ERROR`, `SCB_SOURCE` | The scoreboard | A new burst after an error, a source that the test did not describe |
 | `REG_STATUS`, `REG_VALUE` | `tb_reg_ops` | An access that ended in another way than expected, a wrong value |
 | `GOAL_OPEN`, `GOAL_UNKNOWN` | `tb_goals` | A case that did not happen, a goal that the test did not name |
+| `PERF_STAT` | The performance monitor | A statistics register has another value than the monitor counted, or the test read none |
+| `PERF_CONDITIONS`, `PERF_FILE` | The performance monitor | The measurement broke a condition of section 7.1, the file could not be written |
 | `HANG`, `RANDOMIZE` | The host and the sequences | Nothing comes any more, and the test stops. The solver found no values |
 
 Each agent also prints every transfer it has seen at the verbosity `UVM_HIGH`, with the ID `APB_SEEN`, `AXI4_SEEN` or `IRQ_SEEN`.
@@ -197,7 +221,7 @@ The [user manual](../manual/USER_MANUAL.md#simulate-the-parts) has the command t
 
 `tests/sims/scoreboard/tb_scoreboard.sv` plays the engine to the scoreboard, without the design. It makes one fault at a time, such as one wrong bit, two entries in the wrong order or a stray write that a later command repairs. Each part has to lead to its message and to no other. Every message of the scoreboard has a part.
 
-The 35 planted bugs of `mutants/` show the same for the whole environment. On 2026-12-20 the functional tests found 34 of them with one seed. The last one, `irq_lost_completion`, cannot be told from a correct design at the pins, and a property finds it ([record](../notes/m4-environment.md#the-planted-bugs-against-the-tests-alone)).
+The 38 planted bugs of `mutants/` show the same for the whole environment. On 2026-12-20 the functional tests found 36 of them with one seed. `wr_half_rate` only makes the design slow, and a limit finds it ([record](../notes/m5-performance.md#the-regression)). `irq_lost_completion` cannot be told from a correct design at the pins, and a property finds it ([record](../notes/m4-environment.md#the-planted-bugs-against-the-tests-alone)).
 
 ## What the agents leave out
 

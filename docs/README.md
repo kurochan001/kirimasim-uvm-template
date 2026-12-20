@@ -38,6 +38,7 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Drive or watch a bus, set the delays and errors of the memory | [Description of the environment](guide/environment.md#the-settings) |
 | Run a test, or a regression with its coverage | [User manual](manual/USER_MANUAL.md#run-a-test) |
 | Understand why a run failed | [User manual](manual/USER_MANUAL.md#when-a-run-fails), [description of the environment](guide/environment.md#where-an-error-shows), [chapter 5 of the course](learn/05-scoreboard.md) |
+| Measure the performance, or explain a missed limit | [User manual](manual/USER_MANUAL.md#measure-the-performance), [chapter 9 of the course](learn/09-performance.md) |
 | Simulate a part, or check with planted bugs | [User manual](manual/USER_MANUAL.md#simulate-the-parts) |
 | Give work to an AI assistant | [Guide to AI assistants](guide/ai.md), the prompts for [items](ai/PROMPT_ITEMS.md), a [plan](ai/PROMPT_PLAN.md), a [reference model](ai/PROMPT_MODEL.md), an [agent](ai/PROMPT_AGENT.md), [tests](ai/PROMPT_TESTS.md), [covergroups](ai/PROMPT_COVERAGE.md), [planted bugs](ai/PROMPT_MUTANTS.md) and [failures](ai/PROMPT_TRIAGE.md), the [trials](ai/TRIALS.md) |
 | Decide whether a run passed | [User manual](manual/USER_MANUAL.md#judge-a-run) |
@@ -69,5 +70,5 @@ Some questions are answered faster by a figure:
 
 | Document | Milestone |
 | --- | --- |
-| The other chapters of the course for beginners | M5 to M8 |
+| The other chapters of the course for beginners | M6 to M8 |
 | How to use the template for a new design, `ADAPTING.md` | M9 |
