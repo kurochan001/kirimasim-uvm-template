@@ -6,8 +6,12 @@
     python3 tools/check_docs.py --run    the same, and run the commands marked to be run
 
 A code block is run when `<!-- run -->` stands on the line before it. `<!-- run: kirimasim uvm -->`
-names the tools the block needs; without them the block is reported as not run. Each line of the
-block is one command, started as a list of arguments and never through a shell.
+names the tools the block needs; without them the block is reported as not run. `example` among them
+says that the block is about the example of the template. A project made from the template has none, and
+the block is then reported as having nothing to check. Each line of the block is one command, started as
+a list of arguments and never through a shell.
+
+project.toml may switch off two rules: the pairs of languages, and the ban on bold.
 
 A document names the versions it was checked with in a line `Checked with: <tool> <version>, ...`.
 When tools.lock.json has another version, the document is listed, to be checked again.
@@ -32,6 +36,7 @@ from typing import Iterator, Sequence
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import project  # noqa: E402
 import toolchain  # noqa: E402
 
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
@@ -123,16 +128,19 @@ def check_links(path: Path, text: str, root: Path) -> list[str]:
     return problems
 
 
-def check_static(paths: Sequence[Path], root: Path) -> list[str]:
+def check_static(paths: Sequence[Path], root: Path, pairs: bool = True, plain: bool = True) -> list[str]:
+    """`pairs` and `plain` are the rules language_pairs and no_bold of project.toml."""
     problems = []
     for path in paths:
         text, name = path.read_text(encoding="utf-8"), path.relative_to(root)
         other = partner(path)
-        if not other.is_file():
+        if not pairs:
+            pass
+        elif not other.is_file():
             problems.append(f"{name}: there is no {other.name}")
         elif not path.name.endswith(".ja.md") and levels(text) != levels(other.read_text(encoding="utf-8")):
             problems.append(f"{name}: its headings and those of {other.name} differ in number or level")
-        problems += [f"{name}:{number}: bold is not used" for number, line in prose(text) if BOLD.search(CODE_SPAN.sub("", line))]
+        problems += [f"{name}:{number}: bold is not used" for number, line in prose(text) if plain and BOLD.search(CODE_SPAN.sub("", line))]
         problems += check_links(path, text, root)
     return problems
 
@@ -188,6 +196,8 @@ def present_tools() -> set[str]:
         found.add("uvm")
     if importlib.util.find_spec("openpyxl"):
         found.add("openpyxl")
+    if project.load().is_template:
+        found.add("example")
     return found
 
 
@@ -200,6 +210,9 @@ def run_documents(paths: Sequence[Path], root: Path) -> tuple[list[str], list[st
             where = f"{path.relative_to(root)}:{block.line}"
             # A block may fetch what the next one needs, so look at the tools each time.
             missing = [need for need in block.needs if need not in present_tools()]
+            if "example" in missing:
+                print(f"nothing to check: {where} is about the example of the template")
+                continue
             if missing:
                 not_run.append(f"{where}: not run, without {', '.join(missing)}")
                 continue
@@ -219,8 +232,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check the documents.")
     parser.add_argument("--run", action="store_true", help="also run the code blocks marked to be run")
     options = parser.parse_args(argv)
-    paths = documents(ROOT)
-    problems, not_run = check_static(paths, ROOT), []
+    paths, checks = documents(ROOT), project.load().checks
+    problems, not_run = check_static(paths, ROOT, checks["language_pairs"], checks["no_bold"]), []
+    for name in ("language_pairs", "no_bold"):
+        if not checks[name]:
+            print(f"off in project.toml: {name}")
     # The Japanese version repeats the commands of the main version, which are run once.
     main_versions = [path for path in paths if not path.name.endswith(".ja.md")]
     for path in paths:

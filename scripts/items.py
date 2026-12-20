@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterator, Sequence
 
 import gen_regs
+import project
 from toolchain import NotRun, ToolError
 
 LARGEST_PART = 64 * 1024 * 1024
@@ -353,7 +354,7 @@ def empty_workbook(layout: dict[str, tuple[Column, ...]], guide: Sequence[tuple[
     from openpyxl.worksheet.table import Table, TableStyleInfo
     workbook = openpyxl.Workbook()
     workbook.remove(workbook.active)
-    workbook.properties.creator = "The kirimasim-uvm-template Authors"
+    workbook.properties.creator = project.load().authors
     headings = {(sheet, column.key): column.ja if japanese else column.en for sheet, columns in layout.items() for column in columns}
     filled = {"guide": [(sheet, headings.get((sheet, key), key), ja if japanese else en) for sheet, key, en, ja in guide], **rows}
     for title, columns in layout.items():
@@ -508,9 +509,14 @@ def workbooks(directory: Path, pattern: str) -> list[Path]:
     return sorted(path for path in directory.glob(pattern) if not path.name.startswith("~$"))
 
 
+def advice(count: int) -> str:
+    """Two workbooks are often the example and the first one of a copy of the template."""
+    return ". In a copy of the template, run dv.py init first: it takes the example away" if count > 1 and project.load().is_template else ""
+
+
 def find_workbook(directory: Path) -> Path:
     """The item table of a repository: the one file vplan/*_items.xlsx."""
     found = workbooks(directory, "*_items.xlsx")
     if len(found) != 1:
-        raise ToolError(f"{directory.name}/ has {len(found)} files *_items.xlsx. Name the item table with --workbook")
+        raise ToolError(f"{directory.name}/ has {len(found)} files *_items.xlsx. Name the item table with --workbook{advice(len(found))}")
     return found[0]

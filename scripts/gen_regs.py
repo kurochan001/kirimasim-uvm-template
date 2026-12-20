@@ -6,7 +6,8 @@
     python3 scripts/gen_regs.py rtl/regs/cmd_dma_regs.toml --check    compare them, write nothing
 
 It writes the RTL register block, the UVM register model, a C header and the register table in
-English and Japanese. The head of rtl/regs/cmd_dma_regs.toml explains the description.
+English and Japanese. docs/manual/REFERENCE.md explains the description. Each file starts with the
+lines of [licence] in project.toml.
 
 Exit codes: 0 done, 1 the description is wrong or a file differs, 2 the command line is wrong.
 """
@@ -21,11 +22,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterator, Sequence
 
+import project
+
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = "kirimasim-uvm-template.regs/1"
 ACCESS = ("RW", "RO", "W1C", "WO")
 NAME = re.compile(r"[A-Z][A-Z0-9_]*")
-LICENCE = ("Copyright (c) 2026 The kirimasim-uvm-template Authors", "SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception")
 
 
 # The headings of the two tables, in the documents and in the specification.
@@ -359,7 +361,7 @@ def _merge_loops(lines: Sequence[str]) -> list[str]:
 
 
 def rtl(block: Block, source: str) -> str:
-    out = [*(f"// {line}" for line in LICENCE),
+    out = [*(f"// {line}" for line in project.load().header),
            f"// Generated from {source} by scripts/gen_regs.py. Do not edit.",
            "//",
            "// An APB4 completer without wait states. A write takes effect at the rising edge that ends the",
@@ -456,7 +458,7 @@ def rtl(block: Block, source: str) -> str:
 
 def uvm(block: Block, source: str) -> str:
     prefix = block.prefix
-    out = [*(f"// {line}" for line in LICENCE),
+    out = [*(f"// {line}" for line in project.load().header),
            f"// Generated from {source} by scripts/gen_regs.py. Do not edit.", f"package {prefix}_reg_pkg;",
            "  import uvm_pkg::*;", "  `include \"uvm_macros.svh\"", ""]
     for register in block.registers:
@@ -518,7 +520,7 @@ def uvm(block: Block, source: str) -> str:
 
 def header(block: Block, source: str) -> str:
     prefix, guard = block.prefix.upper(), f"{block.name.upper()}_H"
-    out = [*(f"// {line}" for line in LICENCE),
+    out = [*(f"// {line}" for line in project.load().header),
            f"// Generated from {source} by scripts/gen_regs.py. Do not edit.", f"#ifndef {guard}", f"#define {guard}"]
     for name, value in block.parameters.items():
         out += ["", f"#define {prefix}_{name}_MAX {value['max']}u"]

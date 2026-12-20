@@ -40,7 +40,7 @@
 
 `dv.py vplan extract` は Word のファイルを読み、段落と表の行に番号を付けて、文章を [vplan/spec.txt](../../vplan/spec.txt) と `vplan/spec.json` に書きます。
 
-<!-- run -->
+<!-- run: example -->
 ```sh
 python3 scripts/dv.py vplan extract docs/dut/cmd_dma_spec.docx --check
 ```
@@ -71,7 +71,7 @@ python3 scripts/dv.py vplan extract docs/dut/cmd_dma_spec.docx --check
 
 ### 確かめ方
 
-<!-- run -->
+<!-- run: example -->
 ```sh
 python3 scripts/gen_regs.py rtl/regs/cmd_dma_regs.toml --check
 ```

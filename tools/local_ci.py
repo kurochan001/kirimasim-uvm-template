@@ -6,12 +6,17 @@
     python3 tools/local_ci.py --strict             a check that was not run counts as a failure
     python3 tools/local_ci.py --only docs tests    some of the checks
 
+project.toml says which rules of the repository hold (scripts/project.py). A rule that it switches off is
+shown as off. A check that finds nothing to look at is shown as none: that is normal in a new project, and
+in the template it is a failure, because the template has an example for every check.
+
 Exit codes: 0 no failure, 1 a failure. What was not run is always listed.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import shutil
 import subprocess
@@ -25,7 +30,10 @@ from pathlib import Path
 from typing import Callable, Sequence
 
 ROOT = Path(__file__).resolve().parent.parent
-LICENCE = ("Copyright (c) 2026 The kirimasim-uvm-template Authors", "SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception")
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import project  # noqa: E402
+
 COMMENTS = {".py": "# ", **dict.fromkeys((".sv", ".svh", ".v", ".vh", ".c", ".cc", ".cpp", ".h", ".hpp"), "// ")}
 # A path of one machine: a home directory with a name in it.
 MACHINE_PATH = re.compile(r"(?<![\w.-])/(?:Users|home)/[A-Za-z0-9_.-]+|[A-Za-z]:\\Users\\")
@@ -34,14 +42,18 @@ FORBIDDEN_TRAILER = re.compile(r"^(co-authored-by|signed-off-by):", re.IGNORECAS
 # What Word and Excel write about the person who saves a file, and the values that name nobody.
 PERSON_PROPERTY = re.compile(r"<(?:dc:creator|cp:lastModifiedBy|Manager|Company)>([^<]*)<")
 PERSON_ATTRIBUTE = re.compile(r"\bw:(?:author|initials)=\"([^\"]*)\"")
-NO_PERSON = ("", "Author", "A", "\u4f5c\u6210\u8005", "The kirimasim-uvm-template Authors", "openpyxl")
-PASS, FAIL, NOT_RUN = "pass", "FAIL", "not run"
+NO_PERSON = ("", "Author", "A", "\u4f5c\u6210\u8005", project.TEMPLATE_AUTHORS, "openpyxl")
+# NONE: there is nothing of this kind to check. OFF: project.toml switches the rule off. Neither is a pass.
+PASS, FAIL, NOT_RUN, NONE, OFF = "pass", "FAIL", "not run", "none", "off"
+# A script of this repository ends with this code when it found nothing to check, and names each part without a target in such a line.
+EXIT_NONE, NOTHING = 4, "nothing to check: "
 
 
 @dataclass(frozen=True)
 class Outcome:
     state: str
     output: str
+    notes: tuple[str, ...] = ()  # shown also after a pass
 
 
 def repository_files(root: Path = ROOT) -> list[Path]:
@@ -52,15 +64,16 @@ def repository_files(root: Path = ROOT) -> list[Path]:
     return sorted(root / name for name in names if (root / name).is_file())
 
 
-def licence_problems(files: Sequence[Path], root: Path) -> list[str]:
+def licence_problems(files: Sequence[Path], root: Path, header: Sequence[str] = project.TEMPLATE_HEADER) -> list[str]:
+    """The source files that start with neither the header nor that of the template, which its files keep in a project."""
     problems = []
     for path in files:
         comment = COMMENTS.get(path.suffix)
         if comment is None:
             continue
-        head = path.read_text(encoding="utf-8").splitlines()[:2]
-        if head != [comment + line for line in LICENCE]:
-            problems.append(f"{path.relative_to(root)}: the first two lines are not those of the licence")
+        lines = path.read_text(encoding="utf-8").splitlines()
+        if not any(lines[:len(known)] == [comment + line for line in known] for known in (header, project.TEMPLATE_HEADER)):
+            problems.append(f"{path.relative_to(root)}: the first lines are not those of the licence")
     return problems
 
 
@@ -76,7 +89,7 @@ def content_problems(files: Sequence[Path], root: Path) -> list[str]:
     return problems
 
 
-def person_problems(files: Sequence[Path], root: Path) -> list[str]:
+def person_problems(files: Sequence[Path], root: Path, authors: str = project.TEMPLATE_AUTHORS) -> list[str]:
     """The names of people that Word and Excel put into the files that they save."""
     problems = []
     for path in files:
@@ -86,16 +99,19 @@ def person_problems(files: Sequence[Path], root: Path) -> list[str]:
             texts = {name: package.read(name).decode("utf-8", "replace") for name in package.namelist() if name.endswith(".xml")}
         found = [value for name in ("docProps/core.xml", "docProps/app.xml") for value in PERSON_PROPERTY.findall(texts.get(name, ""))]
         found += [value for text in texts.values() for value in PERSON_ATTRIBUTE.findall(text)]
-        if any(value.strip() not in NO_PERSON for value in found):
+        if any(value.strip() not in (*NO_PERSON, authors) for value in found):
             problems.append(f"{path.relative_to(root)}: it names a person or a company. In Word: File, Info, Inspect Document "
                             "(on a Mac: Tools, Protect Document, Remove personal information), then save it again")
     return problems
 
 
-def commit_problems(commit: str, emails: Sequence[str], message: str) -> list[str]:
+def commit_problems(commit: str, emails: Sequence[str], message: str, address: bool = True, text: bool = True) -> list[str]:
+    """`address` and `text` are the rules noreply_address and commit_messages of project.toml."""
     problems = []
-    if not all(NOREPLY.match(email) for email in emails):
+    if address and not all(NOREPLY.match(email) for email in emails):
         problems.append(f"{commit}: an address of the author or the committer is not a noreply address")
+    if not text:
+        return problems
     if len(message.splitlines()[0] if message.strip() else "") > 72:
         problems.append(f"{commit}: the first line has more than 72 characters")
     found = FORBIDDEN_TRAILER.search(message)
@@ -104,37 +120,60 @@ def commit_problems(commit: str, emails: Sequence[str], message: str) -> list[st
     return problems
 
 
-def _listed(problems: list[str]) -> Outcome:
-    return Outcome(FAIL if problems else PASS, "\n".join(problems))
+def _listed(problems: list[str], notes: tuple[str, ...] = ()) -> Outcome:
+    return Outcome(FAIL if problems else PASS, "\n".join(problems), notes)
+
+
+def nothing(what: str) -> Outcome:
+    """There is nothing of this kind to check. In the template that is a fault of the search."""
+    return Outcome(FAIL if project.load().is_template else NONE, NOTHING + what, (NOTHING + what,))
+
+
+def _switched_off(*names: str) -> tuple[str, ...]:
+    """The rules among these that project.toml switches off, as notes."""
+    checks = project.load().checks
+    return tuple(f"off in project.toml: {name}" for name in names if not checks[name])
 
 
 def licence(_: Path) -> Outcome:
-    return _listed(licence_problems(repository_files(), ROOT))
+    off = _switched_off("licence_lines")
+    return Outcome(OFF, "", off) if off else _listed(licence_problems(repository_files(), ROOT, project.load().header))
 
 
 def content(_: Path) -> Outcome:
-    files = repository_files()
-    return _listed(content_problems(files, ROOT) + person_problems(files, ROOT))
+    files, off = repository_files(), _switched_off("office_names")
+    return _listed(content_problems(files, ROOT) + ([] if off else person_problems(files, ROOT, project.load().authors)), off)
 
 
 def generated(_: Path) -> Outcome:
     """The files made from others: the register files, the CRC modules, the text of the specification, the templates in Excel."""
+    descriptions = sorted((ROOT / "rtl/regs").glob("*_regs.toml"))
+    extracted = ROOT / "vplan/spec.json"
+    parts = [_command(["scripts/gen_regs.py", path.relative_to(ROOT).as_posix(), "--check"]) for path in descriptions] or [nothing("rtl/regs/*_regs.toml")]
+    if (ROOT / "scripts/gen_crc.py").is_file():  # the example has it
+        parts.append(_command(["scripts/gen_crc.py", "--check"]))
+    if extracted.is_file():
+        source = json.loads(extracted.read_text(encoding="utf-8"))["source"]
+        parts.append(_command(["scripts/dv.py", "vplan", "extract", source, "--check"]))
+    else:
+        parts.append(nothing("vplan/spec.json, the text of the specification"))
     templates = [["scripts/dv.py", "vplan", "template", "--kind", kind, "--check", "--out", f"docs/templates/{kind}_template{end}", "--headings", language]
                  for kind in ("items", "plan") for end, language in ((".xlsx", "en"), (".ja.xlsx", "ja"))]
-    return _together([["scripts/gen_regs.py", "rtl/regs/cmd_dma_regs.toml", "--check"],
-                      ["scripts/gen_crc.py", "--check"],
-                      ["scripts/dv.py", "vplan", "extract", "docs/dut/cmd_dma_spec.docx", "--check"], *templates])
+    return _together(parts + [_command(arguments) for arguments in templates])
 
 
 def item_table(_: Path) -> Outcome:
     """The verification item table against the specification, the plan, and their TOML copies."""
-    if not list((ROOT / "vplan").glob("*_items.xlsx")):
-        return Outcome(PASS, "")
-    return _together([["scripts/dv.py", "vplan", "check"], ["scripts/dv.py", "vplan", "export", "--check"]])
+    if not any(list((ROOT / "vplan").glob(pattern)) for pattern in ("*_items.xlsx", "*_plan.xlsx")):
+        return nothing("vplan/*_items.xlsx and vplan/*_plan.xlsx")
+    return _together([_command(["scripts/dv.py", "vplan", "check"]), _command(["scripts/dv.py", "vplan", "export", "--check"])])
 
 
 def commits(_: Path) -> Outcome:
     """The commits that the upstream branch does not have yet."""
+    off, checks = _switched_off("noreply_address", "commit_messages"), project.load().checks
+    if len(off) == 2:
+        return Outcome(OFF, "", off)
     done = subprocess.run(["git", "-C", str(ROOT), "log", "-z", "--format=%h%n%ae%n%ce%n%B", "@{upstream}..HEAD"],
                           capture_output=True, text=True)
     if done.returncode != 0:
@@ -142,22 +181,26 @@ def commits(_: Path) -> Outcome:
     problems = []
     for entry in filter(None, done.stdout.split("\0")):
         commit, author, committer, message = entry.split("\n", 3)
-        problems += commit_problems(commit, (author, committer), message)
-    return _listed(problems)
+        problems += commit_problems(commit, (author, committer), message, checks["noreply_address"], checks["commit_messages"])
+    return _listed(problems, off)
 
 
 def _command(arguments: list[str]) -> Outcome:
-    """Run a script of this repository. Its exit code 3 says that a part was not run."""
+    """Run a script of this repository. Its exit code 3 says that a part was not run, and 4 that there is nothing to check."""
     done = subprocess.run([sys.executable, *arguments], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           text=True, errors="replace", timeout=1800)
-    state = {0: PASS, 3: NOT_RUN}.get(done.returncode, FAIL)
-    return Outcome(state, done.stdout.strip())
+    output = done.stdout.strip()
+    notes = tuple(line for line in output.splitlines() if line.startswith((NOTHING, "off in project.toml: ")))
+    if done.returncode == EXIT_NONE:
+        return nothing(notes[0].removeprefix(NOTHING) if notes else arguments[0])
+    return Outcome({0: PASS, 3: NOT_RUN}.get(done.returncode, FAIL), output, notes)
 
 
-def _together(commands: Sequence[list[str]]) -> Outcome:
-    parts = [_command(arguments) for arguments in commands]
+def _together(parts: Sequence[Outcome]) -> Outcome:
+    """One outcome of several parts. It passes when a part passed and no part is worse."""
     states = [part.state for part in parts]
-    return Outcome(FAIL if FAIL in states else NOT_RUN if NOT_RUN in states else PASS, "\n".join(part.output for part in parts))
+    state = next((state for state in (FAIL, NOT_RUN, PASS) if state in states), NONE)
+    return Outcome(state, "\n".join(part.output for part in parts), tuple(note for part in parts for note in part.notes))
 
 
 def docs(_: Path) -> Outcome:
@@ -166,7 +209,7 @@ def docs(_: Path) -> Outcome:
 
 def tests(_: Path) -> Outcome:
     outcome = _command(["-m", "unittest", "discover", "-s", "tests"])
-    return Outcome(NOT_RUN, outcome.output) if outcome.state == PASS and "skipped=" in outcome.output else outcome
+    return Outcome(NOT_RUN, outcome.output, outcome.notes) if outcome.state == PASS and "skipped=" in outcome.output else outcome
 
 
 def sims(work: Path) -> Outcome:
@@ -205,6 +248,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--only", nargs="+", choices=list(CHECKS), default=list(CHECKS), help="the checks to run")
     parser.add_argument("--strict", action="store_true", help="count a check that was not run as a failure")
     options = parser.parse_args(argv)
+    try:
+        project.load()
+    except project.ProjectError as error:
+        print(f"FAIL  {error}")
+        return 1
     (ROOT / "work").mkdir(exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="local_ci-", dir=ROOT / "work"))
 
@@ -212,22 +260,26 @@ def main(argv: Sequence[str] | None = None) -> int:
         start = time.monotonic()
         try:
             outcome = CHECKS[name][0](work)
-        except (OSError, subprocess.SubprocessError, ValueError) as error:
+        except (OSError, subprocess.SubprocessError, ValueError, LookupError) as error:
             outcome = Outcome(FAIL, f"{type(error).__name__}: {error}")
         return outcome, time.monotonic() - start
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         outcomes = dict(zip(options.only, pool.map(perform, options.only)))
     for name, (outcome, _) in outcomes.items():
-        if outcome.state != PASS and outcome.output:
+        if outcome.state in (FAIL, NOT_RUN) and outcome.output:
             print(f"--- {name}\n{outcome.output}")
     print("--- summary")
     for name, (outcome, seconds) in outcomes.items():
         state = "PART" if outcome.state == NOT_RUN else outcome.state
         print(f"{state:<5} {name:<9} {seconds:6.1f} s  {CHECKS[name][1]}")
+        for note in outcome.notes:
+            print(f"{'':<23} {note}")
     states = [outcome.state for outcome, _ in outcomes.values()]
     if NOT_RUN in states:
         print("PART: something was not run; it is listed above and is not a pass")
+    if NONE in states:
+        print("none: there is nothing of this kind to check yet; it is not a pass")
     failed = FAIL in states or (options.strict and NOT_RUN in states)
     if failed:
         print(f"the logs are in {work.relative_to(ROOT)}")

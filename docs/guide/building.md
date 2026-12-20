@@ -40,7 +40,7 @@ One gap was found while the registers were written. The doorbell of the completi
 
 `dv.py vplan extract` reads the Word file and writes its text to [vplan/spec.txt](../../vplan/spec.txt) and `vplan/spec.json`, with a number for each paragraph and each table row:
 
-<!-- run -->
+<!-- run: example -->
 ```sh
 python3 scripts/dv.py vplan extract docs/dut/cmd_dma_spec.docx --check
 ```
@@ -71,7 +71,7 @@ The same registers appear in the RTL, in the [register model](../GLOSSARY.md#reg
 
 ### How it was checked
 
-<!-- run -->
+<!-- run: example -->
 ```sh
 python3 scripts/gen_regs.py rtl/regs/cmd_dma_regs.toml --check
 ```

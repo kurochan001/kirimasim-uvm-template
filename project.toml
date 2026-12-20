@@ -1,0 +1,25 @@
+# What this repository is, and which of its own rules its checks enforce. docs/manual/REFERENCE.md explains
+# the keys. In a copy of the template, "dv.py init" writes this file anew.
+
+schema = "kirimasim-uvm-template.project/1"
+name = "kirimasim-uvm-template"
+role = "template"  # "template" or "project"
+authors = "The kirimasim-uvm-template Authors"  # the author that the scripts write into a workbook
+
+[template]
+repository = "https://github.com/kurochan001/kirimasim-uvm-template"
+
+[licence]
+# The first lines of each source file, and of each generated one
+header = [
+  "Copyright (c) 2026 The kirimasim-uvm-template Authors",
+  "SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception",
+]
+
+[checks]
+licence_lines = true
+office_names = true
+noreply_address = true
+commit_messages = true
+language_pairs = true
+no_bold = true

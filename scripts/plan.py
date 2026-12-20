@@ -293,5 +293,5 @@ def find_workbook(directory: Path) -> Path | None:
     """The plan of a repository: the one file vplan/*_plan.xlsx, or None when there is none."""
     found = items.workbooks(directory, "*_plan.xlsx")
     if len(found) > 1:
-        raise ToolError(f"{directory.name}/ has {len(found)} files *_plan.xlsx. Name the plan with --plan")
+        raise ToolError(f"{directory.name}/ has {len(found)} files *_plan.xlsx. Name the plan with --plan{items.advice(len(found))}")
     return found[0] if found else None

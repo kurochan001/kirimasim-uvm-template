@@ -17,6 +17,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "scripts")]
 
 import check_docs  # noqa: E402
 import local_ci  # noqa: E402
+import project  # noqa: E402
 
 
 class WorkingDirectory(unittest.TestCase):
@@ -59,6 +60,13 @@ class DocumentTest(WorkingDirectory):
     def test_bold(self):
         self.assertIn("bold", self.problems(A="# A\nsome **bold** text\n", A_ja="# A\n")[0])
 
+    def test_the_rules_that_a_project_may_switch_off(self):
+        path = self.write("A.md", "# A\nsome **bold** text, and [no file](b.md)\n")
+        for pairs, plain, words in ((True, True, ["there is no A.ja.md", "bold", "no file"]), (False, True, ["bold", "no file"]), (False, False, ["no file"])):
+            found = check_docs.check_static([path], self.root, pairs, plain)
+            self.assertEqual(len(found), len(words))
+            self.assertTrue(all(word in line for word, line in zip(words, found)), found)
+
     def test_slugs(self):
         for heading, anchor in (("7.7 Sequences and tests", "77-sequences-and-tests"), ("`dv.py` (entry)", "dvpy-entry"),
                                 ("The [plan](x.md), again", "the-plan-again"), ("用語集（その1）", "用語集その1")):
@@ -90,10 +98,18 @@ class DocumentTest(WorkingDirectory):
         self.assertIn("broken", problems[0])
         self.assertEqual(len(not_run), 1)
 
+    def test_a_block_about_the_example(self):
+        self.write("bad.py", "raise SystemExit('broken')\n")
+        path = self.write("A.md", "<!-- run: example -->\n```sh\npython3 bad.py\n```\n")
+        for tools, problems, said in (({"example"}, 1, ""), (set(), 0, "nothing to check: A.md:1 is about the example of the template\n")):
+            with mock.patch.object(check_docs, "present_tools", return_value=tools), contextlib.redirect_stdout(io.StringIO()) as out:
+                found = check_docs.run_documents([path], self.root)
+            self.assertEqual((len(found[0]), found[1], out.getvalue()), (problems, [], said))
+
 
 class LocalCiTest(WorkingDirectory):
     def test_licence_lines(self):
-        good = "".join(f"// {line}\n" for line in local_ci.LICENCE)
+        good = "".join(f"// {line}\n" for line in project.TEMPLATE_HEADER)
         files = [self.write("a.sv", good), self.write("b.sv", "module b;\n"), self.write("c.py", good), self.write("d.md", "x\n")]
         found = local_ci.licence_problems(files, self.root)
         self.assertEqual([line.split(":")[0] for line in found], ["b.sv", "c.py"])
