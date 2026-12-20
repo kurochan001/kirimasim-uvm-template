@@ -86,6 +86,32 @@ class MutantsTest(unittest.TestCase):
             with mock.patch.object(mutate.toolchain, "run_regress", return_value=subprocess.CompletedProcess([], 2, "", "a wrong table")):
                 self.assertEqual(mutate.run_check(root, "PERF-03"), (2, "PERF-03: error: a wrong table"))
 
+    def test_an_item_without_a_tool_is_not_run(self):
+        """A missing tool is no failure of the design, and the line names it."""
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            (root / "vplan").mkdir()
+            (root / "vplan/x_items.xlsx").write_bytes(b"")
+
+            def regress(arguments):
+                run = Path(arguments[arguments.index("--out") + 1])
+                (run / "runs/t_a").mkdir(parents=True)
+                (run / "runs/t_a/output.log").write_text("sim.py: not run: the UVM release is not here\n")
+                (run / "results.jsonl").write_text(json.dumps({"test": "t_a", "class": "fail", "reason": "exit code 3", "first_error": None}) + "\n")
+                return subprocess.CompletedProcess(arguments, 1, "", "")
+            with mock.patch.object(mutate.toolchain, "run_regress", side_effect=regress):
+                self.assertEqual(mutate.run_check(root, "PERF-02"), (3, "sim.py: not run: the UVM release is not here"))
+
+    def test_the_copies_get_the_uvm_release(self):
+        """third_party/ is in no copy, so the release of the repository goes to them by its path."""
+        seen = []
+        with tempfile.TemporaryDirectory() as name, mock.patch.dict(mutate.os.environ), contextlib.redirect_stdout(io.StringIO()) as said, \
+                mock.patch.object(mutate.toolchain, "find_uvm", return_value=Path("/a/uvm")), mock.patch.object(mutate, "copy_design"), \
+                mock.patch.object(mutate, "run_check", side_effect=lambda *_: seen.append(mutate.os.environ["UVM_HOME"]) or (1, "start\nx: error: the cause")):
+            self.assertEqual(mutate.main(["--out", str(Path(name) / "out"), "--only", sorted(path.stem for path in (ROOT / "mutants").glob("*.patch"))[0]]), 1)
+        self.assertEqual(seen, ["/a/uvm"])
+        self.assertIn("does not pass without the mutant: x: error: the cause", said.getvalue())
+
     def test_the_share_that_the_tests_find(self):
         chosen = [mutate.Mutant(name, Path(f"{name}.patch"), "a bug", "b", "blocks", "ap_x") for name in ("one", "two")]
         answers = {"good": (0, ""), "one": (1, "t_a seed 1: ap_x"), "two": (0, "every test passes")}

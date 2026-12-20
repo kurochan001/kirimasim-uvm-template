@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -115,7 +116,16 @@ def run_item(root: Path, item: str, out: Path) -> tuple[int, str]:
     if not results.is_file():
         return 2, f"{item}: error: {(done.stderr or done.stdout).strip()}"
     rows = [json.loads(line) for line in results.read_text(encoding="utf-8").splitlines()]
+    if any(row["reason"] == "exit code 3" for row in rows):     # what a runner of this repository gives without a tool
+        logs = sorted((out / item).rglob("output.log"))
+        said = logs[0].read_text(encoding="utf-8", errors="replace").strip() if logs else ""
+        return 3, said.splitlines()[-1] if said else "a runner misses a tool"
     return done.returncode, "\n".join(f"{row['test']}: error: {row['first_error'] or row['reason']}" for row in rows if row["class"] != "pass")
+
+
+def _first_report(log: str) -> str:
+    lines = [line.strip() for line in log.splitlines() if line.strip()]
+    return next((line for line in lines if "error" in line), lines[-1] if lines else "it says nothing")
 
 
 def judge(mutant: Mutant, root: Path) -> tuple[int, str]:
@@ -203,6 +213,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if shutil.which("patch") is None:
         print("not run: the command patch is not found")
         return 3
+    uvm = toolchain.find_uvm(toolchain.load_lock())
+    if uvm is not None:
+        os.environ["UVM_HOME"] = str(uvm)  # a copy of the design has no third_party/
     out = options.out.resolve()
     if out.exists():
         parser.error(f"{options.out} exists already; name a new directory")
@@ -213,11 +226,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     copy_design(out / "good")
     with ThreadPoolExecutor(max_workers=4) as pool:
         checks = sorted({mutant.check for mutant in chosen})
-        good = dict(zip(checks, pool.map(lambda check: run_check(out / "good", check)[0], checks)))
+        good = dict(zip(checks, pool.map(lambda check: run_check(out / "good", check), checks)))
         for mutant in chosen:
             (out / mutant.name).mkdir()
-        outcomes = list(pool.map(lambda mutant: judge(mutant, out / mutant.name) if good[mutant.check] == 0 else
-                                 (good[mutant.check], f"{mutant.check} does not pass without the mutant"), chosen))
+        outcomes = list(pool.map(lambda mutant: judge(mutant, out / mutant.name) if good[mutant.check][0] == 0 else
+                                 (good[mutant.check][0], f"{mutant.check} does not pass without the mutant: {_first_report(good[mutant.check][1])}"), chosen))
     for mutant, (state, detail) in zip(chosen, outcomes):
         print(f"{ {0: 'detected', 3: 'not run'}.get(state, 'MISSED'):<9} {mutant.name:<24} {detail.splitlines()[0][:140] if detail else ''}")
     states = [state for state, _ in outcomes]
