@@ -19,8 +19,12 @@ class BlocksTest(unittest.TestCase):
             with self.subTest(block=block["name"]):
                 self.assertLessEqual(set(block), {"name", "top", "sources", "clock", "reset", "same_as"})
                 self.assertTrue(block["top"] and block["sources"])
-                self.assertEqual("clock" in block, "reset" in block)
                 self.assertTrue(all(path.startswith("rtl/") and path.endswith((".sv", ".v")) for path in block["sources"]))
+                if "reset" in block:
+                    self.assertIn("clock", block)
+                else:  # a clock without a reset is there for the properties alone, so nothing may keep a value
+                    text = "".join((ROOT / path).read_text(encoding="utf-8") for path in block["sources"])
+                    self.assertNotRegex(text, r"\balways(_ff|_latch)?\b")
                 if "same_as" in block:
                     self.assertIn(block["same_as"], names)
 

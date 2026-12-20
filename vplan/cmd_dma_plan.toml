@@ -31,7 +31,7 @@ value = "512ded489f1238a6cba81e14386a21748e347c5ffcce2b2bfadcfc653d5f2059"
 
 [[overview]]
 field = "scope.in"
-value = "The RTL of cmd_dma: the 12 blocks of the assessment, alone and together in cmd_dma_top, with NUM_SQ 1 to 4, against version 1.2 of the specification. All 117 items of the item table are in scope, because each of its 172 requirements is reviewed and none is marked out of scope. sync_fifo is in scope although no item names it, because the assessment lists it as a block of the design."
+value = "The RTL of cmd_dma: the 15 blocks of the assessment, alone and together in cmd_dma_top, with NUM_SQ 1 to 4, against version 1.2 of the specification. All 117 items of the item table are in scope, because each of its 172 requirements is reviewed and none is marked out of scope. sync_fifo is in scope although no item names it, because the assessment lists it as a block of the design."
 
 [[overview]]
 field = "scope.out"
@@ -49,10 +49,10 @@ block_or_feature = "cmd_dma_top"
 methods = "simulation; assertion; covergroup; review"
 candidates = "simulation (S1)"
 open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
-reason = "Follows the candidate. Commands, data and errors run through all blocks in long sequences, which simulation with a reference model can follow. Assertions watch the ports and STATUS.BUSY in every cycle of every test. Covergroups show which combinations the random tests have reached. Review for the port list, the clock and the parameter, where a test cannot show that something is absent. No formal property on the whole design: the FIFO of the read data alone holds 4096 bits, and its rules are long sequences. The checks of a command, the error log and the counters stand in this block, and CMD-09, LOG-06 and STAT-04 ask for a formal property on each of them. For that they need a module of their own (R-17). No UNR: the tool works on the cover properties in the source of one block, and only the five formal targets have them."
+reason = "Follows the candidate. Commands, data and errors run through all blocks in long sequences, which simulation with a reference model can follow. Assertions watch the ports and STATUS.BUSY in every cycle of every test. Covergroups show which combinations the random tests have reached. Review for the port list, the clock and the parameter, where a test cannot show that something is absent. No formal property on the whole design: the FIFO of the read data alone holds 4096 bits, and its rules are long sequences. The checks of a command, the error log and the counters are in cmd_dma_check, cmd_dma_log and cmd_dma_stat, which have rows of their own. No UNR: the tool works on the cover properties in the source of one block, and only the five formal targets have them."
 limits = "Simulation shows only the sequences that ran, and a number of seeds is no proof. Assertions say nothing about a case that no test reached. The reference model and the tests come from one reading of the specification, so an error of that reading can stay hidden."
 owner = "verification engineer 1"
-status = "reviewed"
+status = "changed"
 drafted_by = "Claude, claude-opus-5-5"
 reviewed_by = "maintainer"
 review_date = "2026-12-20"
@@ -62,10 +62,10 @@ block_or_feature = "cmd_dma_regs"
 methods = "simulation; assertion; covergroup; formal property"
 candidates = "simulation (S1)"
 open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
-reason = "Follows the candidate for the reset values, the access types, the limits and the refusals: many registers, one access at a time, against a register model. Adds a formal property for the one rule that must hold in every cycle: a W1C bit that is set and cleared at once (ACC-02). The block holds the fields of the error log and of the counters, but the logic that fills them is in cmd_dma_top. No UNR: the tool works on the cover properties in the source of one block, and only the five formal targets have them."
+reason = "Follows the candidate for the reset values, the access types, the limits and the refusals: many registers, one access at a time, against a register model. Adds a formal property for the one rule that must hold in every cycle: a W1C bit that is set and cleared at once (ACC-02). The block holds the fields of the error log and of the counters, but the logic that fills them is in cmd_dma_log and cmd_dma_stat. No UNR: the tool works on the cover properties in the source of one block, and only the five formal targets have them."
 limits = "In a trial on 2026-12-20 kirimasim-formal took the block, and kirimasim-formal-native refused it because of its ports with two packed dimensions. So the result of ACC-02 comes from one checker, and no second one confirms it. A bounded result shows nothing beyond its depth. The tests of the block alone drive the events of the engine by hand, so they do not show that the engine sends these events at the right time. The tests on cmd_dma_top do that for the cases that they run."
 owner = "verification engineer 1"
-status = "reviewed"
+status = "changed"
 drafted_by = "Claude, claude-opus-5-5"
 reviewed_by = "maintainer"
 review_date = "2026-12-20"
@@ -212,12 +212,14 @@ reviewed_by = "maintainer"
 review_date = "2026-12-20"
 
 [[strategy]]
-block_or_feature = "Checks of a command (section 5.4.3)"
+block_or_feature = "cmd_dma_check"
 methods = "formal property; simulation"
-reason = "Small logic with more values than tests can try: OPCODE, LEN, SRC and DST together (CMD-09). Simulation runs the first and the last legal value of each check and their order (CMD-07, CMD-08). The checks have a row of their own because they are a small part of cmd_dma_top that is proven alone."
-limits = "The proof covers the logic of the checks alone, and needs it in a module of its own (R-17). That no data is accessed after a failed check is shown only by the tests. The proof has priority 3 and comes last (T-43)."
+candidates = "simulation (S1)"
+open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
+reason = "Small logic with more values than tests can try: OPCODE, LEN, SRC and DST together (CMD-09). Simulation runs the first and the last legal value of each check and their order (CMD-07, CMD-08). The block has no state, so a result at one sample holds for every input. Both checkers read it, and its 5 assertions have no counterexample."
+limits = "The proof covers the logic of the checks alone. That no data is accessed after a failed check is shown only by the tests. The proof has priority 3 and comes last (T-43)."
 owner = "verification engineer 2"
-status = "reviewed"
+status = "changed"
 drafted_by = "Claude, claude-opus-5-5"
 reviewed_by = "maintainer"
 review_date = "2026-12-20"
@@ -276,6 +278,28 @@ status = "reviewed"
 drafted_by = "Claude, claude-opus-5-5"
 reviewed_by = "maintainer"
 review_date = "2026-12-20"
+
+[[strategy]]
+block_or_feature = "cmd_dma_log"
+methods = "formal property; simulation"
+candidates = "simulation (S1)"
+open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
+reason = "Goes beyond the candidate. The block is small control logic with 78 bits of state, and its rule must hold for every order of errors and clears, also in one cycle (LOG-06). Both checkers read it, and its 3 assertions have no counterexample within 16 samples. Simulation shows in the whole engine that each error reaches the log, and that software reads what the log holds (LOG-01 to LOG-05)."
+limits = "A bounded result shows nothing beyond its depth, here 16 samples. The proof assumes that the bit VALID of the registers follows the block, and that one kind of read error and one kind of write error comes in a cycle. It says nothing about the parts that report the errors."
+owner = "verification engineer 2"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
+
+[[strategy]]
+block_or_feature = "cmd_dma_stat"
+methods = "formal property; simulation"
+candidates = "simulation (S1)"
+open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
+reason = "Goes beyond the candidate. The block is three counters with 96 bits of state. A test cannot wait until a counter of 32 bits wraps (STAT-04), and a property can start just before the wrap. Both checkers read the block, and its 4 assertions have no counterexample. Simulation compares the counters with a count of the monitor in every test (STAT-01 to STAT-03)."
+limits = "The properties look at one step from any state. They do not show that the events come at the right time, which the tests on cmd_dma_top do for the cases that they run."
+owner = "verification engineer 2"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-5"
 
 [[criteria]]
 id = "C-01"
@@ -669,15 +693,13 @@ review_date = "2026-12-20"
 
 [[risks]]
 id = "R-17"
-risk = "The checks of a command, the error log and the counters stand inside cmd_dma_top, which also contains blocks that the checkers refuse. CMD-09, LOG-06 and STAT-04 ask for a formal property on this logic alone"
+risk = "The checks of a command, the error log and the counters stood inside cmd_dma_top, which also contains blocks that the checkers refuse. CMD-09, LOG-06 and STAT-04 ask for a formal property on this logic alone"
 impact = "medium"
 likelihood = "high"
-mitigation = "T-13 (W5 and W6) asks the design to move each of the three into a module of its own, before T-36, T-37 and T-43 start. If the RTL does not change, the maintainer decides in W6 whether the method of these items becomes assertion, with counters that start near their end for STAT-04."
+mitigation = "Since 2026-12-20 the RTL has the three parts in the modules cmd_dma_check, cmd_dma_log and cmd_dma_stat, and both checkers read each of them. T-36, T-37 and T-43 use these modules."
 owner = "verification engineer 2"
-status = "open"
+status = "closed"
 drafted_by = "Claude, claude-opus-5-5"
-reviewed_by = "maintainer"
-review_date = "2026-12-20"
 
 [[environment]]
 name = "python"
@@ -910,7 +932,7 @@ review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-13"
-task = "With the design, put four parts into a form that can be checked alone: the checks of section 5.4.3, the error log and the counters, which are in cmd_dma_top, and the move of the bytes of a last beat, which is in cmd_dma_rd. Run the checkers on each"
+task = "With the design, put the move of the bytes of a last beat, which is in cmd_dma_rd, into a form that can be checked alone. Run the checkers on it, and on the checks of section 5.4.3, the error log and the counters, which have modules of their own"
 depends_on = "T-02; T-11"
 effort = 1
 basis = "Estimate, judgement alone. 0.25 person-days for each of four parts. The change of the RTL is work of the design and is not counted"
@@ -919,8 +941,6 @@ start_week = 5
 end_week = 6
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
-reviewed_by = "maintainer"
-review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-14"
@@ -1250,32 +1270,28 @@ review_date = "2026-12-20"
 [[schedule]]
 id = "T-36"
 task = "Formal properties of the error log for every order of errors and clears"
-covers = "cmd_dma_top; LOG-06"
+covers = "cmd_dma_log; LOG-06"
 depends_on = "T-08; T-13"
 effort = 4
-basis = "Estimate, judgement alone. A formal target whose rule looks at a sequence of events: 4 person-days. Assumes that T-13 has put the log into a module of its own"
+basis = "Estimate, judgement alone. A formal target whose rule looks at a sequence of events: 4 person-days."
 owner = "verification engineer 2"
 start_week = 18
 end_week = 19
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
-reviewed_by = "maintainer"
-review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-37"
 task = "Formal property: wrap and clear of the three statistics counters"
-covers = "cmd_dma_top; STAT-04"
+covers = "cmd_dma_stat; STAT-04"
 depends_on = "T-08; T-13"
 effort = 2
-basis = "Estimate, judgement alone. A formal target whose rule looks at one step: 2 person-days. Assumes that T-13 has put the counters into a module of their own"
+basis = "Estimate, judgement alone. A formal target whose rule looks at one step: 2 person-days."
 owner = "verification engineer 2"
 start_week = 16
 end_week = 17
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
-reviewed_by = "maintainer"
-review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-38"
@@ -1353,17 +1369,15 @@ review_date = "2026-12-20"
 [[schedule]]
 id = "T-43"
 task = "Formal property: the checks of a command for every value of its fields"
-covers = "cmd_dma_top; CMD-09"
+covers = "cmd_dma_check; CMD-09"
 depends_on = "T-13"
 effort = 2
-basis = "Estimate, judgement alone. A formal target whose rule looks at one step: 2 person-days. Assumes that T-13 has put the checks into a module of their own. The item has priority 3"
+basis = "Estimate, judgement alone. A formal target whose rule looks at one step: 2 person-days. The item has priority 3"
 owner = "verification engineer 2"
 start_week = 16
 end_week = 19
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
-reviewed_by = "maintainer"
-review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-44"
@@ -1494,6 +1508,17 @@ items_with_a_test = 45
 items_passed = 45
 functional_coverage = "89.1 %"
 code_coverage = "line 98.7 %; branch 97.7 %; toggle 93.1 %"
+open_questions = 0
+open_failures = 0
+
+[[progress]]
+date = "2026-12-20"
+run = "three_blocks"
+items_planned = 117
+items_with_a_test = 45
+items_passed = 45
+functional_coverage = "89.1 %"
+code_coverage = "line 98.7 %; branch 97.7 %; toggle 90.6 %"
 open_questions = 0
 open_failures = 0
 

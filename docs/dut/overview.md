@@ -113,7 +113,8 @@ Section 6.1 of the specification has this table with every register.
 
 | File | What | Section |
 | --- | --- | --- |
-| `rtl/cmd_dma_top.sv` | The order of a command, its checks, the error log, the counters | 5.1, 5.4, 5.9, 6 |
+| `rtl/cmd_dma_top.sv` | The order of a command, the sharing of the AXI channels | 5.1, 5.4, 6 |
+| `rtl/cmd_dma_check.sv` | The checks of a command | 5.4.3 |
 | `rtl/regs/cmd_dma_regs.sv` | The registers, generated from `cmd_dma_regs.toml` | 4 |
 | `rtl/cmd_dma_arb.sv` | The choice of the queue | 5.3 |
 | `rtl/cmd_dma_fetch.sv` | The fetch, the heads of the queues | 5.2, 5.3, 6.3 |
@@ -122,6 +123,8 @@ Section 6.1 of the specification has this table with every register.
 | `rtl/crc/crc32c_x64.v` | The CRC of 8 bytes in one step | 5.6 |
 | `rtl/cmd_dma_cq.sv` | The completion entries, the phase bit, the full queue | 5.7, 6.4 |
 | `rtl/cmd_dma_irq.sv` | The count and the timeout of the interrupt | 5.8 |
+| `rtl/cmd_dma_stat.sv` | The counters of the statistics | 5.9 |
+| `rtl/cmd_dma_log.sv` | The error log | 6.5 |
 | `rtl/common/sync_fifo.sv` | The FIFO between the parts | - |
 
 ## How the examples were checked

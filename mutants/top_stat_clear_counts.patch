@@ -1,15 +1,15 @@
 What: A completion in the cycle of STAT_CLEAR still adds 1 to STAT_CPL
-Block: cmd_dma_top
+Block: cmd_dma_stat
 Check: STAT-03
 Expects: STAT_CPL reads
---- a/rtl/cmd_dma_top.sv
-+++ b/rtl/cmd_dma_top.sv
-@@ -344,7 +344,7 @@
+--- a/rtl/cmd_dma_stat.sv
++++ b/rtl/cmd_dma_stat.sv
+@@ -23,7 +23,7 @@
  
    always_ff @(posedge clk) begin
-     if (!rst_n || (stat_clear_we && stat_clear)) begin
--      stat_cpl_q    <= 32'd0;
-+      stat_cpl_q    <= rst_n && entry_done ? 32'd1 : 32'd0;
-       stat_bytes_q  <= 32'd0;
-       stat_cycles_q <= 32'd0;
+     if (!rst_n || clear) begin
+-      cpl_q    <= 32'd0;
++      cpl_q    <= rst_n && cpl ? 32'd1 : 32'd0;
+       bytes_q  <= 32'd0;
+       cycles_q <= 32'd0;
      end else begin

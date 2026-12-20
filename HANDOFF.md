@@ -6,7 +6,7 @@
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, and plan 0.19 those of M5.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, and plan 0.20 three new formal targets.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS the trial of open arrays needs kirimasim built from source (G2).
 
@@ -69,13 +69,17 @@ M4 is done. The maintainer gave the go for it on 2026-12-20, without waiting for
 
 The first part of M4 was pushed as `21f98ec` on 2026-12-20. From this push on CI runs on macOS (`macos-26`) too, and the checks pass in its [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50580851216) on both systems. The trials, the six tests and the snapshot were pushed as `9e7c7e4` on the same day, and the checks pass in their [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50595195338) on both systems. Version 1.2 of the specification came after that push.
 
-M5 is written. The maintainer gave the go for it on 2026-12-20. It is not pushed yet. It holds:
+M5 is written. The maintainer gave the go for it on 2026-12-20. It holds:
 
 - the performance monitor `tb/env/cmd_dma_perf_monitor.svh`, which measures, compares the statistics registers with its own count in every test, and watches the conditions of section 7.1 of the specification ([description](docs/guide/environment.md#the-performance-monitor));
 - five tests, for PERF-01 to PERF-03, STAT-02 and STAT-03, and the sequences in `tb/seq/cmd_dma_perf_vseqs.svh`;
 - `scripts/perf.py` and `dv.py perf`, and the new column Measurements of the item table with the limits, which kirimasim-regress judges;
 - three mutants. `scripts/mutate.py` can now judge a mutant by an item of the table, with its limits. `wr_half_rate` is found by a limit alone;
 - chapter 9 of the course, step 10 of the guide, and the [record](docs/notes/m5-performance.md): 94 runs and 7 items that rest on assertions and covers pass, the third snapshot in the sheet `progress`.
+
+M5 was pushed as `1954ebd` on 2026-12-20. Its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50598533563) failed on both systems, in the check `mutants` alone: the three mutants that an item of the table judges run UVM tests in a copy of the design, and the copy did not find the UVM release. A machine with `UVM_HOME` set does not show this. `ecff2e7` corrects it. With it the checks of CI, all but `commits`, pass on macOS arm64 without `UVM_HOME`. No run of CI has confirmed it yet.
+
+The first step towards M6 is done: the checks of a command, the error log and the counters have left `cmd_dma_top` for the modules `cmd_dma_check`, `cmd_dma_log` and `cmd_dma_stat`, with properties for CMD-09, LOG-06 and STAT-04. Both checkers read the three files and agree on every property to the depth of 16 samples. The behaviour of the design is meant to be the same, and the tests and mutants confirm it as far as they go.
 
 ## First work
 
@@ -105,7 +109,7 @@ M5 is written. The maintainer gave the go for it on 2026-12-20. It is not pushed
 
 - Version 1.2 of the specification: the maintainer opens both Word files, saves them, and approves the version. It has the answers to two [questions of the trials of M4](docs/notes/m4-trials.md#questions-on-the-specification), which the maintainer gave on 2026-12-20, and `ID.MINOR` is 2.
 - The approval of the rows of the item table with the Status `changed`: 48 items and 3 requirements. M4 linked 40 of the items to tests, checks and covers, and M5 linked 5 to tests, 3 of them with the limits of section 7.2. Nothing else in them changed. The other 3 items and the 3 requirements rest on texts that version 1.2 changes.
-- CMD-09, LOG-06 and STAT-04 ask for a formal property on logic inside `cmd_dma_top`, which is no formal target. Before M6: modules of their own for this logic, or another method for the items.
+- The approval of the rows of the plan workbook that the three new modules changed: five rows of `strategy` (`cmd_dma_top`, `cmd_dma_regs`, `cmd_dma_check`, `cmd_dma_log`, `cmd_dma_stat`), the risk R-17, which is closed, and the tasks T-13, T-36, T-37 and T-43.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Whether to file the gaps [G16 and G17](docs/notes/tool-gaps.md) as issues of kirimasim: two constructs end it without a message. Nothing here uses them.
 - Which new dependencies to admit, each just before use.

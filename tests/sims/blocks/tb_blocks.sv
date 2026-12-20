@@ -137,6 +137,61 @@ module tb;
     end
   end
 
+  // cmd_dma_check ----------------------------------------------------------------------------------
+  logic k_valid = 1'b0, k_reads, k_writes;
+  logic [7:0] k_opcode = '0, k_status;
+  logic [12:0] k_len = '0;
+  logic [31:0] k_src = '0, k_dst = '0;
+  cmd_dma_check u_check (
+      .clk, .valid(k_valid), .opcode(k_opcode), .len(k_len), .src(k_src), .dst(k_dst), .reads_data(k_reads), .writes_data(k_writes), .status(k_status));
+  // Often a legal length, an aligned address, and a range that ends near the end of the address space
+  function automatic logic [31:0] place(logic [12:0] length);
+    automatic logic [31:0] from = chance(50) ? $urandom : 32'(33'h1_0000_0000 - 33'(length) + 33'($urandom_range(16)) - 33'd8);
+    return chance(80) ? from & ~32'd7 : from;
+  endfunction
+  always @(negedge clk) begin
+    k_valid  = chance(90);
+    k_opcode = chance(90) ? 8'($urandom_range(4)) : 8'($urandom);
+    k_len    = chance(80) ? 13'($urandom_range(4096, 1)) : chance(50) ? 13'(4096 + $urandom_range(1)) : 13'($urandom);
+    k_src    = place(k_len);
+    k_dst    = place(k_len);
+  end
+
+  // cmd_dma_log ------------------------------------------------------------------------------------
+  logic l_valid = 1'b0, l_clear = 1'b0, l_fetch = 1'b0, l_rd = 1'b0, l_wr = 1'b0, l_entry = 1'b0, l_set, l_overflow;
+  logic [1:0] l_sq = '0, l_fetch_resp = '0, l_fetch_sq = '0, l_rd_resp = '0, l_bresp = '0, l_place, l_resp, l_log_sq;
+  logic [31:0] l_fetch_addr = '0, l_rd_addr = '0, l_wr_addr = '0, l_entry_addr = '0, l_addr;
+  cmd_dma_log u_log (
+      .clk, .rst_n, .valid(l_valid), .valid_clear(l_clear), .sq(l_sq), .fetch_error(l_fetch), .fetch_resp(l_fetch_resp), .fetch_sq(l_fetch_sq),
+      .fetch_addr(l_fetch_addr), .rd_error(l_rd), .rd_resp(l_rd_resp), .rd_addr(l_rd_addr), .wr_error(l_wr), .wr_addr(l_wr_addr),
+      .entry_error(l_entry), .entry_addr(l_entry_addr), .bresp(l_bresp), .valid_set(l_set), .overflow_set(l_overflow),
+      .place(l_place), .resp(l_resp), .log_sq(l_log_sq), .addr(l_addr));
+  always @(posedge clk) l_valid <= rst_n && (l_set || (l_valid && !l_clear));  // the bit in the registers: a set wins
+  always @(negedge clk) begin
+    l_fetch = chance(10);
+    l_rd    = !l_fetch && chance(10);
+    l_wr    = chance(10);
+    l_entry = !l_wr && chance(10);
+    l_clear = chance(20);
+    {l_sq, l_fetch_resp, l_fetch_sq, l_rd_resp, l_bresp} = 10'($urandom);
+    {l_fetch_addr, l_rd_addr, l_wr_addr, l_entry_addr}   = {$urandom, $urandom, $urandom, $urandom};
+  end
+
+  // cmd_dma_stat -----------------------------------------------------------------------------------
+  logic s_clear = 1'b0, s_cpl = 1'b0, s_with_bytes = 1'b0, s_busy = 1'b0;
+  logic [12:0] s_len = '0;
+  logic [31:0] s_cpl_count, s_bytes_count, s_cycles_count;
+  cmd_dma_stat u_stat (
+      .clk, .rst_n, .clear(s_clear), .cpl(s_cpl), .with_bytes(s_with_bytes), .len(s_len), .busy(s_busy),
+      .cpl_count(s_cpl_count), .bytes_count(s_bytes_count), .cycles_count(s_cycles_count));
+  always @(negedge clk) begin
+    s_clear      = chance(1);
+    s_cpl        = chance(30);
+    s_with_bytes = chance(70);
+    s_busy       = chance(80);
+    s_len        = 13'($urandom_range(4096, 1));
+  end
+
   // crc32c -----------------------------------------------------------------------------------------
   logic [31:0] r_in = '0, r_matrix, r_steps;
   logic [63:0] r_data = '0;

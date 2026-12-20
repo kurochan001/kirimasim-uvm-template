@@ -6,8 +6,8 @@
 # name       the name in the strategy sheet
 # top        the module to elaborate, with its default parameters
 # sources    the files that it needs, in the order of compilation
-# clock      the only clock, used at its rising edge. Leave it out for a block without state
-# reset      the synchronous reset, active low. Leave it out with the clock
+# clock      the only clock, used at its rising edge. A block without state has one only if its properties need it
+# reset      the synchronous reset, active low. Leave it out for a block without state
 # same_as    another block that must give the same outputs, when there is one
 #
 # Nothing here says which method suits a block: that is what the facts are gathered for.
@@ -19,7 +19,8 @@ name = "cmd_dma_top"
 top = "cmd_dma_top"
 sources = [
   "rtl/common/sync_fifo.sv", "rtl/crc/crc32c_x64.v", "rtl/regs/cmd_dma_regs.sv", "rtl/cmd_dma_arb.sv", "rtl/cmd_dma_fetch.sv",
-  "rtl/cmd_dma_burst.sv", "rtl/cmd_dma_rd.sv", "rtl/cmd_dma_wr.sv", "rtl/cmd_dma_cq.sv", "rtl/cmd_dma_irq.sv", "rtl/cmd_dma_top.sv",
+  "rtl/cmd_dma_burst.sv", "rtl/cmd_dma_rd.sv", "rtl/cmd_dma_wr.sv", "rtl/cmd_dma_cq.sv", "rtl/cmd_dma_irq.sv",
+  "rtl/cmd_dma_check.sv", "rtl/cmd_dma_log.sv", "rtl/cmd_dma_stat.sv", "rtl/cmd_dma_top.sv",
 ]
 clock = "clk"
 reset = "rst_n"
@@ -88,6 +89,26 @@ reset = "rst_n"
 name = "cmd_dma_irq"
 top = "cmd_dma_irq"
 sources = ["rtl/cmd_dma_irq.sv"]
+clock = "clk"
+reset = "rst_n"
+
+[[block]]
+name = "cmd_dma_check"
+top = "cmd_dma_check"
+sources = ["rtl/cmd_dma_check.sv"]
+clock = "clk"
+
+[[block]]
+name = "cmd_dma_log"
+top = "cmd_dma_log"
+sources = ["rtl/cmd_dma_log.sv"]
+clock = "clk"
+reset = "rst_n"
+
+[[block]]
+name = "cmd_dma_stat"
+top = "cmd_dma_stat"
+sources = ["rtl/cmd_dma_stat.sv"]
 clock = "clk"
 reset = "rst_n"
 

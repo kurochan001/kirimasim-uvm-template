@@ -1,15 +1,15 @@
 What: A second error overwrites the error log
-Block: cmd_dma_top
+Block: cmd_dma_log
 Check: dma_2
 Expects: ERR_ADDR stays
---- a/rtl/cmd_dma_top.sv
-+++ b/rtl/cmd_dma_top.sv
-@@ -314,7 +314,7 @@
-   logic read_error, write_error, log_open;
-   assign read_error       = fetch_error || rd_error;
-   assign write_error      = wr_error || entry_fail;
--  assign log_open         = !log_valid || log_valid_clear;
-+  assign log_open         = 1'b1;
-   assign log_valid_set    = read_error || write_error;
-   assign log_overflow_set = (log_valid_set && !log_open) || (read_error && write_error);
+--- a/rtl/cmd_dma_log.sv
++++ b/rtl/cmd_dma_log.sv
+@@ -38,7 +38,7 @@
  
+   assign read_error   = fetch_error || rd_error;
+   assign write_error  = wr_error || entry_error;
+-  assign open         = !valid || valid_clear;
++  assign open         = 1'b1;
+   assign valid_set    = read_error || write_error;
+   assign overflow_set = (valid_set && !open) || (read_error && write_error);
+   assign place        = place_q;

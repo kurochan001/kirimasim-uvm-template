@@ -113,7 +113,8 @@ AXI4 では、ID でバーストの目的が分かります。ID が 0 の読み
 
 | ファイル | 内容 | 節 |
 | --- | --- | --- |
-| `rtl/cmd_dma_top.sv` | コマンドの進め方、検査、エラーログ、カウンタ | 5.1、5.4、5.9、6 |
+| `rtl/cmd_dma_top.sv` | コマンドの進め方、AXI のチャネルの使い分け | 5.1、5.4、6 |
+| `rtl/cmd_dma_check.sv` | コマンドの検査 | 5.4.3 |
 | `rtl/regs/cmd_dma_regs.sv` | レジスタ。`cmd_dma_regs.toml` から生成する | 4 |
 | `rtl/cmd_dma_arb.sv` | キューの選択 | 5.3 |
 | `rtl/cmd_dma_fetch.sv` | フェッチと、キューのヘッド | 5.2、5.3、6.3 |
@@ -122,6 +123,8 @@ AXI4 では、ID でバーストの目的が分かります。ID が 0 の読み
 | `rtl/crc/crc32c_x64.v` | 8 バイトの CRC を 1 回で計算する | 5.6 |
 | `rtl/cmd_dma_cq.sv` | 完了エントリ、フェーズビット、満杯のキュー | 5.7、6.4 |
 | `rtl/cmd_dma_irq.sv` | 割り込みの数とタイムアウト | 5.8 |
+| `rtl/cmd_dma_stat.sv` | 統計のカウンタ | 5.9 |
+| `rtl/cmd_dma_log.sv` | エラーログ | 6.5 |
 | `rtl/common/sync_fifo.sv` | 部分の間の FIFO | - |
 
 ## 例の確かめ方

@@ -1,10 +1,10 @@
 What: A range that ends with the last byte of the address space is refused
-Block: cmd_dma_top
+Block: cmd_dma_check
 Check: dma_2
 Expects: every byte is written
---- a/rtl/cmd_dma_top.sv
-+++ b/rtl/cmd_dma_top.sv
-@@ -205,7 +205,7 @@
+--- a/rtl/cmd_dma_check.sv
++++ b/rtl/cmd_dma_check.sv
+@@ -25,7 +25,7 @@
    assign writes_data = opcode == COPY || opcode == FILL;
    assign src_end     = {1'b0, src} + {20'd0, len};
    assign dst_end     = {1'b0, dst} + {20'd0, len};
@@ -12,4 +12,4 @@ Expects: every byte is written
 +  assign too_long    = (reads_data && src_end >= 33'h1_0000_0000) || (writes_data && dst_end >= 33'h1_0000_0000);
  
    always_comb begin
-     if (opcode > CRC)                                                  check = INVALID_OPCODE;
+     if (opcode > CRC)                                                  status = INVALID_OPCODE;

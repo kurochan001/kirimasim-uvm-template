@@ -1,8 +1,8 @@
 // Copyright (c) 2026 The kirimasim-uvm-template Authors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // cmd_dma: a DMA engine that takes commands from queues in host memory. docs/dut/cmd_dma_spec.docx
-// defines it. This level connects the parts, executes the commands one at a time, shares the AXI
-// channels, and keeps the error log and the statistics.
+// defines it. This level connects the parts, executes the commands one at a time, and shares the AXI
+// channels.
 
 module cmd_dma_top #(
   parameter int unsigned NUM_SQ = 2
@@ -58,10 +58,8 @@ module cmd_dma_top #(
 
   localparam logic ID_FETCH = 1'b0, ID_DATA = 1'b1;   // of reads
   localparam logic ID_ENTRY = 1'b0;                   // of writes; data has ID_DATA
-  localparam logic [1:0] PLACE_FETCH = 2'd0, PLACE_READ = 2'd1, PLACE_WRITE = 2'd2, PLACE_ENTRY = 2'd3;
-  localparam logic [7:0] NOP = 8'd0, COPY = 8'd1, FILL = 8'd2, CRC = 8'd3;
-  localparam logic [7:0] OK = 8'd0, INVALID_OPCODE = 8'd1, INVALID_LENGTH = 8'd2, INVALID_ADDRESS = 8'd3,
-                         READ_ERROR = 8'd4, WRITE_ERROR = 8'd5;
+  localparam logic [7:0] NOP = 8'd0, COPY = 8'd1, FILL = 8'd2;
+  localparam logic [7:0] OK = 8'd0, READ_ERROR = 8'd4, WRITE_ERROR = 8'd5;   // cmd_dma_check has the others
 
   // Registers --------------------------------------------------------------------------------------
 
@@ -71,8 +69,8 @@ module cmd_dma_top #(
   logic [7:0] coalesce_count;
   logic [15:0] coalesce_timeout;
   logic log_valid, log_valid_clear, log_valid_set, log_overflow_set;
-  logic [1:0] log_place_q, log_resp_q, log_sq_q;
-  logic [31:0] log_addr_q, stat_cpl_q, stat_bytes_q, stat_cycles_q;
+  logic [1:0] log_place, log_resp, log_sq;
+  logic [31:0] log_addr, stat_cpl, stat_bytes, stat_cycles;
   logic stat_clear, stat_clear_we;
   logic [27:0] cq_base;
   logic [8:0] cq_entries;
@@ -98,8 +96,8 @@ module cmd_dma_top #(
     .int_coalesce_count_o(coalesce_count), .int_coalesce_timeout_o(coalesce_timeout),
     .err_info_valid_set_i(log_valid_set), .err_info_valid_o(log_valid), .err_info_valid_clear_o(log_valid_clear),
     .err_info_overflow_set_i(log_overflow_set), .err_info_overflow_o(), .err_info_overflow_clear_o(),
-    .err_info_place_i(log_place_q), .err_info_resp_i(log_resp_q), .err_info_sq_i(log_sq_q), .err_addr_addr_i(log_addr_q),
-    .stat_cpl_count_i(stat_cpl_q), .stat_bytes_count_i(stat_bytes_q), .stat_cycles_count_i(stat_cycles_q),
+    .err_info_place_i(log_place), .err_info_resp_i(log_resp), .err_info_sq_i(log_sq), .err_addr_addr_i(log_addr),
+    .stat_cpl_count_i(stat_cpl), .stat_bytes_count_i(stat_bytes), .stat_cycles_count_i(stat_cycles),
     .stat_clear_clear_o(stat_clear), .stat_clear_clear_we_o(stat_clear_we),
     .cq_base_addr_o(cq_base), .cq_size_entries_o(cq_entries), .cq_head_index_o(cq_head), .cq_head_index_we_o(cq_head_we),
     .cq_tail_index_i(cq_tail),
@@ -197,23 +195,10 @@ module cmd_dma_top #(
   typedef enum logic [1:0] {IDLE, RUN, ENTRY} state_t;
   state_t state_q;
   logic [7:0] check, status_q;
-  logic reads_data, writes_data, too_long, begin_cmd, begin_rd, begin_wr;
+  logic reads_data, writes_data, begin_cmd, begin_rd, begin_wr;
   logic rd_idle, wr_idle, rd_error, wr_error, rd_bad_q, wr_bad_q, entry_done;
-  logic [32:0] src_end, dst_end;
 
-  assign reads_data  = opcode == COPY || opcode == CRC;
-  assign writes_data = opcode == COPY || opcode == FILL;
-  assign src_end     = {1'b0, src} + {20'd0, len};
-  assign dst_end     = {1'b0, dst} + {20'd0, len};
-  assign too_long    = (reads_data && src_end > 33'h1_0000_0000) || (writes_data && dst_end > 33'h1_0000_0000);
-
-  always_comb begin
-    if (opcode > CRC)                                                  check = INVALID_OPCODE;
-    else if (opcode == NOP)                                            check = OK;
-    else if (len == 13'd0 || len > 13'd4096)                           check = INVALID_LENGTH;
-    else if ((reads_data && src[2:0] != 3'd0) || (writes_data && dst[2:0] != 3'd0) || too_long) check = INVALID_ADDRESS;
-    else                                                               check = OK;
-  end
+  cmd_dma_check u_check (.clk, .valid(!cmd_none), .opcode, .len, .src, .dst, .reads_data, .writes_data, .status(check));
 
   assign begin_cmd = state_q == IDLE && !cmd_none;
   assign begin_rd  = begin_cmd && check == OK && reads_data;
@@ -310,47 +295,15 @@ module cmd_dma_top #(
 
   assign busy = (enable && !halted && any_eligible) || held != 2'd0 || reads != 3'd0 || wr_active || cq_active;
 
-  // At most one read and one write end with an error in a cycle, and the read goes first.
-  logic read_error, write_error, log_open;
-  assign read_error       = fetch_error || rd_error;
-  assign write_error      = wr_error || entry_fail;
-  assign log_open         = !log_valid || log_valid_clear;
-  assign log_valid_set    = read_error || write_error;
-  assign log_overflow_set = (log_valid_set && !log_open) || (read_error && write_error);
+  cmd_dma_log u_log (
+    .clk, .rst_n, .valid(log_valid), .valid_clear(log_valid_clear), .sq,
+    .fetch_error, .fetch_resp(fetch_error_resp), .fetch_sq(fetch_error_sq), .fetch_addr(fetch_error_addr),
+    .rd_error, .rd_resp(rd_error_resp), .rd_addr(rd_error_addr), .wr_error, .wr_addr(wr_error_addr),
+    .entry_error(entry_fail), .entry_addr(cq_awaddr), .bresp(m_axi_bresp),
+    .valid_set(log_valid_set), .overflow_set(log_overflow_set),
+    .place(log_place), .resp(log_resp), .log_sq, .addr(log_addr));
 
-  always_ff @(posedge clk) begin
-    if (!rst_n) begin
-      log_place_q <= 2'd0;
-      log_resp_q  <= 2'd0;
-      log_sq_q    <= 2'd0;
-      log_addr_q  <= 32'd0;
-    end else if (log_open && fetch_error) begin
-      log_place_q <= PLACE_FETCH;
-      log_resp_q  <= fetch_error_resp;
-      log_sq_q    <= fetch_error_sq;
-      log_addr_q  <= fetch_error_addr;
-    end else if (log_open && rd_error) begin
-      log_place_q <= PLACE_READ;
-      log_resp_q  <= rd_error_resp;
-      log_sq_q    <= sq;
-      log_addr_q  <= rd_error_addr;
-    end else if (log_open && write_error) begin
-      log_place_q <= wr_error ? PLACE_WRITE : PLACE_ENTRY;
-      log_resp_q  <= m_axi_bresp;
-      log_sq_q    <= sq;
-      log_addr_q  <= wr_error ? wr_error_addr : cq_awaddr;
-    end
-  end
-
-  always_ff @(posedge clk) begin
-    if (!rst_n || (stat_clear_we && stat_clear)) begin
-      stat_cpl_q    <= 32'd0;
-      stat_bytes_q  <= 32'd0;
-      stat_cycles_q <= 32'd0;
-    end else begin
-      if (entry_done) stat_cpl_q <= stat_cpl_q + 32'd1;
-      if (entry_done && status_q == OK && opcode != NOP) stat_bytes_q <= stat_bytes_q + {19'd0, len};
-      if (busy) stat_cycles_q <= stat_cycles_q + 32'd1;
-    end
-  end
+  cmd_dma_stat u_stat (
+    .clk, .rst_n, .clear(stat_clear_we && stat_clear), .cpl(entry_done), .with_bytes(status_q == OK && opcode != NOP), .len, .busy,
+    .cpl_count(stat_cpl), .bytes_count(stat_bytes), .cycles_count(stat_cycles));
 endmodule

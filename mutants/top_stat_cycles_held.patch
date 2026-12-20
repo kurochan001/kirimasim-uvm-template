@@ -4,12 +4,11 @@ Check: STAT-02
 Expects: STAT_CYCLES reads
 --- a/rtl/cmd_dma_top.sv
 +++ b/rtl/cmd_dma_top.sv
-@@ -350,7 +350,7 @@
-     end else begin
-       if (entry_done) stat_cpl_q <= stat_cpl_q + 32'd1;
-       if (entry_done && status_q == OK && opcode != NOP) stat_bytes_q <= stat_bytes_q + {19'd0, len};
--      if (busy) stat_cycles_q <= stat_cycles_q + 32'd1;
-+      if (held != 2'd0) stat_cycles_q <= stat_cycles_q + 32'd1;
-     end
-   end
+@@ -304,6 +304,6 @@
+     .place(log_place), .resp(log_resp), .log_sq, .addr(log_addr));
+ 
+   cmd_dma_stat u_stat (
+-    .clk, .rst_n, .clear(stat_clear_we && stat_clear), .cpl(entry_done), .with_bytes(status_q == OK && opcode != NOP), .len, .busy,
++    .clk, .rst_n, .clear(stat_clear_we && stat_clear), .cpl(entry_done), .with_bytes(status_q == OK && opcode != NOP), .len, .busy(held != 2'd0),
+     .cpl_count(stat_cpl), .bytes_count(stat_bytes), .cycles_count(stat_cycles));
  endmodule
