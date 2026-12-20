@@ -13,6 +13,7 @@ Run every command from the top of the repository. The column Needs names what th
 | Task | Command | Needs | Writes |
 | --- | --- | --- | --- |
 | [Make a project from a copy](#make-a-project-from-a-copy) | `dv.py init --name <name>` | Git | With `--apply`: the files of the project |
+| [Make a project in a new directory](#make-a-project-in-a-new-directory) | `dv.py create --name <name> --output <directory>` | Git | With `--apply`: the new directory |
 | [Compare the tools with the pins](#check-the-versions) | `dv.py doctor` | - | Nothing |
 | [Fetch UVM](#fetch-uvm) | `dv.py fetch-uvm` | The network, or `--archive` | `third_party/uvm/` |
 | [Extract a specification](#extract-a-specification) | `dv.py vplan extract <docx>` | - | `vplan/spec.txt`, `vplan/spec.json` |
@@ -185,6 +186,33 @@ It removes only files that came with the template. A file of your own is not tou
 - the specification that it would add exists.
 
 The rules about the form of the repository, such as a Japanese version of each document, are off in a project. Switch on those that you want in `project.toml` ([reference](REFERENCE.md#settings-of-the-repository)). The checks of the verification itself cannot be switched off.
+
+## Make a project in a new directory
+
+Use this way when you have a clone of the template itself, and want to keep it for the next project or for reading the example. The content is the same as with `dv.py init`:
+
+```sh
+python3 scripts/dv.py create --name my_block --output ../my_block
+python3 scripts/dv.py create --name my_block --output ../my_block --git-init --apply
+```
+
+The first line is a preview and writes nothing. The second line makes the directory. `--copyright` and `--list` mean the same as with `init`.
+
+| Rule | Reason |
+| --- | --- |
+| The directory must not exist, and its parent must | Nothing is ever replaced |
+| The directory is outside of the template | The template stays as it is |
+| Only files of the last commit of the template count | Your notes and local settings stay out. A warning tells when there are some |
+| `--git-init` makes a Git repository, and stages and commits nothing | The checks of a project ask Git for its files, so it needs a repository |
+
+After a failure, nothing of the project is left. To be sure that the second command makes what the preview showed, give it the `planId` of the preview with `--expect-plan-id`. With `--json` the answer is one JSON document for programs ([contract](../integration/create-json.md)). All options are in the [reference](REFERENCE.md#a-project-in-a-new-directory).
+
+The command needs a clone with Git. An archive without `.git` does not work yet. It runs on macOS and Linux, and not on Windows itself.
+
+| You have | Use |
+| --- | --- |
+| A repository made with "Use this template" | `dv.py init` |
+| A clone of the template | `dv.py create` |
 
 ## Judge a run
 

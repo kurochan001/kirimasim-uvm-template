@@ -3,6 +3,7 @@
 """The entry point of the verification environment.
 
     python3 scripts/dv.py init --name <block> [--copyright <line>] [--list] [--apply]
+    python3 scripts/dv.py create --name <block> --output <new directory> [--json] [--apply] ...
     python3 scripts/dv.py doctor
     python3 scripts/dv.py fetch-uvm [--archive <file>]
     python3 scripts/dv.py vplan extract <file.docx> [--out <directory>] [--check]
@@ -24,7 +25,6 @@ import argparse
 import dataclasses
 import json
 import platform
-import re
 import shutil
 import sys
 import tarfile
@@ -34,6 +34,25 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
+
+
+def refuse_create(arguments: Sequence[str], code: str, message: str) -> None:
+    """Answer `create` where scripts/create.py cannot: with a Python that is too old for it, or in a project, which has it no more."""
+    if "--json" in arguments:
+        print(json.dumps({"schema": "kirimasim-uvm-template.create/1", "status": "error", "project": {"name": None, "output": None},
+                          "template": {"name": None, "revision": None}, "warnings": [], "errors": [{"code": code, "message": message}]}, indent=2))
+    print(f"dv.py create: {code}: {message}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    if sys.version_info < (3, 11):
+        too_old = f"Python 3.11 or later is needed, and this is {platform.python_version()} at {sys.executable}"
+        if sys.argv[1:2] != ["create"]:
+            sys.exit(f"dv.py: {too_old}")
+        refuse_create(sys.argv[2:], "TOOL_MISSING", too_old)
+        sys.exit(3)
+    if sys.argv[1:2] == ["create"]:
+        sys.dont_write_bytecode = True  # the template stays as it is, down to the caches of Python
 
 import assess
 import copies
@@ -619,15 +638,22 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
 
 
 def _block_name(text: str) -> str:
-    if not re.fullmatch(r"[a-z][a-z0-9_]*", text):
-        raise argparse.ArgumentTypeError(f"{text!r} is not a name of small letters, digits and _, with a letter first")
-    return text
+    return _checked("check_name", text)
 
 
 def _copyright_line(text: str) -> str:
-    if not text.strip() or not text.isprintable() or "`" in text:
-        raise argparse.ArgumentTypeError("give one line of text, without a backquote")
-    return text.strip()
+    return _checked("check_copyright", text)
+
+
+def _checked(check: str, text: str) -> str:
+    """The text after a check of scripts/init.py, as a type of argparse. A project has init.py no more, and init stops there by itself."""
+    if not (toolchain.ROOT / "scripts/init.py").is_file():
+        return text
+    import init
+    try:
+        return getattr(init, check)(text)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
 
 
 def run_init(options: argparse.Namespace) -> int:
@@ -638,7 +664,19 @@ def run_init(options: argparse.Namespace) -> int:
     return init.run(toolchain.ROOT, options.name, options.copyright, options.list, options.apply)
 
 
+def run_create(arguments: Sequence[str]) -> int:
+    """Make a project in a new directory. This command has a parser of its own, so that a wrong command line is answered in JSON too."""
+    if not (toolchain.ROOT / "scripts/create.py").is_file():
+        refuse_create(arguments, "TEMPLATE_INVALID", "this repository is a project already. Run the command in a clone of the template")
+        return 1
+    import create
+    return create.main(arguments, toolchain.ROOT)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments[:1] == ["create"]:
+        return run_create(arguments[1:])
     parser = argparse.ArgumentParser(prog="dv.py", description="The entry point of the verification environment.")
     commands = parser.add_subparsers(dest="command", required=True)
     started = commands.add_parser("init", help="make a project out of a copy of the template: take the example away and write the first files")
@@ -646,6 +684,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     started.add_argument("--copyright", type=_copyright_line, help="the first line of your source files, such as 'Copyright 2026 Example Corp.'. The check licence then looks for it")
     started.add_argument("--list", action="store_true", help="name every file")
     started.add_argument("--apply", action="store_true", help="do it. Without this option the command only shows what it would do")
+    commands.add_parser("create", help="make a project in a new directory, and leave the template as it is", add_help=False)
     commands.add_parser("doctor", help="compare the tools present with tools.lock.json")
     fetch = commands.add_parser("fetch-uvm", help="fetch the pinned UVM release and check its SHA-256")
     fetch.add_argument("--archive", type=Path, help="an archive that you downloaded, instead of a download")
@@ -725,7 +764,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     measured = commands.add_parser("perf", help="show what the performance monitor measured in a run")
     measured.add_argument("directory", type=Path, help="the directory of the run, such as work/sim/t_perf_copy-1")
     measured.add_argument("--commands", type=int, default=20, metavar="N", help="show the stages of the first N commands (default: 20)")
-    options = parser.parse_args(argv)
+    options = parser.parse_args(arguments)
     try:
         if options.command == "perf":
             return run_perf(options.directory, options.commands)

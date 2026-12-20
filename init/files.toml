@@ -1,5 +1,5 @@
-# Every file of the template, for "dv.py init" (scripts/init.py). tests/test_init.py checks that each file stands
-# here exactly once, so a new file needs a line.
+# Every file of the template, for "dv.py init" (scripts/init.py) and "dv.py create" (scripts/create.py).
+# tests/test_init.py checks that each file stands here exactly once, so a new file needs a line.
 #
 # The files that init removes are named one by one. A pattern such as docs/dut/* would also take a file that
 # the user of a copy put there. An entry that ends with / is a whole directory, and only shared has such entries.
@@ -163,6 +163,14 @@ example = [
 development = [
   "CONTRIBUTING.ja.md",
   "CONTRIBUTING.md",
+  "docs/integration/PLAN.ja.md",
+  "docs/integration/PLAN.md",
+  "docs/integration/acceptance.ja.md",
+  "docs/integration/acceptance.md",
+  "docs/integration/create-json.ja.md",
+  "docs/integration/create-json.md",
+  "docs/integration/vscode.ja.md",
+  "docs/integration/vscode.md",
   "init/AGENTS.ja.md.tmpl",
   "init/AGENTS.md.tmpl",
   "init/CLAUDE.ja.md.tmpl",
@@ -172,8 +180,19 @@ development = [
   "init/README.ja.md.tmpl",
   "init/README.md.tmpl",
   "init/files.toml",
+  "schemas/create-1.schema.json",
+  "schemas/examples/create-1/created.json",
+  "schemas/examples/create-1/error-invalid-arguments.json",
+  "schemas/examples/create-1/error-output-already-exists.json",
+  "schemas/examples/create-1/error-several.json",
+  "schemas/examples/create-1/error-template-changed.json",
+  "schemas/examples/create-1/preview-list.json",
+  "schemas/examples/create-1/preview-warning.json",
+  "schemas/examples/create-1/preview.json",
+  "scripts/create.py",
   "scripts/init.py",
   "tests/init_trial.py",
+  "tests/test_create.py",
   "tests/test_init.py",
 ]
 

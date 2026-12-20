@@ -14,6 +14,7 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Using or changing the testbench | The [description of the environment](guide/environment.md) |
 | Starting a project with a copy of the template | The [user manual](manual/USER_MANUAL.md#make-a-project-from-a-copy), then the [guide to building an environment](guide/building.md) |
 | Building an environment for a new design | The [guide to building an environment](guide/building.md), whose steps come with M1a to M9, then the [plan](PLAN.md), sections 4 to 10 |
+| Calling the template from another program, such as kirimasim-vscode | [Calling dv.py create from VS Code](integration/vscode.md), then [its JSON](integration/create-json.md) |
 | Contributing | [CONTRIBUTING.md](../CONTRIBUTING.md), then [HANDOFF.md](../HANDOFF.md) |
 | An AI assistant | [AGENTS.md](../AGENTS.md), then [HANDOFF.md](../HANDOFF.md) and the [plan](PLAN.md) |
 
@@ -24,6 +25,7 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Find the command for a task | [User manual](manual/USER_MANUAL.md#the-commands-at-a-glance) |
 | Install the tools and check their versions | [User manual](manual/USER_MANUAL.md#set-up) |
 | Make a project out of a copy of the template | [User manual](manual/USER_MANUAL.md#make-a-project-from-a-copy) |
+| Make a project in a new directory, from a clone of the template | [User manual](manual/USER_MANUAL.md#make-a-project-in-a-new-directory) |
 | Choose which rules of the repository the checks enforce | [Reference](manual/REFERENCE.md#settings-of-the-repository) |
 | Write a specification | The template in Word, in [English](templates/spec_template.docx) and [Japanese](templates/spec_template.ja.docx) |
 | Understand the example design quickly | [cmd_dma at a glance](dut/overview.md) |
@@ -46,6 +48,7 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Run every check before a push | [User manual](manual/USER_MANUAL.md#run-every-check) |
 | Look up a term, or tell two terms apart | [Glossary](GLOSSARY.md), with its [table of words that are easily mixed up](GLOSSARY.md#words-that-are-easily-mixed-up) |
 | Find out why something does not run | [FAQ](FAQ.md), with a [table of constructs to avoid](FAQ.md#kirimasim-stops-with-unsupported-or-internal-error-what-now), then the [tool gaps](notes/tool-gaps.md) |
+| Follow or test the integration with kirimasim-vscode | [Plan](integration/PLAN.md), [acceptance tests](integration/acceptance.md) |
 | See what was tried, with the results | [Trials of M0](notes/m0-probes.md), of the formal checkers in [M2](notes/m2-formal.md) and [M6](notes/m6-formal.md), [of AI assistants](ai/TRIALS.md), [trials before the plan](notes/probes-2026-12-19/README.md) |
 | See why the plan is as it is | [Review of plan 0.2](notes/review-2026-12-19.md), [review of plan 0.4](notes/review-2026-12-19-plan-0.4.md) |
 

@@ -8,7 +8,7 @@ The formats of the files that people and scripts share. Later milestones add the
 
 ## Settings of the repository
 
-`project.toml` says what the repository is, and which of its own rules the checks enforce. `dv.py init` writes it for a project. A missing key, an unknown one and a value of another type are errors, so that no check gets weaker in silence.
+`project.toml` says what the repository is, and which of its own rules the checks enforce. `dv.py init` and `dv.py create` write it for a project. A missing key, an unknown one and a value of another type are errors, so that no check gets weaker in silence.
 
 | Key | Content |
 | --- | --- |
@@ -31,6 +31,23 @@ The keys of `[checks]` are `true` or `false`:
 | `no_bold` | The documents have no bold text | `docs` | Off |
 
 No other check can be switched off here. Links, paths of one machine, the checks of the workbooks, simulations and mutants hold in every project.
+
+## A project in a new directory
+
+`dv.py create` makes a project from a clone of the template ([how](USER_MANUAL.md#make-a-project-in-a-new-directory)).
+
+| Option | Meaning |
+| --- | --- |
+| `--name <name>` | The name of the design: small letters, digits and `_`, with a letter first. Needed |
+| `--output <directory>` | The new directory. It must not exist, its parent must, and it lies outside of the template. `~` is not expanded. Needed |
+| `--copyright <line>` | The first line of your source files. Without it the rule `licence_lines` is off |
+| `--apply` | Make the project. Without it the command shows what it would do |
+| `--expect-plan-id <planId>` | Stop with `TEMPLATE_CHANGED` when the plan is not the one of a preview |
+| `--git-init` | Make a Git repository of the project. Nothing is staged or committed |
+| `--list` | Name every file |
+| `--json` | Write one JSON document to the standard output. Messages go to the standard error output |
+
+An option has to be written in full. The exit code is 0 for a preview and for a project that was made, 1 when it could not be made, 2 for a wrong argument, and 3 when Git, Python 3.11 or a fitting system is missing. The [contract](../integration/create-json.md#errors) lists the codes of the errors, and the [JSON Schema](../../schemas/create-1.schema.json) is its master.
 
 ## Verification item table
 

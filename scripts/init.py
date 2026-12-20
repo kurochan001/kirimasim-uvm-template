@@ -1,6 +1,6 @@
 # Copyright (c) 2026 The kirimasim-uvm-template Authors
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-"""Make a project out of a copy of the template: `dv.py init`.
+"""Make a project out of a copy of the template: `dv.py init`. scripts/create.py shares what stands here.
 
 init/files.toml sorts every file of the template into four classes:
 
@@ -15,6 +15,7 @@ Nothing is staged, committed or pushed.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import os
 import re
@@ -24,6 +25,7 @@ import tomllib
 import urllib.parse
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 import project
 from toolchain import ToolError
@@ -32,7 +34,7 @@ SCHEMA = "kirimasim-uvm-template.init/1"
 EXAMPLE, DEVELOPMENT, REPLACED, SHARED = CLASSES = ("example", "development", "replaced", "shared")
 DOCUMENTS = [f"{name}{end}" for name in ("README", "AGENTS", "CLAUDE", "HANDOFF") for end in (".md", ".ja.md")]
 BLOCKS, SIMULATIONS, SETTINGS = "docs/strategy/blocks.toml", "tb/sim.toml", "project.toml"
-SPECIFICATION = "docs/templates/spec_template.docx"
+SPECIFICATION, CLASS_LIST = "docs/templates/spec_template.docx", "init/files.toml"
 KEPT_BLOCK = "sync_fifo"
 # https://github.com/a/b, git@github.com:a/b.git and ssh://git@ssh.github.com:443/a/b name one repository.
 ADDRESS = re.compile(r"(?:[a-z+]+://)?(?:[^@/]+@)?(?:www\.|ssh\.)?([^/:]+)(?::\d+(?=/))?[:/]+(.+?)(?:\.git)?/*", re.IGNORECASE)
@@ -46,8 +48,19 @@ class InitError(ToolError):
 
 
 @dataclass(frozen=True)
+class Source:
+    """The files of the template, apart from where they are kept: their names, and a way to read one."""
+    files: list[str]
+    read: Callable[[str], bytes]
+
+    def text(self, name: str) -> str:
+        return self.read(name).decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+
+
+@dataclass(frozen=True)
 class Plan:
     name: str
+    template: project.Project      # the settings of the template
     removed: dict[str, list[str]]  # class: the files
     written: dict[str, bytes]      # the new content of the replaced files, and of the new ones
     relinked: dict[str, tuple[str, int]]  # document: its new text and the number of links
@@ -57,11 +70,26 @@ class Plan:
     obstacles: list[str]
 
 
+def check_name(text: str) -> str:
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", text):
+        raise ValueError(f"{text!r} is not a name of small letters, digits and _, with a letter first")
+    return text
+
+
+def check_copyright(text: str) -> str:
+    if not text.strip() or not text.isprintable() or "`" in text:
+        raise ValueError("give one line of text, without a backquote")
+    return text.strip()
+
+
 def read_classes(root: Path) -> dict[str, list[str]]:
-    with open(root / "init/files.toml", "rb") as file:
-        data = tomllib.load(file)
+    return classes_from((root / CLASS_LIST).read_text(encoding="utf-8"))
+
+
+def classes_from(text: str) -> dict[str, list[str]]:
+    data = tomllib.loads(text)
     if data.pop("schema", None) != SCHEMA or set(data) != set(CLASSES):
-        raise InitError(f"init/files.toml: it needs the schema {SCHEMA} and the lists {', '.join(CLASSES)}")
+        raise InitError(f"{CLASS_LIST}: it needs the schema {SCHEMA} and the lists {', '.join(CLASSES)}")
     return data
 
 
@@ -183,7 +211,13 @@ def fill(text: str, values: dict[str, str]) -> str:
 
 def make_plan(root: Path, name: str, copyright_line: str | None) -> Plan:
     """Everything that init will do. It reads the repository and changes nothing."""
-    settings, classes, files = project.load(root / SETTINGS), read_classes(root), tracked(root)
+    plan = plan_of(Source(tracked(root), lambda file: (root / file).read_bytes()), name, copyright_line)
+    return dataclasses.replace(plan, obstacles=obstacles(root, plan.template.repository, plan.new))
+
+
+def plan_of(source: Source, name: str, copyright_line: str | None) -> Plan:
+    """What becomes of each file of the template in a project. It does not know where the files are kept."""
+    settings, classes, files = project.read(source.text(SETTINGS)), classes_from(source.text(CLASS_LIST)), source.files
     if not settings.is_template:
         raise InitError("project.toml says that this repository is a project already")
     by_class: dict[str, list[str]] = {label: [] for label in CLASSES}
@@ -198,20 +232,26 @@ def make_plan(root: Path, name: str, copyright_line: str | None) -> Plan:
                          "The licence of the files written for this project is not decided yet. Write it here.",
               "licence_ja": f"この案件のために書いたファイルの先頭には `{copyright_line}` を書きます。" if copyright_line else
                             "この案件のために書いたファイルのライセンスは、まだ決まっていません。決めたらここに書きます。"}
-    written = {document: fill((root / "init" / f"{document}.tmpl").read_text(encoding="utf-8"), values).encode("utf-8") for document in DOCUMENTS}
-    written[BLOCKS] = blocks_of_a_project((root / BLOCKS).read_text(encoding="utf-8")).encode("utf-8")
-    written[SIMULATIONS] = simulations_of_a_project((root / SIMULATIONS).read_text(encoding="utf-8")).encode("utf-8")
-    written[specification] = (root / SPECIFICATION).read_bytes()
+    written = {document: fill(source.text(f"init/{document}.tmpl"), values).encode("utf-8") for document in DOCUMENTS}
+    written[BLOCKS] = blocks_of_a_project(source.text(BLOCKS)).encode("utf-8")
+    written[SIMULATIONS] = simulations_of_a_project(source.text(SIMULATIONS)).encode("utf-8")
+    written[specification] = source.read(SPECIFICATION)
     # last, because a repository with this file is a project
     written[SETTINGS] = settings_of_a_project(name, copyright_line, settings.repository).encode("utf-8")
     left = {*files, specification} - removed
     relinked = {}
     for document in (file for file in by_class[SHARED] if file.endswith(".md")):
-        text, count = relink((root / document).read_text(encoding="utf-8"), document, removed, left, settings.repository)
+        text, count = relink(source.text(document), document, removed, left, settings.repository)
         if count:
             relinked[document] = (text, count)
-    return Plan(name, {label: by_class[label] for label in (EXAMPLE, DEVELOPMENT)}, written, relinked, len(by_class[SHARED]), own, [specification],
-                obstacles(root, settings.repository, [specification]))
+    return Plan(name, settings, {label: by_class[label] for label in (EXAMPLE, DEVELOPMENT)}, written, relinked, len(by_class[SHARED]), own, [specification], [])
+
+
+def content_of(source: Source, plan: Plan) -> dict[str, bytes]:
+    """Every file of the project. It is what `apply` leaves in a copy."""
+    removed = {name for files in plan.removed.values() for name in files}
+    return {**{name: source.read(name) for name in source.files if name not in removed},
+            **{name: text.encode("utf-8") for name, (text, _) in plan.relinked.items()}, **plan.written}
 
 
 def describe(plan: Plan, copyright_line: str | None, every: bool) -> list[str]:

@@ -42,6 +42,7 @@ Skip this step when you only read along with the example.
    ```
 
 3. Read the changes with `git status` and `git diff`, and commit them.
+   With a clone of the template itself, `dv.py create` makes the same project in a new directory instead of steps 1 to 3 ([how](../manual/USER_MANUAL.md#make-a-project-in-a-new-directory)).
 4. Run `python3 tools/local_ci.py`. `none` beside a check means that there is nothing of that kind yet.
 
 ### What was decided here

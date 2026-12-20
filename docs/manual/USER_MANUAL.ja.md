@@ -13,6 +13,7 @@
 | 作業 | コマンド | 要るもの | 書くもの |
 | --- | --- | --- | --- |
 | [複製から案件を作る](#複製から案件を作る) | `dv.py init --name <名前>` | Git | `--apply` を付けると、案件のファイル |
+| [新しいディレクトリに案件を作る](#新しいディレクトリに案件を作る) | `dv.py create --name <名前> --output <ディレクトリ>` | Git | `--apply` を付けると、新しいディレクトリ |
 | [ツールを固定した版と比べる](#版を確かめる) | `dv.py doctor` | - | なし |
 | [UVM を取得する](#uvm-を取得する) | `dv.py fetch-uvm` | ネットワーク、または `--archive` | `third_party/uvm/` |
 | [仕様書の文章を取り出す](#仕様書の文章を取り出す) | `dv.py vplan extract <docx>` | - | `vplan/spec.txt`、`vplan/spec.json` |
@@ -185,6 +186,33 @@ python3 scripts/dv.py init --name my_block --copyright "Copyright 2026 Example C
 - 加えるはずの仕様書が、もうある。
 
 文書の日本語版をそろえるといった、リポジトリの形についての決まりは、案件では無効です。使いたいものは `project.toml` で有効にします（[リファレンス](REFERENCE.ja.md#リポジトリの設定)）。検証そのものの検査は無効にできません。
+
+## 新しいディレクトリに案件を作る
+
+テンプレートそのものの clone があり、それを次の案件のためや、題材を読むために残しておきたいときの方法です。中身は `dv.py init` と同じです。
+
+```sh
+python3 scripts/dv.py create --name my_block --output ../my_block
+python3 scripts/dv.py create --name my_block --output ../my_block --git-init --apply
+```
+
+1 行目は予定を表示するだけで、何も書きません。2 行目がディレクトリを作ります。`--copyright` と `--list` の意味は `init` と同じです。
+
+| 決まり | 理由 |
+| --- | --- |
+| そのディレクトリはまだなく、親はあること | 何も置き換えないため |
+| ディレクトリはテンプレートの外にあること | テンプレートを変えないため |
+| 使うのは、テンプレートの最後のコミットにあるファイルだけ | 自分のメモや手元の設定を入れないため。そうしたものがあれば、警告が出る |
+| `--git-init` は Git リポジトリを作るが、ステージもコミットもしない | 案件の検査はファイルの一覧を Git から得るので、リポジトリが必要 |
+
+失敗したときは、案件の一部も残りません。プレビューで見たとおりのものを 2 回目で確実に作るには、プレビューの `planId` を `--expect-plan-id` で渡します。`--json` を付けると、プログラム向けに 1 つの JSON 文書で答えます（[取り決め](../integration/create-json.ja.md)）。オプションの一覧は[リファレンス](REFERENCE.ja.md#新しいディレクトリに作る案件)にあります。
+
+このコマンドには Git の clone が必要です。`.git` のないアーカイブでは、まだ動きません。macOS と Linux で動き、Windows で直接には動きません。
+
+| 手元にあるもの | 使うもの |
+| --- | --- |
+| 「Use this template」で作ったリポジトリ | `dv.py init` |
+| テンプレートの clone | `dv.py create` |
 
 ## 実行を判定する
 

@@ -26,7 +26,7 @@ Read the specification and the RTL of the example design, [run its tests](manual
 
 ### What do I do first after copying the template?
 
-Run `python3 scripts/dv.py init --name <your block>`. It shows what it would remove and write, and `--apply` does it. Until then the example design is in the way: the commands find its workbooks beside yours, and the checks hold your files to the rules of this repository. The [user manual](manual/USER_MANUAL.md#make-a-project-from-a-copy) has the details.
+Run `python3 scripts/dv.py init --name <your block>`. It shows what it would remove and write, and `--apply` does it. Until then the example design is in the way: the commands find its workbooks beside yours, and the checks hold your files to the rules of this repository. The [user manual](manual/USER_MANUAL.md#make-a-project-from-a-copy) has the details. With a clone of the template itself, [`dv.py create`](manual/USER_MANUAL.md#make-a-project-in-a-new-directory) makes the project in a new directory instead.
 
 ### Is this ready for a real project?
 

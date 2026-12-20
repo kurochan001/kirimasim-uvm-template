@@ -50,7 +50,7 @@ class ClassesTest(unittest.TestCase):
         # every project has its own text of a specification, under the same name
         removed = [name for label in (init.EXAMPLE, init.DEVELOPMENT) for name in self.classes[label] if not name.startswith("vplan/spec.")]
         # these say what they do when the file is not there
-        known = {"tools/local_ci.py": {"scripts/gen_crc.py", "tests/init_trial.py"}, "scripts/dv.py": {"scripts/init.py"}}
+        known = {"tools/local_ci.py": {"scripts/gen_crc.py", "tests/init_trial.py"}, "scripts/dv.py": {"scripts/init.py", "scripts/create.py"}}
         for name in self.files:
             if init.classes_of(name, self.classes) == [init.SHARED] and name.endswith((".py", ".sv", ".svh", ".yml", ".patch")) and not name.startswith("docs/notes/"):
                 text = (ROOT / name).read_text(encoding="utf-8")

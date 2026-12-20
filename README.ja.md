@@ -50,6 +50,15 @@ SoC のブロック検証の作業を、最初から最後まで扱います。
 
 3. `git status` と `git diff` で変更を見て、コミットします。
 
+テンプレートそのものの clone があれば、`dv.py create` が同じ案件を新しいディレクトリに作ります。clone は変わりません。
+
+```sh
+python3 scripts/dv.py create --name my_block --output ../my_block
+python3 scripts/dv.py create --name my_block --output ../my_block --git-init --apply
+```
+
+プログラムから呼んで、JSON で答えを受け取ることもできます。これを使う VS Code のボタンを計画しています（[連携の計画](docs/integration/PLAN.ja.md)）。
+
 続きは[環境構築の手引き](docs/guide/building.ja.md)に、詳しいことは[ユーザーマニュアル](docs/manual/USER_MANUAL.ja.md#複製から案件を作る)にあります。
 
 ## 現状
@@ -99,7 +108,8 @@ SoC のブロック検証の作業を、最初から最後まで扱います。
 | `mutants/` | 入れるバグ | 自分で書く。FIFO のものは残る |
 | `scripts/`、`tools/`、`regress/` | コマンド、検査、ランナー | 残る |
 | `tests/` | スクリプトと部品のテスト | 題材のものを除いて残る |
-| `init/` | `dv.py init` が使うもの | 消える |
+| `init/` | `dv.py init` と `dv.py create` が使うもの | 消える |
+| `schemas/` | `dv.py create` の JSON Schema とサンプル | 消える |
 
 ## ツール
 

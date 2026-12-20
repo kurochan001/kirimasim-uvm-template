@@ -50,6 +50,15 @@ A copy still holds the example design, its tests and the rules of this repositor
 
 3. Look at the changes with `git status` and `git diff`, and commit them.
 
+With a clone of the template itself, `dv.py create` makes the same project in a new directory, and leaves the clone as it is:
+
+```sh
+python3 scripts/dv.py create --name my_block --output ../my_block
+python3 scripts/dv.py create --name my_block --output ../my_block --git-init --apply
+```
+
+Programs can call it too, and get an answer in JSON. A button in VS Code is planned on top of it ([plan of the integration](docs/integration/PLAN.md)).
+
 The [guide to building an environment](docs/guide/building.md) goes on from there, and the [user manual](docs/manual/USER_MANUAL.md#make-a-project-from-a-copy) has the details.
 
 ## Status
@@ -99,7 +108,8 @@ What the tools cannot do yet is in the [tool gaps](docs/notes/tool-gaps.md).
 | `mutants/` | The planted bugs | Yours. The one for the FIFO stays |
 | `scripts/`, `tools/`, `regress/` | The commands, the checks and the runners | Stays |
 | `tests/` | Tests of the scripts and of the parts | Stays, without those of the example |
-| `init/` | What `dv.py init` needs | Removed |
+| `init/` | What `dv.py init` and `dv.py create` need | Removed |
+| `schemas/` | The JSON Schema of `dv.py create`, with examples | Removed |
 
 ## Tools
 

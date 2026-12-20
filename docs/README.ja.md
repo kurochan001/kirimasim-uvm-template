@@ -14,6 +14,7 @@
 | テストベンチを使う人、変える人 | [検証環境の説明](guide/environment.ja.md) |
 | テンプレートの複製で案件を始める人 | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#複製から案件を作る)、次に[環境構築の手引き](guide/building.ja.md) |
 | 新しい設計の環境を作る人 | [環境構築の手引き](guide/building.ja.md)（段階は M1a から M9 で加わる）、次に[計画](PLAN.ja.md)の 4 節から 10 節 |
+| kirimasim-vscode など、別のプログラムからテンプレートを呼ぶ人 | [VS Code から dv.py create を呼ぶ](integration/vscode.ja.md)、次に[その JSON](integration/create-json.ja.md) |
 | 貢献する人 | [CONTRIBUTING.ja.md](../CONTRIBUTING.ja.md)、次に [HANDOFF.ja.md](../HANDOFF.ja.md) |
 | AI アシスタント | [AGENTS.ja.md](../AGENTS.ja.md)、次に [HANDOFF.ja.md](../HANDOFF.ja.md) と[計画](PLAN.ja.md) |
 
@@ -24,6 +25,7 @@
 | 作業に使うコマンドを探す | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#コマンドの一覧) |
 | ツールを入れ、版を確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#導入) |
 | テンプレートの複製から案件を作る | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#複製から案件を作る) |
+| テンプレートの複製から、新しいディレクトリに案件を作る | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#新しいディレクトリに案件を作る) |
 | 検査が守らせるリポジトリの決まりを選ぶ | [リファレンス](manual/REFERENCE.ja.md#リポジトリの設定) |
 | 仕様書を書く | Word のテンプレート。[日本語](templates/spec_template.ja.docx)と[英語](templates/spec_template.docx) |
 | 題材の設計を短い時間でつかむ | [cmd_dma の概要](dut/overview.ja.md) |
@@ -46,6 +48,7 @@
 | プッシュの前にすべてのチェックを実行する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#すべてのチェックを実行する) |
 | 用語を調べる、似た言葉を区別する | [用語集](GLOSSARY.ja.md)と、その中の[混同しやすい言葉の表](GLOSSARY.ja.md#混同しやすい言葉) |
 | 動かない理由を調べる | [FAQ](FAQ.ja.md)と、その中の[避ける書き方の表](FAQ.ja.md#kirimasim-が-unsupported-や-internal-error-で止まりますどうしますか)、次に[ツールの不足](notes/tool-gaps.ja.md) |
+| kirimasim-vscode との連携の進みを見る、試験する | [計画](integration/PLAN.ja.md)、[受け入れ試験](integration/acceptance.ja.md) |
 | 試したことと結果を見る | [M0 の試行](notes/m0-probes.ja.md)、フォーマルの検査器の実験（[M2](notes/m2-formal.ja.md)、[M6](notes/m6-formal.ja.md)）、[AI アシスタントの試行](ai/TRIALS.ja.md)、[計画前の試行](notes/probes-2026-12-19/README.ja.md) |
 | 計画がこうなった理由を見る | [計画0.2のレビュー](notes/review-2026-12-19.ja.md)、[計画0.4のレビュー](notes/review-2026-12-19-plan-0.4.ja.md) |
 
