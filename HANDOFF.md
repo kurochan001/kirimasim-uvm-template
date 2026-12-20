@@ -67,7 +67,7 @@ M4 is done. The maintainer gave the go for it on 2026-12-20, without waiting for
 - six new [tool gaps](docs/notes/tool-gaps.md), G10 to G15, each with a way around it. They are the issues #316 to #321 of kirimasim, filed on 2026-12-20 with the maintainer's go;
 - [cmd_dma at a glance](docs/dut/overview.md), 14 figures, and more of the glossary, the FAQ, the manual, the guides and the course, written at the maintainer's request on 2026-12-20. The session had no UVM library, so it ran no exercise of the course again.
 
-The first part of M4 was pushed as `21f98ec` on 2026-12-20. From this push on CI runs on macOS (`macos-26`) too, and the checks pass in its [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50580851216) on both systems. The trials, the six tests and the snapshot were pushed as `9e7c7e4` on the same day, and the checks pass in their [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50595195338) on both systems. Version 1.2 of the specification came after that push.
+The first part of M4 was pushed as `21f98ec` on 2026-12-20. From this push on CI runs on macOS (`macos-26`) too, and the checks pass in its [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50580851216) on both systems. The trials, the six tests and the snapshot were pushed as `9e7c7e4` on the same day, and the checks pass in their [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50595195338) on both systems. Version 1.2 of the specification came after that push. It has the answers to two [questions of the trials](docs/notes/m4-trials.md#questions-on-the-specification). The maintainer approved it on 2026-12-20, as committed in `b959c47`, and has not saved its two files in Word yet.
 
 M5 is written. The maintainer gave the go for it on 2026-12-20. It holds:
 
@@ -80,6 +80,8 @@ M5 is written. The maintainer gave the go for it on 2026-12-20. It holds:
 M5 was pushed as `1954ebd` on 2026-12-20. Its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50598533563) failed on both systems, in the check `mutants` alone: the three mutants that an item of the table judges run UVM tests in a copy of the design, and the copy did not find the UVM release. A machine with `UVM_HOME` set does not show this. `ecff2e7` corrects it. With it the checks of CI, all but `commits`, pass on macOS arm64 without `UVM_HOME`. No run of CI has confirmed it yet.
 
 The first step towards M6 is done: the checks of a command, the error log and the counters have left `cmd_dma_top` for the modules `cmd_dma_check`, `cmd_dma_log` and `cmd_dma_stat`, with properties for CMD-09, LOG-06 and STAT-04. Both checkers read the three files and agree on every property to the depth of 16 samples. The behaviour of the design is meant to be the same, and the tests and mutants confirm it as far as they go.
+
+On 2026-12-20 the maintainer approved every row of the two workbooks that had changed since its last approval: 48 items and 3 requirements of the item table, and five rows of `strategy`, the risk R-17 and four tasks of the plan workbook, as committed in `9c20c05`.
 
 ## First work
 
@@ -107,9 +109,7 @@ The first step towards M6 is done: the checks of a command, the error log and th
 
 ## Open questions for the maintainer
 
-- Version 1.2 of the specification: the maintainer opens both Word files, saves them, and approves the version. It has the answers to two [questions of the trials of M4](docs/notes/m4-trials.md#questions-on-the-specification), which the maintainer gave on 2026-12-20, and `ID.MINOR` is 2.
-- The approval of the rows of the item table with the Status `changed`: 48 items and 3 requirements. M4 linked 40 of the items to tests, checks and covers, and M5 linked 5 to tests, 3 of them with the limits of section 7.2. Nothing else in them changed. The other 3 items and the 3 requirements rest on texts that version 1.2 changes.
-- The approval of the rows of the plan workbook that the three new modules changed: five rows of `strategy` (`cmd_dma_top`, `cmd_dma_regs`, `cmd_dma_check`, `cmd_dma_log`, `cmd_dma_stat`), the risk R-17, which is closed, and the tasks T-13, T-36, T-37 and T-43.
+- A save of both files of version 1.2 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Whether to file the gaps [G16 and G17](docs/notes/tool-gaps.md) as issues of kirimasim: two constructs end it without a message. Nothing here uses them.
 - Which new dependencies to admit, each just before use.

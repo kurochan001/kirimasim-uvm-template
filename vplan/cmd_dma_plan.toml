@@ -27,7 +27,7 @@ value = "vplan/cmd_dma_items.xlsx"
 
 [[overview]]
 field = "source.items_sha256"
-value = "512ded489f1238a6cba81e14386a21748e347c5ffcce2b2bfadcfc653d5f2059"
+value = "eda9e5143f2aea46eddc7cbaec43cdfbe5cdc369e1a44c0502e62fefcae18bab"
 
 [[overview]]
 field = "scope.in"
@@ -52,7 +52,7 @@ open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
 reason = "Follows the candidate. Commands, data and errors run through all blocks in long sequences, which simulation with a reference model can follow. Assertions watch the ports and STATUS.BUSY in every cycle of every test. Covergroups show which combinations the random tests have reached. Review for the port list, the clock and the parameter, where a test cannot show that something is absent. No formal property on the whole design: the FIFO of the read data alone holds 4096 bits, and its rules are long sequences. The checks of a command, the error log and the counters are in cmd_dma_check, cmd_dma_log and cmd_dma_stat, which have rows of their own. No UNR: the tool works on the cover properties in the source of one block, and only the five formal targets have them."
 limits = "Simulation shows only the sequences that ran, and a number of seeds is no proof. Assertions say nothing about a case that no test reached. The reference model and the tests come from one reading of the specification, so an error of that reading can stay hidden."
 owner = "verification engineer 1"
-status = "changed"
+status = "reviewed"
 drafted_by = "Claude, claude-opus-5-5"
 reviewed_by = "maintainer"
 review_date = "2026-12-20"
@@ -65,7 +65,7 @@ open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
 reason = "Follows the candidate for the reset values, the access types, the limits and the refusals: many registers, one access at a time, against a register model. Adds a formal property for the one rule that must hold in every cycle: a W1C bit that is set and cleared at once (ACC-02). The block holds the fields of the error log and of the counters, but the logic that fills them is in cmd_dma_log and cmd_dma_stat. No UNR: the tool works on the cover properties in the source of one block, and only the five formal targets have them."
 limits = "In a trial on 2026-12-20 kirimasim-formal took the block, and kirimasim-formal-native refused it because of its ports with two packed dimensions. So the result of ACC-02 comes from one checker, and no second one confirms it. A bounded result shows nothing beyond its depth. The tests of the block alone drive the events of the engine by hand, so they do not show that the engine sends these events at the right time. The tests on cmd_dma_top do that for the cases that they run."
 owner = "verification engineer 1"
-status = "changed"
+status = "reviewed"
 drafted_by = "Claude, claude-opus-5-5"
 reviewed_by = "maintainer"
 review_date = "2026-12-20"
@@ -219,7 +219,7 @@ open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
 reason = "Small logic with more values than tests can try: OPCODE, LEN, SRC and DST together (CMD-09). Simulation runs the first and the last legal value of each check and their order (CMD-07, CMD-08). The block has no state, so a result at one sample holds for every input. Both checkers read it, and its 5 assertions have no counterexample."
 limits = "The proof covers the logic of the checks alone. That no data is accessed after a failed check is shown only by the tests. The proof has priority 3 and comes last (T-43)."
 owner = "verification engineer 2"
-status = "changed"
+status = "reviewed"
 drafted_by = "Claude, claude-opus-5-5"
 reviewed_by = "maintainer"
 review_date = "2026-12-20"
@@ -287,8 +287,10 @@ open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
 reason = "Goes beyond the candidate. The block is small control logic with 78 bits of state, and its rule must hold for every order of errors and clears, also in one cycle (LOG-06). Both checkers read it, and its 3 assertions have no counterexample within 16 samples. Simulation shows in the whole engine that each error reaches the log, and that software reads what the log holds (LOG-01 to LOG-05)."
 limits = "A bounded result shows nothing beyond its depth, here 16 samples. The proof assumes that the bit VALID of the registers follows the block, and that one kind of read error and one kind of write error comes in a cycle. It says nothing about the parts that report the errors."
 owner = "verification engineer 2"
-status = "draft"
+status = "reviewed"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[strategy]]
 block_or_feature = "cmd_dma_stat"
@@ -298,8 +300,10 @@ open_facts = "accepts.native; accepts.fork; accepts.unr; missed_covers"
 reason = "Goes beyond the candidate. The block is three counters with 96 bits of state. A test cannot wait until a counter of 32 bits wraps (STAT-04), and a property can start just before the wrap. Both checkers read the block, and its 4 assertions have no counterexample. Simulation compares the counters with a count of the monitor in every test (STAT-01 to STAT-03)."
 limits = "The properties look at one step from any state. They do not show that the events come at the right time, which the tests on cmd_dma_top do for the cases that they run."
 owner = "verification engineer 2"
-status = "draft"
+status = "reviewed"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[criteria]]
 id = "C-01"
@@ -700,6 +704,8 @@ mitigation = "Since 2026-12-20 the RTL has the three parts in the modules cmd_dm
 owner = "verification engineer 2"
 status = "closed"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[environment]]
 name = "python"
@@ -941,6 +947,8 @@ start_week = 5
 end_week = 6
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-14"
@@ -1279,6 +1287,8 @@ start_week = 18
 end_week = 19
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-37"
@@ -1292,6 +1302,8 @@ start_week = 16
 end_week = 17
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-38"
@@ -1378,6 +1390,8 @@ start_week = 16
 end_week = 19
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-44"
