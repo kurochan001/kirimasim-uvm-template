@@ -20,4 +20,5 @@ package cmd_dma_seq_pkg;
   `include "cmd_dma_error_vseqs.svh"
   `include "cmd_dma_register_vseqs.svh"
   `include "cmd_dma_arb_vseqs.svh"
+  `include "cmd_dma_race_vseqs.svh"
 endpackage

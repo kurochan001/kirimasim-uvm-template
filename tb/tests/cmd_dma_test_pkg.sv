@@ -80,4 +80,21 @@ package cmd_dma_test_pkg;
   `CMD_DMA_TEST(t_err_fetch, cmd_dma_fetch_error_vseq)
   `CMD_DMA_TEST(t_err_entry, cmd_dma_entry_error_vseq)
   `CMD_DMA_TEST(t_axi_error, cmd_dma_log_vseq)
+  // The same with a memory whose answers the sequence can hold back
+  `define CMD_DMA_GATE_TEST(NAME, VSEQ) \
+  class NAME extends cmd_dma_base_test; \
+    `uvm_component_utils(NAME) \
+    function new(string name, uvm_component parent); super.new(name, parent); endfunction \
+    virtual function void choose(); \
+      axi4_mem_responder::type_id::set_type_override(cmd_dma_gate_responder::get_type()); \
+      vseq = VSEQ::type_id::create("vseq"); \
+    endfunction \
+  endclass
+
+  `CMD_DMA_GATE_TEST(t_w1c_race, cmd_dma_w1c_vseq)
+  `CMD_DMA_GATE_TEST(t_read_order, cmd_dma_read_order_vseq)
+  `CMD_DMA_GATE_TEST(t_enable_busy, cmd_dma_enable_busy_vseq)
+  `CMD_DMA_GATE_TEST(t_err_both, cmd_dma_two_errors_vseq)
+  `CMD_DMA_GATE_TEST(t_log_clear, cmd_dma_log_clear_vseq)
+  `CMD_DMA_GATE_TEST(t_timer_enable, cmd_dma_timer_enable_vseq)
 endpackage

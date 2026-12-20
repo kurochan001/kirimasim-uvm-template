@@ -174,3 +174,33 @@ kind = "dma"
 name = "t_axi_error"
 build = "cmd_dma"
 kind = "dma"
+
+[[test]]
+name = "t_w1c_race"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_read_order"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_enable_busy"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_err_both"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_log_clear"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_timer_enable"
+build = "cmd_dma"
+kind = "dma"

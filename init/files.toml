@@ -120,6 +120,7 @@ example = [
   "tb/seq/cmd_dma_error_vseqs.svh",
   "tb/seq/cmd_dma_irq_vseqs.svh",
   "tb/seq/cmd_dma_queue_vseqs.svh",
+  "tb/seq/cmd_dma_race_vseqs.svh",
   "tb/seq/cmd_dma_register_vseqs.svh",
   "tb/seq/cmd_dma_seq_pkg.sv",
   "tb/sva/cmd_dma_access_checker.sv",
