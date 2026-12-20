@@ -67,7 +67,7 @@ M4 is written. The maintainer gave the go for it on 2026-12-20, without waiting 
 - six new [tool gaps](docs/notes/tool-gaps.md), G10 to G15, each with a way around it. No issue has been filed for them;
 - [cmd_dma at a glance](docs/dut/overview.md), 14 figures, and more of the glossary, the FAQ, the manual, the guides and the course, written at the maintainer's request on 2026-12-20. The session had no UVM library, so it ran no exercise of the course again. Section 14.2 of the plan does not name the overview yet.
 
-The first part of M4 was pushed as `21f98ec` on 2026-12-20. From this push on CI runs on macOS (`macos-26`) too, and its [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50580851216) was waiting for a machine when this was written. The trials, the six tests and the snapshot came after that push.
+The first part of M4 was pushed as `21f98ec` on 2026-12-20. From this push on CI runs on macOS (`macos-26`) too, and the checks pass in its [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50580851216) on both systems. The trials, the six tests and the snapshot came after that push.
 
 ## First work
 
@@ -82,7 +82,7 @@ The first part of M4 was pushed as `21f98ec` on 2026-12-20. From this push on CI
 4. Keep the plan workbook right. A row that changes after the approval needs a new one. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
 5. Close M3b. The maintainer tries the README on a repository made with "Use this template".
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
-6. Close M4: see that CI passes on both systems. Then start M5 (section 15 of the plan) when the maintainer gives the go.
+6. Close M4: after the push of its last part, see that CI passes on both systems. Then start M5 (section 15 of the plan) when the maintainer gives the go.
    A change of a test or of the environment needs the whole regression again: `dv.py regress --tag functional --evidence`, and then `dv.py vplan progress`.
 
 ## Where the tools are

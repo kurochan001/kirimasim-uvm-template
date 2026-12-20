@@ -819,7 +819,7 @@ M2 has run so far with the kirimasim 0.7.0 archives, on macOS arm64 and in [CI](
 | Bits of state from a checker | The report of kirimasim-formal-native lists each state signal with its width. For `sync_fifo` the sum equals a count by hand. The shell of kirimasim-formal gives the same sums with `get_design_info` |
 | Constructs that kirimasim refuses | Two more: arrays of queues of unpacked structures, and a variable index inside a concurrent assertion ([tool gaps](notes/tool-gaps.md) G3 and G4) |
 
-M4 ran with kirimasim 0.7.0 on macOS arm64, on 2026-12-20:
+M4 ran with kirimasim 0.7.0 on macOS arm64, on 2026-12-20. The checks with its first part pass in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50580851216) too, on ubuntu-24.04 and for the first time on macOS (`macos-26`):
 
 | Trial of M4 | Result |
 | --- | --- |
@@ -846,7 +846,6 @@ M4 ran with kirimasim 0.7.0 on macOS arm64, on 2026-12-20:
 | How well an assistant does each work of section 2.1 | The trials recorded in `docs/ai/TRIALS.md` | M1a to M9 |
 | How ChatGPT and Microsoft 365 Copilot handle the example specification and the prompt | The maintainer repeats the trial of section 6.5 | M1b or later |
 | Whether it runs on Windows (WSL2) | kirimasim targets Linux and macOS. Try WSL2 | M9 or later |
-| Whether the checks pass in CI on macOS (`macos-26`). They pass on a macOS arm64 machine | The run of CI after the push of M4 | M4 |
 | Whether the steps for a copy hold for a repository that GitHub makes with "Use this template". The check `init` makes its copy from the files of the working tree | The maintainer makes a trial repository and follows the README | After the push of M3b |
 | CI time, especially building the formal checkers | Measure in the nightly runs | M6, M8 |
 

@@ -819,7 +819,7 @@ M2 は、ここまで、kirimasim 0.7.0 のアーカイブを使って、macOS a
 | 検査器から状態のビット数を知る | kirimasim-formal-native の報告は、状態の信号をそれぞれの幅とともに並べる。`sync_fifo` では、合計が手で数えた値と一致する。kirimasim-formal のシェルの `get_design_info` でも、同じ合計になる |
 | kirimasim が拒否する書き方 | さらに 2 つ。アンパック構造体のキューの配列と、並行アサーションの中の変数による添字（[ツールの不足](notes/tool-gaps.ja.md)の G3 と G4） |
 
-M4 は、2026-12-20 に、kirimasim 0.7.0 を使って macOS arm64 で動かしました。
+M4 は、2026-12-20 に、kirimasim 0.7.0 を使って macOS arm64 で動かしました。M4 の初めの部分を含む検査は、[CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50580851216) でも、ubuntu-24.04 と、今回初めて使った macOS（`macos-26`）で通ります。
 
 | M4 の試行 | 結果 |
 | --- | --- |
@@ -846,7 +846,6 @@ M4 は、2026-12-20 に、kirimasim 0.7.0 を使って macOS arm64 で動かし�
 | 2.1 節の各作業を、アシスタントがどこまでうまくできるか | `docs/ai/TRIALS.md` に記録した試行 | M1a〜M9 |
 | ChatGPT と Microsoft 365 Copilot が、題材の仕様書とプロンプトをどう扱うか | 保守者が 6.5 節の試行を繰り返す | M1b 以降 |
 | Windows（WSL2）で動くか | kirimasim は Linux と macOS が対象。WSL2 で試す | M9 以降 |
-| macOS の CI（`macos-26`）で、すべての検査が通るか。手元の macOS arm64 では通る | M4 のプッシュの後の CI の実行 | M4 |
 | 複製の手順が、GitHub の「Use this template」で作ったリポジトリでもそのとおりに進むか。検査 `init` は、作業ツリーのファイルから複製を作る | 保守者が試しのリポジトリを作り、README のとおりに進める | M3b のプッシュの後 |
 | CI の時間（特にフォーマルの検査器のビルド） | 夜間の実行で測る | M6、M8 |
 
