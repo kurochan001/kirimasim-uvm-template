@@ -1,0 +1,176 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# The testbenches and their tests. `dv.py build`, `dv.py sim` and the runner of the regression read this file, so
+# that no script knows the name of a design. docs/manual/REFERENCE.md describes every key.
+schema = "kirimasim-uvm-template.sim/1"
+
+[[build]]
+name = "cmd_dma"
+top = "tb_top"
+design = "cmd_dma_top"          # a block of docs/strategy/blocks.toml. Its files come first
+include = ["tb/agents/apb", "tb/agents/axi4_mem", "tb/env", "tb/seq", "tb/tests"]
+files = [
+  "tb/common/clk_rst_if.sv", "tb/common/tb_util_pkg.sv",
+  "tb/agents/apb/apb_if.sv", "tb/agents/apb/apb_agent_pkg.sv",
+  "tb/agents/axi4_mem/axi4_pkg.sv", "tb/agents/axi4_mem/axi4_if.sv", "tb/agents/axi4_mem/axi4_mem_agent_pkg.sv",
+  "tb/agents/irq/irq_if.sv", "tb/agents/irq/irq_agent_pkg.sv",
+  "tb/ral/cmd_dma_reg_pkg.sv", "tb/refmodel/cmd_dma_model_pkg.sv",
+  "tb/env/cmd_dma_env_pkg.sv", "tb/seq/cmd_dma_seq_pkg.sv", "tb/tests/cmd_dma_test_pkg.sv",
+  "tb/sva/cmd_dma_port_checker.sv", "tb/sva/cmd_dma_access_checker.sv", "tb/sva/cmd_dma_bind.sv", "tb/tb_top.sv",
+]
+dpi = ["tb/refmodel/cmd_dma_model.cpp", "tb/refmodel/cmd_dma_dpi.cpp"]
+scope = "tb_top.u_dut"          # code coverage is measured here and below
+
+# The same testbench with every submission queue that the design can have
+[[build]]
+name = "cmd_dma_4sq"
+base = "cmd_dma"
+defines = ["CMD_DMA_NUM_SQ=4"]
+
+# kind says which lines the log must have: scripts/verdict.py
+
+[[test]]
+name = "t_smoke"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_commands"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_copy_rand"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_bad_cmd"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_4k_boundary"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_strobe"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_crc_check"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_sq_wrap"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_multi_sq"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_cq_wrap"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_cq_full"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_backpressure"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_reg_reset"
+build = "cmd_dma"
+kind = "register"
+
+[[test]]
+name = "t_reg_access"
+build = "cmd_dma"
+kind = "register"
+
+[[test]]
+name = "t_reg_refused"
+build = "cmd_dma"
+kind = "register"
+
+[[test]]
+name = "t_reset"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_enable"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_disable"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_arb_rr"
+build = "cmd_dma_4sq"
+kind = "dma"
+
+[[test]]
+name = "t_arb_wrr"
+build = "cmd_dma_4sq"
+kind = "dma"
+
+[[test]]
+name = "t_irq_sources"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_irq_coalesce"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_irq_timeout"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_stats"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_err_read"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_err_write"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_err_fetch"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_err_entry"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_axi_error"
+build = "cmd_dma"
+kind = "dma"
