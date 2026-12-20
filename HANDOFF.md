@@ -6,7 +6,7 @@
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, and plan 0.20 three new formal targets.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, and plan 0.21 the results of M6.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS the trial of open arrays needs kirimasim built from source (G2).
 
@@ -69,7 +69,7 @@ M4 is done. The maintainer gave the go for it on 2026-12-20, without waiting for
 
 The first part of M4 was pushed as `21f98ec` on 2026-12-20. From this push on CI runs on macOS (`macos-26`) too, and the checks pass in its [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50580851216) on both systems. The trials, the six tests and the snapshot were pushed as `9e7c7e4` on the same day, and the checks pass in their [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50595195338) on both systems. Version 1.2 of the specification came after that push. It has the answers to two [questions of the trials](docs/notes/m4-trials.md#questions-on-the-specification). The maintainer approved it on 2026-12-20, as committed in `b959c47`, and has not saved its two files in Word yet.
 
-M5 is written. The maintainer gave the go for it on 2026-12-20. It holds:
+M5 is done. The maintainer gave the go for it on 2026-12-20. It holds:
 
 - the performance monitor `tb/env/cmd_dma_perf_monitor.svh`, which measures, compares the statistics registers with its own count in every test, and watches the conditions of section 7.1 of the specification ([description](docs/guide/environment.md#the-performance-monitor));
 - five tests, for PERF-01 to PERF-03, STAT-02 and STAT-03, and the sequences in `tb/seq/cmd_dma_perf_vseqs.svh`;
@@ -77,9 +77,20 @@ M5 is written. The maintainer gave the go for it on 2026-12-20. It holds:
 - three mutants. `scripts/mutate.py` can now judge a mutant by an item of the table, with its limits. `wr_half_rate` is found by a limit alone;
 - chapter 9 of the course, step 10 of the guide, and the [record](docs/notes/m5-performance.md): 94 runs and 7 items that rest on assertions and covers pass, the third snapshot in the sheet `progress`.
 
-M5 was pushed as `1954ebd` on 2026-12-20. Its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50598533563) failed on both systems, in the check `mutants` alone: the three mutants that an item of the table judges run UVM tests in a copy of the design, and the copy did not find the UVM release. A machine with `UVM_HOME` set does not show this. `ecff2e7` corrects it. With it the checks of CI, all but `commits`, pass on macOS arm64 without `UVM_HOME`. No run of CI has confirmed it yet.
+M5 was pushed as `1954ebd` on 2026-12-20. Its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50598533563) failed on both systems, in the check `mutants` alone: the three mutants that an item of the table judges run UVM tests in a copy of the design, and the copy did not find the UVM release. A machine with `UVM_HOME` set does not show this. `ecff2e7` corrects it. It was pushed with `9c20c05`, and the checks pass in its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50601595404) on both systems. That run does not print the three measured values.
 
-The first step towards M6 is done: the checks of a command, the error log and the counters have left `cmd_dma_top` for the modules `cmd_dma_check`, `cmd_dma_log` and `cmd_dma_stat`, with properties for CMD-09, LOG-06 and STAT-04. Both checkers read the three files and agree on every property to the depth of 16 samples. The behaviour of the design is meant to be the same, and the tests and mutants confirm it as far as they go.
+M6 is written. The maintainer had approved its start for the time when that run has passed. It holds:
+
+- `dv.py formal` (`scripts/formal.py`, `scripts/replay.py`): both checkers on the 12 formal targets of [blocks.toml](docs/strategy/blocks.toml), the comparison of their answers, and the replay of each counterexample in kirimasim. The [guide](docs/guide/formal-tools.md) says how to build the checkers;
+- an invariant in `cmd_dma_arb`, `cmd_dma_burst` and `cmd_dma_irq`, so that their results hold after any number of cycles, and more properties in `cmd_dma_cq` and the register block;
+- the modules `cmd_dma_check`, `cmd_dma_log`, `cmd_dma_stat` and `cmd_dma_crc`, which were parts of `cmd_dma_top` and `cmd_dma_rd`. Their logic is the same;
+- `mutate.py --formal`: 24 mutants break the property that their line `Formal` names, and the replay repeats each of them;
+- the column Formal of the item table and `regress/runners/formal.py`: eight items rest on a formal target. `dv.py regress --formal` judges them;
+- `dv.py assess` with the facts of the checkers, and the sheet `strategy` compared with them;
+- the check `formal` of `tools/local_ci.py`, and the workflow `.github/workflows/formal.yml`, which has not run yet;
+- chapter 10 of the course, step 11 of the guide, and the [record](docs/notes/m6-formal.md): 94 runs, 7 items that rest on assertions and covers and 8 that rest on a formal target pass, the fifth snapshot in the sheet `progress`.
+
+Plan 0.21 changes two rules, and the maintainer has not approved them yet: a formal target may assume an invariant that it shows itself (section 8.1), and the step of the CRC has a module of its own for the sake of the check (section 8.2). The rows of the two workbooks that M6 changed wait for an approval too: the eight items, and in the plan workbook 11 rows of `strategy`, C-12, R-03, R-05 and T-19.
 
 On 2026-12-20 the maintainer approved every row of the two workbooks that had changed since its last approval: 48 items and 3 requirements of the item table, and five rows of `strategy`, the risk R-17 and four tasks of the plan workbook, as committed in `9c20c05`.
 
@@ -98,8 +109,8 @@ Two more [tool gaps](docs/notes/tool-gaps.md), G16 and G17, end kirimasim withou
 4. Keep the plan workbook right. A row that changes after the approval needs a new one. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
 5. Close M3b. The maintainer tries the README on a repository made with "Use this template".
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
-6. Close M5: after its push, see that CI passes on both systems, with the same values of the three limits. Then start M6 (section 15 of the plan) when the maintainer gives the go.
-   A change of a test or of the environment needs the whole regression again: `dv.py regress --tag functional --evidence`, and then `dv.py vplan progress`.
+6. Close M6: after its push, see that CI passes, and that the workflow `formal` builds both checkers on ubuntu-24.04 and passes. Then remove its row from section 18 of the plan, and start M7 (section 15) when the maintainer gives the go.
+   A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
 
 ## Where the tools are
 
@@ -111,6 +122,7 @@ Two more [tool gaps](docs/notes/tool-gaps.md), G16 and G17, end kirimasim withou
 
 ## Open questions for the maintainer
 
+- The two rules of plan 0.21 and the changed rows of the two workbooks, as "Where the work stands" lists them.
 - A save of both files of version 1.2 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.

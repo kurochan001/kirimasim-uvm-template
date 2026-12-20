@@ -54,7 +54,7 @@ The [guide to building an environment](docs/guide/building.md) goes on from ther
 
 ## Status
 
-The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and approved. The maintainer has approved the item table of M1b. The RTL and the reference model of M2 exist and pass a directed test, and both formal checkers have [read the small blocks](docs/notes/m2-formal.md). The [agents](docs/guide/environment.md) of M3 for APB4, AXI4 and the interrupt exist and are tested by themselves. With M3b, a copy can become a project of its own. With M4 the [environment](docs/guide/environment.md) joins these parts to the design: a scoreboard, checkers of the ports, coverage, and a regression that judges each verification item. With M5 a [performance monitor](docs/guide/environment.md#the-performance-monitor) measures the engine, and the regression compares its values with the limits of the item table. There are 40 tests now. Claude Code and Codex implement the next milestones.
+The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and approved. The maintainer has approved the item table of M1b. The RTL and the reference model of M2 exist and pass a directed test, and both formal checkers have [read the small blocks](docs/notes/m2-formal.md). The [agents](docs/guide/environment.md) of M3 for APB4, AXI4 and the interrupt exist and are tested by themselves. With M3b, a copy can become a project of its own. With M4 the [environment](docs/guide/environment.md) joins these parts to the design: a scoreboard, checkers of the ports, coverage, and a regression that judges each verification item. With M5 a [performance monitor](docs/guide/environment.md#the-performance-monitor) measures the engine, and the regression compares its values with the limits of the item table. With M6 the small blocks are [checked formally](docs/guide/formal-tools.md) by two checkers, and each counterexample is repeated in the simulation. There are 40 tests now. Claude Code and Codex implement the next milestones.
 
 | Milestone | Content | State |
 | --- | --- | --- |
@@ -63,8 +63,8 @@ The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are d
 | M2 | The RTL, the reference model, the planted bugs | Done |
 | M3, M3b | The agents, and a project from a copy | M3 is done. M3b is written, and its steps on GitHub have not been tried yet |
 | M4 | The environment, the tests, the first regression | Done |
-| M5 | The performance monitor | Written |
-| M6 | Formal checks and equivalence | Tried on the small blocks. Commands and CI not started |
+| M5 | The performance monitor | Done |
+| M6 | Formal checks and equivalence | Written |
 | M7 | Missed coverage and UNR | Not started |
 | M8 | The whole regression, reports, the sign-off | Not started |
 | M9 | A trial on another design, the first release | Not started |

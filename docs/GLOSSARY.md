@@ -14,7 +14,7 @@ The terms of this repository: a short definition, where it is used, and the clau
 | Checks | [Scoreboard](#scoreboard), [Reference model](#reference-model), [DPI-C](#dpi-c), [Open array](#open-array), [Checker](#checker), [bind](#bind), [SVA](#sva), [Assertion](#assertion), [Property](#property), [Sampled value](#sampled-value), [Vacuous pass](#vacuous-pass), [X](#x) |
 | Stimulus | [Stimulus](#stimulus), [Directed test](#directed-test), [Constrained random](#constrained-random), [Constraint](#constraint), [Seed](#seed), [Goal](#goal) |
 | Coverage | [Coverage](#coverage), [Functional coverage](#functional-coverage), [Code coverage](#code-coverage), [Covergroup](#covergroup), [Coverpoint](#coverpoint), [Bin](#bin), [Cross](#cross), [Cover property](#cover-property), [Evidence](#evidence) |
-| Formal | [Formal verification](#formal-verification), [Assumption](#assumption), [Bounded check](#bounded-check), [Depth](#depth), [Proof](#proof), [Counterexample](#counterexample), [Witness](#witness), [Equivalence check](#equivalence-check), [Miter](#miter), [UNR](#unr) |
+| Formal | [Formal verification](#formal-verification), [Assumption](#assumption), [Bounded check](#bounded-check), [Depth](#depth), [Invariant](#invariant), [Proof](#proof), [Counterexample](#counterexample), [Witness](#witness), [Equivalence check](#equivalence-check), [Miter](#miter), [UNR](#unr) |
 | Performance | [Performance monitor](#performance-monitor), [Latency](#latency), [Throughput](#throughput), [Limit](#limit) |
 | Runs | [Build](#build), [Saved SIR](#saved-sir), [Tier](#tier), [Result file](#result-file), [Verdict](#verdict), [Waveform](#waveform), [Smoke test](#smoke-test), [Regression](#regression), [Runner](#runner), [Tag](#tag), [Pinned version](#pinned-version), [Mutant](#mutant) |
 | Buses | [APB](#apb), [Wait state](#wait-state), [AXI4](#axi4), [Handshake](#handshake), [Burst](#burst), [Beat](#beat), [Strobe](#strobe), [Response](#response), [Outstanding](#outstanding), [Interleaving](#interleaving), [Back-pressure](#back-pressure) |
@@ -218,6 +218,10 @@ The component `cmd_dma_host`, which does what driver software does: it writes co
 
 Read data of two [bursts](#burst) with different IDs, mixed beat by beat. AXI4 allows it, and the setting `interleave` of the memory makes it.
 
+## Invariant
+
+A statement about the state of a block that a reset makes true and that each cycle keeps true. A formal check that begins in any state that fits it needs only two samples ([guide](guide/formal-tools.md#from-any-sound-state)).
+
 ## Item
 
 One transaction as an object of UVM, such as one read on APB. Its class is derived from `uvm_sequence_item`. Not to be mixed up with a [verification item](#verification-item). IEEE 1800.2.
@@ -288,7 +292,7 @@ The order of work in the item table: `1` is needed for the first regression, `2`
 
 ## Proof
 
-A formal result that holds for every number of cycles. A [bounded check](#bounded-check) gives one only in special cases, such as a circuit without state.
+A formal result that holds for every number of cycles. A [bounded check](#bounded-check) gives one only in special cases, such as a circuit without state, or a check from every state of an [invariant](#invariant) that the same check shows.
 
 ## Property
 

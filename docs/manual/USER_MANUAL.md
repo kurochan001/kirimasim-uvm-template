@@ -29,6 +29,7 @@ Run every command from the top of the repository. The column Needs names what th
 | [Add a regression to the plan](#add-the-results-of-a-regression) | `dv.py vplan progress <directory>` | openpyxl, kirimasim-regress | A row of the sheet `progress` |
 | [Simulate the parts](#simulate-the-parts) | `tests/sims/run.py` | kirimasim, and UVM for some | The directory of `--out` |
 | [Check with planted bugs](#check-with-planted-bugs) | `mutate.py` | kirimasim, the command `patch`, and for some UVM and kirimasim-regress | The directory of `--out` |
+| [Check the formal targets](#check-the-formal-targets) | `dv.py formal` | kirimasim and both formal checkers | The directory of `--out` |
 | [Run every check](#run-every-check) | `tools/local_ci.py` | All of the above | `work/` |
 
 `dv.py`, `gen_regs.py` and `mutate.py` are in `scripts/`. `dv.py` and `local_ci.py` use these exit codes:
@@ -111,6 +112,8 @@ git clone https://github.com/kurochan001/kirimasim.git
 git -C kirimasim checkout 2171f3d256e4306b1ca9483a030ffec7d1b45700
 export KIRIMA_TOOLS="$PWD"
 ```
+
+The two formal checkers have to be built. The [guide to the formal checkers](../guide/formal-tools.md#build-them) has the steps. Only the check `formal` and the items with the tag `formal` need them.
 
 ### The variables of the environment
 
@@ -269,11 +272,12 @@ python3 scripts/dv.py regress --tag functional --evidence --out work/regress/<na
 
 ![What a regression reads, runs and writes](../diagrams/regression_flow.svg)
 
-The [item table](../guide/vplan.md) says which tests belong to an item, with their seeds and tags. The command has three steps:
+The [item table](../guide/vplan.md) says which tests belong to an item, with their seeds and tags. The command has up to four steps:
 
 1. kirimasim-regress runs the tests with the tag, each with its seeds, through `regress/runners/sim.py`. Its results go into `sim`.
 2. The coverage of the passing runs is added, into `coverage`. Read `coverage.md` there first.
 3. With `--evidence`, the items that rest on assertions and covers are judged from this coverage, into `evidence`. It needs the runs of all functional tests.
+4. With `--formal`, the items that rest on a formal property or an equivalence are judged by both checkers, one item after the other, into `formal`. It needs the [checkers](../guide/formal-tools.md), and nothing else should run beside it.
 
 | Tag | Tests |
 | --- | --- |
@@ -281,6 +285,7 @@ The [item table](../guide/vplan.md) says which tests belong to an item, with the
 | `functional` | Every functional test |
 | `perf` | The tests with a limit of section 7.2 of the specification |
 | `evidence` | The items of step 3 |
+| `formal` | The items of step 4 |
 
 On 2026-12-20 the tag `functional` had 67 runs. They took two and a half minutes with 12 at a time, on a machine with 18 cores. With the tests added later that day it has 94 runs. `--jobs` sets the number of runs at a time.
 
@@ -400,6 +405,14 @@ Each file of `mutants/` is a patch with one bug ([mutant](../GLOSSARY.md#mutant)
 | `detected` | The check aimed at the bug found it |
 | `MISSED` | The simulation passed, did not compile, or failed for another reason. The exit code is 1 |
 
+Do the formal properties find the bugs of their blocks?
+
+```sh
+python3 scripts/mutate.py --formal --out work/formal_mutants
+```
+
+This takes the patches with a line `Formal`. A mutant counts as detected when a checker gives a counterexample for the assertion that the line names, the simulation of the counterexample breaks the same assertion at the same sample, and the good design keeps the assertion.
+
 How many of the bugs do the functional tests find by themselves?
 
 ```sh
@@ -408,13 +421,21 @@ python3 scripts/mutate.py --out work/mutants_by_tests --jobs 8 --tests t_command
 
 For each bug it runs the named tests, one after the other, until one fails. The last line gives the share. A bug that the tests miss is no error here: it names a case that the tests do not reach yet. `--seeds <n>` tries the seeds 1 to n.
 
+## Check the formal targets
+
+```sh
+python3 scripts/dv.py formal --out work/formal
+```
+
+It gives each block with the key `formal` in [blocks.toml](../strategy/blocks.toml), and each pair of an `[[equivalence]]`, to both checkers, compares their answers and replays each counterexample in kirimasim. The [guide to the formal checkers](../guide/formal-tools.md) says how to build the checkers, read the result and add a target. Run nothing else beside it, because an answer depends on the time that a checker gets.
+
 ## Assess the blocks
 
 ```sh
 python3 scripts/dv.py assess
 ```
 
-It reads each block of [blocks.toml](../strategy/blocks.toml) with `kirimasim inspect` and writes `work/assess/assess.json` and `assess.md`: facts, and candidates for the methods. It decides nothing. The [rules](../strategy/assessment-rules.md) say what each state and each rule means. `--block <name>` takes some of the blocks, and `--out <directory>` another place.
+It reads each block of [blocks.toml](../strategy/blocks.toml) with `kirimasim inspect` and writes `work/assess/assess.json` and `assess.md`: facts, and candidates for the methods. It decides nothing. The [rules](../strategy/assessment-rules.md) say what each state and each rule means. `--block <name>` takes some of the blocks, and `--out <directory>` another place. With both formal checkers under `KIRIMA_TOOLS` it also asks them whether they take each block, and for its bits of state. `--max-depth <n>` measures the depth that each of them finishes.
 
 ## Keep the verification item table
 
@@ -536,6 +557,7 @@ python3 tools/local_ci.py
 | `smoke` | `dv.py regress --tag smoke`: the short tests of the item table, with their coverage |
 | `assess` | `dv.py assess`: kirimasim reads each block of the block list |
 | `mutants` | `scripts/mutate.py`: each planted bug is found by the check aimed at it |
+| `formal` | `dv.py formal`, and `scripts/mutate.py --formal`. It starts when the other checks have ended. The workflow `formal.yml` runs it in CI when a file that it looks at has changed |
 | `trials` | The [trials of M0](../notes/m0-probes.md) on kirimasim |
 | `init` | Only in the template: a copy of it becomes a project with `dv.py init`, and passes its own checks |
 

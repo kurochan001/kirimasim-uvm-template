@@ -70,5 +70,5 @@ The 38 [mutants](../GLOSSARY.md#mutant) are each found by the check aimed at the
 
 | Not confirmed | How to check |
 | --- | --- |
-| The same values on Linux | The first run of CI after the push |
+| The same values on Linux. The check `mutants` of [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50601595404) judges PERF-02 with its limit there, and it holds. The values are not printed | `dv.py regress --tag perf` on Linux |
 | Whether the monitor makes the runs slower | Runs with and without it, one at a time, on a machine that does nothing else. The regression ran beside other work, so its times say nothing |

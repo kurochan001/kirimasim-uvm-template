@@ -29,6 +29,7 @@
 | [回帰を計画に足す](#回帰の結果を足す) | `dv.py vplan progress <ディレクトリ>` | openpyxl、kirimasim-regress | シート `progress` の 1 行 |
 | [部品をシミュレーションする](#部品をシミュレーションする) | `tests/sims/run.py` | kirimasim。一部は UVM も | `--out` のディレクトリ |
 | [入れたバグで確かめる](#入れたバグで確かめる) | `mutate.py` | kirimasim、コマンド `patch`。一部は UVM と kirimasim-regress も | `--out` のディレクトリ |
+| [フォーマルの対象を検査する](#フォーマルの対象を検査する) | `dv.py formal` | kirimasim と 2 つのフォーマル検査器 | `--out` のディレクトリ |
 | [すべてのチェックを実行する](#すべてのチェックを実行する) | `tools/local_ci.py` | 上のすべて | `work/` |
 
 `dv.py`、`gen_regs.py`、`mutate.py` は `scripts/` にあります。`dv.py` と `local_ci.py` の終了値は次のとおりです。
@@ -111,6 +112,8 @@ git clone https://github.com/kurochan001/kirimasim.git
 git -C kirimasim checkout 2171f3d256e4306b1ca9483a030ffec7d1b45700
 export KIRIMA_TOOLS="$PWD"
 ```
+
+2 つのフォーマル検査器は、ビルドが必要です。手順は[フォーマル検査器の手引き](../guide/formal-tools.ja.md#ビルドする)にあります。要るのは、チェック `formal` と、タグ `formal` の項目だけです。
 
 ### 環境変数
 
@@ -269,11 +272,12 @@ python3 scripts/dv.py regress --tag functional --evidence --out work/regress/<�
 
 ![回帰が読むもの、動かすもの、書くもの](../diagrams/regression_flow.ja.svg)
 
-項目ごとのテストと、そのシードとタグは、[検証項目表](../guide/vplan.ja.md)にあります。コマンドは 3 段階で進みます。
+項目ごとのテストと、そのシードとタグは、[検証項目表](../guide/vplan.ja.md)にあります。コマンドは最大 4 段階で進みます。
 
 1. kirimasim-regress が、そのタグのテストを、それぞれのシードで、`regress/runners/sim.py` を通して実行します。結果は `sim` に入ります。
 2. 合格した実行のカバレッジを足し合わせ、`coverage` に入れます。まずそこの `coverage.md` を読みます。
 3. `--evidence` を付けると、アサーションと cover で示す項目を、このカバレッジから判定し、`evidence` に入れます。すべての機能テストの実行が必要です。
+4. `--formal` を付けると、フォーマルの性質や等価性で示す項目を、2 つの検査器が 1 つずつ判定し、`formal` に入れます。[検査器](../guide/formal-tools.ja.md)が要ります。同時にほかのものを走らせないでください。
 
 | タグ | テスト |
 | --- | --- |
@@ -281,6 +285,7 @@ python3 scripts/dv.py regress --tag functional --evidence --out work/regress/<�
 | `functional` | すべての機能テスト |
 | `perf` | 仕様書の 7.2 節に上限があるテスト |
 | `evidence` | 段階 3 の項目 |
+| `formal` | 段階 4 の項目 |
 
 2026-12-20 のタグ `functional` は 67 回の実行でした。18 コアのマシンで 12 並列のとき、2 分半かかりました。同じ日に足したテストを合わせると、いまは 94 回です。並列数は `--jobs` で決めます。
 
@@ -400,6 +405,14 @@ python3 scripts/mutate.py --list
 | `detected` | 狙った検査がバグを見つけた |
 | `MISSED` | シミュレーションが通った、コンパイルできなかった、または別の理由で失敗した。終了値は 1 |
 
+フォーマルの性質は、そのブロックのバグを見つけるでしょうか。
+
+```sh
+python3 scripts/mutate.py --formal --out work/formal_mutants
+```
+
+行 `Formal` のあるパッチを使います。検出と数えるのは、次のすべてを満たしたときです。その行が指定するアサーションに検査器が反例を出す。反例のシミュレーションで、同じアサーションが同じサンプルで破れる。元の設計ではそのアサーションが成り立つ。
+
 機能テストだけで、バグをいくつ見つけられるでしょうか。
 
 ```sh
@@ -408,13 +421,21 @@ python3 scripts/mutate.py --out work/mutants_by_tests --jobs 8 --tests t_command
 
 バグごとに、指定したテストを 1 つずつ、どれかが失敗するまで実行します。最後の行が割合です。見逃したバグは、ここではエラーではありません。テストがまだ届いていない場合を教えてくれます。`--seeds <n>` は、シード 1 から n までを試します。
 
+## フォーマルの対象を検査する
+
+```sh
+python3 scripts/dv.py formal --out work/formal
+```
+
+[blocks.toml](../strategy/blocks.toml) でキー `formal` を持つ各ブロックと、`[[equivalence]]` の各組を、2 つの検査器に渡します。答えを比べ、反例はすべて kirimasim で再現します。検査器のビルド、結果の読み方、対象の増やし方は[フォーマル検査器の手引き](../guide/formal-tools.ja.md)にあります。答えは検査器が使えた時間で変わるので、同時にほかのものを走らせないでください。
+
 ## ブロックを評価する
 
 ```sh
 python3 scripts/dv.py assess
 ```
 
-[blocks.toml](../strategy/blocks.toml) の各ブロックを `kirimasim inspect` で読み、`work/assess/assess.json` と `assess.md` に、事実と手段の候補を書きます。何も決めません。状態と規則の意味は[評価の規則](../strategy/assessment-rules.ja.md)にあります。`--block <名前>` で一部のブロックだけを、`--out <ディレクトリ>` で別の場所を指定します。
+[blocks.toml](../strategy/blocks.toml) の各ブロックを `kirimasim inspect` で読み、`work/assess/assess.json` と `assess.md` に、事実と手段の候補を書きます。何も決めません。状態と規則の意味は[評価の規則](../strategy/assessment-rules.ja.md)にあります。`--block <名前>` で一部のブロックだけを、`--out <ディレクトリ>` で別の場所を指定します。`KIRIMA_TOOLS` に 2 つのフォーマル検査器があれば、各ブロックを受け付けるかどうかと、状態のビット数も調べます。`--max-depth <n>` は、それぞれが終えられる深さを測ります。
 
 ## 検証項目表を管理する
 
@@ -536,6 +557,7 @@ python3 tools/local_ci.py
 | `smoke` | `dv.py regress --tag smoke`: 検証項目表の短いテストと、そのカバレッジ |
 | `assess` | `dv.py assess`: ブロックの一覧の各ブロックを kirimasim が読めること |
 | `mutants` | `scripts/mutate.py`: 入れたバグを、それぞれを狙った検査が見つけること |
+| `formal` | `dv.py formal` と `scripts/mutate.py --formal`。ほかのチェックが終わってから始まる。CI では、調べるファイルが変わったときにワークフロー `formal.yml` が実行する |
 | `trials` | kirimasim での [M0 の試行](../notes/m0-probes.ja.md) |
 | `init` | テンプレートだけの検査。複製が `dv.py init` で案件になり、その案件が自分の検査に通ること |
 

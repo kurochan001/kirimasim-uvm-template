@@ -30,7 +30,7 @@ Run `python3 scripts/dv.py init --name <your block>`. It shows what it would rem
 
 ### Is this ready for a real project?
 
-Parts of it. The specification, the item table, the plan, the agents, the environment and the regression work, and `dv.py init` makes a project out of a copy. The performance monitor, the formal checks in CI, UNR and the sign-off come with M5 to M8, and the first release with M9 ([plan](PLAN.md#15-milestones)). Nobody has tried the steps with "Use this template" on GitHub yet.
+Parts of it. The specification, the item table, the plan, the agents, the environment and the regression work, and `dv.py init` makes a project out of a copy. The performance monitor and the formal checks of the small blocks work too. UNR and the sign-off come with M7 and M8, and the first release with M9 ([plan](PLAN.md#15-milestones)). Nobody has tried the steps with "Use this template" on GitHub yet.
 
 ### Why is the example a DMA engine?
 
@@ -256,11 +256,17 @@ It is ready for the review. No script can tell whether an item verifies its requ
 
 ### Do I need the formal tools now?
 
-No. The small blocks were tried with both checkers, and the [record](notes/m2-formal.md) has the results. The commands and CI come with M6. Until then the properties run as assertions in simulation.
+Not for a simulation. The properties of the small blocks run there as assertions, in every test. `dv.py formal` needs both checkers, which you [build from source](guide/formal-tools.md#build-them). Without them the check `formal` of `tools/local_ci.py` says that it was not run.
+
+### `dv.py formal` says `no answer within the limit of time`. Is the design wrong?
+
+Nothing is known. An answer depends on the time that a checker gets, so run the target again with nothing else beside it, and then with a larger `--seconds`. When it still has none, the property may ask for too many samples. The [guide](guide/formal-tools.md#from-any-sound-state) has a way that needs only two.
 
 ### A bounded check found nothing. What do I know?
 
-That no input breaks the property within the depth, 16 samples in the trials here. A bug that needs more cycles is not excluded. So the report names the depth, and a [bounded check](GLOSSARY.md#bounded-check) is never counted as a proof.
+That no input breaks the property within the depth. A bug that needs more cycles is not excluded. So the report names the depth, and a [bounded check](GLOSSARY.md#bounded-check) is never counted as a proof.
+
+The exception is a target that begins in any state of an [invariant](GLOSSARY.md#invariant), and shows this invariant itself. Its result holds after any number of cycles. The sheet `strategy` says which blocks are checked in this way.
 
 ### What are the planted bugs for?
 

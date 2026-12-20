@@ -14,7 +14,7 @@
 | チェック | [スコアボード](#scoreboard)、[参照モデル](#reference-model)、[DPI-C](#dpi-c)、[オープン配列](#open-array)、[チェッカー](#checker)、[bind](#bind)、[SVA](#sva)、[アサーション](#assertion)、[プロパティ](#property)、[サンプル値](#sampled-value)、[空虚な合格](#vacuous-pass)、[X](#x) |
 | 入力 | [入力](#stimulus)、[ダイレクトテスト](#directed-test)、[制約付きランダム](#constrained-random)、[制約](#constraint)、[シード](#seed)、[目標](#goal) |
 | カバレッジ | [カバレッジ](#coverage)、[機能カバレッジ](#functional-coverage)、[コードカバレッジ](#code-coverage)、[カバーグループ](#covergroup)、[カバーポイント](#coverpoint)、[ビン](#bin)、[クロス](#cross)、[cover property](#cover-property)、[証跡](#evidence) |
-| フォーマル | [フォーマル検証](#formal-verification)、[仮定](#assumption)、[有界の検査](#bounded-check)、[深さ](#depth)、[証明](#proof)、[反例](#counterexample)、[到達例](#witness)、[等価性の検査](#equivalence-check)、[マイター](#miter)、[UNR](#unr) |
+| フォーマル | [フォーマル検証](#formal-verification)、[仮定](#assumption)、[有界の検査](#bounded-check)、[深さ](#depth)、[不変条件](#invariant)、[証明](#proof)、[反例](#counterexample)、[到達例](#witness)、[等価性の検査](#equivalence-check)、[マイター](#miter)、[UNR](#unr) |
 | 性能 | [性能モニタ](#performance-monitor)、[レイテンシ](#latency)、[スループット](#throughput)、[上限](#limit) |
 | 実行 | [ビルド](#build)、[保存 SIR](#saved-sir)、[ティア](#tier)、[結果のファイル](#result-file)、[判定](#verdict)、[波形](#waveform)、[スモークテスト](#smoke-test)、[回帰](#regression)、[ランナー](#runner)、[タグ](#tag)、[固定した版](#pinned-version)、[ミュータント](#mutant) |
 | バス | [APB](#apb)、[ウェイトステート](#wait-state)、[AXI4](#axi4)、[ハンドシェイク](#handshake)、[バースト](#burst)、[ビート](#beat)、[ストローブ](#strobe)、[応答](#response)、[未完了](#outstanding)、[インターリーブ](#interleaving)、[バックプレッシャー](#back-pressure) |
@@ -218,6 +218,10 @@ SystemVerilog と C・C++ の関数が互いに呼び出すためのインタフ
 
 インターリーブ。ID の違う 2 つの[バースト](#burst)の読み出しデータが、ビートごとに混ざること。AXI4 で許されている。メモリの設定 `interleave` で作る。
 
+## Invariant
+
+不変条件。ブロックの状態についての文で、リセットの次に成り立ち、どのサイクルでも保たれるもの。それに合うどの状態からでも始めるフォーマルの検査は、2 サンプルで足りる（[手引き](guide/formal-tools.ja.md#健全な状態から始める)）。
+
 ## Item
 
 アイテム。1 つのトランザクションを表す UVM のオブジェクト。たとえば APB の 1 回の読み出し。クラスは `uvm_sequence_item` から作る。[検証項目](#verification-item)（verification item）とは別のもの。IEEE 1800.2。
@@ -288,7 +292,7 @@ SystemVerilog と C・C++ の関数が互いに呼び出すためのインタフ
 
 ## Proof
 
-証明。何サイクルでも成り立つ、フォーマルの結果。[有界の検査](#bounded-check)が証明になるのは、状態のない回路のような、特別な場合だけ。
+証明。何サイクルでも成り立つ、フォーマルの結果。[有界の検査](#bounded-check)が証明になるのは、特別な場合だけ。状態のない回路や、[不変条件](#invariant)に合うすべての状態から始め、その不変条件も示す検査がそうである。
 
 ## Property
 

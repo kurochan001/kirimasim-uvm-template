@@ -78,6 +78,7 @@ An Excel workbook. An empty one comes from `dv.py vplan template --kind items`, 
 | Status, Drafted by, Reviewed by, Review date, Notes | As in `requirements` | As there |
 | Test, Build, Script, Args, Seeds, Timeout, Tags, Coverage goals, Skip, Known issue | As kirimasim-regress reads them, when the test exists | No |
 | Measurements | The [limits of measured values](../guide/vplan.md#limits-of-measured-values) as JSON. A table from before this column is still read | No |
+| Formal | For an item with the runner `formal.py`: `{"manifest": "formal.json"}`. The report of kirimasim-regress then lists each property with its status and its depth. A table from before this column is still read | No |
 
 ### Columns of the other sheets
 
@@ -328,9 +329,22 @@ Not confirmed: kirimasim 0.7.0 gives 0 for the line points of property statement
 | `--group <name> ...` | One build reached every bin of the covergroup |
 | `--summary <file>` | The summary. Without it the variable `DV_COVERAGE`, which `dv.py regress --evidence` sets |
 
+## Formal properties for an item
+
+`regress/runners/formal.py` judges an item by the properties of a [formal target](../guide/formal-tools.md). It runs both checkers.
+
+| Option | Content |
+| --- | --- |
+| `--block <target> ...` | The targets: a block with the key `formal`, or an equivalence. Every property of a target has to pass, also one that the item does not name |
+| `--assert <label> ...` | The assertions that the item rests on. It needs a `--cover` beside it. Not for an equivalence |
+| `--cover <label> ...` | The covers that have to be reached. A label in a generate loop has its scope before it, as in `bursts[2].cp` |
+| `--depth <n>` | The least number of samples that the item asks for |
+
+It writes `formal.json` and `junit.xml`. The exit code is 3 when a checker is missing.
+
 ## Head of a mutant
 
-A file `mutants/<name>.patch` starts with four lines, each with one key, and then has the patch in the unified format, with paths from the top of the repository.
+A file `mutants/<name>.patch` starts with four lines, each with one key, or five, and then has the patch in the unified format, with paths from the top of the repository.
 
 | Key | Content |
 | --- | --- |
@@ -338,6 +352,7 @@ A file `mutants/<name>.patch` starts with four lines, each with one key, and the
 | `Block` | The block of `blocks.toml` that it changes |
 | `Check` | The simulation of `tests/sims/run.py` that must fail. Or the ID of an item, whose tests kirimasim-regress must judge as failed, with their limits |
 | `Expects` | The label of the property, or a part of the message, that must report it |
+| `Formal` | Not in every patch: the assertion for which `mutate.py --formal` must find a counterexample. `<target>/<label>` names a target other than the block, such as the pair of an equivalence |
 
 ## Block assessment
 

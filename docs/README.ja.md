@@ -39,13 +39,14 @@
 | テストを動かす、回帰を動かしてカバレッジを見る | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#テストを実行する) |
 | 実行が不合格になった理由を調べる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行が不合格のとき)、[検証環境の説明](guide/environment.ja.md#エラーの現れ方)、[講座の第 5 章](learn/05-scoreboard.ja.md) |
 | 性能を測る、上限を外れた理由を説明する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#性能を測る)、[講座の第 9 章](learn/09-performance.ja.md) |
+| 小さなブロックをフォーマルで検査する、フォーマルの対象を増やす | [フォーマル検査器の手引き](guide/formal-tools.ja.md)、[講座の第 10 章](learn/10-formal.ja.md) |
 | 部品をシミュレーションする、入れたバグで確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#部品をシミュレーションする) |
 | AI アシスタントに作業を頼む | [AI アシスタントの手引き](guide/ai.ja.md)、[検証項目](ai/PROMPT_ITEMS.ja.md)・[計画](ai/PROMPT_PLAN.ja.md)・[参照モデル](ai/PROMPT_MODEL.ja.md)・[エージェント](ai/PROMPT_AGENT.ja.md)・[テスト](ai/PROMPT_TESTS.ja.md)・[カバーグループ](ai/PROMPT_COVERAGE.ja.md)・[入れるバグ](ai/PROMPT_MUTANTS.ja.md)・[失敗の切り分け](ai/PROMPT_TRIAGE.ja.md)のプロンプト、[試行](ai/TRIALS.ja.md) |
 | 実行の合否を決める | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行を判定する) |
 | プッシュの前にすべてのチェックを実行する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#すべてのチェックを実行する) |
 | 用語を調べる、似た言葉を区別する | [用語集](GLOSSARY.ja.md)と、その中の[混同しやすい言葉の表](GLOSSARY.ja.md#混同しやすい言葉) |
 | 動かない理由を調べる | [FAQ](FAQ.ja.md)と、その中の[避ける書き方の表](FAQ.ja.md#kirimasim-が-unsupported-や-internal-error-で止まりますどうしますか)、次に[ツールの不足](notes/tool-gaps.ja.md) |
-| 試したことと結果を見る | [M0 の試行](notes/m0-probes.ja.md)、[フォーマルの検査器の実験](notes/m2-formal.ja.md)、[AI アシスタントの試行](ai/TRIALS.ja.md)、[計画前の試行](notes/probes-2026-12-19/README.ja.md) |
+| 試したことと結果を見る | [M0 の試行](notes/m0-probes.ja.md)、フォーマルの検査器の実験（[M2](notes/m2-formal.ja.md)、[M6](notes/m6-formal.ja.md)）、[AI アシスタントの試行](ai/TRIALS.ja.md)、[計画前の試行](notes/probes-2026-12-19/README.ja.md) |
 | 計画がこうなった理由を見る | [計画0.2のレビュー](notes/review-2026-12-19.ja.md)、[計画0.4のレビュー](notes/review-2026-12-19-plan-0.4.ja.md) |
 
 ## 図
@@ -70,5 +71,5 @@
 
 | 文書 | マイルストーン |
 | --- | --- |
-| 初心者向けの講座の、ほかの章 | M6 から M8 |
+| 初心者向けの講座の、ほかの章 | M7 と M8 |
 | 新しい設計にテンプレートを使う方法 `ADAPTING.md` | M9 |

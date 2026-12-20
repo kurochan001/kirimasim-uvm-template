@@ -23,6 +23,7 @@ How this verification environment is built, step by step, in the order in which 
 | [8](#step-8-the-agents) | The signals and the role of each bus | The agents | Their self-tests and rule tests |
 | [9](#step-9-the-environment-the-tests-and-the-first-regression) | All of the above | The environment, the tests and the first regression | `dv.py regress`, and the planted bugs |
 | [10](#step-10-the-performance) | Step 9, and limits in the specification | Measured values, judged against the limits | `dv.py regress`, and a bug that is only slow |
+| [11](#step-11-the-formal-checks-of-the-small-blocks) | Steps 3, 6 and 7, and both formal checkers | Results for every order of events, with replayed counterexamples of the planted bugs | `dv.py formal`, `mutate.py --formal` |
 
 The order is that of the dependencies, and not a timetable. Steps 6, 7 and 8 can go on side by side. A question to the authors of the specification can come out of any step.
 
@@ -363,6 +364,39 @@ A design can be right and too slow. The scoreboard does not see that, so the tim
 - Eight ways to break a condition were tried by hand, and the monitor named each ([record](../notes/m5-performance.md)).
 - Every test of the example reads the statistics at its end, and the monitor compares them. The test with a short pulse on the reset found an error of the new monitor: it had taken the pulse for a reset.
 
+## Step 11: the formal checks of the small blocks
+
+A test shows what happened in one order of events. Some small blocks have to be right in every order. The [guide to the formal checkers](formal-tools.md) has the commands, and [chapter 10 of the course](../learn/10-formal.md) the idea, with an exercise.
+
+### What to do
+
+1. Choose the blocks. `dv.py assess` names candidates, and the sheet `strategy` has the choice with its reason. Good targets are small and have control logic. Data paths and long sequences stay with the simulation.
+2. Build both checkers, and give them the properties of step 6 unchanged.
+3. Ask for each property whether the case that it speaks of fits into the number of samples. A limit of 45 choices does not show in 16 samples. Where it does not fit, describe the sound states and start from any of them ([how](formal-tools.md#from-any-sound-state)).
+4. Give each rule a cover, so that a property that never applies does not pass for one that holds.
+5. Compare generated or rewritten logic with a plain reference. Write down what the comparison rests on.
+6. Name in each planted bug the property that must break. Let the checkers find the counterexample, and replay it.
+7. Link the items of the table to the runner, and run `dv.py regress` with `--formal`.
+8. Compare the choice of the strategy with the assessment again, and write a reason for each difference.
+
+### What was decided here
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Where do the properties stand? | In the module | Simulation and both checkers read one file, so there is no copy that could differ |
+| What if one checker has no answer? | The answer of the other counts, with a note | The report names who gave it. Two different answers never pass |
+| What if neither has one in time? | The target fails | Nothing is known, and a larger limit is tried with nothing else running |
+| How does the arbiter show that nobody waits for more than 45 choices? | From any sound state, with 2 samples | From a reset it would need more than 45 samples, and the checkers have no answer there in time |
+| How are the two forms of the CRC compared at 64 bits? | On single bits, for each number of bytes | Both are built from XOR alone. A unit test sees this, as the argument rests on it |
+| What counts as a counterexample? | One that the simulation repeats, at the same sample | A fault of a checker or of its translation would not repeat |
+
+### How it was checked
+
+- The 12 targets of the example pass. The [record](../notes/m6-formal.md) has the checker behind each answer.
+- 24 of the planted bugs name a property. Each gives a counterexample, and the simulation repeats each of them.
+- Three planted bugs of the completion queue broke no property at first. The queue had none for the phase bit, for CQ_TAIL after an error, and for the full queue without a waiting entry. It has them now.
+- One new property held on both checkers and stopped the build with coverage, because of a construct that kirimasim does not take there ([G14](../notes/tool-gaps.md)). Only the whole regression showed it. So run the regression after a change of a property too.
+
 ## Next
 
-Step 11, the formal checks of the small blocks, comes with M6.
+Step 12, closing the coverage, comes with M7.
