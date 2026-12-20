@@ -135,7 +135,7 @@ python3 scripts/dv.py vplan template --kind items --out docs/templates/items_tem
 
 ## 段階 5：検証計画
 
-検証項目表は、何を確かめるかを表します。計画は、どうやって、だれが、いつまでに確かめるかを表します。題材の計画 [cmd_dma_plan.xlsx](../../vplan/cmd_dma_plan.xlsx) は、架空のプロジェクトのものです。Claude の新しいセッションが下書きし、その後で直しました（[記録](../notes/m1c-trial-plan.ja.md)）。戦略と基準は、保守者が承認しました。スケジュールと 8 つのリスクは、レビューを待っています。
+検証項目表は、何を確かめるかを表します。計画は、どうやって、だれが、いつまでに確かめるかを表します。題材の計画 [cmd_dma_plan.xlsx](../../vplan/cmd_dma_plan.xlsx) は、架空のプロジェクトのものです。Claude の新しいセッションが下書きし、その後で直しました（[記録](../notes/m1c-trial-plan.ja.md)）。保守者が 2026-12-20 に承認しました。
 
 ### すること
 

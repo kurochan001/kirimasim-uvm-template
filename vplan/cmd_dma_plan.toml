@@ -484,6 +484,8 @@ mitigation = "The maintainer moved the sign-off from W20 to W24 on 2026-12-20. N
 owner = "verification engineer 1"
 status = "open"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[risks]]
 id = "R-02"
@@ -518,6 +520,8 @@ mitigation = "In T-14, T-21, T-30 and T-50: measure the depth that each target r
 owner = "verification engineer 2"
 status = "open"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[risks]]
 id = "R-05"
@@ -540,6 +544,8 @@ mitigation = "T-09 builds the means to place a response in an exact cycle (W4 an
 owner = "verification engineer 1"
 status = "open"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[risks]]
 id = "R-07"
@@ -550,6 +556,8 @@ mitigation = "T-15 keeps every permitted result until the pins show which one wa
 owner = "verification engineer 1"
 status = "open"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[risks]]
 id = "R-08"
@@ -584,6 +592,8 @@ mitigation = "Before W1 ask for a role that corrects the RTL and for its days. P
 owner = "verification engineer 1"
 status = "open"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[risks]]
 id = "R-11"
@@ -606,6 +616,8 @@ mitigation = "T-02 tries the tool on one target by W2. Every other missed point 
 owner = "verification engineer 2"
 status = "open"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[risks]]
 id = "R-13"
@@ -616,6 +628,8 @@ mitigation = "T-03 and T-15 are written from the specification, without a look a
 owner = "verification engineer 1"
 status = "open"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[risks]]
 id = "R-14"
@@ -638,6 +652,8 @@ mitigation = "The report (T-47, W23) repeats scope.out. The maintainer names a r
 owner = "verification engineer 1"
 status = "open"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[risks]]
 id = "R-16"
@@ -733,6 +749,8 @@ start_week = 1
 end_week = 1
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-02"
@@ -744,6 +762,8 @@ start_week = 1
 end_week = 2
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-03"
@@ -755,6 +775,8 @@ start_week = 1
 end_week = 4
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-04"
@@ -767,6 +789,8 @@ start_week = 2
 end_week = 3
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-05"
@@ -779,6 +803,8 @@ start_week = 2
 end_week = 3
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-06"
@@ -792,6 +818,8 @@ start_week = 3
 end_week = 4
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-07"
@@ -805,6 +833,8 @@ start_week = 3
 end_week = 4
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-08"
@@ -818,6 +848,8 @@ start_week = 3
 end_week = 6
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-09"
@@ -830,6 +862,8 @@ start_week = 4
 end_week = 5
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-10"
@@ -843,6 +877,8 @@ start_week = 4
 end_week = 6
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-11"
@@ -854,6 +890,8 @@ start_week = 4
 end_week = 4
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-12"
@@ -867,6 +905,8 @@ start_week = 5
 end_week = 6
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-13"
@@ -879,6 +919,8 @@ start_week = 5
 end_week = 6
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-14"
@@ -892,6 +934,8 @@ start_week = 5
 end_week = 7
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-15"
@@ -904,6 +948,8 @@ start_week = 6
 end_week = 7
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-16"
@@ -917,6 +963,8 @@ start_week = 7
 end_week = 8
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-17"
@@ -930,6 +978,8 @@ start_week = 11
 end_week = 11
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-18"
@@ -943,6 +993,8 @@ start_week = 9
 end_week = 10
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-19"
@@ -956,6 +1008,8 @@ start_week = 7
 end_week = 7
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-20"
@@ -969,6 +1023,8 @@ start_week = 8
 end_week = 10
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-21"
@@ -982,6 +1038,8 @@ start_week = 9
 end_week = 10
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-22"
@@ -995,6 +1053,8 @@ start_week = 8
 end_week = 8
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-23"
@@ -1008,6 +1068,8 @@ start_week = 8
 end_week = 11
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-24"
@@ -1021,6 +1083,8 @@ start_week = 9
 end_week = 10
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-25"
@@ -1033,6 +1097,8 @@ start_week = 11
 end_week = 13
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-26"
@@ -1046,6 +1112,8 @@ start_week = 14
 end_week = 15
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-27"
@@ -1058,6 +1126,8 @@ start_week = 11
 end_week = 11
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-28"
@@ -1071,6 +1141,8 @@ start_week = 12
 end_week = 15
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-29"
@@ -1084,6 +1156,8 @@ start_week = 12
 end_week = 13
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-30"
@@ -1097,6 +1171,8 @@ start_week = 11
 end_week = 12
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-31"
@@ -1110,6 +1186,8 @@ start_week = 12
 end_week = 15
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-32"
@@ -1122,6 +1200,8 @@ start_week = 16
 end_week = 19
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-33"
@@ -1135,6 +1215,8 @@ start_week = 15
 end_week = 15
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-34"
@@ -1148,6 +1230,8 @@ start_week = 16
 end_week = 17
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-35"
@@ -1160,6 +1244,8 @@ start_week = 18
 end_week = 19
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-36"
@@ -1173,6 +1259,8 @@ start_week = 18
 end_week = 19
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-37"
@@ -1186,6 +1274,8 @@ start_week = 16
 end_week = 17
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-38"
@@ -1198,6 +1288,8 @@ start_week = 15
 end_week = 17
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-39"
@@ -1211,6 +1303,8 @@ start_week = 20
 end_week = 21
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-40"
@@ -1224,6 +1318,8 @@ start_week = 18
 end_week = 19
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-41"
@@ -1236,6 +1332,8 @@ start_week = 20
 end_week = 21
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-42"
@@ -1249,6 +1347,8 @@ start_week = 20
 end_week = 21
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-43"
@@ -1262,6 +1362,8 @@ start_week = 16
 end_week = 19
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-44"
@@ -1274,6 +1376,8 @@ start_week = 20
 end_week = 22
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-45"
@@ -1286,6 +1390,8 @@ start_week = 22
 end_week = 22
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-46"
@@ -1298,6 +1404,8 @@ start_week = 21
 end_week = 21
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-47"
@@ -1310,6 +1418,8 @@ start_week = 23
 end_week = 23
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-48"
@@ -1322,6 +1432,8 @@ start_week = 23
 end_week = 23
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-49"
@@ -1334,6 +1446,8 @@ start_week = 24
 end_week = 24
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[schedule]]
 id = "T-50"
@@ -1347,6 +1461,8 @@ start_week = 13
 end_week = 14
 status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
+reviewed_by = "maintainer"
+review_date = "2026-12-20"
 
 [[drafting]]
 date = "2026-12-20"

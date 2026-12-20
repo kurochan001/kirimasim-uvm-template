@@ -2,7 +2,7 @@
 
 [日本語](m1c-trial-plan.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-20, for M1c ([plan](../PLAN.md#15-milestones), section 15). A new session of Claude drafted the [plan workbook](../manual/REFERENCE.md#verification-plan-workbook) of cmd_dma. The draft is kept [as it came](m1c-trial-plan/draft.xlsx). The example, [cmd_dma_plan.xlsx](../../vplan/cmd_dma_plan.xlsx), is this draft with the corrections below. Its review is [under way](#the-review).
+2026-12-20, for M1c ([plan](../PLAN.md#15-milestones), section 15). A new session of Claude drafted the [plan workbook](../manual/REFERENCE.md#verification-plan-workbook) of cmd_dma. The draft is kept [as it came](m1c-trial-plan/draft.xlsx). The example, [cmd_dma_plan.xlsx](../../vplan/cmd_dma_plan.xlsx), is this draft with the corrections below. The maintainer [approved it](#the-review) on 2026-12-20.
 
 ## How it was done
 
@@ -83,7 +83,7 @@ Every estimate rests on the judgement of the session, because the brief has no f
 
 The maintainer approved the sheets `strategy`, `criteria` and `risks` on 2026-12-20, in the version before the sign-off moved. The approval was given for each sheet as a whole. It does not say that each row was read with the [checklist](../ai/REVIEW.md#checklist-for-the-plan).
 
-The move changed no row of `strategy` and `criteria`, so all 19 and 18 rows are marked as reviewed. It changed a week or the sign-off in eight risks: R-01, R-04, R-06, R-07, R-10, R-12, R-13 and R-15. These and the 50 rows of the new `schedule` wait for a review.
+The move changed no row of `strategy` and `criteria`, so all 19 and 18 rows are marked as reviewed. It changed a week or the sign-off in eight risks: R-01, R-04, R-06, R-07, R-10, R-12, R-13 and R-15. The maintainer approved these eight and the 50 rows of the new `schedule` later on the same day, as committed in `50a7c62`, again as a whole.
 
 ## Open points for later milestones
 

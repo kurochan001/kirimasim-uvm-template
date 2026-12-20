@@ -25,7 +25,7 @@ Word が保存したファイルから `dv.py vplan extract` が読み取る文�
 
 M1b は、書き終えて承認も済みました。残っているのは、検証項目表を Excel で一度保存する確認だけです。`dv.py vplan` の `template`、`registers`、`check`、`diff`、`export`、`restore`（`scripts/items.py`、`scripts/items_check.py`、`scripts/copies.py`）、`docs/templates/` の空のブック、[手引き](docs/guide/vplan.ja.md)、[リファレンス](docs/manual/REFERENCE.ja.md)、[プロンプト](docs/ai/PROMPT_ITEMS.ja.md)を書きました。Claude の 2 つのセッションでプロンプトを試しました（[記録](docs/notes/m1b-trial-items.ja.md)）。英語の下書きを少し直したものが `vplan/cmd_dma_items.xlsx` です。要求 172、検証項目 117（うち優先度 1 は 30）です。保守者は 2026-12-20 に表全体を承認し、変えた行はありません。25 の質問には、保守者が 2026-12-19 と 2026-12-20 に承認した回答が入っています（[ノート](docs/notes/m1b-questions.ja.md)）。回答を入れた両方の Word ファイルの 1.1 版は、保守者が 2026-12-20 に Word で保存し、承認しました（コミット `8bc0d16`）。ブックには openpyxl が要るので、検査は `requirements.txt` のパッケージを入れた Python で動かします。
 
-M1c は書き終え、記入例の一部がレビューを待っています。計画のブックの[レイアウト](docs/notes/m1c-layout-proposal.ja.md)は、保守者が 2026-12-20 に承認しました。`dv.py vplan` の `template --kind plan`、`sources`、`assess`、`progress`、`check`、`export` がこれを扱います（`scripts/plan.py`、`scripts/plan_check.py`、`scripts/progress.py`）。`docs/templates/` の空のブック、[マニュアル](docs/manual/USER_MANUAL.ja.md#検証計画を管理する)、[リファレンス](docs/manual/REFERENCE.ja.md#検証計画のブック)、[プロンプト](docs/ai/PROMPT_PLAN.ja.md)もあります。記入例は、2026-12-20 に Claude の新しいセッションが下書きしました（[記録](docs/notes/m1c-trial-plan.ja.md)）。RTL と M2 の実験に照らして直したものが `vplan/cmd_dma_plan.xlsx` です。戦略 19 行、基準 18、リスク 17、作業 50 で、`vplan check` のエラーも警告も 0 です。仕事が収まらなかったので、保守者は 2026-12-20 にサインオフを W20 から W24 に移し、シート `strategy`、`criteria`、`risks` を承認しました。この承認の後、サインオフを移したことで 8 つのリスクが変わりました。この 8 つと新しい `schedule` は、レビューされていません。
+M1c は終わりました。計画のブックの[レイアウト](docs/notes/m1c-layout-proposal.ja.md)は、保守者が 2026-12-20 に承認しました。`dv.py vplan` の `template --kind plan`、`sources`、`assess`、`progress`、`check`、`export` がこれを扱います（`scripts/plan.py`、`scripts/plan_check.py`、`scripts/progress.py`）。`docs/templates/` の空のブック、[マニュアル](docs/manual/USER_MANUAL.ja.md#検証計画を管理する)、[リファレンス](docs/manual/REFERENCE.ja.md#検証計画のブック)、[プロンプト](docs/ai/PROMPT_PLAN.ja.md)もあります。記入例は、2026-12-20 に Claude の新しいセッションが下書きしました（[記録](docs/notes/m1c-trial-plan.ja.md)）。RTL と M2 の実験に照らして直したものが `vplan/cmd_dma_plan.xlsx` です。戦略 19 行、基準 18、リスク 17、作業 50 で、`vplan check` のエラーも警告も 0 です。仕事が収まらなかったので、保守者は 2026-12-20 にサインオフを W20 から W24 に移し、シート `strategy`、`criteria`、`risks` を承認しました。この承認の後、サインオフを移したことで 8 つのリスクが変わりました。この 8 つと新しい `schedule` は、保守者が同じ日に `50a7c62` の内容で承認しました。
 
 M2 は終わりました。できているものは次のとおりです。
 
@@ -47,7 +47,7 @@ M2 の実験は、2 つの検査器の両方で、macOS arm64 で行いました
 3. M1b（計画の 15 節）を閉じます。保守者を待っている確認が 1 つあります。検証項目表を Excel で一度保存し、テーブルと入力規則が残ることを確かめます（計画の 18 節）。
    はっきりした言葉がないまま、保守者の代わりにレビュー、レビュー日、回答、回答者の欄を埋めてはいけません。承認の後に変えた行には、新しい承認が要ります。ブックに書き込むのは、Excel で閉じられているときだけにします。
    ブックを変えるたびに `dv.py vplan check` と `dv.py vplan export` を動かし、3 つのファイルを一緒にコミットします。
-4. M1c を閉じます。保守者を待っていることが 1 つあります。`vplan/cmd_dma_plan.xlsx` のシート `schedule` と、リスク R-01、R-04、R-06、R-07、R-10、R-12、R-13、R-15 のレビューです。計画のブックを変えるたびに `dv.py vplan check` と `dv.py vplan export` を動かし、TOML の写しと一緒にコミットします。検証項目表や仕様書を変えた後は、先に `dv.py vplan sources` を動かします。RTL を変えた後は、`mutants/` のパッチがまだ当たることを確かめます。当たらないものは `scripts/mutate.py` が拒否します。
+4. 計画のブックを正しく保ちます。承認の後に変わった行には、新しい承認が要ります。計画のブックを変えるたびに `dv.py vplan check` と `dv.py vplan export` を動かし、TOML の写しと一緒にコミットします。検証項目表や仕様書を変えた後は、先に `dv.py vplan sources` を動かします。RTL を変えた後は、`mutants/` のパッチがまだ当たることを確かめます。当たらないものは `scripts/mutate.py` が拒否します。
 
 ## ツールの入手先
 
