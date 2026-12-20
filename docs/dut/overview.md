@@ -2,7 +2,7 @@
 
 [日本語](overview.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-A short way into the example design, for a reader who meets it for the first time. It explains version 1.1 of the [specification](cmd_dma_spec.docx) with figures and worked examples, and names the section behind each of them.
+A short way into the example design, for a reader who meets it for the first time. It explains version 1.2 of the [specification](cmd_dma_spec.docx) with figures and worked examples, and names the section behind each of them.
 
 This page decides nothing. Where it differs from the specification, the specification holds, and no test is written from this page. The text of the Word file can also be read in [spec.txt](../../vplan/spec.txt).
 

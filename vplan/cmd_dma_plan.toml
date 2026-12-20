@@ -19,7 +19,7 @@ value = "docs/dut/cmd_dma_spec.docx"
 
 [[overview]]
 field = "source.spec_sha256"
-value = "a8d72809d68b9a103762e7582fbf85a3b351854d1fc775a2fe66c324a437a330"
+value = "df0573103ba2ff5e793c289d3f48ddfa69446d18a341c4a9635b24a186daa24a"
 
 [[overview]]
 field = "source.items"
@@ -27,11 +27,11 @@ value = "vplan/cmd_dma_items.xlsx"
 
 [[overview]]
 field = "source.items_sha256"
-value = "f1b3445046a59532f5779f6342bc23063e3c65706860eb1d301bfa1972533b05"
+value = "f0bbb54f50d1ae9461fcf85b4b985215fe3da57acf81f72473c17f0ba9ff5a62"
 
 [[overview]]
 field = "scope.in"
-value = "The RTL of cmd_dma: the 12 blocks of the assessment, alone and together in cmd_dma_top, with NUM_SQ 1 to 4, against version 1.1 of the specification. All 117 items of the item table are in scope, because each of its 172 requirements is reviewed and none is marked out of scope. sync_fifo is in scope although no item names it, because the assessment lists it as a block of the design."
+value = "The RTL of cmd_dma: the 12 blocks of the assessment, alone and together in cmd_dma_top, with NUM_SQ 1 to 4, against version 1.2 of the specification. All 117 items of the item table are in scope, because each of its 172 requirements is reviewed and none is marked out of scope. sync_fifo is in scope although no item names it, because the assessment lists it as a block of the design."
 
 [[overview]]
 field = "scope.out"
@@ -1467,6 +1467,17 @@ review_date = "2026-12-20"
 [[progress]]
 date = "2026-12-20"
 run = "m4"
+items_planned = 117
+items_with_a_test = 40
+items_passed = 40
+functional_coverage = "89.1 %"
+code_coverage = "line 98.7 %; branch 97.7 %; toggle 93.1 %"
+open_questions = 0
+open_failures = 0
+
+[[progress]]
+date = "2026-12-20"
+run = "spec12"
 items_planned = 117
 items_with_a_test = 40
 items_passed = 40

@@ -31,6 +31,8 @@ The regression was repeated after three waits had got a limit, with the same res
 | Line, branch and toggle coverage of the RTL | 714 of 723, 521 of 533, 11506 of 12356 |
 | Covergroups and cover statements | 386 of 433 bins, 66 of 72 |
 
+It ran once more on 2026-12-20 with version 1.2 of the specification, in which `ID.MINOR` is 2. The results are the same, and they are the second row of the sheet `progress`.
+
 ## The planted bugs against the tests alone
 
 In the other runs, each of the 35 [mutants](../GLOSSARY.md#mutant) meets the check that is aimed at it. Here the 28 tests that use the engine ran against each, with seed 1, one after the other until one failed. `t_reg_access` and the assertions inside the RTL count too.

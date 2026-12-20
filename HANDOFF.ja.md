@@ -23,7 +23,7 @@ Word が保存したファイルから `dv.py vplan extract` が読み取る文�
 
 [ツールの不足](docs/notes/tool-gaps.ja.md)が 2 つ見つかりました。kirimasim は DPI-C の動的配列とキューを拒否します（G1。0.7.0 でも未解決）。0.6.2 の macOS 用アーカイブは `svdpi.h` の関数を公開していませんでした（G2。0.7.0 のアーカイブで解消）。固定する版は、保守者の依頼で 2026-12-19 に 0.6.2 から 0.7.0 に上げました。
 
-M1b は終わりました。保守者は 2026-12-20 に、検証項目表と計画のブックを Excel で保存しました。セル、テーブル、入力規則、グラフはすべて残り、コマンドは保存後のファイルを読み書きできます。`dv.py vplan` の `template`、`registers`、`check`、`diff`、`export`、`restore`（`scripts/items.py`、`scripts/items_check.py`、`scripts/copies.py`）、`docs/templates/` の空のブック、[手引き](docs/guide/vplan.ja.md)、[リファレンス](docs/manual/REFERENCE.ja.md)、[プロンプト](docs/ai/PROMPT_ITEMS.ja.md)を書きました。Claude の 2 つのセッションでプロンプトを試しました（[記録](docs/notes/m1b-trial-items.ja.md)）。英語の下書きを少し直したものが `vplan/cmd_dma_items.xlsx` です。要求 172、検証項目 117（うち優先度 1 は 30）です。保守者は 2026-12-20 に表全体を承認し、変えた行はありません。25 の質問には、保守者が 2026-12-19 と 2026-12-20 に承認した回答が入っています（[ノート](docs/notes/m1b-questions.ja.md)）。回答を入れた両方の Word ファイルの 1.1 版は、保守者が 2026-12-20 に Word で保存し、承認しました（コミット `8bc0d16`）。ブックには openpyxl が要るので、検査は `requirements.txt` のパッケージを入れた Python で動かします。
+M1b は終わりました。保守者は 2026-12-20 に、検証項目表と計画のブックを Excel で保存しました。セル、テーブル、入力規則、グラフはすべて残り、コマンドは保存後のファイルを読み書きできます。`dv.py vplan` の `template`、`registers`、`check`、`diff`、`export`、`restore`（`scripts/items.py`、`scripts/items_check.py`、`scripts/copies.py`）、`docs/templates/` の空のブック、[手引き](docs/guide/vplan.ja.md)、[リファレンス](docs/manual/REFERENCE.ja.md)、[プロンプト](docs/ai/PROMPT_ITEMS.ja.md)を書きました。Claude の 2 つのセッションでプロンプトを試しました（[記録](docs/notes/m1b-trial-items.ja.md)）。英語の下書きを少し直したものが `vplan/cmd_dma_items.xlsx` です。要求 172、検証項目 117（うち優先度 1 は 30）です。保守者は 2026-12-20 に表全体を承認し、変えた行はありません。最初の 25 の質問には、保守者が 2026-12-19 と 2026-12-20 に承認した回答が入っています（[ノート](docs/notes/m1b-questions.ja.md)）。回答を入れた両方の Word ファイルの 1.1 版は、保守者が 2026-12-20 に Word で保存し、承認しました（コミット `8bc0d16`）。ブックには openpyxl が要るので、検査は `requirements.txt` のパッケージを入れた Python で動かします。
 
 M1c は終わりました。計画のブックの[レイアウト](docs/notes/m1c-layout-proposal.ja.md)は、保守者が 2026-12-20 に承認しました。`dv.py vplan` の `template --kind plan`、`sources`、`assess`、`progress`、`check`、`export` がこれを扱います（`scripts/plan.py`、`scripts/plan_check.py`、`scripts/progress.py`）。`docs/templates/` の空のブック、[マニュアル](docs/manual/USER_MANUAL.ja.md#検証計画を管理する)、[リファレンス](docs/manual/REFERENCE.ja.md#検証計画のブック)、[プロンプト](docs/ai/PROMPT_PLAN.ja.md)もあります。記入例は、2026-12-20 に Claude の新しいセッションが下書きしました（[記録](docs/notes/m1c-trial-plan.ja.md)）。RTL と M2 の実験に照らして直したものが `vplan/cmd_dma_plan.xlsx` です。戦略 19 行、基準 18、リスク 17、作業 50 で、`vplan check` のエラーも警告も 0 です。仕事が収まらなかったので、保守者は 2026-12-20 にサインオフを W20 から W24 に移し、シート `strategy`、`criteria`、`risks` を承認しました。この承認の後、サインオフを移したことで 8 つのリスクが変わりました。この 8 つと新しい `schedule` は、保守者が同じ日に `50a7c62` の内容で承認しました。
 
@@ -95,9 +95,8 @@ M4 の初めの部分は、2026-12-20 に `21f98ec` としてプッシュしま�
 
 ## 保守者への質問
 
-- 検証項目表の、状態が `changed` の 40 行の承認。M4 で、テスト、検査、cover と結び付けた。行のほかの内容は変えていない。
-- 同じサイクルに重なる出来事についての、[仕様書への質問](docs/notes/m4-trials.ja.md#仕様書への質問) 2 つ。
-- [試行のカバーグループ](docs/notes/m4-trials.ja.md#カバーグループ)を、ノートの提案どおり M7 で取り込むか。
+- 仕様書の 1.2 版。保守者が両方の Word ファイルを開いて保存し、版を承認する。[M4 の試行の質問](docs/notes/m4-trials.ja.md#仕様書への質問) 2 つに保守者が 2026-12-20 に出した答えが入り、`ID.MINOR` は 2 になった。
+- 検証項目表の、状態が `changed` の行の承認。項目 43 と要求 3。項目のうち 40 は、M4 で、テスト、検査、cover と結び付けたもので、ほかの内容は変えていない。残りの項目 3 と要求 3 は、1.2 版で変わった文に基づいている。
 - CMD-09、LOG-06、STAT-04 は、フォーマルの対象ではない `cmd_dma_top` の中の論理に、フォーマルのプロパティを求めている。M6 までに、この論理を独立したモジュールにするか、検証項目の手段を変えるかを決める。
 - 取り出しの試験のため、Word 自身で保存した小さなファイル。相互参照と、表の中の表。
 - どの新しい依存を認めるか（使う直前に 1 つずつ）。

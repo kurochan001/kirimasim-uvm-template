@@ -1,8 +1,8 @@
 Extracted from docs/dut/cmd_dma_spec.docx by dv.py vplan extract. Do not edit.
-SHA-256 a8d72809d68b9a103762e7582fbf85a3b351854d1fc775a2fe66c324a437a330
+SHA-256 df0573103ba2ff5e793c289d3f48ddfa69446d18a341c4a9635b24a186daa24a
 Left out: 1 figures
   [0#1] (title) cmd_dma specification
-  [0#2] Version 1.1, 2026-12-19
+  [0#2] Version 1.2, 2026-12-20
   [0#3] This document defines the block cmd_dma completely. The English version is the main one. Where the Japanese version differs from it, the English text holds.
 
 1 Overview
@@ -142,7 +142,7 @@ Left out: 1 figures
   [4.1#4] (row) RW | A read returns the value. A write changes it
   [4.1#5] (row) W1C | A read returns the value. The engine sets the bit to 1. A write of 1 sets it to 0, and a write of 0 changes nothing
   [4.1#6] (row) WO | A write starts an action and stores nothing. A read returns 0
-  [4.1#7] If the engine sets a W1C bit in the same cycle in which a write of 1 takes effect, the bit is 1.
+  [4.1#7] If the engine sets a W1C bit in the same cycle in which a write of 1 takes effect, the bit is 1. For a bit of INT_STATUS that a handshake sets, this is the cycle of that handshake, also when the bit becomes 1 later (section 5.8). A write of 1 that takes effect after that cycle clears the bit.
   [4.1#8] When an AXI handshake changes SQ_HEAD[n], SQ_STATUS[n], CQ_TAIL, STATUS.HALTED, STAT_CPL, STAT_BYTES, ERR_INFO or ERR_ADDR, the change takes effect at the edge of that handshake. A bit of INT_STATUS may become 1 later (section 5.8).
   [4.1#9] Bits that the table of section 4.2 does not list are reserved. They read as 0, and a write to them is ignored.
   [4.1#10] The block refuses these accesses:
@@ -156,7 +156,7 @@ Left out: 1 figures
   [4.2#2] (header) Offset | Register | Field | Bits | Access | Reset | Description
   [4.2#3] (row) 0x000 | ID | DEVICE | 31:16 | RO | 0xCDA0 | Identifies the block.
   [4.2#4] (row) 0x000 | ID | MAJOR | 15:8 | RO | 0x1 | Major version of the specification.
-  [4.2#5] (row) 0x000 | ID | MINOR | 7:0 | RO | 0x1 | Minor version of the specification.
+  [4.2#5] (row) 0x000 | ID | MINOR | 7:0 | RO | 0x2 | Minor version of the specification.
   [4.2#6] (row) 0x004 | CTRL | ENABLE | 0 | RW | 0x0 | 1 lets the engine fetch commands. A change from 0 to 1 empties every queue.
   [4.2#7] (row) 0x008 | STATUS | BUSY | 0 | RO | 0x0 | 1 while the engine has work, as section 5.1 defines.
   [4.2#8] (row) 0x008 | STATUS | CQ_FULL | 1 | RO | 0x0 | 1 while a completion waits for room in the completion queue.
@@ -405,7 +405,7 @@ Left out: 1 figures
   [6.5#2] When ERR_INFO.VALID is 0, the engine writes PLACE, RESP and SQ of ERR_INFO and ERR_ADDR for the error, and sets VALID to 1. RESP is the response of the first beat with an error.
   [6.5#3] When ERR_INFO.VALID is 1, the engine sets ERR_INFO.OVERFLOW to 1 and leaves the rest of the log as it is.
   [6.5#4] If the write that clears VALID takes effect in the cycle in which the engine takes an error, the engine logs this error. VALID stays 1, and this error does not set OVERFLOW.
-  [6.5#5] If the engine takes the error of a read and the error of a write in the same cycle, it takes the read first. The error of the write then sets OVERFLOW.
+  [6.5#5] If the engine takes the error of a read and the error of a write in the same cycle, it takes the read first. The error of the write then sets OVERFLOW. This also holds when the write that clears VALID takes effect in that cycle: the log then has the error of the read, and VALID and OVERFLOW are 1.
   [6.5#6] When software clears VALID, PLACE, RESP and SQ of ERR_INFO and ERR_ADDR keep their values until the next error. OVERFLOW stays 1 until software clears it, also when the engine logs the next error.
 
 7 Performance
@@ -458,3 +458,4 @@ Left out: 1 figures
   [10.2#1] (header) Version | Date | Change
   [10.2#2] (row) 1.0 | 2026-12-19 | First version
   [10.2#3] (row) 1.1 | 2026-12-19 | Answers to 21 points that version 1.0 left open or unclear, and the value of ID.MINOR: sections 2.3, 3, 4.1 to 4.3, 5.1 to 5.3, 5.7, 5.8, 6.2 to 6.5, 7.2 and 8
+  [10.2#4] (row) 1.2 | 2026-12-20 | Two answers on events in the same cycle, and the value of ID.MINOR: sections 4.1, 4.2 and 6.5

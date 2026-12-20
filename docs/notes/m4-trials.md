@@ -95,7 +95,7 @@ Before the trial the material itself showed a weakness. With `wr_data_stops` thr
 
 ## Questions on the specification
 
-The maintainer has not answered them yet.
+The maintainer chose on 2026-12-20 that the specification says what the design does. The answers are in version 1.2 of the specification, and in the sheet `questions` of the item table as Q-26 and Q-27. The limit of 2 cycles in section 5.8 stays.
 
 | Section | Question | What the design does |
 | --- | --- | --- |

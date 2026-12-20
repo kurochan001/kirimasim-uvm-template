@@ -48,7 +48,7 @@ package apb_access_pkg;
     // Then time passes. The simulation goes on until nobody objects to its end.
     task run_phase(uvm_phase phase);
       phase.raise_objection(this);
-      read_word(32'h000, 32'hcda0_0101);   // ID
+      read_word(32'h000, 32'hcda0_0102);   // ID
       write_word(32'h014, 32'h0000_0005);  // INT_ENABLE
       read_word(32'h014, 32'h0000_0005);
       phase.drop_objection(this);

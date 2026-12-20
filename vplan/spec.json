@@ -1,7 +1,7 @@
 {
  "schema": "kirimasim-uvm-template.spec/1",
  "source": "docs/dut/cmd_dma_spec.docx",
- "source_sha256": "a8d72809d68b9a103762e7582fbf85a3b351854d1fc775a2fe66c324a437a330",
+ "source_sha256": "df0573103ba2ff5e793c289d3f48ddfa69446d18a341c4a9635b24a186daa24a",
  "sections": [
   {
    "number": "1",
@@ -406,8 +406,8 @@
    "id": "0#2",
    "kind": "paragraph",
    "section": "",
-   "text": "Version 1.1, 2026-12-19",
-   "sha256": "b48224562d91354e04bc379909cbd99a4833e6d3ed7f106f879e76076547e0b9"
+   "text": "Version 1.2, 2026-12-20",
+   "sha256": "3aabe90ea46f8eb27fd53eba3c83e3fd4c7edf189618afd4348898a09f915798"
   },
   {
    "id": "0#3",
@@ -2190,8 +2190,8 @@
    "id": "4.1#7",
    "kind": "paragraph",
    "section": "4.1",
-   "text": "If the engine sets a W1C bit in the same cycle in which a write of 1 takes effect, the bit is 1.",
-   "sha256": "5574f4184806d6f8102d3a59cc4f5b3f9c619d0bbf25fd4ab46545a575460c07"
+   "text": "If the engine sets a W1C bit in the same cycle in which a write of 1 takes effect, the bit is 1. For a bit of INT_STATUS that a handshake sets, this is the cycle of that handshake, also when the bit becomes 1 later (section 5.8). A write of 1 that takes effect after that cycle clears the bit.",
+   "sha256": "ebf5d071727afe8a0b37d913feef986eafc1a85164babe561c9e433617134de2"
   },
   {
    "id": "4.1#8",
@@ -2322,8 +2322,8 @@
    "id": "4.2#5",
    "kind": "row",
    "section": "4.2",
-   "text": "0x000 | ID | MINOR | 7:0 | RO | 0x1 | Minor version of the specification.",
-   "sha256": "c72185e088596bc9dea92a7bd08336f132258f0ff8894c873ef8925ed48dcb69",
+   "text": "0x000 | ID | MINOR | 7:0 | RO | 0x2 | Minor version of the specification.",
+   "sha256": "711b215033912f338775426b8e48ec59e940a352f224684dc063a6e7ad506185",
    "table": 6,
    "cells": [
     "0x000",
@@ -2331,7 +2331,7 @@
     "MINOR",
     "7:0",
     "RO",
-    "0x1",
+    "0x2",
     "Minor version of the specification."
    ],
    "header": [
@@ -5358,8 +5358,8 @@
    "id": "6.5#5",
    "kind": "paragraph",
    "section": "6.5",
-   "text": "If the engine takes the error of a read and the error of a write in the same cycle, it takes the read first. The error of the write then sets OVERFLOW.",
-   "sha256": "2963f7aab6fb698f788c1159ead56c84351f4b7cfc8752e2f722608eedac4576"
+   "text": "If the engine takes the error of a read and the error of a write in the same cycle, it takes the read first. The error of the write then sets OVERFLOW. This also holds when the write that clears VALID takes effect in that cycle: the log then has the error of the read, and VALID and OVERFLOW are 1.",
+   "sha256": "7361a4700d9edd9ffb92b57a901c0f5193bfd61f2c844afc30e932921bbbd030"
   },
   {
    "id": "6.5#6",
@@ -5672,6 +5672,24 @@
     "1.1",
     "2026-12-19",
     "Answers to 21 points that version 1.0 left open or unclear, and the value of ID.MINOR: sections 2.3, 3, 4.1 to 4.3, 5.1 to 5.3, 5.7, 5.8, 6.2 to 6.5, 7.2 and 8"
+   ],
+   "header": [
+    "Version",
+    "Date",
+    "Change"
+   ]
+  },
+  {
+   "id": "10.2#4",
+   "kind": "row",
+   "section": "10.2",
+   "text": "1.2 | 2026-12-20 | Two answers on events in the same cycle, and the value of ID.MINOR: sections 4.1, 4.2 and 6.5",
+   "sha256": "4b7da8234a1cfdeba79d32af1215922e33436fdfd6009e698a4d2e9cfff0bd8d",
+   "table": 20,
+   "cells": [
+    "1.2",
+    "2026-12-20",
+    "Two answers on events in the same cycle, and the value of ID.MINOR: sections 4.1, 4.2 and 6.5"
    ],
    "header": [
     "Version",
