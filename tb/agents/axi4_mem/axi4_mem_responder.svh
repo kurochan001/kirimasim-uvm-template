@@ -38,21 +38,15 @@ class axi4_mem_responder extends uvm_object;
 
   // A write with an error leaves the memory as it was
   virtual function void store(axi4_mem_item t);
-    addr_t line;
     if (t.failed()) return;
-    foreach (t.data[n]) begin
-      line = beat_address(t.at, n) & ~addr_t'(BYTES - 1);
-      for (int k = 0; k < BYTES; k++) if (t.strb[n][k]) memory.write(line + addr_t'(k), t.data[n][8*k +: 8]);
-    end
+    foreach (t.data[n]) memory.write_line(beat_address(t.at, n), t.data[n], t.strb[n]);
   endfunction
 
   // The whole line, also for a narrow beat. A beat with an error has wrong data, so that its use shows
   virtual function void load(axi4_mem_item t);
-    addr_t line;
     t.data = new[t.beats()];
     foreach (t.data[n]) begin
-      line = beat_address(t.at, n) & ~addr_t'(BYTES - 1);
-      for (int k = 0; k < BYTES; k++) t.data[n][8*k +: 8] = memory.read(line + addr_t'(k));
+      t.data[n] = memory.read_line(beat_address(t.at, n));
       if (t.resp[n] inside {SLVERR, DECERR}) t.data[n] = ~t.data[n];
     end
   endfunction

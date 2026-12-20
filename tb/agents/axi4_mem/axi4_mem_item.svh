@@ -45,6 +45,6 @@ class axi4_mem_item extends uvm_sequence_item;
   virtual function string convert2string();
     burst_e kind;
     if (!$cast(kind, at.burst)) return "a burst of the reserved type";
-    return $sformatf("%s id %0d address %h beats %0d size %0d %s response %0d", write ? "write" : "read", at.id, at.addr, beats(), 1 << at.size, kind.name(), worst());
+    return $sformatf("%0s id %0d address %h beats %0d size %0d %0s response %0d", write ? "write" : "read", at.id, at.addr, beats(), 1 << at.size, kind.name(), worst());
   endfunction
 endclass
