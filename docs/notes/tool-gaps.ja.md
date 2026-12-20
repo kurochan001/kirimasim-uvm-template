@@ -21,8 +21,8 @@
 | G13 キューの配列であるメンバーを、2 つの添字で回る `foreach` | kirimasim 0.7.0 | 未解決 | [kirimasim #319](https://github.com/kurochan001/kirimasim/issues/319)。2026-12-20 に提出 |
 | G14 分岐カバレッジを測るときの、並行アサーションの中の `?:` | kirimasim 0.7.0 | 未解決 | [kirimasim #320](https://github.com/kurochan001/kirimasim/issues/320)。2026-12-20 に提出 |
 | G15 キューの `shuffle()` | kirimasim 0.7.0 | 未解決 | [kirimasim #321](https://github.com/kurochan001/kirimasim/issues/321)。2026-12-20 に提出 |
-| G16 クラスの中のアンパック構造体で、メンバーの一部のビットへの代入 | kirimasim 0.7.0 | 未解決 | 未提出 |
-| G17 アンパック構造体の mailbox | kirimasim 0.7.0 | 未解決 | 未提出 |
+| G16 クラスの中のアンパック構造体で、メンバーの一部のビットへの代入 | kirimasim 0.7.0 | 未解決 | [kirimasim #324](https://github.com/kurochan001/kirimasim/issues/324)。2026-12-20 に提出 |
+| G17 アンパック構造体の mailbox | kirimasim 0.7.0 | 未解決 | [kirimasim #325](https://github.com/kurochan001/kirimasim/issues/325)。2026-12-20 に提出 |
 
 ## G1 DPI-C のオープン配列に渡す動的配列とキュー
 

@@ -21,8 +21,8 @@ What the template needs and the tools of the kirimasim series do not do yet (pri
 | G13 `foreach` with two indexes over a member that is an array of queues | kirimasim 0.7.0 | Open | [kirimasim #319](https://github.com/kurochan001/kirimasim/issues/319), filed on 2026-12-20 |
 | G14 `?:` in a concurrent assertion with branch coverage | kirimasim 0.7.0 | Open | [kirimasim #320](https://github.com/kurochan001/kirimasim/issues/320), filed on 2026-12-20 |
 | G15 `shuffle()` of a queue | kirimasim 0.7.0 | Open | [kirimasim #321](https://github.com/kurochan001/kirimasim/issues/321), filed on 2026-12-20 |
-| G16 An assignment to some bits of a member of an unpacked structure inside a class | kirimasim 0.7.0 | Open | Not filed |
-| G17 A mailbox of unpacked structures | kirimasim 0.7.0 | Open | Not filed |
+| G16 An assignment to some bits of a member of an unpacked structure inside a class | kirimasim 0.7.0 | Open | [kirimasim #324](https://github.com/kurochan001/kirimasim/issues/324), filed on 2026-12-20 |
+| G17 A mailbox of unpacked structures | kirimasim 0.7.0 | Open | [kirimasim #325](https://github.com/kurochan001/kirimasim/issues/325), filed on 2026-12-20 |
 
 ## G1 Dynamic arrays and queues as open arrays of DPI-C
 

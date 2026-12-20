@@ -83,6 +83,8 @@ The first step towards M6 is done: the checks of a command, the error log and th
 
 On 2026-12-20 the maintainer approved every row of the two workbooks that had changed since its last approval: 48 items and 3 requirements of the item table, and five rows of `strategy`, the risk R-17 and four tasks of the plan workbook, as committed in `9c20c05`.
 
+Two more [tool gaps](docs/notes/tool-gaps.md), G16 and G17, end kirimasim without a message. They are the issues #324 and #325 of kirimasim, filed on 2026-12-20 with the maintainer's go. Nothing here uses the two constructs.
+
 ## First work
 
 1. Read [AGENTS.md](AGENTS.md) and the whole [plan](docs/PLAN.md).
@@ -111,7 +113,6 @@ On 2026-12-20 the maintainer approved every row of the two workbooks that had ch
 
 - A save of both files of version 1.2 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
-- Whether to file the gaps [G16 and G17](docs/notes/tool-gaps.md) as issues of kirimasim: two constructs end it without a message. Nothing here uses them.
 - Which new dependencies to admit, each just before use.
 
 ## Not confirmed
