@@ -177,6 +177,9 @@ It simulates the parts of the template, each by itself. `--only <name>` runs som
 | `regs_access`, `regs_model` | The generated register block, and the block with the register model of UVM |
 | `blocks` | Random inputs for the small blocks with control logic, whose properties check the rules |
 | `dma_1`, `dma_2`, `dma_4` | The whole design with 1, 2 and 4 submission queues against the reference model |
+| `apb`, `axi4_mem`, `irq` | The self-test of each [agent](../guide/environment.md#how-the-agents-are-tested), without a design |
+| `apb_rules`, `axi4_rules` | Break each rule of a bus. The assertion of that rule has to report it, and no other |
+| `learn_apb` | The exercise of [chapter 3 of the course](../learn/03-uvm-blocks.md) |
 | `gaps` | kirimasim still refuses what the [tool gaps](../notes/tool-gaps.md) say |
 
 ## Check with planted bugs

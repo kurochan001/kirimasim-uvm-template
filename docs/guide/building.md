@@ -4,7 +4,7 @@
 
 Checked with: kirimasim 0.7.0, UVM 2020.3.2.
 
-How this verification environment is built, step by step, in the order in which you would build one for your own design. Each step says what to do, what was decided here and why, and how it was checked. Each milestone of the [plan](../PLAN.md#15-milestones) adds its steps. The parts written so far go from the specification to the design with its reference model. The step of the plan is still missing.
+How this verification environment is built, step by step, in the order in which you would build one for your own design. Each step says what to do, what was decided here and why, and how it was checked. Each milestone of the [plan](../PLAN.md#15-milestones) adds its steps. The parts written so far go from the specification to the agents.
 
 ## Step 1: the specification
 
@@ -216,6 +216,39 @@ You have a design already. This step is about what to add to it. For the example
 - `scripts/mutate.py` plants 35 bugs, and each is found by the check aimed at it.
 - The bugs came from two sessions. The checks found 16 of the 17 that the session of the RTL had chosen, and 13 of the 20 that a session without sight of the design had chosen. The seven others showed real gaps, such as a test whose base addresses were all round numbers. The [record](../notes/m2-trials.md) has each gap and the check that closed it.
 
+## Step 8: the agents
+
+An [agent](../GLOSSARY.md#agent) plays the other side of one bus, and watches it. The [description of the environment](environment.md) shows the three agents of the example and their settings.
+
+### What to do
+
+1. For APB and AXI4, take the agents of `tb/agents/`. They name no design. Change the widths in `axi4_pkg.sv` if yours differ.
+2. For another bus, write the signals, the role, the settings and what may be left out on one page. Draft the agent by hand or with an AI assistant and the [prompt](../ai/PROMPT_AGENT.md).
+3. Write the interface first, with the rules of the bus as assertions. Then the driver and the monitor.
+4. Test the agent without your design. A self-test plays the other side, and a rule test breaks each assertion.
+5. Plant faults in the agent, above all in what it reports: an unknown value, an error response, a transfer without an end.
+6. Let someone who has not seen the assertions break the rules of the bus.
+
+### What was decided here
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Where do the rules of the bus stand? | In the interface, as assertions | They check every use of the bus, also without UVM |
+| What has a sequencer? | The agent for APB alone | The memory answers what the design asks. It has settings, and no sequence |
+| How fast can the memory answer? | In the cycle after the request | Section 7.1 of the specification measures the performance with such a memory |
+| What limits the waiting? | A setting of the driver for APB, and no assertion | The protocol has no limit |
+| What does data look like that comes with an error? | The memory inverts it | A design that uses it by mistake is found |
+| How is a test of rules judged? | Each part announces in the log which labels must fail, and `tests/sims/run.py` compares | A part where nothing fails, or something else, is an error |
+
+Two rules were wrong at first and are worth a look in any interface. An assertion that is switched off with `rst_n` alone still reports an error after a reset of one cycle, because `rst_n` is 1 again when the assertion is evaluated. And PENABLE without PSEL is no error on a bus with more completers.
+
+### How it was checked
+
+- `tests/sims/run.py` runs the self-tests `apb`, `axi4_mem` and `irq`, and the rule tests `apb_rules` and `axi4_rules`. The rule tests break each of the 39 assertions.
+- 57 faults were planted in the agents, once, by hand. The first versions of the tests missed 15 of them. The tests were extended, and find all now.
+- A session without sight of the assertions wrote 139 parts that break a rule. Two were not reported, because a rule on AxCACHE was missing. It was added. None of its 58 legal parts was reported ([record](../notes/m3-trials.md)).
+- `regs_model` drives the generated registers through `apb_agent`. Its own small driver is gone.
+
 ## Next
 
-Step 8, the UVM environment, comes with M3.
+Step 9, the environment with the scoreboard and the first tests, comes with M4.

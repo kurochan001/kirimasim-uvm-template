@@ -9,7 +9,8 @@ sequences with the generated register model. `blocks` gives the formal targets r
 their own properties are the checks. It also compares the two forms of the CRC. `dma_1`, `dma_2` and `dma_4` check the whole design with that
 many submission queues against the C++ reference model, without UVM. `apb`, `axi4_mem` and `irq`
 are the self-tests of the agents, without a design. `apb_rules` and `axi4_rules` break each rule of an
-interface, and see that the assertion of that rule reports it, and no other. `gaps` sees that kirimasim still refuses what docs/notes/tool-gaps.md says. Exit codes: 0 each one passed, 1 one failed, 3 a tool is missing, so
+interface, and see that the assertion of that rule reports it, and no other. `learn_apb` is the exercise of
+chapter 3 of the course. `gaps` sees that kirimasim still refuses what docs/notes/tool-gaps.md says. Exit codes: 0 each one passed, 1 one failed, 3 a tool is missing, so
 something was not run.
 """
 
@@ -134,6 +135,16 @@ def apb_rules(work: Path) -> list[str]:
     return rules(work, "apb_rules", f"{APB}/apb_if.sv", [])
 
 
+def learn_apb(work: Path) -> list[str]:
+    """The exercise of chapter 3 of the course. Its log has a line for each step of an access."""
+    files = [*uvm(), f"+incdir+{APB}", f"{APB}/apb_if.sv", f"{APB}/apb_agent_pkg.sv", REGS, "docs/learn/apb_access/tb_apb_access.sv"]
+    code, log, result = simulate(work, "learn_apb", [*files, "+UVM_TESTNAME=t_apb_access", "+UVM_VERBOSITY=UVM_HIGH", "--seed=1"])
+    steps = [("SEQUENCE", 6), ("APB_DRIVE", 3), ("APB_SEEN", 3), ("LISTENER", 3)]
+    reported = [line.strip() for line in log.splitlines() if UVM_MESSAGE.match(line) or ERROR.search(line)][:5]
+    return finished(code, result) + reported + [f"{count} lines of {step} are expected" for step, count in steps
+                                             if len(re.findall(rf"^UVM_INFO .*\[{step}\]", log, re.MULTILINE)) != count]
+
+
 def axi4_mem(work: Path) -> list[str]:
     files = [f"+incdir+{AXI4}", f"{AXI4}/axi4_pkg.sv", f"{AXI4}/axi4_if.sv", f"{AXI4}/axi4_mem_agent_pkg.sv"]
     return agent(work, "axi4_mem", files, seeds=(1, 2))
@@ -189,7 +200,7 @@ def regs_model(work: Path) -> list[str]:
 
 SIMS: dict[str, Callable[[Path], list[str]]] = {
     "regs_access": regs_access, "regs_model": regs_model, "blocks": blocks, "gaps": gaps,
-    "apb": apb, "apb_rules": apb_rules, "axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "irq": irq,
+    "apb": apb, "apb_rules": apb_rules, "axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "irq": irq, "learn_apb": learn_apb,
     "dma_1": lambda work: dma(work, 1), "dma_2": lambda work: dma(work, 2), "dma_4": lambda work: dma(work, 4)}
 
 

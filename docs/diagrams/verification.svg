@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 380" width="980" height="380" role="img" aria-label="From the specification to a verdict" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker></defs>
+<rect width="980" height="380" fill="#ffffff"/>
+<rect x="20" y="150" width="150" height="70" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="95.0" y="181" text-anchor="middle" font-size="14">Specification</text>
+<text x="95.0" y="199" text-anchor="middle" font-size="12" fill="#505050">what is promised</text>
+<rect x="230" y="40" width="170" height="70" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="315.0" y="71" text-anchor="middle" font-size="14">Design</text>
+<text x="315.0" y="89" text-anchor="middle" font-size="12" fill="#505050">the DUT, in RTL</text>
+<rect x="230" y="260" width="170" height="70" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="315.0" y="291" text-anchor="middle" font-size="14">Verification items</text>
+<text x="315.0" y="309" text-anchor="middle" font-size="12" fill="#505050">what to check</text>
+<rect x="460" y="20" width="330" height="340" rx="8" fill="#f3f6fc" stroke="#8eaadb" stroke-width="1.6"/>
+<text x="474" y="43" font-size="15" fill="#1f3864">Testbench</text>
+<rect x="480" y="60" width="130" height="60" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="545.0" y="86" text-anchor="middle" font-size="14">Stimulus</text>
+<text x="545.0" y="104" text-anchor="middle" font-size="12" fill="#505050">drives the DUT</text>
+<rect x="640" y="60" width="130" height="60" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="705.0" y="86" text-anchor="middle" font-size="14">DUT</text>
+<text x="705.0" y="104" text-anchor="middle" font-size="12" fill="#505050">runs in here</text>
+<rect x="480" y="170" width="130" height="70" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="545.0" y="201" text-anchor="middle" font-size="14">Expected</text>
+<text x="545.0" y="219" text-anchor="middle" font-size="12" fill="#505050">from a model</text>
+<rect x="640" y="170" width="130" height="70" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="705.0" y="201" text-anchor="middle" font-size="14">Check</text>
+<text x="705.0" y="219" text-anchor="middle" font-size="12" fill="#505050">equal or not?</text>
+<rect x="480" y="280" width="290" height="60" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="625.0" y="306" text-anchor="middle" font-size="14">Coverage</text>
+<text x="625.0" y="324" text-anchor="middle" font-size="12" fill="#505050">which cases have happened</text>
+<rect x="840" y="170" width="120" height="70" rx="5" fill="#ffffff" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="900.0" y="201" text-anchor="middle" font-size="14">Verdict</text>
+<text x="900.0" y="219" text-anchor="middle" font-size="12" fill="#505050">by a script</text>
+<polyline points="170,170 200,170 200,75 230,75" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="170,200 200,200 200,295 230,295" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="400,75 430,75 430,10 705,10 705,60" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="400,285 440,285 440,90 480,90" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="610,90 640,90" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="545,120 545,170" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="610,205 640,205" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="705,120 705,170" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="770,205 840,205" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="400,310 480,310" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+</svg>

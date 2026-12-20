@@ -9,7 +9,8 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | You are | Start with |
 | --- | --- |
 | New to the repository | The [README](../README.md), then the [user manual](manual/USER_MANUAL.md) to set up the tools |
-| New to verification | The [glossary](GLOSSARY.md). The course for beginners comes with M3 |
+| New to verification | The [course for beginners](learn/README.md), with the [glossary](GLOSSARY.md) |
+| Using or changing the testbench | The [description of the environment](guide/environment.md) |
 | Building an environment for a new design | The [guide to building an environment](guide/building.md), whose steps come with M1a to M9, then the [plan](PLAN.md), sections 4 to 10 |
 | Contributing | [CONTRIBUTING.md](../CONTRIBUTING.md), then [HANDOFF.md](../HANDOFF.md) |
 | An AI assistant | [AGENTS.md](../AGENTS.md), then [HANDOFF.md](../HANDOFF.md) and the [plan](PLAN.md) |
@@ -28,8 +29,9 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Look up a column, a check or a file format | [Reference](manual/REFERENCE.md) |
 | Change a register | [User manual](manual/USER_MANUAL.md#generate-the-register-files) |
 | Draft the methods for each block | [User manual](manual/USER_MANUAL.md#assess-the-blocks), [rules of the assessment](strategy/assessment-rules.md) |
+| Drive or watch a bus, set the delays and errors of the memory | [Description of the environment](guide/environment.md#the-settings) |
 | Simulate a part, or check with planted bugs | [User manual](manual/USER_MANUAL.md#simulate-the-parts) |
-| Give work to an AI assistant | [Guide to AI assistants](guide/ai.md), the prompts for [items](ai/PROMPT_ITEMS.md), a [plan](ai/PROMPT_PLAN.md), a [reference model](ai/PROMPT_MODEL.md) and [planted bugs](ai/PROMPT_MUTANTS.md), the [trials](ai/TRIALS.md) |
+| Give work to an AI assistant | [Guide to AI assistants](guide/ai.md), the prompts for [items](ai/PROMPT_ITEMS.md), a [plan](ai/PROMPT_PLAN.md), a [reference model](ai/PROMPT_MODEL.md), an [agent](ai/PROMPT_AGENT.md) and [planted bugs](ai/PROMPT_MUTANTS.md), the [trials](ai/TRIALS.md) |
 | Decide whether a run passed | [User manual](manual/USER_MANUAL.md#judge-a-run) |
 | Run every check before a push | [User manual](manual/USER_MANUAL.md#run-every-check) |
 | Look up a term | [Glossary](GLOSSARY.md) |
@@ -41,5 +43,5 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 
 | Document | Milestone |
 | --- | --- |
-| Description of the environment, `guide/environment.md`, and the course for beginners, `learn/` | M3 |
+| The other chapters of the course for beginners | M4 to M9 |
 | How to use the template for a new design, `ADAPTING.md` | M9 |

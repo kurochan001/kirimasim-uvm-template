@@ -9,7 +9,8 @@
 | 読者 | 最初に読むもの |
 | --- | --- |
 | このリポジトリが初めての人 | [README](../README.ja.md)、次に[ユーザーマニュアル](manual/USER_MANUAL.ja.md)でツールを用意 |
-| 検証が初めての人 | [用語集](GLOSSARY.ja.md)。初心者向けの講座は M3 で加わる |
+| 検証が初めての人 | [初心者向けの講座](learn/README.ja.md)と[用語集](GLOSSARY.ja.md) |
+| テストベンチを使う人、変える人 | [検証環境の説明](guide/environment.ja.md) |
 | 新しい設計の環境を作る人 | [環境構築の手引き](guide/building.ja.md)（段階は M1a から M9 で加わる）、次に[計画](PLAN.ja.md)の 4 節から 10 節 |
 | 貢献する人 | [CONTRIBUTING.ja.md](../CONTRIBUTING.ja.md)、次に [HANDOFF.ja.md](../HANDOFF.ja.md) |
 | AI アシスタント | [AGENTS.ja.md](../AGENTS.ja.md)、次に [HANDOFF.ja.md](../HANDOFF.ja.md) と[計画](PLAN.ja.md) |
@@ -28,8 +29,9 @@
 | 列、検査、ファイルの形式を調べる | [リファレンス](manual/REFERENCE.ja.md) |
 | レジスタを変える | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#レジスタのファイルを生成する) |
 | ブロックごとの手段を下書きする | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#ブロックを評価する)、[評価の規則](strategy/assessment-rules.ja.md) |
+| バスを駆動する、観測する、メモリの遅れとエラーを設定する | [検証環境の説明](guide/environment.ja.md#設定) |
 | 部品をシミュレーションする、入れたバグで確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#部品をシミュレーションする) |
-| AI アシスタントに作業を頼む | [AI アシスタントの手引き](guide/ai.ja.md)、[検証項目](ai/PROMPT_ITEMS.ja.md)・[計画](ai/PROMPT_PLAN.ja.md)・[参照モデル](ai/PROMPT_MODEL.ja.md)・[入れるバグ](ai/PROMPT_MUTANTS.ja.md)のプロンプト、[試行](ai/TRIALS.ja.md) |
+| AI アシスタントに作業を頼む | [AI アシスタントの手引き](guide/ai.ja.md)、[検証項目](ai/PROMPT_ITEMS.ja.md)・[計画](ai/PROMPT_PLAN.ja.md)・[参照モデル](ai/PROMPT_MODEL.ja.md)・[エージェント](ai/PROMPT_AGENT.ja.md)・[入れるバグ](ai/PROMPT_MUTANTS.ja.md)のプロンプト、[試行](ai/TRIALS.ja.md) |
 | 実行の合否を決める | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行を判定する) |
 | プッシュの前にすべてのチェックを実行する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#すべてのチェックを実行する) |
 | 用語を調べる | [用語集](GLOSSARY.ja.md) |
@@ -41,5 +43,5 @@
 
 | 文書 | マイルストーン |
 | --- | --- |
-| 環境の説明 `guide/environment.md`、初心者向けの講座 `learn/` | M3 |
+| 初心者向けの講座の、ほかの章 | M4 から M9 |
 | 新しい設計にテンプレートを使う方法 `ADAPTING.md` | M9 |

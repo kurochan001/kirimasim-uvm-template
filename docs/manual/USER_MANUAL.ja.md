@@ -177,6 +177,9 @@ python3 tests/sims/run.py --out work/sims
 | `regs_access`、`regs_model` | 生成したレジスタブロック。後者は UVM のレジスタモデルとともに動かす |
 | `blocks` | 制御の小さなブロックに乱数の入力を与え、規則をそのプロパティで確かめる |
 | `dma_1`、`dma_2`、`dma_4` | サブミッションキューが 1、2、4 本の設計全体を、参照モデルと比べる |
+| `apb`、`axi4_mem`、`irq` | 各[エージェント](../guide/environment.ja.md#エージェントのテスト)の自己テスト。設計は使わない |
+| `apb_rules`、`axi4_rules` | バスの規則を 1 つずつ破る。その規則のアサーションだけが報告しなければならない |
+| `learn_apb` | [講座の第 3 章](../learn/03-uvm-blocks.ja.md)の演習 |
 | `gaps` | [ツールの不足](../notes/tool-gaps.ja.md)に書いたことを、kirimasim がまだ拒否する |
 
 ## 入れたバグで確かめる
