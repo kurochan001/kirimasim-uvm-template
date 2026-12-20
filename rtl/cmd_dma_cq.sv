@@ -99,7 +99,9 @@ module cmd_dma_cq (
 
   // Properties -------------------------------------------------------------------------------------
 
-  // The entries that software has not freed yet, counted from the events alone.
+  // The entries that software has not freed yet, counted from the events alone. Software finds an entry by its
+  // phase bit, so it may free the entry of the outstanding burst before the response is here, as soon as the
+  // last beat is written. The count is then -1 until the response.
   logic [8:0] used_q, freed;
   assign freed = {1'b0, head} >= {1'b0, head_q} ? {1'b0, head} - {1'b0, head_q} : {1'b0, head} + entries - {1'b0, head_q};
   always_ff @(posedge clk) begin
@@ -118,18 +120,23 @@ module cmd_dma_cq (
     else if (w_done) sent_q <= 1'b1;
   end
 
+  logic [8:0] visible;   // the entries that software can see
+  logic ahead;           // software has freed the entry whose response is still to come
+  assign visible = used_q + (b_q && sent_q ? 9'd1 : 9'd0);
+  assign ahead   = b_q && used_q == 9'h1ff;
+
   am_entries: assume property (@(posedge clk) rst_n && (req || head_we) |-> entries >= 9'd2 && entries <= 9'd256);
   am_setting: assume property (@(posedge clk) rst_n && (req || head_we) |-> entries == entries_q && base == base_q);
-  am_head: assume property (@(posedge clk) rst_n && head_we |-> {1'b0, head} < entries && freed <= used_q);
+  am_head: assume property (@(posedge clk) rst_n && head_we |-> {1'b0, head} < entries && freed <= visible);
   am_req: assume property (@(posedge clk) rst_n && b_q |-> req);
   am_response: assume property (@(posedge clk) rst_n && bvalid |-> b_q && !aw_q && sent_q);
   am_clear: assume property (@(posedge clk) rst_n && clear |-> !req);
   am_halted: assume property (@(posedge clk) rst_n && halted |-> !req);
 
   ap_tail: assert property (@(posedge clk) rst_n && req |-> {1'b0, tail_q} < entries);
-  ap_used: assert property (@(posedge clk) rst_n && req |-> used_q < entries);
+  ap_used: assert property (@(posedge clk) rst_n && req |-> used_q < entries || ahead);
   ap_no_overwrite: assert property (@(posedge clk) rst_n && begin_burst |-> used_q <= entries - 9'd2);
-  ap_full: assert property (@(posedge clk) rst_n && req |-> full == (used_q == entries - 9'd1));
+  ap_full: assert property (@(posedge clk) rst_n && req && !ahead |-> full == (used_q == entries - 9'd1));
   ap_aw_held: assert property (@(posedge clk) rst_n && awvalid && !awready |=> !rst_n || awvalid);
   ap_w_after_aw: assert property (@(posedge clk) rst_n && wvalid |-> b_q);
   ap_error_kept: assert property (@(posedge clk) rst_n && fail |=> !rst_n || (halted_q && !b_q));
@@ -137,6 +144,7 @@ module cmd_dma_cq (
   cp_full: cover property (@(posedge clk) rst_n && waits);
   cp_wrap: cover property (@(posedge clk) rst_n && done && after == 8'd0);
   cp_fail: cover property (@(posedge clk) rst_n && fail);
+  cp_freed_before_response: cover property (@(posedge clk) rst_n && ahead && bvalid);
   cp_freed_while_waiting: cover property (@(posedge clk) rst_n && waits && head_we);
   // A formal checker starts from any state, so the first sample has to be in reset.
   logic started_q = 1'b0;

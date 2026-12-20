@@ -52,7 +52,7 @@ The [planted bugs](../../mutants) of these blocks were given to the checker in t
 | `irq_lost_completion` | `ap_kept` | Counterexample |
 | `crc_lost_term` | The comparison of the two forms, at 64 bits | Counterexample |
 | `cq_full_without_entry`, `cq_phase_kept`, `cq_phase_stuck`, `cq_tail_after_error` | A check of the testbench, no property | No counterexample |
-| `cq_no_wait_for_response` | `am_req` | No counterexample: the checker takes it as given |
+| `cq_no_wait_for_response` | `am_req` | No counterexample: the checker takes it as given. [Changed in M4](#properties-changed-in-m4) |
 
 Every bug that a property is meant to find is found by that property, within 10 samples, with one exception: the patch of `arb_turn_not_loaded` writes a part of a signal, which the checker does not take. It can be written in another way when M6 needs it. The last two rows show the limit of the method: a checker finds what the properties say, and nothing else.
 
@@ -75,6 +75,19 @@ kirimasim-formal got the same files, at the same depth. Its command line allows 
 - The comparison of the CRC is a top with two child instances, and kirimasim-formal takes it. Its child instances hold no properties.
 
 So form (a) of section 8.1, properties inside the RTL module, holds for simulation and for both checkers.
+
+### Properties changed in M4
+
+On 2026-12-20 the first tests of the whole design showed two assertions of `cmd_dma_cq` that were too strict. Software finds an entry by its phase bit, so it may free the entry before the write response of this entry has come back. The assumption `am_head` forbade this, and `ap_used` and `ap_full` did not expect it. So neither checker could show the case: what an assumption excludes, no checker looks at. The design was right. In `cmd_dma_arb` two limits got names, without a change of meaning, because of a [tool gap](tool-gaps.md#g14--in-a-concurrent-assertion-with-branch-coverage) (G14).
+
+Both blocks ran again on both checkers, at the same depth. Their bits of state stayed the same.
+
+| Block | Assertions | Covers | Result |
+| --- | --- | --- | --- |
+| `cmd_dma_cq` | 7 | 5 covered, one of them the new case | All bounded-safe on both |
+| `cmd_dma_arb` | 8 | 4 covered | All bounded-safe on both |
+
+The planted bugs of the two blocks give the same results as above, with one difference. `cq_no_wait_for_response` now has a counterexample on both checkers, in `ap_used`, `ap_no_overwrite` and `ap_full`. The old assumption had hidden it. The times were taken while other work ran, so they are not given here.
 
 ### Other blocks
 

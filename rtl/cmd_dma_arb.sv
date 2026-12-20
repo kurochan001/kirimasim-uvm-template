@@ -127,6 +127,12 @@ module cmd_dma_arb (
   logic chosen_eligible;
   assign chosen_eligible = eligible[choice];
 
+  // The same for the limits: with branch coverage, kirimasim takes no ?: in a property (G14)
+  logic [5:0] wait_limit;
+  logic [4:0] run_limit;
+  assign wait_limit = wrr ? 6'd45 : 6'd3;
+  assign run_limit = wrr ? {1'b0, weight} : 5'd1;
+
   am_choose: assume property (@(posedge clk) rst_n && choose |-> valid);
   am_setting: assume property (@(posedge clk) rst_n && choose |-> weights == weights_q && wrr == wrr_q);
   am_weight0: assume property (@(posedge clk) rst_n && choose |-> weights[3:0] != 4'd0);
@@ -136,11 +142,11 @@ module cmd_dma_arb (
 
   ap_eligible: assert property (@(posedge clk) rst_n && valid |-> chosen_eligible);
   // Nobody waits for more than one choice of each other queue, or for one turn of each.
-  ap_wait0: assert property (@(posedge clk) rst_n && choose |-> passed0_q <= (wrr ? 6'd45 : 6'd3));
-  ap_wait1: assert property (@(posedge clk) rst_n && choose |-> passed1_q <= (wrr ? 6'd45 : 6'd3));
-  ap_wait2: assert property (@(posedge clk) rst_n && choose |-> passed2_q <= (wrr ? 6'd45 : 6'd3));
-  ap_wait3: assert property (@(posedge clk) rst_n && choose |-> passed3_q <= (wrr ? 6'd45 : 6'd3));
-  ap_turn: assert property (@(posedge clk) rst_n && choose |-> run <= (wrr ? {1'b0, weight} : 5'd1));
+  ap_wait0: assert property (@(posedge clk) rst_n && choose |-> passed0_q <= wait_limit);
+  ap_wait1: assert property (@(posedge clk) rst_n && choose |-> passed1_q <= wait_limit);
+  ap_wait2: assert property (@(posedge clk) rst_n && choose |-> passed2_q <= wait_limit);
+  ap_wait3: assert property (@(posedge clk) rst_n && choose |-> passed3_q <= wait_limit);
+  ap_turn: assert property (@(posedge clk) rst_n && choose |-> run <= run_limit);
   ap_turn_kept: assert property (@(posedge clk) rst_n && choose && wrr && in_turn |-> choice == last_q);
   ap_first: assert property (@(posedge clk) clear |=> !rst_n || !eligible[0] || choice == 2'd0);
 
