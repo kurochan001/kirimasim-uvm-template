@@ -6,7 +6,7 @@
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, and plan 0.16 which agents have a driver and a sequencer.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, and plan 0.17 the milestone M3b.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS the trial of open arrays needs kirimasim built from source (G2).
 
@@ -37,14 +37,24 @@ M2 is done. It holds:
 
 The experiments of M2 have run on both checkers, on macOS arm64 ([record](docs/notes/m2-formal.md)): both read the RTL files of the five formal targets and agree wherever both have an answer, E1 completes at 8 and 16 bits, and both give the bits of state. For the 64 bits of the CRC, the simulation begins with 97 fixed inputs, as the maintainer chose on 2026-12-20. The maintainer approved the sheet `strategy` of the example on 2026-12-20, the last open point of M2. The checks of M2 pass on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50509656937) on ubuntu-24.04.
 
-M3 is written. The maintainer gave the go for it on 2026-12-20. It holds:
+M3 is done. The maintainer gave the go for it on 2026-12-20. It holds:
 
 - the agents in `tb/agents/`: `apb`, `axi4_mem` and `irq`, with 40 assertions in their interfaces, and their tests in `tests/sims/agents/`. `tests/sims/run.py` compares what each part of a test announces with what is reported;
 - the [description of the environment](docs/guide/environment.md), the [course for beginners](docs/learn/README.md) with chapters 1 and 3, step 8 of the guide to building an environment, and three figures;
 - the [prompt for an agent](docs/ai/PROMPT_AGENT.md) and the [record of two trials](docs/notes/m3-trials.md). One session wrote the agent for APB. Another broke the rules of both buses without having seen the assertions, and found that a rule on AxCACHE was missing;
-- four new [tool gaps](docs/notes/tool-gaps.md), G6 to G9, each with a way around it.
+- four new [tool gaps](docs/notes/tool-gaps.md), G6 to G9, each with a way around it. They are the issues #308 to #311 of kirimasim, filed on 2026-12-20 with the maintainer's go.
 
-57 faults planted in the agents by hand are all found. The checks of M3 pass on macOS arm64. They have not run in CI yet.
+57 faults planted in the agents by hand are all found. The checks of M3 pass on macOS arm64. They were pushed as `d418277` on 2026-12-20, and the [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50567799269) was still waiting for a machine when this was written.
+
+M3b is written: a copy of the template becomes a project of its own. The maintainer gave the go for it on 2026-12-20, after a [review](docs/notes/review-2026-12-20.md). It holds:
+
+- [project.toml](project.toml) with the role of the repository and six rules that a project can switch off, read by `scripts/project.py`;
+- `dv.py init` (`scripts/init.py`), with the class of every file in `init/files.toml` and the first documents of a project in `init/`;
+- the tests of the example in files of their own: `tests/test_cmd_dma.py`, `tests/sims/sims_cmd_dma.py`. The FIFO has its own testbench;
+- the states `none` and `off` of `tools/local_ci.py`, and its check `init` (`tests/init_trial.py`), which makes a project out of a copy and runs the checks there;
+- the steps for a copy in the README, the [manual](docs/manual/USER_MANUAL.md#make-a-project-from-a-copy) and the [guide](docs/guide/building.md).
+
+The checks of M3b pass on macOS arm64. They have not run in CI yet, and nobody has tried the steps with "Use this template" on GitHub.
 
 ## First work
 
@@ -57,7 +67,9 @@ M3 is written. The maintainer gave the go for it on 2026-12-20. It holds:
    Never fill Reviewed by, Review date, Answer or Answered by for the maintainer without a clear word. A row that changes after the approval needs a new one. Write to the workbook only while Excel has it closed.
    After each change of the workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit the three files together.
 4. Keep the plan workbook right. A row that changes after the approval needs a new one. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
-5. Start M4 (section 15 of the plan) when the maintainer gives the go. The agents are ready for it. `cmd_dma` refuses a write with partial strobes, so the environment sets `supports_byte_enable` of `apb_reg_adapter` to 0, as `tests/sims/regs/tb_model.sv` does.
+5. Close M3b. After its push, look at CI, and let the maintainer try the README on a repository made with "Use this template".
+   A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
+6. Start M4 (section 15 of the plan) when the maintainer gives the go. The agents are ready for it. `cmd_dma` refuses a write with partial strobes, so the environment sets `supports_byte_enable` of `apb_reg_adapter` to 0, as `tests/sims/regs/tb_model.sv` does.
 
 ## Where the tools are
 
@@ -71,7 +83,7 @@ M3 is written. The maintainer gave the go for it on 2026-12-20. It holds:
 
 - CMD-09, LOG-06 and STAT-04 ask for a formal property on logic inside `cmd_dma_top`, which is no formal target. Before M6: modules of their own for this logic, or another method for the items.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
-- Whether G6 to G9 of the tool gaps become issues of kirimasim.
+- Whether the words on the licence in `init/README.md.tmpl`, which every project gets, are right.
 - Which new dependencies to admit, each just before use.
 
 ## Not confirmed

@@ -6,7 +6,7 @@
 
 ## 現在地
 
-保守者は 2026-12-19 に計画 0.9 を承認し、[計画](docs/PLAN.ja.md)の 16 節のすべての行でおすすめを選びました。計画 0.10 にこれを、計画 0.11 に検証項目表のレイアウトを、計画 0.12 に計画のブックのレイアウトを、計画 0.13 に 2 つの検査器の実験を、計画 0.14 に 2 つのブックの TOML の写しを、計画 0.15 に記入例の 24 週を、計画 0.16 にどのエージェントがドライバとシーケンサを持つかを記録しています。
+保守者は 2026-12-19 に計画 0.9 を承認し、[計画](docs/PLAN.ja.md)の 16 節のすべての行でおすすめを選びました。計画 0.10 にこれを、計画 0.11 に検証項目表のレイアウトを、計画 0.12 に計画のブックのレイアウトを、計画 0.13 に 2 つの検査器の実験を、計画 0.14 に 2 つのブックの TOML の写しを、計画 0.15 に記入例の 24 週を、計画 0.16 にどのエージェントがドライバとシーケンサを持つかを、計画 0.17 にマイルストーン M3b を記録しています。
 
 M0 は終わりました。決まり（[CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)）、[tools.lock.json](tools.lock.json)、`scripts/dv.py`（`doctor` と `fetch-uvm`）、`scripts/verdict.py`、`scripts/toolchain.py`、`tools/check_docs.py`、`tools/local_ci.py`、CI のワークフロー、単体試験、最初の文書（[案内](docs/README.ja.md)）、[M0 の試行](docs/notes/m0-probes.ja.md)があります。検査と試行は、UVM 2020.3.2 を使って、macOS arm64 と ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) で通ります。macOS では、オープン配列の試行に、ソースからビルドした kirimasim が要ります（G2）。
 
@@ -37,14 +37,24 @@ M2 は終わりました。できているものは次のとおりです。
 
 M2 の実験は、2 つの検査器の両方で、macOS arm64 で行いました（[記録](docs/notes/m2-formal.ja.md)）。どちらも、フォーマルの対象の 5 つの RTL のファイルを読めます。両方が答えを出したところでは、結果は一致します。E1 は 8 ビットと 16 ビットで終わり、状態のビット数はどちらからも分かります。CRC の 64 ビットは、保守者が 2026-12-20 に選んだとおり、シミュレーションを 97 個の決まった入力から始めます。M2 で最後に残っていた記入例の `strategy` のシートは、保守者が 2026-12-20 に承認しました。M2 の検査は、macOS arm64 と、ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50509656937) で通ります。
 
-M3 を書きました。保守者は 2026-12-20 に、M3 に進むことを認めました。できているものは次のとおりです。
+M3 は終わりました。保守者は 2026-12-20 に、M3 に進むことを認めました。できているものは次のとおりです。
 
 - `tb/agents/` のエージェント `apb`、`axi4_mem`、`irq`。インターフェースに合わせて 40 のアサーションがある。テストは `tests/sims/agents/` にある。`tests/sims/run.py` が、テストの各部分の予告と、報告されたことを比べる
 - [検証環境の説明](docs/guide/environment.ja.md)、[初心者向けの講座](docs/learn/README.ja.md)の第 1 章と第 3 章、環境構築の手引きの段階 8、3 つの図
 - [エージェントのプロンプト](docs/ai/PROMPT_AGENT.ja.md)と[2 つの試行の記録](docs/notes/m3-trials.ja.md)。1 つのセッションが APB のエージェントを書いた。別のセッションが、アサーションを見ずに両方のバスの規則を破り、AxCACHE の規則が抜けていることを見つけた
-- 新しい[ツールの不足](docs/notes/tool-gaps.ja.md) 4 つ（G6 から G9）。どれにも回避策がある
+- 新しい[ツールの不足](docs/notes/tool-gaps.ja.md) 4 つ（G6 から G9）。どれにも回避策がある。保守者の承認を得て、2026-12-20 に kirimasim の Issue #308 から #311 にした
 
-エージェントに手作業で埋めた 57 の故障は、すべて見つかります。M3 の検査は macOS arm64 で通ります。CI ではまだ動かしていません。
+エージェントに手作業で埋めた 57 の故障は、すべて見つかります。M3 の検査は macOS arm64 で通ります。2026-12-20 に `d418277` としてプッシュしました。これを書いた時点で、[CI の実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50567799269)はまだ順番待ちでした。
+
+M3b を書きました。テンプレートの複製を、自分の案件に変えられます。保守者は、[レビュー](docs/notes/review-2026-12-20.ja.md)の後、2026-12-20 にこれを認めました。できているものは次のとおりです。
+
+- [project.toml](project.toml)。リポジトリの役割と、案件で無効にできる 6 つの決まりを書く。読むのは `scripts/project.py`
+- `dv.py init`（`scripts/init.py`）。全ファイルの分類は `init/files.toml` に、案件の最初の文書は `init/` にある
+- 別のファイルに分けた題材の試験。`tests/test_cmd_dma.py` と `tests/sims/sims_cmd_dma.py`。FIFO には単独のテストベンチがある
+- `tools/local_ci.py` の状態 `none` と `off`、検査 `init`（`tests/init_trial.py`）。この検査は、複製から案件を作り、そこで検査を実行する
+- README、[マニュアル](docs/manual/USER_MANUAL.ja.md#複製から案件を作る)、[手引き](docs/guide/building.ja.md)に書いた複製の手順
+
+M3b の検査は macOS arm64 で通ります。CI ではまだ動かしていません。GitHub の「Use this template」での手順も、まだだれも試していません。
 
 ## 最初の作業
 
@@ -57,7 +67,9 @@ M3 を書きました。保守者は 2026-12-20 に、M3 に進むことを認�
    はっきりした言葉がないまま、保守者の代わりにレビュー、レビュー日、回答、回答者の欄を埋めてはいけません。承認の後に変えた行には、新しい承認が要ります。ブックに書き込むのは、Excel で閉じられているときだけにします。
    ブックを変えるたびに `dv.py vplan check` と `dv.py vplan export` を動かし、3 つのファイルを一緒にコミットします。
 4. 計画のブックを正しく保ちます。承認の後に変わった行には、新しい承認が要ります。計画のブックを変えるたびに `dv.py vplan check` と `dv.py vplan export` を動かし、TOML の写しと一緒にコミットします。検証項目表や仕様書を変えた後は、先に `dv.py vplan sources` を動かします。RTL を変えた後は、`mutants/` のパッチがまだ当たることを確かめます。当たらないものは `scripts/mutate.py` が拒否します。
-5. 保守者が認めたら、M4（計画の 15 節）を始めます。エージェントは使える状態です。`cmd_dma` は一部だけのストローブの書き込みを拒否するので、環境では、`tests/sims/regs/tb_model.sv` と同じように、`apb_reg_adapter` の `supports_byte_enable` を 0 にします。
+5. M3b を閉じます。プッシュの後、CI を見ます。保守者には、「Use this template」で作ったリポジトリで README の手順を試してもらいます。
+   新しいファイルには、`init/files.toml` の行が要ります。題材のファイルは分類 `example` に入れます。共通のファイルがそれを必要としてはいけません。
+6. 保守者が認めたら、M4（計画の 15 節）を始めます。エージェントは使える状態です。`cmd_dma` は一部だけのストローブの書き込みを拒否するので、環境では、`tests/sims/regs/tb_model.sv` と同じように、`apb_reg_adapter` の `supports_byte_enable` を 0 にします。
 
 ## ツールの入手先
 
@@ -71,7 +83,7 @@ M3 を書きました。保守者は 2026-12-20 に、M3 に進むことを認�
 
 - CMD-09、LOG-06、STAT-04 は、フォーマルの対象ではない `cmd_dma_top` の中の論理に、フォーマルのプロパティを求めている。M6 までに、この論理を独立したモジュールにするか、検証項目の手段を変えるかを決める。
 - 取り出しの試験のため、Word 自身で保存した小さなファイル。相互参照と、表の中の表。
-- ツールの不足 G6 から G9 を、kirimasim の Issue にするか。
+- どの案件にも入る `init/README.md.tmpl` の、ライセンスについての文が正しいか。
 - どの新しい依存を認めるか（使う直前に 1 つずつ）。
 
 ## 未確認のこと
