@@ -31,7 +31,7 @@ from toolchain import ToolError
 SCHEMA = "kirimasim-uvm-template.init/1"
 EXAMPLE, DEVELOPMENT, REPLACED, SHARED = CLASSES = ("example", "development", "replaced", "shared")
 DOCUMENTS = [f"{name}{end}" for name in ("README", "AGENTS", "CLAUDE", "HANDOFF") for end in (".md", ".ja.md")]
-BLOCKS, SETTINGS = "docs/strategy/blocks.toml", "project.toml"
+BLOCKS, SIMULATIONS, SETTINGS = "docs/strategy/blocks.toml", "tb/sim.toml", "project.toml"
 SPECIFICATION = "docs/templates/spec_template.docx"
 KEPT_BLOCK = "sync_fifo"
 # https://github.com/a/b, git@github.com:a/b.git and ssh://git@ssh.github.com:443/a/b name one repository.
@@ -141,6 +141,11 @@ def blocks_of_a_project(text: str) -> str:
     return head + kept[0].rstrip() + "\n"
 
 
+def simulations_of_a_project(text: str) -> str:
+    """The head of the list of the testbenches. A new project has no testbench yet."""
+    return re.split(r"(?m)^(?=\[\[\w+\]\]$)", text)[0].rstrip() + "\n"
+
+
 def settings_of_a_project(name: str, copyright_line: str | None, repository: str) -> str:
     def quoted(text: str) -> str:
         return json.dumps(text, ensure_ascii=False)
@@ -195,6 +200,7 @@ def make_plan(root: Path, name: str, copyright_line: str | None) -> Plan:
                             "この案件のために書いたファイルのライセンスは、まだ決まっていません。決めたらここに書きます。"}
     written = {document: fill((root / "init" / f"{document}.tmpl").read_text(encoding="utf-8"), values).encode("utf-8") for document in DOCUMENTS}
     written[BLOCKS] = blocks_of_a_project((root / BLOCKS).read_text(encoding="utf-8")).encode("utf-8")
+    written[SIMULATIONS] = simulations_of_a_project((root / SIMULATIONS).read_text(encoding="utf-8")).encode("utf-8")
     written[specification] = (root / SPECIFICATION).read_bytes()
     # last, because a repository with this file is a project
     written[SETTINGS] = settings_of_a_project(name, copyright_line, settings.repository).encode("utf-8")
@@ -211,7 +217,7 @@ def make_plan(root: Path, name: str, copyright_line: str | None) -> Plan:
 def describe(plan: Plan, copyright_line: str | None, every: bool) -> list[str]:
     links = sum(count for _, count in plan.relinked.values())
     rows = [("remove", plan.removed[EXAMPLE], "of the example cmd_dma"), ("remove", plan.removed[DEVELOPMENT], "on the development of the template"),
-            ("rewrite", [name for name in plan.written if name not in plan.new], f"for {plan.name}: README, AGENTS, CLAUDE, HANDOFF, the block list and project.toml"),
+            ("rewrite", [name for name in plan.written if name not in plan.new], f"for {plan.name}: README, AGENTS, CLAUDE, HANDOFF, the lists of the blocks and the testbenches, and project.toml"),
             ("add", plan.new, "the template of a specification, for you to fill in")]
     lines = []
     for verb, files, what in rows:

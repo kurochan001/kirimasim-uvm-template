@@ -19,6 +19,7 @@ from toolchain import ToolError
 
 REGRESSION = "kirimasim-regress.regression/1"
 COVERAGE = "kirimasim.coverage/1"
+SUMMARY = "kirimasim-uvm-template.coverage-summary/1"
 FAILED = ("fail", "known failure", "error", "timeout")
 MOST_ROWS = 20000
 
@@ -29,6 +30,7 @@ class Regression:
     partial: bool
     items: dict[str, str]
     failed_tests: int
+    unselected: frozenset[str] = frozenset()     # the tests of the plan that it was not asked to run
 
 
 def write_request(directory: Path) -> tuple[Path, Path]:
@@ -65,11 +67,28 @@ def read_regression(directory: Path, report: Path) -> Regression:
         raise ToolError(f"{directory.name}: the regression did not finish")
     workbook = load_workbook(report, data_only=True)
     items = {str(item): str(result) for item, result in workbook["items"].iter_rows(max_col=2, values_only=True) if item is not None}
-    results = [result for _, test, result in workbook["tests"].iter_rows(max_col=3, values_only=True) if test is not None]
+    tests = {str(test): str(result) for _, test, result in workbook["tests"].iter_rows(max_col=3, values_only=True) if test is not None}
     end, partial = workbook["summary"]["A1"].value, workbook["summary"]["A2"].value
     if not items or not isinstance(end, str):
         raise ToolError("the report of kirimasim-regress has no item or no date")
-    return Regression(date.fromisoformat(end[:10]), bool(partial), items, sum(result in FAILED for result in results))
+    return Regression(date.fromisoformat(end[:10]), bool(partial), items, sum(result in FAILED for result in tests.values()),
+                      frozenset(test for test, result in tests.items() if result == "not selected"))
+
+
+def combine(parts: list[Regression]) -> Regression:
+    """One regression out of several that ran different tests of the same plan.
+
+    An item fails when it fails in one of them. It passes when it passes in one and fails in none: a test that a
+    regression did not select says nothing about its item.
+    """
+    items: dict[str, str] = {}
+    for part in parts:
+        for item, result in part.items.items():
+            before = items.get(item, "not selected")
+            if before in ("not selected", "not run") or result in FAILED:
+                items[item] = result
+    left = frozenset.intersection(*(part.unselected for part in parts))
+    return Regression(max(part.day for part in parts), bool(left), items, sum(part.failed_tests for part in parts), left)
 
 
 def read_coverage(path: Path) -> dict[str, str]:
@@ -78,7 +97,9 @@ def read_coverage(path: Path) -> dict[str, str]:
     Functional: the bins that reached their threshold, of all bins. Code: the points with a count, of all
     points, for each kind. What the file does not hold is absent.
     """
-    data = _json(path, COVERAGE)
+    data = _read(path)
+    if data["schema"] == SUMMARY:
+        return _from_summary(data)
     found = {}
     bins = data["points"]
     if bins:
@@ -90,9 +111,28 @@ def read_coverage(path: Path) -> dict[str, str]:
     return {key: text for key, text in found.items() if text}
 
 
+def _from_summary(data: dict[str, Any]) -> dict[str, str]:
+    """The first build of tb/sim.toml with runs, and of its code the design alone, without the checkers."""
+    if not data["builds"]:
+        return {}
+    build = next(iter(data["builds"].values()))
+    bins = [(group["hit"], group["bins"]) for group in build["groups"].values()]
+    found = {"functional": _share(sum(hit for hit, _ in bins), sum(whole for _, whole in bins))} if bins else {}
+    code = build["code"]["design"]
+    return found | ({"code": "; ".join(f"{kind} {_share(*count)}" for kind, count in code.items())} if code else {})
+
+
 def _share(part: int, whole: int) -> str:
     """Rounded down, so that 100.0 % means every one."""
     return f"{part * 1000 // whole / 10:.1f} %"
+
+
+def _read(path: Path) -> dict[str, Any]:
+    """Either the summary of scripts/cov_report.py or a coverage file of kirimasim."""
+    try:
+        return _json(path, SUMMARY)
+    except ToolError:
+        return _json(path, COVERAGE)
 
 
 def _json(path: Path, schema: str) -> dict[str, Any]:

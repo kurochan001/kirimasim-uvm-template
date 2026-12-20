@@ -43,7 +43,7 @@ class ClassesTest(unittest.TestCase):
                     self.assertTrue(label == init.SHARED or not entry.endswith("/"), "only shared may name a directory")
 
     def test_the_rewritten_files(self):
-        self.assertEqual(set(self.classes[init.REPLACED]), {*init.DOCUMENTS, init.BLOCKS, init.SETTINGS})
+        self.assertEqual(set(self.classes[init.REPLACED]), {*init.DOCUMENTS, init.BLOCKS, init.SIMULATIONS, init.SETTINGS})
 
     def test_no_shared_file_needs_one_that_is_removed(self):
         """Links are rewritten. A script or a testbench cannot be."""
@@ -97,6 +97,11 @@ class TextTest(unittest.TestCase):
         self.assertIn("# same_as ", text)
         with self.assertRaisesRegex(init.InitError, "no block sync_fifo"):
             init.blocks_of_a_project("[[block]]\nname = \"a\"\n")
+
+    def test_the_list_of_the_testbenches(self):
+        text = init.simulations_of_a_project((ROOT / init.SIMULATIONS).read_text(encoding="utf-8"))
+        self.assertEqual(tomllib.loads(text), {"schema": "kirimasim-uvm-template.sim/1"})
+        self.assertIn("REFERENCE.md", text)
 
     def test_a_word_without_a_value(self):
         self.assertEqual(init.fill("{{a}} and {{a}}", {"a": "b"}), "b and b")

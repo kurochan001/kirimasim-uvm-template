@@ -117,7 +117,7 @@ def run_its_checks(copy: Copy) -> bool:
     expect(set(found) == set(names[0].split()), f"the summary has other checks than the workflow:\n{said}")
     print("\n".join(f"  {line}" for line in said.partition("--- summary\n")[2].splitlines()))
     expect("FAIL" not in found.values(), said)
-    expect({name for name, state in found.items() if state == "none"} == {"items", "init"}, "other checks than items and init have nothing to check")
+    expect({name for name, state in found.items() if state == "none"} == {"items", "smoke", "init"}, "other checks than items, smoke and init have nothing to check")
     return "PART" not in found.values()
 
 

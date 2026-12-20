@@ -57,6 +57,16 @@ class MutantsTest(unittest.TestCase):
                 with self.subTest(text=text), self.assertRaises(mutate.MutantError):
                     mutate.read_mutant(path)
 
+    def test_the_share_that_the_tests_find(self):
+        chosen = [mutate.Mutant(name, Path(f"{name}.patch"), "a bug", "b", "blocks", "ap_x") for name in ("one", "two")]
+        answers = {"good": (0, ""), "one": (1, "t_a seed 1: ap_x"), "two": (0, "every test passes")}
+        for changes, code, wanted in (({}, 0, "1 of 2 mutants are detected"), ({"two": (2, "the patch does not fit")}, 1, "NOT RUN   two"),
+                                      ({"two": (3, "no kirimasim")}, 3, "not run   two"), ({"good": (1, "t_a seed 1")}, 1, "so nothing above counts")):
+            with self.subTest(wanted), contextlib.redirect_stdout(io.StringIO()) as said, \
+                    mock.patch.object(mutate, "run_tests", side_effect=lambda root, *_: {**answers, **changes}[root.name]):
+                self.assertEqual(mutate.try_tests(chosen, Path("out"), ["t_a"], 1, 2), code)
+                self.assertIn(wanted, said.getvalue())
+
     def test_reports(self):
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)

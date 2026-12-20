@@ -36,6 +36,7 @@ from typing import Any, Sequence
 
 import assess
 import copies
+import cov_report
 import gen_regs
 import items
 import items_check
@@ -43,6 +44,7 @@ import plan
 import plan_check
 import progress
 import project
+import sim
 import toolchain
 import vplan
 from toolchain import NotRun, ToolError
@@ -321,6 +323,9 @@ def vplan_check(workbook: Path, spec_file: Path, signoff: bool) -> int:
     registers = book.about.get("source.registers")
     report = items_check.check(book, spec, _load_registers(toolchain.ROOT / registers) if registers else None, signoff)
     _check_source(book, spec, report)
+    if sim.SIM_FILE.is_file():
+        builds, tests = sim.load()
+        items_check.check_names(book, tests, sim.labels(builds.values()), toolchain.ROOT, report)
     not_run = "" if registers else "the registers were not compared: about has no source.registers"
     try:
         _check_regress(workbook, report)
@@ -451,27 +456,37 @@ def plan_checked(book_file: Path, workbook: Path, spec_file: Path, blocks_file: 
     return 1 if report.count("error") else 0
 
 
-def plan_progress(directory: Path, book_file: Path, workbook: Path, coverage: Path | None, week: int | None) -> int:
-    """Add a row to the sheet progress. kirimasim-regress judges each item."""
+def _read_regression(directory: Path) -> progress.Regression:
     if not (directory / "regression.json").is_file():
         raise ToolError(f"{directory} has no regression.json. Name the directory of a regression of kirimasim-regress")
-    book, table = plan.Plan(book_file), items.Book(workbook)
     with tempfile.TemporaryDirectory() as work:
         template, mapping = progress.write_request(Path(work).resolve())
         report = template.with_name("report.xlsx")
         done = toolchain.run_regress(["report", str(directory.resolve()), "--template", str(template), "--report-map", str(mapping), "--out", str(report)])
         if done.returncode != 0 or not report.is_file():
             raise ToolError(f"kirimasim-regress report ended with {done.returncode}: {(done.stderr or done.stdout).strip()[-400:]}")
-        regression = progress.read_regression(directory, report)
+        return progress.read_regression(directory, report)
+
+
+def plan_progress(directories: list[Path], book_file: Path, workbook: Path, coverage: Path | None, week: int | None) -> int:
+    """Add a row to the sheet progress. kirimasim-regress judges each item, and several regressions make one row."""
+    book, table = plan.Plan(book_file), items.Book(workbook)
+    regression = progress.combine([_read_regression(directory) for directory in directories])
     in_scope = [(item.row.get("id"), bool(item.row.get("tests"))) for item in table.items()[0] if item.row.get("status") != "out of scope"]
     open_questions = sum(not row.get("answer") for row in table.rows["questions"])
-    row, remarks = progress.snapshot(book, directory.resolve().name, regression, in_scope, open_questions,
+    row, remarks = progress.snapshot(book, _run_name(directories), regression, in_scope, open_questions,
                                      progress.read_coverage(coverage) if coverage else {}, week)
     book.add("progress", row)
     book.save()
     print("\n".join([*remarks, *(f"{column.en}: {row[column.key]}" for column in plan.SHEETS["progress"] if row.get(column.key) is not None),
                      f"{book_file}: 1 row added to progress"]))
     return 0
+
+
+def _run_name(directories: list[Path]) -> str:
+    """The directories `sim` and `evidence` of dv.py regress carry the name of the one above them."""
+    places = [directory.resolve() for directory in directories]
+    return places[0].parent.name if len(places) > 1 and len({place.parent for place in places}) == 1 else " + ".join(place.name for place in places)
 
 
 def plan_export(book_file: Path, check: bool) -> int:
@@ -508,6 +523,52 @@ def run_assess(names: list[str] | None, blocks_file: Path, out: Path, seconds: i
         print(f"{name}: {fact['state']}: {fact.get('detail', '')}")
     print(f"{len(data['blocks'])} blocks, {len(data['blocks']) - len(failed)} read by kirimasim; wrote assess.json and assess.md")
     return 1 if failed else 0
+
+
+def run_build(names: list[str] | None, coverage: bool, path: Path = sim.SIM_FILE) -> int:
+    builds, _ = sim.load(path)
+    if not builds:
+        print(f"nothing to build: {path.name} names no testbench")
+    for build in [sim.named(path, builds, name) for name in names or builds]:
+        with sim.ready(build, coverage) as (directory, _, made):
+            print(f"{'built' if made else 'up to date'}  {build.name}  {directory.relative_to(toolchain.ROOT)}")
+    return 0
+
+
+def run_sim(options: argparse.Namespace) -> int:
+    builds, tests = sim.load(options.file)
+    test = sim.named(options.file, tests, options.test)
+    outcome = sim.run(builds[test.build], test, options.seed, options.out or sim.default_out(test, options.seed),
+                      coverage=options.cov, waves=options.waves, timeout=options.timeout)
+    print("\n".join(sim.describe(test, options.seed, outcome, options.file)))
+    return 0 if outcome.passed else 1
+
+
+def run_cov_report(directories: list[Path], out: Path) -> int:
+    result = cov_report.report(directories, out)
+    print("\n".join([*cov_report.outline(result), f"{out / 'coverage.md'} and {out / 'summary.json'} written"]))
+    return 0
+
+
+def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool) -> int:
+    """Run the tests of the item table with kirimasim-regress, merge their coverage, and judge what rests on it."""
+    if out.exists():
+        raise ToolError(f"{out} exists already. Name a new directory with --out")
+    workbook = items.find_workbook(Path("vplan"))
+    copy = workbook.with_suffix(".toml")
+    done = toolchain.run_regress(["plan", "check", str(workbook), str(copy)])
+    if done.returncode != 0:
+        raise ToolError(f"{copy} is not the copy of {workbook}. Run dv.py vplan export")
+    run_build(None, True)
+    common = ["run", str(copy), "--root", str(toolchain.ROOT), *(["--jobs", str(jobs)] if jobs else [])]
+    states = [toolchain.run_regress([*common, "--out", str(out / "sim"), *(word for tag in tags for word in ("--tag", tag))], shown=True).returncode]
+    if not any((out / "sim").rglob("run.json")):
+        raise ToolError("no simulation ran, so there is no coverage to merge")
+    run_cov_report([out / "sim"], out / "coverage")
+    if evidence:
+        environment = {"DV_COVERAGE": str((out / "coverage" / "summary.json").resolve())}
+        states.append(toolchain.run_regress([*common, "--out", str(out / "evidence"), "--tag", "evidence"], shown=True, environment=environment).returncode)
+    return 1 if any(states) else 0
 
 
 def _block_name(text: str) -> str:
@@ -568,8 +629,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     drafted = steps.add_parser("assess", help="copy the candidates of dv.py assess into the strategy of the plan")
     drafted.add_argument("--assessment", type=Path, default=Path("work/assess/assess.json"), help="the output of dv.py assess (default: work/assess/assess.json)")
     snapshot = steps.add_parser("progress", help="add the results of a regression to the sheet progress of the plan")
-    snapshot.add_argument("directory", type=Path, help="the output directory of kirimasim-regress run")
-    snapshot.add_argument("--coverage", type=Path, help="the coverage file of kirimasim, merged from the passing runs")
+    snapshot.add_argument("directories", type=Path, nargs="+", help="the output directory of kirimasim-regress run, or sim and evidence of dv.py regress")
+    snapshot.add_argument("--coverage", type=Path, help="summary.json of dv.py cov-report, or a coverage file of kirimasim")
     snapshot.add_argument("--week", type=int, help="the number of the week (default: from the date and first_week of the sheet overview)")
     for command in (registers, check, diff, export, sources, snapshot):
         command.add_argument("--workbook", type=Path, help="the item table (default: the one file vplan/*_items.xlsx)")
@@ -583,8 +644,36 @@ def main(argv: Sequence[str] | None = None) -> int:
     facts.add_argument("--blocks", type=Path, default=toolchain.ROOT / "docs/strategy/blocks.toml", help="the block list (default: docs/strategy/blocks.toml)")
     facts.add_argument("--out", type=Path, default=Path("work/assess"), help="the directory of assess.json and assess.md (default: work/assess)")
     facts.add_argument("--seconds", type=int, default=60, help="the limit of each run of a tool (default: 60)")
+    built = commands.add_parser("build", help="build the testbenches of tb/sim.toml")
+    built.add_argument("--name", nargs="+", help="the builds (default: every build)")
+    built.add_argument("--cov", action="store_true", help="for runs with coverage")
+    simulated = commands.add_parser("sim", help="run one test of tb/sim.toml and judge it")
+    simulated.add_argument("--test", required=True, help="the name of the test")
+    simulated.add_argument("--seed", type=int, default=1, help="the seed of the random values (default: 1)")
+    simulated.add_argument("--waves", action="store_true", help="write waves.fst")
+    simulated.add_argument("--cov", action="store_true", help="measure functional and code coverage")
+    simulated.add_argument("--out", type=Path, help="the directory of the results (default: work/sim/<test>-<seed>)")
+    simulated.add_argument("--timeout", type=int, default=600, help="the limit of the run in seconds (default: 600)")
+    for command in (built, simulated):
+        command.add_argument("--file", type=Path, default=sim.SIM_FILE, help="the list of the testbenches and tests (default: tb/sim.toml)")
+    merged = commands.add_parser("cov-report", help="merge the coverage of the passing runs and summarize it")
+    merged.add_argument("directories", type=Path, nargs="+", help="directories with runs of dv.py sim --cov or of dv.py regress")
+    merged.add_argument("--out", type=Path, default=Path("work/coverage"), help="the directory of summary.json and coverage.md (default: work/coverage)")
+    regressed = commands.add_parser("regress", help="run the tests of the item table with kirimasim-regress and merge their coverage")
+    regressed.add_argument("--tag", nargs="+", default=["smoke"], help="the tests with one of these tags (default: smoke)")
+    regressed.add_argument("--jobs", type=int, help="the number of runs at a time (default: the number of CPUs)")
+    regressed.add_argument("--evidence", action="store_true", help="then judge the items that rest on assertions and covergroups. It needs the runs of every functional test")
+    regressed.add_argument("--out", type=Path, required=True, help="a new directory for the results")
     options = parser.parse_args(argv)
     try:
+        if options.command == "build":
+            return run_build(options.name, options.cov, options.file)
+        if options.command == "cov-report":
+            return run_cov_report(options.directories, options.out)
+        if options.command == "regress":
+            return run_regress(options.tag, options.jobs, options.out, options.evidence)
+        if options.command == "sim":
+            return run_sim(options)
         if options.command == "init":
             return run_init(options)
         if options.command == "assess":
@@ -608,7 +697,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if options.step == "sources":
             return plan_sources(book_file, workbook, options.spec)
         if options.step == "progress":
-            return plan_progress(options.directory, book_file, workbook, options.coverage, options.week)
+            return plan_progress(options.directories, book_file, workbook, options.coverage, options.week)
         if options.step == "registers":
             return vplan_registers(workbook, options.spec, options.registers)
         if options.step == "check":

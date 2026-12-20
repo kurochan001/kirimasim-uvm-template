@@ -20,6 +20,7 @@ import dv  # noqa: E402
 import gen_regs  # noqa: E402
 import items  # noqa: E402
 import items_check  # noqa: E402
+import sim  # noqa: E402
 import toolchain  # noqa: E402
 import vplan  # noqa: E402
 
@@ -277,6 +278,22 @@ class CheckTest(Base):
                 self.book()
                 found = self.errors(self.change(sheet, name, **values))
                 self.assertTrue(any(message in error for error in found), found)
+
+    def test_the_names_of_tests_and_properties(self):
+        labels = sim.Labels(frozenset({"ap_x"}), frozenset({"cp_x"}), frozenset({"cg_x"}))
+        runner, evidence = "regress/runners/sim.py", "regress/runners/evidence.py"
+        for script, args, wanted in (
+                (runner, "--test t_a", None), (runner, "--test t_b", "there is no test t_b"), (runner, '--test "t_a', "the arguments cannot be split"),
+                (evidence, "--assert ap_x --cover cp_x --group cg_x", None), (evidence, "--assert ap_x ap_y --cover cp_x", "there is no assertion ap_y"),
+                (evidence, "--cover ap_x", "there is no cover ap_x"), (evidence, "--group cg_y", "there is no covergroup cg_y"),
+                ("regress/none.py", "--test t_b", "there is no file regress/none.py"), ("scripts/dv.py", "--test t_b", None)):
+            with self.subTest(args=args, script=script):
+                self.book()
+                report = items_check.Report()
+                items_check.check_names(self.change("plan", "Q-ORDER", test="one", script=script, args=args), ["t_a"], labels, ROOT, report)
+                self.assertEqual(len(report.problems), int(wanted is not None), report.problems)
+                if wanted:
+                    self.assertIn(wanted, report.problems[0][2])
 
     def test_a_quote_is_compared_without_its_typography(self):
         spec = specification(change=lambda entries: entries.append(("3.1", "paragraph", "Set “A” to 0 – or ＦＩＦＯ\u00a0mode.")))

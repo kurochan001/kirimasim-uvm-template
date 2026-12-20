@@ -3,6 +3,7 @@
 """Plant each bug of mutants/ in a copy of the design, and see that the check aimed at it fails.
 
     python3 scripts/mutate.py --out work/mutants [--only <mutant> ...]
+    python3 scripts/mutate.py --out work/mutants --tests t_copy_rand t_cq_full [--seeds 2]
     python3 scripts/mutate.py --list
 
 A mutant is a patch whose first lines say what it breaks:
@@ -15,6 +16,10 @@ A mutant is a patch whose first lines say what it breaks:
 A mutant counts as detected only when the design without it passes the same check, and the check
 fails with what Expects names. A mutant that does not compile, or that fails for another reason, is
 not detected. The repository itself is never changed.
+
+With --tests the tests of tb/sim.toml stand in for the check of the patch, one after the other until one fails. This
+says how many of the bugs the functional tests find by themselves, so a mutant that they miss is no error: the
+exit code is 0 when the tests pass on the design without a mutant, and the last line gives the share.
 
 Exit codes: 0 every mutant is detected, 1 one is not, 2 the command line is wrong, 3 a tool is
 missing, so something was not run, 4 there is no mutant.
@@ -32,12 +37,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
 
+import sim
+
 ROOT = Path(__file__).resolve().parent.parent
-COPIED = ("docs/strategy", "rtl", "scripts", "tb", "tests/sims", "tools.lock.json")
+COPIED = ("docs/strategy", "regress/runners", "rtl", "scripts", "tb", "tests/sims", "tools.lock.json")
 KEYS = ("What", "Block", "Check", "Expects")
-# The assertion failures of kirimasim name a place, and the label stands in the source there.
-PLACE = re.compile(r"^(\S+?):(\d+): error: Assertion failed", re.MULTILINE)
-LABEL = re.compile(r"^\s*(\w+)\s*:\s*(assert|assume|cover)\b")
 
 
 class MutantError(Exception):
@@ -77,17 +81,7 @@ def copy_design(target: Path) -> None:
 
 def reported(log: str, root: Path) -> set[str]:
     """What the log says went wrong: the labels of failed properties, and the messages."""
-    found = {line.split(": error: ", 1)[1] for line in log.splitlines() if ": error: " in line}
-    for name, number in PLACE.findall(log):
-        lines = (root / name).read_text(encoding="utf-8").splitlines()
-        # a property may go over several lines, and its label stands on the first one
-        for line in reversed(lines[max(0, int(number) - 4):int(number)]):
-            label = LABEL.match(line)
-            if label:
-                if label[2] != "cover":
-                    found.add(label[1])
-                break
-    return found
+    return {line.split(": error: ", 1)[1] for line in log.splitlines() if ": error: " in line} | sim.labels_at_places(log, root)
 
 
 def run_check(root: Path, check: str) -> tuple[int, str]:
@@ -118,11 +112,53 @@ def judge(mutant: Mutant, root: Path) -> tuple[int, str]:
     return 0, hits[0]
 
 
+def run_tests(root: Path, tests: list[str], seeds: int, patch: Path | None) -> tuple[int, str]:
+    """0 when every test passes in the copy `root`, 1 and the first failure, or 2 or 3 when nothing could run."""
+    copy_design(root)
+    if patch is not None:
+        done = subprocess.run(["patch", "--batch", "--forward", "-p1", "-d", str(root), "-i", str(patch.resolve())], capture_output=True, text=True)
+        if done.returncode != 0 or "fuzz" in done.stdout:
+            return 2, f"the patch does not fit the design: {done.stdout.strip()}"
+    for test in tests:
+        for seed in range(1, seeds + 1):
+            out = root / "out" / f"{test}-{seed}"
+            done = subprocess.run([sys.executable, str(root / "regress/runners/sim.py"), "--test", test, "--seed", str(seed), "--out", str(out), "--no-cov", "--timeout", "900"],
+                                  cwd=root, capture_output=True, text=True, errors="replace")
+            if done.returncode == 3:
+                return 3, done.stderr.strip()
+            if not (out / "run.json").is_file():
+                return 2, (done.stderr or done.stdout).strip()
+            if done.returncode != 0:
+                log = (out / "run.log").read_text(encoding="utf-8", errors="replace")
+                messages = sorted(reported(log, root)) or [line.strip() for line in log.splitlines() if line.startswith(("UVM_ERROR", "UVM_FATAL")) and "[" in line]
+                return 1, f"{test} seed {seed}: {messages[0] if messages else done.stdout.strip().splitlines()[1].strip()}"
+    return 0, "every test passes"
+
+
+def try_tests(chosen: list[Mutant], out: Path, tests: list[str], seeds: int, jobs: int) -> int:
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        good = pool.submit(run_tests, out / "good", tests, seeds, None)
+        found = {mutant.name: pool.submit(run_tests, out / mutant.name, tests, seeds, mutant.path) for mutant in chosen}
+        for mutant in chosen:
+            state, detail = found[mutant.name].result()
+            print(f"{('missed', 'detected', 'NOT RUN', 'not run')[state]:<9} {mutant.name:<24} {detail.splitlines()[0][:170]}", flush=True)
+        state, detail = good.result()
+    states = [entry.result()[0] for entry in found.values()]
+    if state != 0:
+        print(f"The design without a mutant does not pass, so nothing above counts: {detail}")
+        return 3 if state == 3 else 1
+    print(f"{states.count(1)} of {len(states)} mutants are detected by these tests")
+    return 1 if 2 in states else 3 if 3 in states else 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     mutants = {path.stem: path for path in sorted((ROOT / "mutants").glob("*.patch"))}
     parser = argparse.ArgumentParser(description="Plant each bug of mutants/ and see that its check finds it.")
     parser.add_argument("--out", type=Path, help="a new directory for the copies and the logs")
     parser.add_argument("--only", nargs="+", choices=list(mutants), default=list(mutants), help="the mutants to run")
+    parser.add_argument("--tests", nargs="+", metavar="TEST", help="run these tests of tb/sim.toml instead of the check that each patch names")
+    parser.add_argument("--seeds", type=int, default=1, help="with --tests: the seeds 1 to this number (default: 1)")
+    parser.add_argument("--jobs", type=int, default=4, help="with --tests: the number of designs at a time (default: 4)")
     parser.add_argument("--list", action="store_true", help="list the mutants and run nothing")
     options = parser.parse_args(argv)
     if not mutants:
@@ -145,6 +181,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     out = options.out.resolve()
     if out.exists():
         parser.error(f"{options.out} exists already; name a new directory")
+    if options.tests:
+        out.mkdir(parents=True)
+        return try_tests(chosen, out, options.tests, options.seeds, options.jobs)
     (out / "good").mkdir(parents=True)
     copy_design(out / "good")
     with ThreadPoolExecutor(max_workers=4) as pool:

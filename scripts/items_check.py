@@ -10,12 +10,15 @@ from __future__ import annotations
 
 import difflib
 import re
+import shlex
 import unicodedata
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 import gen_regs
 import items
+import sim
 from items import Book, Row, split_list
 
 # What an assistant or an editor changes in a copied text without a change of its meaning.
@@ -314,6 +317,35 @@ def _registers(book: Book, block: gen_regs.Block, spec: dict[str, Any], report: 
         for row in book.rows[sheet]:
             if items.is_generated(sheet, row.get("id")) and row.get("id") not in wanted:
                 report.error(row.at("id"), f"the register description gives no row {row.get('id')}. Remove it, or give it another ID")
+
+
+# The runners that this repository gives, with what each of their options names
+NAMES = {"regress/runners/sim.py": {"--test": "test"}, "regress/runners/evidence.py": {"--assert": "assertion", "--cover": "cover", "--group": "covergroup"}}
+
+
+def check_names(book: Book, tests: Iterable[str], labels: sim.Labels, root: Path, report: Report) -> None:
+    """Every test, assertion, cover and covergroup that the plan names has to be in the sources.
+
+    Without this a misspelt name shows only at the end of a regression.
+    """
+    known = {"test": frozenset(tests), "assertion": labels.asserts, "cover": labels.covers, "covergroup": labels.groups}
+    general = {row.get("field"): row.get("value") for row in book.rows["defaults"]}.get("script", "")
+    for item in book.items()[0]:
+        for row in item.tests:
+            script = row.get("script") or general
+            if script and not (root / script).is_file():
+                report.error(row.at("script"), f"there is no file {script}")
+            try:
+                words = shlex.split(row.get("args"))
+            except ValueError as error:
+                report.error(row.at("args"), f"the arguments cannot be split: {error}")
+                continue
+            what = None
+            for word in words:
+                if word.startswith("-"):
+                    what = NAMES.get(script, {}).get(word)
+                elif what and word not in known[what]:
+                    report.error(row.at("args"), f"there is no {what} {word}")
 
 
 def _open_points(book: Book, listed: Sequence[items.Item], report: Report, signoff: bool) -> None:

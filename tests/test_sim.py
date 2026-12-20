@@ -1,0 +1,203 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+"""The list of the testbenches and tests, the names in the sources, the builds, and the runner. No simulator is started."""
+
+import contextlib
+import io
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+from xml.etree import ElementTree
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "scripts")]
+
+import junit  # noqa: E402
+import sim  # noqa: E402
+from toolchain import ToolError  # noqa: E402
+
+LIST = """schema = "kirimasim-uvm-template.sim/1"
+[[build]]
+name = "one"
+top = "tb"
+files = ["tb/common/clk_rst_if.sv"]
+include = ["tb/common"]
+scope = "tb.u_dut"
+[[build]]
+name = "two"
+base = "one"
+defines = ["WIDE=1"]
+[[test]]
+name = "t_a"
+build = "one"
+kind = "register"
+[[test]]
+name = "t_b"
+build = "two"
+kind = "dma"
+max_time = "1ms"
+"""
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.work = Path(work.name).resolve()
+
+    def load(self, text):
+        path = self.work / "sim.toml"
+        path.write_text(text, encoding="utf-8")
+        return sim.load(path)
+
+
+class ListTest(Base):
+    def test_a_build_takes_what_its_base_has(self):
+        builds, tests = self.load(LIST)
+        self.assertEqual(builds["two"], sim.Build("two", "tb", (), ("tb/common/clk_rst_if.sv",), ("tb/common",), ("WIDE=1",), (), "tb.u_dut"))
+        self.assertEqual(tests["t_a"], sim.Test("t_a", "one", "register", sim.MAX_TIME))
+        self.assertEqual(tests["t_b"].max_time, "1ms")
+
+    def test_one_fault_at_a_time(self):
+        for old, new, message in (
+                ("sim/1", "sim/2", "the schema is"),
+                ('top = "tb"', 'top = "tb"\ncolour = "red"', "unknown key colour"),
+                ('top = "tb"\n', "", "has no top"),
+                ('top = "tb"', "top = 3", "top has the wrong type"),
+                ('files = ["tb/common/clk_rst_if.sv"]', 'files = ["tb/common/nothing.sv"]', "there is no file tb/common/nothing.sv"),
+                ('include = ["tb/common"]', 'include = ["tb/nothing"]', "there is no directory tb/nothing"),
+                ('top = "tb"', 'top = "tb"\ndesign = "no_such_block"', "has no block no_such_block"),
+                ('base = "one"', 'base = "three"', "its base three does not come before it"),
+                ('name = "two"', 'name = "one"', "two entries of build have the name one"),
+                ('name = "t_b"', 'name = "t-b"', "use letters, digits and _"),
+                ('build = "two"', 'build = "three"', "there is no build three"),
+                ('kind = "dma"', 'kind = "other"', "the kind other is none of"),
+                ('kind = "dma"\n', "", "has no kind"),
+                ("[[test]]", "[other]\n[[test]]", "unknown: other"),
+                ("schema =", "schema", "sim.toml")):
+            with self.subTest(message), self.assertRaisesRegex(ToolError, message):
+                self.assertIn(old, LIST)
+                self.load(LIST.replace(old, new, 1))
+
+    def test_a_name_that_is_not_in_the_list(self):
+        _, tests = self.load(LIST)
+        with self.assertRaisesRegex(ToolError, r"has no t_c\. It has t_a, t_b"):
+            sim.named(self.work / "sim.toml", tests, "t_c")
+
+    def test_the_command_that_repeats_a_run(self):
+        _, tests = self.load(LIST)
+        self.assertEqual(sim.again(tests["t_a"], 7, sim.SIM_FILE), "python3 scripts/dv.py sim --test t_a --seed 7 --waves")
+        self.assertIn("--file tests/reuse/sim.toml", sim.again(tests["t_a"], 7, ROOT / "tests/reuse/sim.toml"))
+
+    def test_the_lists_of_this_repository(self):
+        for path in (sim.SIM_FILE, ROOT / "tests/reuse/sim.toml"):
+            if path.is_file():
+                with self.subTest(path.name):
+                    builds, tests = sim.load(path)
+                    self.assertLessEqual({test.build for test in tests.values()}, set(builds))
+
+
+class NamesTest(Base):
+    SOURCE = ("  ap_one: assert property (@(posedge clk) a);\n  ap_two: assert property (@(posedge clk) a\n    |-> b)\n"
+              "    else $error(\"ap_two: b\");\n  cp_x: cover property (@(posedge clk) a);\n  am_y: assume property (@(posedge clk) a);\n  covergroup cg_z;\n")
+
+    def test_the_labels_of_the_sources(self):
+        (self.work / "inc").mkdir()
+        (self.work / "a.sv").write_text(self.SOURCE, encoding="utf-8")
+        (self.work / "inc/b.svh").write_text("covergroup cg_included;\n", encoding="utf-8")
+        with mock.patch.object(sim, "ROOT", self.work):
+            found = sim.labels([sim.Build("x", "tb", (), ("a.sv",), ("inc",), (), (), "tb")])
+        self.assertEqual(found, sim.Labels(frozenset({"ap_one", "ap_two"}), frozenset({"cp_x"}), frozenset({"cg_z", "cg_included"})))
+
+    def test_a_failed_assertion_is_found_with_and_without_a_message(self):
+        (self.work / "a.sv").write_text(self.SOURCE, encoding="utf-8")
+        for log, wanted in (("a.sv:1: error: Assertion failed [tb.u @ 5ps]", {"ap_one"}), ("a.sv:3: error: Assertion failed [tb.u @ 5ps]", {"ap_two"}),
+                            ("a.sv:4: error: ap_two: b [tb.u @ 5ps]", {"ap_two"}), ("a.sv:5: error: Assertion failed [tb.u @ 5ps]", set()),
+                            ("UVM_ERROR a.sv(3) @ 5: reporter [X] text", set()), ("a.sv:1: warning: ap_one: text", set())):
+            with self.subTest(log), mock.patch.object(sim, "ROOT", self.work):
+                self.assertEqual(sim.failed_assertions(f"first line\n{log}\nlast line\n"), wanted)
+
+
+class BuildTest(Base):
+    """`_compile` is replaced, so these tests see when a build is made, and not how."""
+
+    def setUp(self):
+        super().setUp()
+        (self.work / "uvm/src").mkdir(parents=True)
+        (self.work / "a.sv").write_text("module tb; endmodule\n", encoding="utf-8")
+        self.build = sim.Build("x", "tb", (), ("a.sv",), (), (), (), "tb")
+        self.made = []
+        for name, value in (("ROOT", self.work), ("BUILDS", self.work / "builds"), ("tools", lambda: (Path("kirimasim"), self.work / "uvm")), ("_compile", self.compile)):
+            patch = mock.patch.object(sim, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        version = mock.patch.object(sim.toolchain, "kirimasim_version", lambda path: ("0.7.0", "abc"))
+        version.start()
+        self.addCleanup(version.stop)
+
+    def compile(self, build, coverage, directory, wanted, kirimasim, uvm):
+        self.made.append(directory.name)
+        (directory / "build.json").write_text(json.dumps({"digest": wanted}), encoding="utf-8")
+
+    def ready(self, coverage=False):
+        with sim.ready(self.build, coverage) as (_, digest, made):
+            return digest, made
+
+    def test_a_build_is_made_once_and_again_after_a_change(self):
+        first, made = self.ready()
+        self.assertTrue(made)
+        self.assertEqual(self.ready(), (first, False))
+        (self.work / "a.sv").write_text("module tb; logic a; endmodule\n", encoding="utf-8")
+        second, made = self.ready()
+        self.assertTrue(made)
+        self.assertNotEqual(first, second)
+        self.ready(coverage=True)
+        self.assertEqual(self.made, ["x", "x", "x-cov"])
+
+    def test_a_build_that_was_cut_off_is_made_again(self):
+        self.ready()
+        (self.work / "builds/x/build.json").write_text("{", encoding="utf-8")
+        self.assertTrue(self.ready()[1])
+
+
+class JunitTest(Base):
+    def test_a_pass_and_a_failure(self):
+        case = ElementTree.parse(junit.write(self.work / "good", "one", "t_a seed 1", [])).getroot()
+        self.assertEqual((case.get("failures"), case.find("testcase/failure")), ("0", None))
+        case = ElementTree.parse(junit.write(self.work / "bad", "one", "t_a seed 1", ["first \x1b[31m<&", "second"])).getroot()
+        self.assertEqual((case.get("failures"), case.find("testcase/failure").get("message")), ("1", "first ?[31m<&"))
+        self.assertEqual(case.find("testcase/failure").text, "first ?[31m<&\nsecond")
+
+
+class RunnerTest(Base):
+    def run_it(self, *arguments):
+        sys.path.insert(0, str(ROOT / "regress/runners"))
+        self.addCleanup(sys.path.remove, str(ROOT / "regress/runners"))
+        with mock.patch.dict(sys.modules):
+            # The runner has the name of the module that it uses, so it is loaded under another one
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("sim_runner", ROOT / "regress/runners/sim.py")
+            runner = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(runner)
+            with contextlib.redirect_stdout(io.StringIO()) as said, contextlib.redirect_stderr(said):
+                return runner.main([*map(str, arguments)]), said.getvalue()
+
+    def test_exit_codes_and_the_result(self):
+        (self.work / "sim.toml").write_text(LIST, encoding="utf-8")
+        common = ("--file", self.work / "sim.toml", "--out", self.work / "out", "--seed", 3)
+        for reasons, wanted in (([], 0), (["a reason"], 1)):
+            with mock.patch.object(sim, "run", return_value=sim.Outcome(not reasons, reasons, self.work / "out")) as run:
+                code, said = self.run_it("--test", "t_b", *common)
+            self.assertEqual((code, run.call_args.args[2], run.call_args.kwargs["coverage"]), (wanted, 3, True))
+            self.assertIn("pass  t_b  seed 3" if not reasons else "a reason", said)
+            self.assertEqual(ElementTree.parse(self.work / "out/junit.xml").getroot().get("failures"), str(wanted))
+        self.assertEqual(self.run_it("--test", "t_c", *common)[0], 1)
+        with mock.patch.object(sim, "run", side_effect=sim.NotRun("kirimasim is not found")):
+            self.assertEqual(self.run_it("--test", "t_a", *common)[0], 3)
+
+
+if __name__ == "__main__":
+    unittest.main()

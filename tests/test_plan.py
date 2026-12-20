@@ -331,6 +331,24 @@ class ProgressTest(Base):
         self.assertEqual(progress.read_coverage(file), {})
         self.assertEqual((progress._share(1999, 2000), progress._share(0, 5)), ("99.9 %", "0.0 %"))
 
+    def test_the_summary_of_the_coverage_report(self):
+        file = self.path.parent / "summary.json"
+        build = {"groups": {"cg_a": {"hit": 1, "bins": 2}, "cg_b": {"hit": 1, "bins": 2}}, "code": {"design": {"line": [2, 2], "branch": [1, 2]}}}
+        file.write_text(json.dumps({"schema": progress.SUMMARY, "builds": {"one": build, "two": {"groups": {}, "code": {"design": {}}}}}), encoding="utf-8")
+        self.assertEqual(progress.read_coverage(file), {"functional": "50.0 %", "code": "line 100.0 %; branch 50.0 %"})
+        file.write_text(json.dumps({"schema": progress.SUMMARY, "builds": {}}), encoding="utf-8")
+        self.assertEqual(progress.read_coverage(file), {})
+
+    def test_two_regressions_of_one_plan(self):
+        def part(day, failed, left, **results):
+            return progress.Regression(date(2027, 1, day), bool(left), results, failed, frozenset(left))
+        simulations = part(6, 1, ["e_irq"], A="pass", B="fail", IRQ="not selected", C="not run")
+        judged = part(7, 0, ["t_a", "t_b"], A="not selected", B="pass", IRQ="pass", C="pass")
+        self.assertEqual(progress.combine([simulations, judged]), progress.Regression(date(2027, 1, 7), False, {"A": "pass", "B": "fail", "IRQ": "pass", "C": "pass"}, 1))
+        self.assertEqual(progress.combine([judged, simulations]).items["B"], "fail")
+        # A test that neither of them ran leaves the whole a part
+        self.assertTrue(progress.combine([simulations, part(7, 0, ["e_irq", "t_a"], A="pass")]).partial)
+
 
 TOY = """[plan]
 name = "toy"

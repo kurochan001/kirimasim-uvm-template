@@ -131,11 +131,13 @@ def build_dpi_library(kirimasim: Path, sources: list[Path], stem: Path) -> list[
     return command
 
 
-def run_regress(arguments: list[str]) -> subprocess.CompletedProcess[str]:
-    """Run kirimasim-regress from its clone, with this Python."""
+def run_regress(arguments: list[str], shown: bool = False, environment: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    """Run kirimasim-regress from its clone, with this Python. With `shown` its output goes to the terminal, without a limit of time."""
     home = find_repository("kirimasim-regress")
     if home is None:
         raise NotRun("kirimasim-regress is not found; set KIRIMA_TOOLS")
-    environment = {**os.environ, "PYTHONPATH": str(home / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
-    return subprocess.run([sys.executable, "-m", "kirimasim_regress", *arguments], capture_output=True, text=True, errors="replace",
-                          timeout=300, env=environment)
+    variables = {**os.environ, "PYTHONPATH": str(home / "src"), "PYTHONDONTWRITEBYTECODE": "1", **(environment or {})}
+    command = [sys.executable, "-m", "kirimasim_regress", *arguments]
+    if shown:
+        return subprocess.run(command, text=True, env=variables)
+    return subprocess.run(command, capture_output=True, text=True, errors="replace", timeout=300, env=variables)

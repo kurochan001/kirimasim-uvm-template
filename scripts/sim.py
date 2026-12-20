@@ -1,0 +1,345 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+"""Builds the testbenches of tb/sim.toml and runs their tests on kirimasim (section 10 of docs/PLAN.md).
+
+A build is saved once, and every run loads it instead of the sources. A digest of everything that went into it is
+kept beside it, so a build whose sources, options or tools have changed is made again and never used by mistake.
+`dv.py build`, `dv.py sim` and regress/runners/sim.py call this module.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import fcntl
+import hashlib
+import json
+import re
+import subprocess
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Iterable, Iterator
+
+import toolchain
+import verdict
+from toolchain import ROOT, NotRun, ToolError
+
+SCHEMA = "kirimasim-uvm-template.sim/1"
+RUN_SCHEMA = "kirimasim-uvm-template.run/1"
+SIM_FILE = ROOT / "tb" / "sim.toml"
+BLOCKS_FILE = ROOT / "docs" / "strategy" / "blocks.toml"
+BUILDS = ROOT / "work" / "build"
+CODE_COVERAGE = "--code-coverage=line,branch,toggle"
+MAX_TIME = "50ms"               # of simulated time, for a test that names no other limit
+NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+RECIPE = 2                      # raise it when the way of building changes, so that older builds are made again
+STATEMENT = re.compile(r"^\s*(\w+)\s*:\s*(assert|assume|cover)\b")
+LABELS = re.compile(r"^\s*(\w+)\s*:\s*(assert|cover)\b", re.MULTILINE)
+# kirimasim names the place of a failed assertion. Its message stands there too when the assertion has one
+FAILED_PLACE = re.compile(r"^(\S+?):(\d+)(?::\d+)?: error: Assertion failed", re.MULTILINE)
+FAILED_MESSAGE = re.compile(r": error: (?:\S+: )?(\w+): ")
+COVERGROUPS = re.compile(r"^\s*covergroup\s+(\w+)", re.MULTILINE)
+
+BUILD_KEYS = {"name": str, "base": str, "top": str, "design": str, "files": list, "include": list, "defines": list, "dpi": list, "scope": str}
+TEST_KEYS = {"name": str, "build": str, "kind": str, "max_time": str}
+# What a run writes. They are taken away before it, so that an old file can never pass for a new one
+OUTPUTS = ("run.log", "result.json", "run.json", "coverage.json", "waves.fst")
+
+
+@dataclass(frozen=True)
+class Build:
+    name: str
+    top: str
+    design: tuple[str, ...]       # the files of the design
+    files: tuple[str, ...]        # the same, then those of the testbench
+    include: tuple[str, ...]
+    defines: tuple[str, ...]
+    dpi: tuple[str, ...]
+    scope: str
+
+
+@dataclass(frozen=True)
+class Test:
+    name: str
+    build: str
+    kind: str
+    max_time: str
+
+
+@dataclass(frozen=True)
+class Labels:
+    """The names that a plan may refer to."""
+    asserts: frozenset[str]
+    covers: frozenset[str]
+    groups: frozenset[str]
+
+
+@dataclass(frozen=True)
+class Outcome:
+    passed: bool
+    reasons: list[str]
+    out: Path
+
+
+# The list of the builds and the tests ------------------------------------------------------------------------
+
+
+def load(path: Path = SIM_FILE, blocks: Path = BLOCKS_FILE) -> tuple[dict[str, Build], dict[str, Test]]:
+    """Read tb/sim.toml. Anything that is unknown, missing or named twice is an error."""
+    try:
+        with open(path, "rb") as file:
+            data = tomllib.load(file)
+    except (OSError, tomllib.TOMLDecodeError) as error:
+        raise ToolError(f"{path.name}: {error}") from error
+    if data.get("schema") != SCHEMA:
+        raise ToolError(f"{path.name}: the schema is {data.get('schema')!r}, not {SCHEMA!r}")
+    unknown = set(data) - {"schema", "build", "test"}
+    if unknown:
+        raise ToolError(f"{path.name}: unknown: {', '.join(sorted(unknown))}")
+    rows: dict[str, dict[str, Any]] = {}
+    for entry in data.get("build", []):
+        name = _checked(path, "build", entry, BUILD_KEYS, rows)
+        if "base" in entry:
+            if entry["base"] not in rows:
+                raise ToolError(f"{path.name}: build {name}: its base {entry['base']} does not come before it")
+            entry = {**rows[entry["base"]], **entry}
+        rows[name] = entry
+    builds = {name: _build(path, entry, blocks) for name, entry in rows.items()}
+    tests: dict[str, Test] = {}
+    for entry in data.get("test", []):
+        name = _checked(path, "test", entry, TEST_KEYS, tests)
+        for key in ("build", "kind"):
+            if key not in entry:
+                raise ToolError(f"{path.name}: test {name} has no {key}")
+        if entry["build"] not in builds:
+            raise ToolError(f"{path.name}: test {name}: there is no build {entry['build']}")
+        if entry["kind"] not in verdict.KINDS:
+            raise ToolError(f"{path.name}: test {name}: the kind {entry['kind']} is none of {', '.join(verdict.KINDS)}")
+        tests[name] = Test(name, entry["build"], entry["kind"], entry.get("max_time", MAX_TIME))
+    return builds, tests
+
+
+def _checked(path: Path, what: str, entry: dict[str, Any], keys: dict[str, type], seen: dict[str, Any]) -> str:
+    name = entry.get("name")
+    if not isinstance(name, str) or not NAME.fullmatch(name):
+        raise ToolError(f"{path.name}: a {what} has the name {name!r}; use letters, digits and _")
+    if name in seen:
+        raise ToolError(f"{path.name}: two entries of {what} have the name {name}")
+    for key, value in entry.items():
+        if key not in keys:
+            raise ToolError(f"{path.name}: {what} {name}: unknown key {key}")
+        if not isinstance(value, keys[key]) or isinstance(value, list) and not all(isinstance(item, str) for item in value):
+            raise ToolError(f"{path.name}: {what} {name}: {key} has the wrong type")
+    return name
+
+
+def _build(path: Path, entry: dict[str, Any], blocks: Path) -> Build:
+    name = entry["name"]
+    if "top" not in entry:
+        raise ToolError(f"{path.name}: build {name} has no top")
+    design = _design(entry["design"], blocks) if "design" in entry else []
+    files = [*design, *entry.get("files", [])]
+    for file in (*files, *entry.get("dpi", [])):
+        if not (ROOT / file).is_file():
+            raise ToolError(f"{path.name}: build {name}: there is no file {file}")
+    for directory in entry.get("include", []):
+        if not (ROOT / directory).is_dir():
+            raise ToolError(f"{path.name}: build {name}: there is no directory {directory}")
+    return Build(name, entry["top"], tuple(design), tuple(files), tuple(entry.get("include", [])), tuple(entry.get("defines", [])), tuple(entry.get("dpi", [])), entry.get("scope", entry["top"]))
+
+
+def _design(name: str, blocks: Path) -> list[str]:
+    with open(blocks, "rb") as file:
+        for block in tomllib.load(file)["block"]:
+            if block["name"] == name:
+                return list(block["sources"])
+    raise ToolError(f"{blocks.name} has no block {name}")
+
+
+def labels(builds: Iterable[Build]) -> Labels:
+    """The labels of the assertions and covers, and the covergroups, in the sources of the builds."""
+    files = {ROOT / name for build in builds for name in build.files}
+    files |= {path for build in builds for name in build.include for path in (ROOT / name).rglob("*.sv*")}
+    found: dict[str, set[str]] = {"assert": set(), "cover": set()}
+    groups: set[str] = set()
+    for path in sorted(files):
+        text = path.read_text(encoding="utf-8")
+        for label, kind in LABELS.findall(text):
+            found[kind].add(label)
+        groups |= set(COVERGROUPS.findall(text))
+    return Labels(frozenset(found["assert"]), frozenset(found["cover"]), frozenset(groups))
+
+
+def failed_assertions(log: str) -> set[str]:
+    """The labels of the assertions that a log reports: those that start a message, and those at the places it names."""
+    return set(FAILED_MESSAGE.findall(log)) | labels_at_places(log, ROOT)
+
+
+def labels_at_places(log: str, root: Path) -> set[str]:
+    """The labels of the failed assertions without a message. The log gives their lines in the sources below `root`."""
+    found = set()
+    for name, number in set(FAILED_PLACE.findall(log)):
+        lines = (root / name).read_text(encoding="utf-8").splitlines()
+        # A property may go over several lines, and its label stands on the first one
+        for line in reversed(lines[max(0, int(number) - 4):int(number)]):
+            if label := STATEMENT.match(line):
+                if label[2] != "cover":
+                    found.add(label[1])
+                break
+    return found
+
+
+# Builds --------------------------------------------------------------------------------------------------------
+
+
+def tools() -> tuple[Path, Path]:
+    kirimasim = toolchain.find_kirimasim()
+    if kirimasim is None:
+        raise NotRun("kirimasim is not found. Put it on PATH or name it in KIRIMASIM")
+    uvm = toolchain.find_uvm(toolchain.load_lock())
+    if uvm is None:
+        raise NotRun("the UVM release is not here. Run dv.py fetch-uvm")
+    return kirimasim, uvm
+
+
+def coverage_options(build: Build) -> list[str]:
+    """The same for the build and for the run: kirimasim refuses a saved design with another selection."""
+    return [CODE_COVERAGE, f"--coverage-scope={build.scope}"]
+
+
+def arguments(build: Build, uvm: Path) -> list[str]:
+    return ["--timescale=1ns/1ps", f"--top={build.top}", *(f"-D{define}" for define in build.defines), f"+incdir+{uvm / 'src'}", "--uvm-dpi",
+            *(f"+incdir+{directory}" for directory in build.include), str(uvm / "src" / "uvm_pkg.sv"), *build.files]
+
+
+def digest(build: Build, coverage: bool, kirimasim: Path, uvm: Path) -> str:
+    """One hash over the options, the tools and the content of every file that the build may read."""
+    parts: list[Any] = [RECIPE, arguments(build, Path("uvm")), coverage_options(build) if coverage else [], list(toolchain.kirimasim_version(kirimasim)), toolchain.sha256_tree(uvm / "src")]
+    parts += [[name, toolchain.sha256_file(ROOT / name)] for name in (*build.files, *build.dpi)]
+    parts += [[name, toolchain.sha256_tree(ROOT / name)] for name in build.include]
+    # A C++ source may include a header that stands beside it
+    parts += [[str(directory), toolchain.sha256_tree(ROOT / directory)] for directory in sorted({Path(name).parent for name in build.dpi})]
+    return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
+
+
+@contextlib.contextmanager
+def ready(build: Build, coverage: bool) -> Iterator[tuple[Path, str, bool]]:
+    """The directory of a build that fits the sources, its digest, and whether it was made just now.
+
+    The build does not change inside the `with`: any number of runs share it, and a process that has to build
+    waits until they have ended.
+    """
+    kirimasim, uvm = tools()
+    directory = BUILDS / (build.name + ("-cov" if coverage else ""))
+    directory.mkdir(parents=True, exist_ok=True)
+    made = False
+    with open(directory.with_name(directory.name + ".lock"), "w", encoding="utf-8") as lock:
+        while True:
+            fcntl.flock(lock, fcntl.LOCK_SH)
+            wanted = digest(build, coverage, kirimasim, uvm)
+            if _digest_of(directory) == wanted:
+                break
+            fcntl.flock(lock, fcntl.LOCK_UN)
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if _digest_of(directory) != wanted:       # another process may have built it in the meantime
+                _compile(build, coverage, directory, wanted, kirimasim, uvm)
+                made = True
+        yield directory, wanted, made
+
+
+def _compile(build: Build, coverage: bool, directory: Path, wanted: str, kirimasim: Path, uvm: Path) -> None:
+    (directory / "build.json").unlink(missing_ok=True)
+    command = [str(kirimasim), *arguments(build, uvm), *(coverage_options(build) if coverage else []), "--dump-sir=1"]
+    if build.dpi:
+        toolchain.build_dpi_library(kirimasim, [ROOT / name for name in build.dpi], directory / "libdpi")
+        command += ["-sv_lib", str(directory / "libdpi")]
+    with open(directory / "design.sir", "wb") as out, open(directory / "build.log", "wb") as log:
+        done = subprocess.run(command, cwd=ROOT, stdout=out, stderr=log)
+    if done.returncode != 0:
+        lines = (directory / "build.log").read_text(encoding="utf-8", errors="replace").splitlines()
+        first = [line for line in lines if "error" in line][:5] or lines[-5:]
+        raise ToolError("\n  ".join([f"the build {build.name} failed with exit code {done.returncode}; its log is {_shown(directory / 'build.log')}", *first]))
+    if coverage:
+        _write_hierarchy(build, directory, kirimasim, uvm)
+    # Last, so that a build that was cut off has no digest
+    (directory / "build.json").write_text(json.dumps({"build": build.name, "coverage": coverage, "digest": wanted}, indent=2) + "\n", encoding="utf-8")
+
+
+def _write_hierarchy(build: Build, directory: Path, kirimasim: Path, uvm: Path) -> None:
+    """The file of each instance in the scope of the code coverage, which names its sources by number only."""
+    command = [str(kirimasim), "inspect", *(word for word in arguments(build, uvm) if word != "--uvm-dpi"), f"--instance={build.scope}", "--depth=all", "--format=json"]
+    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, errors="replace")
+    if done.returncode != 0:
+        raise ToolError(f"kirimasim inspect ended with {done.returncode}: {done.stderr.strip()[-400:]}")
+    files = {item["path"]: item["location"]["file"] for item in json.loads(done.stdout)["instances"]}
+    (directory / "hierarchy.json").write_text(json.dumps(files, indent=1) + "\n", encoding="utf-8")
+
+
+def _digest_of(directory: Path) -> str | None:
+    try:
+        return json.loads((directory / "build.json").read_text(encoding="utf-8")).get("digest")
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return None
+
+
+def _shown(path: Path) -> str:
+    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
+
+
+# Runs ------------------------------------------------------------------------------------------------------------
+
+
+def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = False, waves: bool = False, timeout: int = 600) -> Outcome:
+    """Run one test with one seed and judge it. The directory `out` gets the log, the results and the coverage."""
+    kirimasim, _ = tools()
+    out = out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    for name in OUTPUTS:
+        (out / name).unlink(missing_ok=True)
+    with ready(build, coverage) as (directory, build_digest, _):
+        command = [str(kirimasim), f"--load-sir={directory / 'design.sir'}", "--uvm-dpi", f"+UVM_TESTNAME={test.name}", "+UVM_NO_RELNOTES", f"--seed={seed}",
+                   "--fail-on-error", f"--max-time={test.max_time}", f"--result={out / 'result.json'}"]
+        if build.dpi:
+            command += ["-sv_lib", str(directory / "libdpi")]
+        if coverage:
+            command += [*coverage_options(build), f"--coverage={out / 'coverage.json'}"]
+        if waves:
+            command.append(f"--wave={out / 'waves.fst'}")
+        late = False
+        with open(out / "run.log", "wb") as log:
+            try:
+                code = subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, timeout=timeout).returncode
+            except subprocess.TimeoutExpired:
+                code, late = -1, True
+    text = (out / "run.log").read_text(encoding="utf-8", errors="replace")
+    judged = verdict.judge(text, verdict.read_result(out / "result.json"), code, test.name, test.kind)
+    reasons = [*([f"the run was stopped after {timeout} s"] if late else []), *judged.reasons]
+    if coverage and not (out / "coverage.json").is_file():
+        reasons.append("the run wrote no coverage file")
+    record = {"schema": RUN_SCHEMA, "test": test.name, "build": build.name, "seed": seed, "passed": not reasons, "reasons": reasons,
+              "error_ids": judged.error_ids, "coverage": coverage, "digest": build_digest}
+    (out / "run.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return Outcome(not reasons, reasons, out)
+
+
+def named(path: Path, entries: dict[str, Any], name: str) -> Any:
+    """The build or the test of this name."""
+    if name not in entries:
+        raise ToolError(f"{_shown(path)} has no {name}. It has {', '.join(entries) or 'none'}")
+    return entries[name]
+
+
+def again(test: Test, seed: int, path: Path) -> str:
+    """The command that repeats a run with waveforms."""
+    return f"python3 scripts/dv.py sim --test {test.name} --seed {seed} --waves" + ("" if path.resolve() == SIM_FILE else f" --file {_shown(path.resolve())}")
+
+
+def describe(test: Test, seed: int, outcome: Outcome, path: Path = SIM_FILE) -> list[str]:
+    lines = [f"{'pass' if outcome.passed else 'FAIL'}  {test.name}  seed {seed}  {_shown(outcome.out)}"]
+    if not outcome.passed:
+        lines += [f"  {reason}" for reason in outcome.reasons] + [f"  again with waveforms: {again(test, seed, path)}"]
+    return lines
+
+
+def default_out(test: Test, seed: int) -> Path:
+    return ROOT / "work" / "sim" / f"{test.name}-{seed}"
