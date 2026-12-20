@@ -107,6 +107,7 @@ M5 is written. The maintainer gave the go for it on 2026-12-20. It is not pushed
 - The approval of the rows of the item table with the Status `changed`: 48 items and 3 requirements. M4 linked 40 of the items to tests, checks and covers, and M5 linked 5 to tests, 3 of them with the limits of section 7.2. Nothing else in them changed. The other 3 items and the 3 requirements rest on texts that version 1.2 changes.
 - CMD-09, LOG-06 and STAT-04 ask for a formal property on logic inside `cmd_dma_top`, which is no formal target. Before M6: modules of their own for this logic, or another method for the items.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
+- Whether to file the gaps [G16 and G17](docs/notes/tool-gaps.md) as issues of kirimasim: two constructs end it without a message. Nothing here uses them.
 - Which new dependencies to admit, each just before use.
 
 ## Not confirmed

@@ -82,6 +82,10 @@ def gaps(work: Path) -> list[str]:
         code, log, _ = simulate(work, f"gap_{name}", [*options, f"docs/notes/tool-gaps/{name}.sv"])
         if code != wanted or message not in log:
             reasons.append(f"{name}: exit code {code}, and not the recorded message; correct docs/notes/tool-gaps.md")
+    for name, right in (("part_of_member", "flags 59"), ("mailbox_of_structs", "got 55 3")):  # a crash has no message of its own
+        code, log, _ = simulate(work, f"gap_{name}", [f"docs/notes/tool-gaps/{name}.sv"])
+        if code == 0 and right in log or "unsupported: " in log:
+            reasons.append(f"{name}: exit code {code}, with the right value or a message; correct docs/notes/tool-gaps.md")
     return reasons
 
 

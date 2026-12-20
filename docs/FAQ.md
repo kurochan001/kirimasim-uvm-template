@@ -278,7 +278,7 @@ Read why. The simulation passed, the patch does not fit the design any more, or 
 
 ### kirimasim stops with `unsupported` or `internal error`. What now?
 
-It met a construct that it does not take yet. Exit code 2 goes with `unsupported`, and 3 with `internal error`. Look for the construct in this table. If it is not there, make a small example, and add it to the [tool gaps](notes/tool-gaps.md).
+It met a construct that it does not take yet. Exit code 2 goes with `unsupported`, and 3 with `internal error`. A few constructs end it without a message, with exit code 139 in a shell and -11 in the log of `dv.py`. Look for the construct in this table. If it is not there, make a small example, and add it to the [tool gaps](notes/tool-gaps.md).
 
 | Instead of | Write | Gap |
 | --- | --- | --- |
@@ -294,6 +294,8 @@ It met a construct that it does not take yet. Exit code 2 goes with `unsupported
 | `foreach (waiting[n, k])` over a member that is an array of queues | Two loops | G13 |
 | `?:` in an assertion, with branch coverage | An `assign` outside | G14 |
 | `list.shuffle()` | Exchange each element with one at a random place | G15 |
+| `h.info.flags[3:0] = value;` for an unpacked structure inside a class | An assignment to the whole member, or a packed structure | G16 |
+| A mailbox of unpacked structures | A mailbox of a class or of packed structures, or a queue | G17 |
 
 ### Can I pass a dynamic array or a queue to DPI-C?
 

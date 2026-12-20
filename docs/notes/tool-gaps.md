@@ -21,6 +21,8 @@ What the template needs and the tools of the kirimasim series do not do yet (pri
 | G13 `foreach` with two indexes over a member that is an array of queues | kirimasim 0.7.0 | Open | [kirimasim #319](https://github.com/kurochan001/kirimasim/issues/319), filed on 2026-12-20 |
 | G14 `?:` in a concurrent assertion with branch coverage | kirimasim 0.7.0 | Open | [kirimasim #320](https://github.com/kurochan001/kirimasim/issues/320), filed on 2026-12-20 |
 | G15 `shuffle()` of a queue | kirimasim 0.7.0 | Open | [kirimasim #321](https://github.com/kurochan001/kirimasim/issues/321), filed on 2026-12-20 |
+| G16 An assignment to some bits of a member of an unpacked structure inside a class | kirimasim 0.7.0 | Open | Not filed |
+| G17 A mailbox of unpacked structures | kirimasim 0.7.0 | Open | Not filed |
 
 ## G1 Dynamic arrays and queues as open arrays of DPI-C
 
@@ -60,7 +62,7 @@ Found on 2026-12-19, while the properties of the arbiter were written.
 - Effect: properties about the chosen one of several requests.
 - Workaround: select the bit in an `assign` outside the property, and use that signal. Its sampled value is the same, as it changes with its inputs. `rtl/cmd_dma_arb.sv` does so.
 
-The simulation `gaps` of `tests/sims/run.py` checks that G3, G4 and G6 to G15 are still refused, so a release that accepts one makes it fail, and this record is updated.
+The simulation `gaps` of `tests/sims/run.py` checks that G3, G4 and G6 to G15 are still refused, so a release that accepts one makes it fail, and this record is updated. For G16 and G17 it checks that kirimasim gives neither the right value nor a message.
 
 ## G5 Fixed time limits of kirimasim-formal
 
@@ -160,3 +162,21 @@ Found on 2026-12-20, while the sequences of cmd_dma were written.
 - Reproduction: [queue_shuffle.sv](tool-gaps/queue_shuffle.sv).
 - Effect: a sequence that puts a list of commands into a random order.
 - Workaround: exchange each element with one at a random place. `tb/seq/cmd_dma_base_vseq.svh` does so.
+
+## G16 A part of a member of an unpacked structure inside a class
+
+Found on 2026-12-20, in a check of constructs that a testbench may use.
+
+- What happens: a class has a property of an unpacked structure, and an assignment changes some bits of a member, such as `h.info.flags[3:0] = 4'h9`. kirimasim ends before simulation with a segmentation fault, which a shell shows as exit code 139. There is no message. One bit instead of a part does the same.
+- Reproduction: [part_of_member.sv](tool-gaps/part_of_member.sv).
+- Effect: none here so far. A transaction or a configuration often keeps its fields in a structure.
+- Workaround: assign the whole member, as in `h.info.flags = {h.info.flags[7:4], 4'h9}`. A packed structure works too, and so does a copy of the structure that is changed and written back.
+
+## G17 A mailbox of unpacked structures
+
+Found on 2026-12-20, in the same check.
+
+- What happens: `put` and `get`, or `try_put` and `try_get`, on a `mailbox #(beat_t)` with an unpacked structure `beat_t` end in a segmentation fault before simulation. There is no message.
+- Reproduction: [mailbox_of_structs.sv](tool-gaps/mailbox_of_structs.sv).
+- Effect: none here so far. A testbench without UVM often passes its data between processes this way.
+- Workaround: a mailbox of a class or of a packed structure. A queue of the unpacked structure works too.
