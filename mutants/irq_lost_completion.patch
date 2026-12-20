@@ -2,6 +2,7 @@ What: A completion in the cycle of the timeout is not counted
 Block: cmd_dma_irq
 Check: blocks
 Expects: ap_kept
+Formal: ap_kept
 --- a/rtl/cmd_dma_irq.sv
 +++ b/rtl/cmd_dma_irq.sv
 @@ -24,7 +24,7 @@

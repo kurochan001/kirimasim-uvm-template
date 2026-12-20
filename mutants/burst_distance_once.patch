@@ -2,6 +2,7 @@ What: The distance to the next multiple of 4096 is taken from the start of the t
 Block: cmd_dma_burst
 Check: blocks
 Expects: ap_boundary
+Formal: ap_boundary
 --- a/rtl/cmd_dma_burst.sv
 +++ b/rtl/cmd_dma_burst.sv
 @@ -21,8 +21,9 @@

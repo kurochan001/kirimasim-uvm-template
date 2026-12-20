@@ -2,6 +2,7 @@ What: A turn of weighted round robin lasts one command too long
 Block: cmd_dma_arb
 Check: blocks
 Expects: ap_turn
+Formal: ap_turn
 --- a/rtl/cmd_dma_arb.sv
 +++ b/rtl/cmd_dma_arb.sv
 @@ -60,7 +60,7 @@

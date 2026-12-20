@@ -2,6 +2,7 @@ What: A push into an empty FIFO goes to the wrong place
 Block: sync_fifo
 Check: sync_fifo
 Expects: ap_order
+Formal: ap_order
 --- a/rtl/common/sync_fifo.sv
 +++ b/rtl/common/sync_fifo.sv
 @@ -36,7 +36,7 @@

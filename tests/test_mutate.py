@@ -106,6 +106,25 @@ class MutantsTest(unittest.TestCase):
                 code, log = mutate.run_check(root, "STAT-03")
             self.assertEqual((code, mutate.reported(log, root)), (1, {"t_a seed 1: the exit code is 1", "the exit code is 1", "STAT_CPL reads 1"}))
 
+    def test_a_mutant_against_the_checkers(self):
+        """It counts when the simulation confirms the counterexample, and when the design keeps the assertion without the mutant."""
+        block, pair = (mutate.formal.Target(name, name, Path("x.sv"), 8, equivalence=name == "pair") for name in ("block", "pair"))
+
+        def result(target, status, replayed=None):
+            check = {"name": f"{target.name}/ap_x", "kind": "assert", "status": status, "depth": 3, "engine": "both", "replayed": replayed}
+            return mutate.formal.Result(target, {}, [check], ["ap_x: violated at sample 2. The replay does not confirm it: why"] if status == "violated" else [])
+        for target, without, planted, code, wanted in (
+                (block, result(block, "bounded"), result(block, "violated", True), 0, "detected  one"), (block, result(block, "bounded"), result(block, "violated", False), 1, "does not confirm"),
+                (block, result(block, "bounded"), result(block, "bounded"), 1, "ap_x holds"), (block, result(block, "unknown"), result(block, "violated", True), 1, "no good result"),
+                (block, result(block, "violated", True), result(block, "violated", True), 1, "no good result"),
+                (pair, result(pair, "unknown"), result(pair, "violated", True), 0, "no answer in time"), (pair, result(pair, "violated", True), result(pair, "violated", True), 1, "no good result")):
+            mutant = mutate.Mutant("one", Path("one.patch"), "a bug", "a_block", "blocks", "ap_x", "ap_x", target.name)
+            with self.subTest(wanted), tempfile.TemporaryDirectory() as name, contextlib.redirect_stdout(io.StringIO()) as said, \
+                    mock.patch.object(mutate, "copy_design"), mock.patch.object(mutate, "apply", return_value=""), \
+                    mock.patch.object(mutate, "check_formal", side_effect=lambda _, root: without if root.name == "good" else planted):
+                self.assertEqual(mutate.try_formal([mutant], Path(name), 2), code)
+                self.assertIn(wanted, said.getvalue())
+
     def test_an_item_without_a_tool_is_not_run(self):
         """A missing tool is no failure of the design, and the line names it."""
         with tempfile.TemporaryDirectory() as name:

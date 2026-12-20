@@ -2,6 +2,7 @@ What: The phase bit does not change when the queue wraps
 Block: cmd_dma_cq
 Check: blocks
 Expects: CQ_ENTRY
+Formal: ap_phase_round
 --- a/rtl/cmd_dma_cq.sv
 +++ b/rtl/cmd_dma_cq.sv
 @@ -92,7 +92,6 @@

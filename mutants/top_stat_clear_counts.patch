@@ -2,6 +2,7 @@ What: A completion in the cycle of STAT_CLEAR still adds 1 to STAT_CPL
 Block: cmd_dma_stat
 Check: STAT-03
 Expects: STAT_CPL reads
+Formal: ap_zero
 --- a/rtl/cmd_dma_stat.sv
 +++ b/rtl/cmd_dma_stat.sv
 @@ -23,7 +23,7 @@

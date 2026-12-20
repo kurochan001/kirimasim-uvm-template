@@ -2,6 +2,7 @@ What: Bursts have at most 8 beats, which is legal on the bus and slow
 Block: cmd_dma_burst
 Check: blocks
 Expects: ap_longest
+Formal: ap_longest
 --- a/rtl/cmd_dma_burst.sv
 +++ b/rtl/cmd_dma_burst.sv
 @@ -23,7 +23,7 @@

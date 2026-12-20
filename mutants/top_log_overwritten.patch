@@ -2,6 +2,7 @@ What: A second error overwrites the error log
 Block: cmd_dma_log
 Check: dma_2
 Expects: ERR_ADDR stays
+Formal: ap_log
 --- a/rtl/cmd_dma_log.sv
 +++ b/rtl/cmd_dma_log.sv
 @@ -38,7 +38,7 @@

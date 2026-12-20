@@ -1,15 +1,15 @@
 What: The CRC is wrong when the last beat has 3 bytes
-Block: cmd_dma_rd
+Block: cmd_dma_crc
 Check: dma_2
 Expects: word 0 of the entry
---- a/rtl/cmd_dma_rd.sv
-+++ b/rtl/cmd_dma_rd.sv
-@@ -106,7 +106,7 @@
-     case (bytes)
-       3'd1:    begin crc_data = {mixed[7:0], 56'd0};  kept = {8'd0, crc_q[31:8]}; end
-       3'd2:    begin crc_data = {mixed[15:0], 48'd0}; kept = {16'd0, crc_q[31:16]}; end
--      3'd3:    begin crc_data = {mixed[23:0], 40'd0}; kept = {24'd0, crc_q[31:24]}; end
-+      3'd3:    begin crc_data = {mixed[23:0], 40'd0}; end
+Formal: cmd_dma_crc_bytes/ap_same_crc_out
+--- a/rtl/cmd_dma_crc.sv
++++ b/rtl/cmd_dma_crc.sv
+@@ -36,7 +36,6 @@
+       end
+       3'd3: begin
+         crc_data = {mixed[23:0], 40'd0};
+-        kept     = {24'd0, register[31:24]};
+       end
        3'd4:    crc_data = {mixed[31:0], 32'd0};
        3'd5:    crc_data = {mixed[39:0], 24'd0};
-       3'd6:    crc_data = {mixed[47:0], 16'd0};

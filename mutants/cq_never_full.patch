@@ -2,6 +2,7 @@ What: A full completion queue does not hold back the next entry
 Block: cmd_dma_cq
 Check: blocks
 Expects: ap_no_overwrite
+Formal: ap_no_overwrite
 --- a/rtl/cmd_dma_cq.sv
 +++ b/rtl/cmd_dma_cq.sv
 @@ -42,7 +42,7 @@

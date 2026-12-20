@@ -2,6 +2,7 @@ What: A write of 1 wins over an error that comes in the same cycle
 Block: cmd_dma_regs
 Check: regs_access
 Expects: the set wins for each bit
+Formal: ap_int_status_cmd_err_set
 --- a/rtl/regs/cmd_dma_regs.sv
 +++ b/rtl/regs/cmd_dma_regs.sv
 @@ -279,8 +279,8 @@

@@ -2,6 +2,7 @@ What: A write of 1 to one bit of INT_STATUS clears CMD_ERR too
 Block: cmd_dma_regs
 Check: dma_2
 Expects: INT_STATUS keeps CMD_ERR
+Formal: ap_int_status_cmd_err_kept
 --- a/rtl/regs/cmd_dma_regs.sv
 +++ b/rtl/regs/cmd_dma_regs.sv
 @@ -280,7 +280,7 @@

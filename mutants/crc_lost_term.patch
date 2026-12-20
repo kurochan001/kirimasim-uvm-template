@@ -2,6 +2,7 @@ What: Bit 31 of the CRC leaves out bit 63 of the data
 Block: crc32c_x64
 Check: blocks
 Expects: CRC_EQUAL
+Formal: ap_same_crc_out
 --- a/rtl/crc/crc32c_x64.v
 +++ b/rtl/crc/crc32c_x64.v
 @@ -129,7 +129,7 @@

@@ -2,6 +2,7 @@ What: A burst does not stop at a multiple of 4096 bytes
 Block: cmd_dma_burst
 Check: blocks
 Expects: ap_boundary
+Formal: ap_boundary
 --- a/rtl/cmd_dma_burst.sv
 +++ b/rtl/cmd_dma_burst.sv
 @@ -23,7 +23,7 @@

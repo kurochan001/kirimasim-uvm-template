@@ -2,6 +2,7 @@ What: CQ_FULL is 1 for a full queue also when no entry waits
 Block: cmd_dma_cq
 Check: dma_2
 Expects: CQ_FULL is 0
+Formal: ap_waits
 --- a/rtl/cmd_dma_cq.sv
 +++ b/rtl/cmd_dma_cq.sv
 @@ -44,7 +44,7 @@

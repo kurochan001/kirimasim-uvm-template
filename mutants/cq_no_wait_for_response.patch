@@ -2,6 +2,7 @@ What: The next command starts when the data of the entry is sent, before its res
 Block: cmd_dma_cq
 Check: blocks
 Expects: CQ_DONE
+Formal: ap_used
 --- a/rtl/cmd_dma_cq.sv
 +++ b/rtl/cmd_dma_cq.sv
 @@ -56,7 +56,7 @@

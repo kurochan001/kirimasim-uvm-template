@@ -2,6 +2,7 @@ What: The search always starts with queue 0, so a busy queue 0 starves the other
 Block: cmd_dma_arb
 Check: blocks
 Expects: ap_wait
+Formal: ap_turn
 --- a/rtl/cmd_dma_arb.sv
 +++ b/rtl/cmd_dma_arb.sv
 @@ -57,7 +57,7 @@

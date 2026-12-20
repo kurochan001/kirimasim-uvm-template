@@ -2,6 +2,7 @@ What: Enabling the engine again does not set the phase bit back
 Block: cmd_dma_cq
 Check: blocks
 Expects: CQ_ENTRY
+Formal: ap_phase_first
 --- a/rtl/cmd_dma_cq.sv
 +++ b/rtl/cmd_dma_cq.sv
 @@ -85,7 +85,7 @@

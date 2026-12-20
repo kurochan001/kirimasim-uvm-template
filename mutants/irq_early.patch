@@ -2,6 +2,7 @@ What: The timeout ends two cycles early
 Block: cmd_dma_irq
 Check: blocks
 Expects: ap_not_early
+Formal: ap_not_early
 --- a/rtl/cmd_dma_irq.sv
 +++ b/rtl/cmd_dma_irq.sv
 @@ -17,7 +17,7 @@

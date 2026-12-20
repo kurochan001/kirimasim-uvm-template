@@ -12,6 +12,7 @@ A mutant is a patch whose first lines say what it breaks:
     Block: the block that it changes
     Check: the simulation of tests/sims/run.py that must fail, or the ID of an item of the item table
     Expects: the label of the property, or a part of the message, that must report it
+    Formal: the property of a formal target that must break, as <label> or <target>/<label>. Only where there is one
 
 A mutant counts as detected only when the design without it passes the same check, and the check
 fails with what Expects names. A mutant that does not compile, or that fails for another reason, is
@@ -31,6 +32,7 @@ missing, so something was not run, 4 there is no mutant.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
 import re
@@ -42,13 +44,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
 
+import formal
 import items
 import sim
 import toolchain
 
 ROOT = Path(__file__).resolve().parent.parent
-COPIED = ("docs/strategy", "regress/runners", "rtl", "scripts", "tb", "tests/sims", "tools.lock.json", "vplan")
+COPIED = ("docs/strategy", "project.toml", "regress/runners", "rtl", "scripts", "tb", "tests/sims", "tools.lock.json", "vplan")
 KEYS = ("What", "Block", "Check", "Expects")
+FORMAL = "Formal"                                     # the assertion that a formal checker breaks. Only a formal target has one
 ITEM = re.compile(r"[A-Z][A-Z0-9-]*-[0-9]+")          # the ID of an item, where a simulation has a name in small letters
 
 
@@ -64,18 +68,21 @@ class Mutant:
     block: str
     check: str
     expects: str
+    formal: str = ""
+    target: str = ""   # the formal target, when it is not the block: the pair of an equivalence
 
 
 def read_mutant(path: Path) -> Mutant:
     head, values = path.read_text(encoding="utf-8").split("\n--- ", 1)[0], {}
     for line in head.splitlines():
         key, colon, value = line.partition(": ")
-        if key not in KEYS or not colon or not value.strip() or key in values:
-            raise MutantError(f"{path.name}: the line {line!r} is not one of {', '.join(KEYS)}, each once")
+        if key not in (*KEYS, FORMAL) or not colon or not value.strip() or key in values:
+            raise MutantError(f"{path.name}: the line {line!r} is not one of {', '.join((*KEYS, FORMAL))}, each once")
         values[key] = value.strip()
-    if len(values) != len(KEYS):
+    if not set(KEYS) <= set(values):
         raise MutantError(f"{path.name}: {', '.join(key for key in KEYS if key not in values)} is missing")
-    return Mutant(path.stem, path, *(values[key] for key in KEYS))
+    target, _, label = values.get(FORMAL, "").rpartition("/")
+    return Mutant(path.stem, path, *(values[key] for key in KEYS), label, target or values["Block"])
 
 
 def copy_design(target: Path) -> None:
@@ -138,10 +145,9 @@ def _first_report(log: str) -> str:
 def judge(mutant: Mutant, root: Path) -> tuple[int, str]:
     """0 and the report that detected it, or 1 or 3 and the reason."""
     copy_design(root)
-    patched = subprocess.run(["patch", "--batch", "--forward", "-p1", "-d", str(root), "-i", str(mutant.path.resolve())],
-                             capture_output=True, text=True)
-    if patched.returncode != 0 or "fuzz" in patched.stdout:
-        return 1, f"the patch does not fit the design: {patched.stdout.strip()}"
+    reason = apply(mutant.path, root)
+    if reason:
+        return 1, reason
     code, log = run_check(root, mutant.check)
     if code == 3:
         return 3, log.strip()
@@ -154,13 +160,72 @@ def judge(mutant: Mutant, root: Path) -> tuple[int, str]:
     return 0, hits[0]
 
 
+def apply(patch: Path, root: Path) -> str:
+    """Plant the bug in the copy `root`. The answer is empty, or says why the patch does not fit."""
+    patched = subprocess.run(["patch", "--batch", "--forward", "-p1", "-d", str(root), "-i", str(patch.resolve())], capture_output=True, text=True)
+    return f"the patch does not fit the design: {patched.stdout.strip()}" if patched.returncode != 0 or "fuzz" in patched.stdout else ""
+
+
+def check_formal(target: str, root: Path) -> formal.Result:
+    """Both checkers on the target in the copy `root`, and the replay of every counterexample."""
+    # The second run for far covers says nothing about a mutant, so it is left out.
+    chosen = [dataclasses.replace(one, cover_depth=0) for one in formal.targets(root / "docs/strategy/blocks.toml", [target], root, root / "out")]
+    return formal.run(chosen, formal.CHECKERS, root / "out", root, formal.Limits(), 2)[0]
+
+
+def judge_formal(mutant: Mutant, result: formal.Result) -> tuple[int, str]:
+    """0 when the checkers break the assertion that the patch names, and the simulation breaks it at the same sample."""
+    broken = {check["name"].rpartition("/")[2]: check for check in result.checks if check["status"] == "violated"}
+    if mutant.formal not in broken:
+        return 1, f"{mutant.formal} holds. Broken: {', '.join(broken) or 'nothing'}" + "".join(f"; {text}" for text in result.problems[:2])
+    check = broken[mutant.formal]
+    if not check.get("replayed"):
+        return 1, next(text for text in result.problems if text.startswith(f"{mutant.formal}: violated"))
+    return 0, f"{mutant.formal} at sample {check['depth'] - 1} with {check['engine']}, and in the replay"
+
+
+def try_formal(chosen: list[Mutant], out: Path, jobs: int) -> int:
+    """Each mutant with a line Formal against the checkers. The design without a mutant has to keep the same assertions."""
+    chosen = [mutant for mutant in chosen if mutant.formal]
+    if not chosen:
+        print("nothing to check: a mutant with a line Formal")
+        return 4
+    targets = sorted({mutant.target for mutant in chosen})
+    for name in ("good", *(mutant.name for mutant in chosen)):
+        (out / name).mkdir()
+
+    def one(mutant: Mutant) -> tuple[int, str]:
+        copy_design(out / mutant.name)
+        reason = apply(mutant.path, out / mutant.name)
+        return (1, reason) if reason else judge_formal(mutant, check_formal(mutant.target, out / mutant.name))
+    copy_design(out / "good")
+    try:
+        with ThreadPoolExecutor(max_workers=jobs) as pool:
+            good = dict(zip(targets, pool.map(lambda target: check_formal(target, out / "good"), targets)))
+            outcomes = list(pool.map(one, chosen))
+    except toolchain.NotRun as error:
+        print(f"not run: {error}")
+        return 3
+    for number, mutant in enumerate(chosen):
+        without = good[mutant.target]
+        status = {check["name"].rpartition("/")[2]: check["status"] for check in without.checks}.get(mutant.formal, "missing")
+        # No checker shows in time that the two forms of the CRC are equal at 64 bits, and a difference is still a difference.
+        if status == formal.UNKNOWN and without.target.equivalence and outcomes[number][0] == 0:
+            outcomes[number] = (0, outcomes[number][1] + ". Without the mutant there is no answer in time")
+        elif status != "bounded":
+            outcomes[number] = (1, f"{mutant.formal} has no good result without the mutant: {status}")
+        state, detail = outcomes[number]
+        print(f"{'MISSED' if state else 'detected':<9} {mutant.name:<24} {detail.splitlines()[0][:200]}")
+    print(f"{sum(not state for state, _ in outcomes)} of {len(chosen)} mutants give a counterexample that the simulation confirms")
+    return 1 if any(state for state, _ in outcomes) else 0
+
+
 def run_tests(root: Path, tests: list[str], seeds: int, patch: Path | None) -> tuple[int, str]:
     """0 when every test passes in the copy `root`, 1 and the first failure, or 2 or 3 when nothing could run."""
     copy_design(root)
-    if patch is not None:
-        done = subprocess.run(["patch", "--batch", "--forward", "-p1", "-d", str(root), "-i", str(patch.resolve())], capture_output=True, text=True)
-        if done.returncode != 0 or "fuzz" in done.stdout:
-            return 2, f"the patch does not fit the design: {done.stdout.strip()}"
+    reason = apply(patch, root) if patch is not None else ""
+    if reason:
+        return 2, reason
     for test in tests:
         for seed in range(1, seeds + 1):
             out = root / "out" / f"{test}-{seed}"
@@ -199,8 +264,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, help="a new directory for the copies and the logs")
     parser.add_argument("--only", nargs="+", choices=list(mutants), default=list(mutants), help="the mutants to run")
     parser.add_argument("--tests", nargs="+", metavar="TEST", help="run these tests of tb/sim.toml instead of the check that each patch names")
+    parser.add_argument("--formal", action="store_true", help="let the formal checkers break the assertion that the line Formal names, and replay it")
     parser.add_argument("--seeds", type=int, default=1, help="with --tests: the seeds 1 to this number (default: 1)")
-    parser.add_argument("--jobs", type=int, default=4, help="with --tests: the number of designs at a time (default: 4)")
+    parser.add_argument("--jobs", type=int, default=4, help="with --tests or --formal: the number of designs at a time (default: 4)")
     parser.add_argument("--list", action="store_true", help="list the mutants and run nothing")
     options = parser.parse_args(argv)
     if not mutants:
@@ -226,6 +292,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     out = options.out.resolve()
     if out.exists():
         parser.error(f"{options.out} exists already; name a new directory")
+    if options.formal:
+        out.mkdir(parents=True)
+        return try_formal(chosen, out, options.jobs)
     if options.tests:
         out.mkdir(parents=True)
         return try_tests(chosen, out, options.tests, options.seeds, options.jobs)
