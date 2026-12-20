@@ -94,9 +94,17 @@ class TextTest(unittest.TestCase):
     def test_the_block_list(self):
         text = init.blocks_of_a_project((ROOT / init.BLOCKS).read_text(encoding="utf-8"))
         self.assertEqual([block["name"] for block in tomllib.loads(text)["block"]], ["sync_fifo"])
+        self.assertEqual(set(tomllib.loads(text)), {"schema", "block"})  # the pairs of modules are those of the example
         self.assertIn("# same_as ", text)
         with self.assertRaisesRegex(init.InitError, "no block sync_fifo"):
             init.blocks_of_a_project("[[block]]\nname = \"a\"\n")
+
+    def test_a_project_has_what_its_targets_need(self):
+        plan = init.make_plan(ROOT, "toy", None)
+        removed = {name for files in plan.removed.values() for name in files}
+        targets = tomllib.loads(plan.written[init.BLOCKS].decode("utf-8"))
+        needed = {name for block in targets["block"] for name in block["sources"]} | {pair["script"][0] for pair in targets.get("equivalence", [])}
+        self.assertEqual({name for name in needed if name in removed or not (ROOT / name).is_file()}, set())
 
     def test_the_list_of_the_testbenches(self):
         text = init.simulations_of_a_project((ROOT / init.SIMULATIONS).read_text(encoding="utf-8"))

@@ -133,9 +133,9 @@ def relink(text: str, document: str, removed: set[str], left: set[str], reposito
 
 
 def blocks_of_a_project(text: str) -> str:
-    """The block list with its head and the one block that stays."""
-    head, *blocks = re.split(r"(?m)^(?=\[\[block\]\]$)", text)
-    kept = [block for block in blocks if tomllib.loads(block)["block"][0]["name"] == KEPT_BLOCK]
+    """The block list with its head and the one block that stays. The pairs of an [[equivalence]] belong to the example."""
+    head, *entries = re.split(r"(?m)^(?=\[\[\w+\]\]$)", text)
+    kept = [entry for entry in entries if entry.startswith("[[block]]") and tomllib.loads(entry)["block"][0]["name"] == KEPT_BLOCK]
     if len(kept) != 1:
         raise InitError(f"{BLOCKS} has no block {KEPT_BLOCK}")
     return head + kept[0].rstrip() + "\n"
