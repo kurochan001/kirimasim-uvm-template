@@ -14,7 +14,8 @@ a list of arguments and never through a shell.
 project.toml may switch off two rules: the pairs of languages, and the ban on bold.
 
 A document names the versions it was checked with in a line `Checked with: <tool> <version>, ...`.
-When tools.lock.json has another version, the document is listed, to be checked again.
+A tool that is pinned by its commit alone is named with the first digits of it. When tools.lock.json has
+another version or commit, the document is listed, to be checked again.
 
 Exit codes: 0 no problem, 1 a problem, 3 no problem but a block was not run.
 """
@@ -46,6 +47,7 @@ EXPLICIT_ANCHOR = re.compile(r"<a\s+(?:id|name)=\"([^\"]+)\"")
 CODE_SPAN = re.compile(r"(`+)(?!`).*?(?<!`)\1(?!`)")
 BOLD = re.compile(r"\*\*\S|(?<!\w)__[^\s_]")
 RUN = re.compile(r"^\s*<!-- run(?::\s*([\w -]+?))?\s*-->\s*$")
+COMMIT = re.compile(r"[0-9a-f]{40}")
 CHECKED_WITH = re.compile(r"^Checked with: (.+?)\.?\s*$", re.MULTILINE)
 SHELL_SYNTAX = re.compile(r"[|;&<>$`*?(){}]")
 
@@ -152,8 +154,9 @@ def stale(paths: Sequence[Path], root: Path, versions: dict[str, str]) -> list[s
         for stated in CHECKED_WITH.findall(path.read_text(encoding="utf-8")):
             for item in stated.split(", "):
                 tool, _, version = item.rpartition(" ")
-                if versions.get(tool.lower()) != version:
-                    found.append(f"{path.relative_to(root)}: checked with {item}, tools.lock.json has {versions.get(tool.lower())}")
+                pinned = versions.get(tool.lower())
+                if pinned is None or not (pinned == version or (COMMIT.fullmatch(pinned) and len(version) >= 7 and pinned.startswith(version))):
+                    found.append(f"{path.relative_to(root)}: checked with {item}, tools.lock.json has {pinned}")
     return found
 
 
@@ -244,7 +247,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if options.run:
         failed, not_run = run_documents(main_versions, ROOT)
         problems += failed
-    versions = {name: entry["version"] for name, entry in toolchain.load_lock().items() if "version" in entry}
+    versions = {name: entry.get("version") or entry["commit"] for name, entry in toolchain.load_lock().items() if "version" in entry or "commit" in entry}
     for line in stale(main_versions, ROOT, versions):
         print(f"check again: {line}")
     for line in not_run + problems:

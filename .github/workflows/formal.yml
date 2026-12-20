@@ -1,0 +1,121 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# The check `formal` of tools/local_ci.py with both checkers, which are built here (docs/guide/formal-tools.md).
+# It runs when something that it looks at has changed, and by hand.
+name: Formal
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/formal.yml"
+      - "docs/strategy/blocks.toml"
+      - "mutants/**"
+      - "rtl/**"
+      - "scripts/assess.py"
+      - "scripts/formal.py"
+      - "scripts/gen_*.py"
+      - "scripts/mutate.py"
+      - "scripts/replay.py"
+      - "tools.lock.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  formal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      KIRIMA_TOOLS: ${{ github.workspace }}/work/tools
+      NATIVE: 1cecfc1441c5ddbf17314d57e6d51d0dad388bf1
+      FORK: 5cca4536bf33f9ae9902353e4c453a467b581f0f
+      CADICAL: c60730422e758ef1cebe7aeddf2dda31c996bf04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the Python packages
+        run: |
+          python3 -m pip install --require-hashes --only-binary :all: -r requirements.txt
+
+      - uses: kurochan001/kirimasim/setup@v0.7.0
+        with:
+          version: 0.7.0
+
+      # tests/test_tools.py compares these commits with tools.lock.json.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kurochan001/kirimasim-formal-native
+          ref: ${{ env.NATIVE }}
+          path: work/tools/kirimasim-formal-native
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kurochan001/kirimasim-formal
+          ref: ${{ env.FORK }}
+          path: work/tools/kirimasim-formal
+
+      - name: Keep the checkers of these commits
+        id: built
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            work/tools/z3
+            work/tools/kirimasim-formal-native/build/kirimasim-formal-native
+            work/tools/kirimasim-formal/target/release/informal
+          key: formal-ubuntu-24.04-${{ env.NATIVE }}-${{ env.FORK }}-${{ env.CADICAL }}-z3-5.3.3.0
+
+      - name: Build kirimasim-formal-native
+        if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build tcl8.6-dev
+          python3 -m venv work/tools/z3
+          echo "z3-solver==5.3.3.0 --hash=sha256:0431023a82278dab706c02a320f63178ee0755fb8f10a5c980f0bfe3c84f6f96" > work/tools/z3.txt
+          work/tools/z3/bin/python -m pip install --require-hashes --only-binary :all: -r work/tools/z3.txt
+          z3_root="$(work/tools/z3/bin/python -c 'import pathlib, z3; print(pathlib.Path(z3.__file__).parent)')"
+          cd work/tools/kirimasim-formal-native
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DZ3_ROOT="$z3_root"
+          cmake --build build --target kirimasim-formal-native -j"$(nproc)"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.built.outputs.cache-hit != 'true'
+        with:
+          repository: arminbiere/cadical
+          ref: ${{ env.CADICAL }}
+          path: work/tools/cadical
+
+      # rustup reads the version of Rust from the rust-toolchain.toml of the repository.
+      - name: Build kirimasim-formal
+        if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          export INFORMAL_CADICAL_DIR="$PWD/work/tools/cadical"
+          (cd work/tools/cadical && ./configure -fPIC && make -j"$(nproc)")
+          cd work/tools/kirimasim-formal
+          cargo build --locked --release -p informal-cli
+
+      - name: Show the versions
+        run: |
+          work/tools/kirimasim-formal-native/build/kirimasim-formal-native --version
+          work/tools/kirimasim-formal/target/release/informal --version
+
+      - name: Run the check
+        run: python3 tools/local_ci.py --strict --only formal
+
+      - name: Keep the logs of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: formal-logs
+          path: work/local_ci-*
+          if-no-files-found: ignore

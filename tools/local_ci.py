@@ -244,6 +244,12 @@ def mutants(work: Path) -> Outcome:
     return _command(["scripts/mutate.py", "--out", str(work / "mutants")])
 
 
+def properties(work: Path) -> Outcome:
+    """The properties and the equivalences on both checkers, and the counterexample of each mutant that breaks one."""
+    return _together([_command(["scripts/dv.py", "formal", "--out", str(work / "formal")]),
+                      _command(["scripts/mutate.py", "--formal", "--out", str(work / "formal_mutants")])])
+
+
 def trials(work: Path) -> Outcome:
     return _command(["docs/notes/m0-probes/run.py", "--out", str(work / "trials")])
 
@@ -266,9 +272,14 @@ CHECKS: dict[str, tuple[Callable[[Path], Outcome], str]] = {
     "sims": (sims, "the parts of the template, each simulated by itself"),
     "smoke": (smoke, "the tests with the tag smoke in the item table, with their coverage"),
     "mutants": (mutants, "each planted bug is found by the check aimed at it"),
+    "formal": (properties, "the properties hold on both checkers, and a planted bug breaks them"),
     "trials": (trials, "the trials of M0 on kirimasim, with the minimal UVM test"),
     "init": (copy_of_the_template, "a copy of the template becomes a project with dv.py init, and passes its checks"),
 }
+
+
+# An answer of a formal checker depends on the time that it gets, so this check runs when the others have ended.
+ALONE = ("formal",)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -292,8 +303,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             outcome = Outcome(FAIL, f"{type(error).__name__}: {error}")
         return outcome, time.monotonic() - start
 
+    together = [name for name in options.only if name not in ALONE]
     with ThreadPoolExecutor(max_workers=3) as pool:
-        outcomes = dict(zip(options.only, pool.map(perform, options.only)))
+        found = dict(zip(together, pool.map(perform, together)))
+    found |= {name: perform(name) for name in options.only if name in ALONE}
+    outcomes = {name: found[name] for name in options.only}
     for name, (outcome, _) in outcomes.items():
         if outcome.state in (FAIL, NOT_RUN) and outcome.output:
             print(f"--- {name}\n{outcome.output}")

@@ -4,6 +4,7 @@
 
 import contextlib
 import io
+import json
 import re
 import sys
 import tempfile
@@ -78,6 +79,10 @@ class DocumentTest(WorkingDirectory):
         found = check_docs.stale([path], self.root, {"kirimasim": "0.6.2", "uvm": "2020.3.2"})
         self.assertEqual(len(found), 1)
         self.assertIn("kirimasim 0.6.1", found[0])
+        path = self.write("B.md", "Checked with: one 1cecfc1, two 5cca453, three 5cc.\n")
+        commits = {"one": "1cecfc1441c5ddbf17314d57e6d51d0dad388bf1", "two": "1cecfc1441c5ddbf17314d57e6d51d0dad388bf1", "three": "5cca4536bf33f9ae9902353e4c453a467b581f0f"}
+        self.assertEqual([line.split(",")[0] for line in check_docs.stale([path], self.root, commits)],
+                         ["B.md: checked with two 5cca453", "B.md: checked with three 5cc"])
 
     def test_marked_blocks(self):
         path = self.write("A.md", "<!-- run: kirimasim uvm -->\n```sh\n# note\npython3 a.py \\\n  --x 'b c'\n```\n"
@@ -149,6 +154,17 @@ class WorkflowTest(unittest.TestCase):
         self.assertTrue(workflows)
         for path in workflows:
             self.assertEqual(self.faults(path.read_text(encoding="utf-8")), [], path.name)
+
+    def test_the_commits_of_the_formal_checkers(self):
+        path = ROOT / ".github/workflows/formal.yml"
+        if not path.is_file():
+            self.skipTest("there is no workflow for the formal checkers")
+        text, tools = path.read_text(encoding="utf-8"), json.loads((ROOT / "tools.lock.json").read_text(encoding="utf-8"))["tools"]
+        for name, tool in (("NATIVE", "kirimasim-formal-native"), ("FORK", "kirimasim-formal")):
+            self.assertIn(f"      {name}: {tools[tool]['commit']}\n", text)
+        commit = re.search(r"\b[0-9a-f]{40}\b", tools["kirimasim-formal"]["built_with"]["cadical"])[0]
+        self.assertIn(f"      CADICAL: {commit}\n", text)
+        self.assertIn(f"z3-solver=={tools['kirimasim-formal-native']['built_with']['z3-solver'].split()[0]} --hash=sha256:", text)
 
 
 class PersonTest(unittest.TestCase):
