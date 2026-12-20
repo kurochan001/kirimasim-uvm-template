@@ -17,9 +17,12 @@ A real specification or design is confidential. Give it only to an assistant tha
 | The [reference model](../GLOSSARY.md#reference-model) | [PROMPT_MODEL](../ai/PROMPT_MODEL.md) | Its unit tests, and the comparison with the RTL in simulation |
 | The bugs to plant as [mutants](../GLOSSARY.md#mutant) | [PROMPT_MUTANTS](../ai/PROMPT_MUTANTS.md) | `scripts/mutate.py`: the good design passes, and the check aimed at the bug fails |
 | An [agent](../GLOSSARY.md#agent) for a bus | [PROMPT_AGENT](../ai/PROMPT_AGENT.md) | Its self-test and its rule test, planted faults, and a second session that breaks the rules without having seen them |
+| Sequences and tests for rows of the item table | [PROMPT_TESTS](../ai/PROMPT_TESTS.md) | The tests run on the good design with several seeds, and find [mutants](../GLOSSARY.md#mutant) that the session does not know |
+| [Covergroups](../GLOSSARY.md#covergroup) | [PROMPT_COVERAGE](../ai/PROMPT_COVERAGE.md) | Each goal is in the coverage summary. A person compares each excluded bin with the specification |
+| Sorting the failures of a regression, and bug reports | [PROMPT_TRIAGE](../ai/PROMPT_TRIAGE.md) | The steps of a report reproduce the failure, and the fix makes the same test pass with the same seed |
 | The register description from the register table | None yet | The unit tests compare it with the tables of the specification |
 
-The plan has its own [prompt](../ai/PROMPT_PLAN.md). Later milestones add the sequences and tests, the coverage holes and the reports ([plan](../PLAN.md#21-work-given-to-ai-assistants), section 2.1).
+The plan has its own [prompt](../ai/PROMPT_PLAN.md). Later milestones add the coverage holes, the counterexamples and the reports ([plan](../PLAN.md#21-work-given-to-ai-assistants), section 2.1).
 
 ## What not to give
 
@@ -39,6 +42,9 @@ An assistant does not judge its own work. If one session writes the design and t
 | Chooses the bugs to plant | The specification and the list of blocks | The design, the tests, the properties |
 | Writes an agent | The signals and the role of the agent | The design |
 | Breaks the rules of the bus | The signals alone | The assertions |
+| Writes tests | The specification, the rows and the testbench | The design, the planted bugs |
+| Writes covergroups | The specification, the rows and the testbench | The design, the coverage reached so far |
+| Sorts failures | The results, the specification, the design and the testbench | What others think is the cause |
 | Reviews | The specification and the draft | The reasons of the session that wrote the draft |
 
 The easy way is a directory that holds the inputs and nothing else, and a new session that starts there. Some assistants read the instructions of a repository by themselves, so a directory outside the repository is better.
