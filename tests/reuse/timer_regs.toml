@@ -1,0 +1,58 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# The registers of a small timer, the second design of this repository. It shows that the shared parts work without
+# the example. docs/manual/REFERENCE.md explains the keys.
+
+schema = "kirimasim-uvm-template.regs/1"
+
+[block]
+name = "timer_regs"
+address_width = 8
+
+[outputs]
+rtl = "tests/reuse/generated/timer_regs.sv"
+uvm = "tests/reuse/generated/timer_reg_pkg.sv"
+header = "tests/reuse/generated/timer_regs.h"
+document = "tests/reuse/generated/registers.md"
+document_ja = "tests/reuse/generated/registers.ja.md"
+
+[conditions.stopped]
+all_zero = ["CTRL.ENABLE"]
+text = "while CTRL.ENABLE is 0"
+text_ja = "CTRL.ENABLE が 0 の間"
+
+[[register]]
+name = "ID"
+offset = 0x00
+field = [
+  { name = "VALUE", bits = "31:0", access = "RO", constant = true, reset = 0x71AE0001, text = "Identifies the block.", text_ja = "このブロックを表す値。" },
+]
+
+[[register]]
+name = "CTRL"
+offset = 0x04
+field = [
+  { name = "ENABLE", bits = "0", access = "RW", reset = 0, text = "1 lets the timer count.", text_ja = "1 のとき、タイマーが数える。" },
+]
+
+[[register]]
+name = "PERIOD"
+offset = 0x08
+field = [
+  { name = "CYCLES", bits = "15:0", access = "RW", reset = 100, min = 1, writable = "stopped", text = "Clock cycles of one period.", text_ja = "1 周期のクロック数。" },
+]
+
+[[register]]
+name = "STATUS"
+offset = 0x0C
+field = [
+  { name = "EXPIRED", bits = "0", access = "W1C", reset = 0, text = "A period has ended.", text_ja = "1 周期が終わった。" },
+]
+
+[[register]]
+name = "COUNT"
+offset = 0x10
+field = [
+  { name = "PERIODS", bits = "31:0", access = "RO", reset = 0, text = "Number of periods that have ended.", text_ja = "終わった周期の数。" },
+]

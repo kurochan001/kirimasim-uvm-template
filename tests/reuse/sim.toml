@@ -1,0 +1,23 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# The testbench of the timer, in the form of tb/sim.toml:
+#   python3 scripts/dv.py sim --file tests/reuse/sim.toml --test t_timer_regs
+schema = "kirimasim-uvm-template.sim/1"
+
+[[build]]
+name = "timer"
+top = "tb_timer"
+include = ["tb/agents/apb"]
+files = [
+  "tests/reuse/generated/timer_regs.sv", "tests/reuse/timer.sv",
+  "tb/common/clk_rst_if.sv", "tb/common/tb_util_pkg.sv",
+  "tb/agents/apb/apb_if.sv", "tb/agents/apb/apb_agent_pkg.sv",
+  "tests/reuse/generated/timer_reg_pkg.sv", "tests/reuse/tb_timer.sv",
+]
+scope = "tb_timer.u_dut"
+
+[[test]]
+name = "t_timer_regs"
+build = "timer"
+kind = "register"

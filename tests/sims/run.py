@@ -9,7 +9,8 @@ The simulations stand in the files sims_*.py beside this one, so a design adds a
 sims_common.py: `sync_fifo` gives the FIFO random inputs and compares it with a queue. `apb`,
 `axi4_mem` and `irq` are the self-tests of the agents, without a design. `apb_rules` and `axi4_rules`
 break each rule of an interface, and see that the assertion of that rule reports it, and no other.
-`gaps` sees that kirimasim still refuses what docs/notes/tool-gaps.md says.
+`gaps` sees that kirimasim still refuses what docs/notes/tool-gaps.md says. `reuse` runs the register
+test of a second design, tests/reuse, with the shared parts alone.
 
 Exit codes: 0 each one passed, 1 one failed, 3 a tool is missing, so something was not run.
 """

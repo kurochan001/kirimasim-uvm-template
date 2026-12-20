@@ -1,6 +1,6 @@
 # Copyright (c) 2026 The kirimasim-uvm-template Authors
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-"""The simulations of the parts that no design owns: the FIFO, the agents, and the gaps of the tools."""
+"""The simulations of the parts that no design owns: the FIFO, the agents, the gaps of the tools, and a second design."""
 
 from __future__ import annotations
 
@@ -8,12 +8,16 @@ import re
 from pathlib import Path
 from typing import Callable, Sequence
 
-from harness import PART, ROOT, counted, finished, simulate, sources, uvm, wrong_parts
+import sim
+import toolchain
+from harness import PART, ROOT, NotRun, counted, finished, simulate, sources, uvm, wrong_parts
 
 APB = "tb/agents/apb"
 AXI4 = "tb/agents/axi4_mem"
 IRQ = "tb/agents/irq"
 APB_FILES = [f"+incdir+{APB}", f"{APB}/apb_if.sv", f"{APB}/apb_agent_pkg.sv"]
+AXI4_FILES = [f"+incdir+{AXI4}", f"{AXI4}/axi4_pkg.sv", f"{AXI4}/axi4_if.sv", f"{AXI4}/axi4_mem_agent_pkg.sv"]
+IRQ_FILES = [f"{IRQ}/irq_if.sv", f"{IRQ}/irq_agent_pkg.sv"]
 
 
 def sync_fifo(work: Path) -> list[str]:
@@ -49,12 +53,11 @@ def apb_rules(work: Path) -> list[str]:
 
 
 def axi4_mem(work: Path) -> list[str]:
-    files = [f"+incdir+{AXI4}", f"{AXI4}/axi4_pkg.sv", f"{AXI4}/axi4_if.sv", f"{AXI4}/axi4_mem_agent_pkg.sv"]
-    return agent(work, "axi4_mem", files, seeds=(1, 2))
+    return agent(work, "axi4_mem", AXI4_FILES, seeds=(1, 2))
 
 
 def irq(work: Path) -> list[str]:
-    return agent(work, "irq", [f"{IRQ}/irq_if.sv", f"{IRQ}/irq_agent_pkg.sv"])
+    return agent(work, "irq", IRQ_FILES)
 
 
 def axi4_rules(work: Path) -> list[str]:
@@ -64,15 +67,33 @@ def axi4_rules(work: Path) -> list[str]:
 def gaps(work: Path) -> list[str]:
     """Each gap is still there. One that is gone has to leave the record, and its workaround the code."""
     reasons = []
-    for name, message in (("array_of_queues", "unsupported: type 'struct{"), ("sampled_index", "unsupported: runtime selection in a sampled operand"),
-                          ("function_in_property", "unsupported: sampled operand of this form"),
-                          ("not_of_past", "unsupported: effectful sampled operand"), ("past_with_gate", "unsupported: $past with a gating expression"),
-                          ("last_of_queue", "unsupported: '$' in a select of a container of unpacked structures")):
-        code, log, _ = simulate(work, f"gap_{name}", [f"docs/notes/tool-gaps/{name}.sv"])
-        if code != 2 or message not in log:
+    branches = ["--code-coverage=branch", f"--coverage={work / 'gap.coverage.json'}"]
+    for name, wanted, message, options in (
+            ("array_of_queues", 2, "unsupported: type 'struct{", []), ("sampled_index", 2, "unsupported: runtime selection in a sampled operand", []),
+            ("function_in_property", 2, "unsupported: sampled operand of this form", []), ("not_of_past", 2, "unsupported: effectful sampled operand", []),
+            ("past_with_gate", 2, "unsupported: $past with a gating expression", []),
+            ("last_of_queue", 2, "unsupported: '$' in a select of a container of unpacked structures", []),
+            ("member_hides_method", 3, "concrete class leaves a virtual method abstract", []),
+            ("member_array_to_dpi", 2, "unsupported: DPI-C open array actual without fixed unpacked storage", []),
+            ("member_array_assigned", 2, "unsupported: aggregate assignment target", []),
+            ("foreach_two_indexes", 2, "unsupported: foreach of this fixed array representation", []),
+            ("queue_shuffle", 2, "unsupported: dynamic container method 'shuffle'", []),
+            ("conditional_in_property", 3, "concurrent property guard must be a pure integral expression", branches)):
+        code, log, _ = simulate(work, f"gap_{name}", [*options, f"docs/notes/tool-gaps/{name}.sv"])
+        if code != wanted or message not in log:
             reasons.append(f"{name}: exit code {code}, and not the recorded message; correct docs/notes/tool-gaps.md")
     return reasons
 
 
+def reuse(work: Path) -> list[str]:
+    """The register test of a second design. It has the shared parts alone, and runs as dv.py sim runs a test."""
+    path = ROOT / "tests/reuse/sim.toml"
+    builds, tests = sim.load(path)
+    try:
+        return sim.run(builds["timer"], tests["t_timer_regs"], 1, work / "reuse", timeout=300).reasons
+    except toolchain.NotRun as error:
+        raise NotRun(str(error)) from error
+
+
 SIMS: dict[str, Callable[[Path], list[str]]] = {
-    "sync_fifo": sync_fifo, "gaps": gaps, "apb": apb, "apb_rules": apb_rules, "axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "irq": irq}
+    "sync_fifo": sync_fifo, "gaps": gaps, "apb": apb, "apb_rules": apb_rules, "axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "irq": irq, "reuse": reuse}
