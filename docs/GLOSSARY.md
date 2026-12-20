@@ -4,6 +4,10 @@
 
 The terms of this repository: a short definition, where it is used, and the clause of the standard when there is one. "The plan" is the [development plan](PLAN.md).
 
+## Agent
+
+The [UVM](#uvm) component for one bus: a [driver](#driver), a sequencer and a [monitor](#monitor), with their configuration. A passive agent has the monitor without the driver. Used in section 7.2 of the plan.
+
 ## Bin
 
 A counter of a [covergroup](#covergroup). It counts how often a value or a combination of values was seen. `ignore_bins` takes out what cannot happen. Used in the coverage of section 7.5 of the plan. IEEE 1800-2023, 19.5.
@@ -115,6 +119,10 @@ Pass or fail of one run, with the reasons. `scripts/verdict.py` is the only plac
 ## Verification item
 
 One row of the verification item table: what is verified, for which requirements, with which method, and what decides between pass and fail. Used in section 6 of the plan ([guide](guide/vplan.md)).
+
+## Virtual interface
+
+A variable that points to an instance of a SystemVerilog interface. Through it the classes of the testbench reach the signals. Used in the configuration of each [agent](#agent). IEEE 1800-2023, 25.9.
 
 ## Witness
 

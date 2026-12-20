@@ -1,0 +1,42 @@
+// Copyright (c) 2026 The kirimasim-uvm-template Authors
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// An active agent has a driver and a sequencer. Every agent has the monitor and, if wanted, the coverage.
+class apb_agent extends uvm_agent;
+  `uvm_component_utils(apb_agent)
+
+  apb_cfg                       cfg;
+  apb_monitor                   monitor;
+  apb_sequencer                 sequencer;   // these two only when active
+  apb_driver                    driver;
+  apb_coverage                  coverage;    // only when coverage_on
+  uvm_analysis_port #(apb_item) ap;          // the transfers of the monitor
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+    ap = new("ap", this);
+  endfunction
+
+  function void build_phase(uvm_phase phase);
+    if (!uvm_config_db #(apb_cfg)::get(this, "", "cfg", cfg)) `uvm_fatal("CFG", "no apb_cfg with the name cfg")
+    if (cfg.vif == null) `uvm_fatal("CFG", "the apb_cfg has no interface")
+    is_active = cfg.is_active;
+    cfg.vif.checks_on = cfg.checks_on;
+
+    monitor = apb_monitor::type_id::create("monitor", this);
+    monitor.cfg = cfg;
+    if (cfg.coverage_on) coverage = apb_coverage::type_id::create("coverage", this);
+    if (is_active == UVM_ACTIVE) begin
+      sequencer = apb_sequencer::type_id::create("sequencer", this);
+      driver = apb_driver::type_id::create("driver", this);
+      sequencer.cfg = cfg;
+      driver.cfg = cfg;
+    end
+  endfunction
+
+  function void connect_phase(uvm_phase phase);
+    monitor.ap.connect(ap);
+    if (coverage != null) monitor.ap.connect(coverage.analysis_export);
+    if (driver != null) driver.seq_item_port.connect(sequencer.seq_item_export);
+  endfunction
+
+endclass

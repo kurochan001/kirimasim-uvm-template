@@ -1,89 +1,38 @@
 // Copyright (c) 2026 The kirimasim-uvm-template Authors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-// The generated register model on the generated register block: UVM's reset and bit-bash sequences,
-// and random values that meet the limits of the description. apb_agent of M3 will replace the driver.
-interface apb_if (input logic clk, rst_n);
-  logic        psel, penable, pwrite, pready, pslverr;
-  logic [11:0] paddr;
-  logic [31:0] pwdata, prdata;
-endinterface
-
+// The generated register model on the generated register block, through the APB agent: UVM's reset and
+// bit-bash sequences, and random values that meet the limits of the description.
 package model_pkg;
   import uvm_pkg::*;
+  import apb_agent_pkg::*;
   import cmd_dma_reg_pkg::*;
   `include "uvm_macros.svh"
 
-  class apb_item extends uvm_sequence_item;
-    bit        write, failed;
-    bit [11:0] addr;
-    bit [31:0] data;
-    `uvm_object_utils(apb_item)
-    function new(string name = "apb_item"); super.new(name); endfunction
-  endclass
-
-  class apb_driver extends uvm_driver #(apb_item);
-    `uvm_component_utils(apb_driver)
-    virtual apb_if vif;
-    int accesses, failed;
-    function new(string name, uvm_component parent); super.new(name, parent); endfunction
-    task run_phase(uvm_phase phase);
-      vif.psel <= 1'b0; vif.penable <= 1'b0; vif.pwrite <= 1'b0; vif.paddr <= '0; vif.pwdata <= '0;
-      forever begin
-        seq_item_port.get_next_item(req);
-        do @(posedge vif.clk); while (vif.rst_n !== 1'b1);
-        vif.psel <= 1'b1; vif.pwrite <= req.write; vif.paddr <= req.addr; vif.pwdata <= req.data;
-        @(posedge vif.clk);
-        vif.penable <= 1'b1;
-        do @(posedge vif.clk); while (vif.pready !== 1'b1);
-        req.failed = (vif.pslverr !== 1'b0) || (!req.write && $isunknown(vif.prdata));
-        if (!req.write) req.data = vif.prdata;
-        accesses++;
-        if (req.failed) failed++;
-        vif.psel <= 1'b0; vif.penable <= 1'b0;
-        seq_item_port.item_done();
-      end
-    endtask
-  endclass
-
-  class reg_adapter extends uvm_reg_adapter;
-    `uvm_object_utils(reg_adapter)
-    function new(string name = "reg_adapter"); super.new(name); endfunction
-    virtual function uvm_sequence_item reg2bus(const ref uvm_reg_bus_op rw);
-      apb_item t;
-      t = apb_item::type_id::create("t");
-      t.write = (rw.kind == UVM_WRITE); t.addr = rw.addr[11:0]; t.data = rw.data[31:0];
-      return t;
-    endfunction
-    virtual function void bus2reg(uvm_sequence_item bus_item, ref uvm_reg_bus_op rw);
-      apb_item t;
-      if (!$cast(t, bus_item)) `uvm_fatal("ADAPTER", "the item is not an apb_item")
-      rw.kind = t.write ? UVM_WRITE : UVM_READ; rw.addr = t.addr; rw.data = t.data;
-      rw.status = t.failed ? UVM_NOT_OK : UVM_IS_OK;
-    endfunction
-  endclass
-
   class t_reg_model extends uvm_test;
     `uvm_component_utils(t_reg_model)
-    uvm_sequencer #(apb_item) sqr;
-    apb_driver                drv;
-    cmd_dma_reg_block         model;
-    reg_adapter               adapter;
+    apb_agent                            agent;
+    uvm_tlm_analysis_fifo #(apb_item)    seen;
+    cmd_dma_reg_block                    model;
+    apb_reg_adapter                      adapter;
     function new(string name, uvm_component parent); super.new(name, parent); endfunction
 
     function void build_phase(uvm_phase phase);
-      sqr = new("sqr", this);
-      drv = apb_driver::type_id::create("drv", this);
-      if (!uvm_config_db#(virtual apb_if)::get(this, "", "vif", drv.vif)) `uvm_fatal("CFG", "no virtual interface")
+      apb_cfg cfg = apb_cfg::type_id::create("cfg");
+      if (!uvm_config_db#(virtual apb_if)::get(this, "", "vif", cfg.vif)) `uvm_fatal("CFG", "no virtual interface")
+      uvm_config_db#(apb_cfg)::set(this, "agent", "cfg", cfg);
+      agent = apb_agent::type_id::create("agent", this);
+      seen = new("seen", this);
       model = cmd_dma_reg_block::type_id::create("model");
       model.num_sq = 4;
       model.build();
       model.exclude_from_bit_bash();
-      adapter = reg_adapter::type_id::create("adapter");
+      adapter = apb_reg_adapter::type_id::create("adapter");
+      adapter.supports_byte_enable = 1'b0;   // the registers of cmd_dma take whole words
     endfunction
 
     function void connect_phase(uvm_phase phase);
-      drv.seq_item_port.connect(sqr.seq_item_export);
-      model.default_map.set_sequencer(sqr, adapter);
+      agent.ap.connect(seen.analysis_export);
+      model.default_map.set_sequencer(agent.sequencer, adapter);
       model.default_map.set_auto_predict(1);
     endfunction
 
@@ -120,7 +69,13 @@ package model_pkg;
     endtask
 
     function void report_phase(uvm_phase phase);
-      `uvm_info("REGISTERS", $sformatf("REGISTERS: operations %0d failed %0d", drv.accesses, drv.failed), UVM_NONE)
+      apb_item t;
+      int accesses = 0, failed = 0;
+      while (seen.try_get(t)) begin
+        accesses++;
+        if (!t.completed() || t.slverr) failed++;
+      end
+      `uvm_info("REGISTERS", $sformatf("REGISTERS: operations %0d failed %0d", accesses, failed), UVM_NONE)
     endfunction
   endclass
 endpackage
@@ -132,8 +87,8 @@ module tb;
   always #5 clk = ~clk;
   apb_if vif (.clk, .rst_n);
   cmd_dma_regs #(.NUM_SQ(4)) dut (
-      .clk, .rst_n, .paddr(vif.paddr), .psel(vif.psel), .penable(vif.penable), .pwrite(vif.pwrite), .pwdata(vif.pwdata),
-      .pstrb({4{vif.pwrite}}), .pready(vif.pready), .prdata(vif.prdata), .pslverr(vif.pslverr),
+      .clk, .rst_n, .paddr(vif.paddr[11:0]), .psel(vif.psel), .penable(vif.penable), .pwrite(vif.pwrite), .pwdata(vif.pwdata),
+      .pstrb(vif.pstrb), .pready(vif.pready), .prdata(vif.prdata), .pslverr(vif.pslverr),
       .ctrl_enable_o(), .status_busy_i(1'b0), .status_cq_full_i(1'b0), .status_halted_i(1'b0), .arb_mode_o(),
       .int_status_cpl_set_i(1'b0), .int_status_cpl_o(), .int_status_cpl_clear_o(), .int_status_cmd_err_set_i(1'b0), .int_status_cmd_err_o(), .int_status_cmd_err_clear_o(),
       .int_status_fetch_err_set_i(1'b0), .int_status_fetch_err_o(), .int_status_fetch_err_clear_o(), .int_status_cq_err_set_i(1'b0), .int_status_cq_err_o(), .int_status_cq_err_clear_o(),

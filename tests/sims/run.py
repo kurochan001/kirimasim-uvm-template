@@ -7,9 +7,10 @@
 `regs_access` checks the generated register block without UVM. `regs_model` runs UVM's register
 sequences with the generated register model. `blocks` gives the formal targets random inputs, and
 their own properties are the checks. It also compares the two forms of the CRC. `dma_1`, `dma_2` and `dma_4` check the whole design with that
-many submission queues against the C++ reference model, without UVM. Exit codes: 0 each one passed,
-1 one failed, 3 a tool is missing, so something was not run. `gaps` sees that kirimasim still refuses
-what docs/notes/tool-gaps.md says.
+many submission queues against the C++ reference model, without UVM. `apb`, `axi4_mem` and `irq`
+are the self-tests of the agents, without a design. `apb_rules` and `axi4_rules` break each rule of an
+interface, and see that the assertion of that rule reports it, and no other. `gaps` sees that kirimasim still refuses what docs/notes/tool-gaps.md says. Exit codes: 0 each one passed, 1 one failed, 3 a tool is missing, so
+something was not run.
 """
 
 from __future__ import annotations
@@ -30,6 +31,13 @@ import toolchain  # noqa: E402
 import verdict  # noqa: E402
 
 REGS = "rtl/regs/cmd_dma_regs.sv"
+APB = "tb/agents/apb"
+AXI4 = "tb/agents/axi4_mem"
+IRQ = "tb/agents/irq"
+PART = re.compile(r"^PART ([^:]+):(.*)$")
+# An error of kirimasim, with the label of an assertion when its message starts with one
+ERROR = re.compile(r"(?:^|: )(?:error|fatal): (?:(ap_\w+)|(.*))")
+UVM_MESSAGE = re.compile(r"^UVM_(?:ERROR|FATAL)\b(?! :).*?\[([^\]\s]+)\]")
 
 
 class NotRun(Exception):
@@ -65,6 +73,80 @@ def counted(work: Path, name: str, arguments: list[str]) -> list[str]:
     return reasons
 
 
+def wrong_parts(log: str) -> list[str]:
+    """Compare what each part of a test reported with what its line "PART <name>: <labels>" announces.
+
+    The labels are those of assertions and the IDs of UVM errors. An error before the first part, and one
+    without a label, is never expected.
+    """
+    parts: list[tuple[str, set[str], set[str]]] = [("the start", set(), set())]
+    for line in log.splitlines():
+        if found := PART.match(line):
+            parts.append((found[1], set(found[2].split()), set()))
+        elif found := UVM_MESSAGE.match(line):
+            parts[-1][2].add(found[1])
+        elif found := ERROR.search(line):
+            parts[-1][2].add(found[1] or found[2])
+    reasons = [f"{name}: expected {', '.join(sorted(want)) or 'nothing'}, reported {', '.join(sorted(got)) or 'nothing'}"
+               for name, want, got in parts if want != got]
+    return reasons if len(parts) > 1 else [*reasons, "the log has no part"]
+
+
+def finished(code: int, result: Any) -> list[str]:
+    """A test that breaks rules ends with the exit code 1, because the errors are reported."""
+    if code in (0, 1) and isinstance(result, dict) and result.get("end", {}).get("reason") == "finish":
+        return []
+    return [f"exit code {code}, without a normal end"]
+
+
+def uvm() -> list[str]:
+    home = toolchain.find_uvm(toolchain.load_lock())
+    if home is None:
+        raise NotRun("UVM is not found: run dv.py fetch-uvm")
+    return [f"+incdir+{home / 'src'}", "--uvm-dpi", str(home / "src" / "uvm_pkg.sv"), "+UVM_NO_RELNOTES"]
+
+
+def agent(work: Path, name: str, files: list[str], seeds: Sequence[int] = (1,)) -> list[str]:
+    """The self-test t_<name> of an agent, in tests/sims/agents/tb_<name>.sv."""
+    reasons = []
+    for seed in seeds:
+        code, log, result = simulate(work, f"{name}_{seed}", [*uvm(), *files, f"tests/sims/agents/tb_{name}.sv", f"+UVM_TESTNAME=t_{name}", f"--seed={seed}"])
+        found = finished(code, result) + wrong_parts(log)
+        if f"Running test t_{name}..." not in log or not re.search(r"^CHECKS [1-9]\d*$", log, re.MULTILINE):
+            found.append(f"t_{name} did not run, or it has no count of checks")
+        reasons += [f"seed {seed}: {reason}" for reason in found]
+    return reasons
+
+
+def rules(work: Path, name: str, interface: str, files: list[str]) -> list[str]:
+    """The rule test tests/sims/agents/tb_<name>.sv. Each assertion of the interface needs a part that breaks it."""
+    code, log, result = simulate(work, name, [*files, interface, f"tests/sims/agents/tb_{name}.sv"])
+    labels = set(re.findall(r"\b(ap_\w+)\s*:\s*assert\b", (ROOT / interface).read_text(encoding="utf-8")))
+    broken = {label for line in log.splitlines() if (found := PART.match(line)) for label in found[2].split()}
+    return finished(code, result) + wrong_parts(log) + [f"no part breaks {label}" for label in sorted(labels - broken)]
+
+
+def apb(work: Path) -> list[str]:
+    return agent(work, "apb", [f"+incdir+{APB}", f"{APB}/apb_if.sv", f"{APB}/apb_agent_pkg.sv"], seeds=(1, 2))
+
+
+def apb_rules(work: Path) -> list[str]:
+    return rules(work, "apb_rules", f"{APB}/apb_if.sv", [])
+
+
+def axi4_mem(work: Path) -> list[str]:
+    files = [f"+incdir+{AXI4}", f"{AXI4}/axi4_pkg.sv", f"{AXI4}/axi4_if.sv", f"{AXI4}/axi4_mem_agent_pkg.sv"]
+    return agent(work, "axi4_mem", files, seeds=(1, 2))
+
+
+def irq(work: Path) -> list[str]:
+    return agent(work, "irq", [f"{IRQ}/irq_if.sv", f"{IRQ}/irq_agent_pkg.sv"])
+
+
+def axi4_rules(work: Path) -> list[str]:
+    return rules(work, "axi4_rules", f"{AXI4}/axi4_if.sv", [f"{AXI4}/axi4_pkg.sv"])
+
+
 def regs_access(work: Path) -> list[str]:
     return counted(work, "regs_access", [REGS, "tests/sims/regs/tb_access.sv"])
 
@@ -97,17 +179,14 @@ def gaps(work: Path) -> list[str]:
 
 
 def regs_model(work: Path) -> list[str]:
-    home = toolchain.find_uvm(toolchain.load_lock())
-    if home is None:
-        raise NotRun("UVM is not found: run dv.py fetch-uvm")
-    files = [f"+incdir+{home / 'src'}", "--uvm-dpi", str(home / "src" / "uvm_pkg.sv"), REGS, "tb/ral/cmd_dma_reg_pkg.sv",
-             "tests/sims/regs/tb_model.sv", "+UVM_TESTNAME=t_reg_model", "+UVM_NO_RELNOTES"]
+    files = [*uvm(), f"+incdir+{APB}", f"{APB}/apb_if.sv", f"{APB}/apb_agent_pkg.sv", REGS, "tb/ral/cmd_dma_reg_pkg.sv", "tests/sims/regs/tb_model.sv", "+UVM_TESTNAME=t_reg_model"]
     code, log, result = simulate(work, "regs_model", files)
     return verdict.judge(log, result, code, "t_reg_model", "register").reasons
 
 
 SIMS: dict[str, Callable[[Path], list[str]]] = {
     "regs_access": regs_access, "regs_model": regs_model, "blocks": blocks, "gaps": gaps,
+    "apb": apb, "apb_rules": apb_rules, "axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "irq": irq,
     "dma_1": lambda work: dma(work, 1), "dma_2": lambda work: dma(work, 2), "dma_4": lambda work: dma(work, 4)}
 
 
