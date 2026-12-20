@@ -11,6 +11,10 @@ What the template needs and the tools of the kirimasim series do not do yet (pri
 | G3 Arrays of queues of unpacked structures | kirimasim 0.7.0 | Open | [kirimasim #299](https://github.com/kurochan001/kirimasim/issues/299), filed on 2026-12-20 |
 | G4 A variable index inside a concurrent assertion | kirimasim 0.7.0 | Open | [kirimasim #228](https://github.com/kurochan001/kirimasim/issues/228), open before M2 |
 | G5 The time limits of the command line cannot be set | kirimasim-formal `5cca453` | Open | [kirimasim-formal #6](https://github.com/kurochan001/kirimasim-formal/issues/6), filed on 2026-12-20 |
+| G6 A function call inside a concurrent assertion | kirimasim 0.7.0 | Open | Not filed |
+| G7 The negation of `$past`, `$rose` or `$stable` in a concurrent assertion | kirimasim 0.7.0 | Open | Not filed |
+| G8 `$past` with a gating expression | kirimasim 0.7.0 | Open | Not filed |
+| G9 `$` as the index of a queue of unpacked structures | kirimasim 0.7.0 | Open | Not filed |
 
 ## G1 Dynamic arrays and queues as open arrays of DPI-C
 
@@ -50,7 +54,7 @@ Found on 2026-12-19, while the properties of the arbiter were written.
 - Effect: properties about the chosen one of several requests.
 - Workaround: select the bit in an `assign` outside the property, and use that signal. Its sampled value is the same, as it changes with its inputs. `rtl/cmd_dma_arb.sv` does so.
 
-The simulation `gaps` of `tests/sims/run.py` checks that G3 and G4 are still refused, so a release that accepts one makes it fail, and this record is updated.
+The simulation `gaps` of `tests/sims/run.py` checks that G3, G4 and G6 to G9 are still refused, so a release that accepts one makes it fail, and this record is updated.
 
 ## G5 Fixed time limits of kirimasim-formal
 
@@ -60,3 +64,39 @@ Found on 2026-12-20, in the [experiments with the checkers](m2-formal.md#the-sec
 - Reproduction: `kirimasim-formal cmd_dma_burst 16 rtl/cmd_dma_burst.sv <new directory>`. `ap_total` is `INCONCLUSIVE`. It needs about 6 s on the machine of the experiments. The result depends on the speed of the machine. The issue has a smaller design, a product of 8 bits that needs about 12 s.
 - Effect: fewer results that the two checkers can confirm for each other, and results that differ between a fast machine and a slow one.
 - Workaround: the command leaves its Tcl script, `run.tcl`, in the new directory. Run `informal shell` with a copy that has other limits. Its report has another format, without the checks that the command makes, such as the list of all properties.
+
+## G6 A function call inside a concurrent assertion
+
+Found on 2026-12-20, while the rules of the AXI4 interface were written.
+
+- What happens: a property that calls a function with signals as arguments stops the run before simulation, with exit code 2 and `unsupported: sampled operand of this form (not implemented yet)`. System functions such as `$stable` and `$isunknown` work.
+- Reproduction: [function_in_property.sv](tool-gaps/function_in_property.sv).
+- Effect: rules that need some arithmetic, such as a burst that must not cross a 4 KiB boundary.
+- Workaround: call the function in an `assign` outside the property, and use that signal. Its sampled value is the same, as it changes with its inputs. `tb/agents/axi4_mem/axi4_if.sv` does so.
+
+## G7 The negation of $past, $rose or $stable in a concurrent assertion
+
+Found on 2026-12-20, in the [trial of the APB agent](m3-trials.md).
+
+- What happens: a property with `!$past(b)`, `!$rose(b)` or `!$stable(b)` stops the run before simulation, with exit code 2 and `unsupported: effectful sampled operand (not implemented yet)`.
+- Reproduction: [not_of_past.sv](tool-gaps/not_of_past.sv).
+- Effect: many common properties. The message does not point at the negation, so the cause takes time to find.
+- Workaround: a comparison, such as `$past(b) == 1'b0`.
+
+## G8 $past with a gating expression
+
+Found on 2026-12-20, in the [trial of the APB agent](m3-trials.md).
+
+- What happens: `$past(b, 1, enable)` in a property stops the run before simulation, with exit code 2 and `unsupported: $past with a gating expression (not implemented yet)`.
+- Reproduction: [past_with_gate.sv](tool-gaps/past_with_gate.sv).
+- Effect: properties about the last cycle in which something was enabled.
+- Workaround: a register outside the property that keeps the value of the last enabled cycle.
+
+## G9 $ as the index of a queue of unpacked structures
+
+Found on 2026-12-20, in the [trial of the APB agent](m3-trials.md).
+
+- What happens: `log[$].number`, where `log` is a queue of an unpacked structure, stops the run before simulation, with exit code 2 and `unsupported: '$' in a select of a container of unpacked structures (not implemented yet)`.
+- Reproduction: [last_of_queue.sv](tool-gaps/last_of_queue.sv).
+- Effect: testbenches that look at the newest entry of a record.
+- Workaround: `log[log.size()-1].number`.

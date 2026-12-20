@@ -11,6 +11,10 @@
 | G3 アンパック構造体のキューの配列 | kirimasim 0.7.0 | 未解決 | [kirimasim #299](https://github.com/kurochan001/kirimasim/issues/299)。2026-12-20 に提出 |
 | G4 並行アサーションの中の、変数による添字 | kirimasim 0.7.0 | 未解決 | [kirimasim #228](https://github.com/kurochan001/kirimasim/issues/228)。M2 の前から open |
 | G5 コマンドの制限時間を変えられない | kirimasim-formal `5cca453` | 未解決 | [kirimasim-formal #6](https://github.com/kurochan001/kirimasim-formal/issues/6)。2026-12-20 に提出 |
+| G6 並行アサーションの中の関数呼び出し | kirimasim 0.7.0 | 未解決 | 未提出 |
+| G7 並行アサーションの中の、`$past`、`$rose`、`$stable` の否定 | kirimasim 0.7.0 | 未解決 | 未提出 |
+| G8 条件つきの `$past` | kirimasim 0.7.0 | 未解決 | 未提出 |
+| G9 アンパック構造体のキューの添字に使う `$` | kirimasim 0.7.0 | 未解決 | 未提出 |
 
 ## G1 DPI-C のオープン配列に渡す動的配列とキュー
 
@@ -50,7 +54,7 @@
 - 影響：いくつかの要求から選んだ 1 つについて述べるプロパティ。
 - 回避策：プロパティの外の `assign` でビットを選び、その信号を使います。入力とともに変わる信号なので、サンプルされる値は同じです。`rtl/cmd_dma_arb.sv` ではこうしています。
 
-`tests/sims/run.py` の `gaps` が、G3 と G4 がまだ拒否されることを確かめます。受け付けるリリースが出るとこの確認が失敗するので、そのときにこの記録を直します。
+`tests/sims/run.py` の `gaps` が、G3、G4 と、G6 から G9 がまだ拒否されることを確かめます。受け付けるリリースが出るとこの確認が失敗するので、そのときにこの記録を直します。
 
 ## G5 kirimasim-formal の制限時間を変えられない
 
@@ -60,3 +64,39 @@
 - 再現例：`kirimasim-formal cmd_dma_burst 16 rtl/cmd_dma_burst.sv <新しいディレクトリ>`。`ap_total` が `INCONCLUSIVE` になります。実験に使ったマシンでは、約 6 秒かかるプロパティです。結果はマシンの速さで変わります。Issue には、もっと小さな設計があります。約 12 秒かかる、8 ビットの積の比較です。
 - 影響：2 つの検査器で互いに確かめられる結果が減ります。速いマシンと遅いマシンで、結果が変わることもあります。
 - 回避策：コマンドは、Tcl のスクリプト `run.tcl` を新しいディレクトリに残します。その写しの制限を変えて、`informal shell` で動かします。報告の形式は別のもので、すべてのプロパティの一覧との照合など、コマンドが行う検査は入りません。
+
+## G6 並行アサーションの中の関数呼び出し
+
+2026-12-20、AXI4 のインターフェースの規則を書いているときに見つけました。
+
+- 起きること：信号を引数にして関数を呼ぶプロパティは、シミュレーションの前に、終了値 2 と `unsupported: sampled operand of this form (not implemented yet)` で止まります。`$stable` や `$isunknown` などのシステム関数は動きます。
+- 再現例：[function_in_property.sv](tool-gaps/function_in_property.sv)。
+- 影響：計算が要る規則。たとえば、バーストが 4 KiB の境界をまたがないこと。
+- 回避策：プロパティの外の `assign` で関数を呼び、その信号を使います。入力とともに変わる信号なので、サンプルされる値は同じです。`tb/agents/axi4_mem/axi4_if.sv` ではこうしています。
+
+## G7 並行アサーションの中の $past、$rose、$stable の否定
+
+2026-12-20、[APB エージェントの試行](m3-trials.ja.md)で見つけました。
+
+- 起きること：`!$past(b)`、`!$rose(b)`、`!$stable(b)` を使うプロパティは、シミュレーションの前に、終了値 2 と `unsupported: effectful sampled operand (not implemented yet)` で止まります。
+- 再現例：[not_of_past.sv](tool-gaps/not_of_past.sv)。
+- 影響：よくある形の多くのプロパティ。メッセージが否定を指さないので、原因を見つけるのに時間がかかります。
+- 回避策：`$past(b) == 1'b0` のような比較。
+
+## G8 条件つきの $past
+
+2026-12-20、[APB エージェントの試行](m3-trials.ja.md)で見つけました。
+
+- 起きること：プロパティの中の `$past(b, 1, enable)` は、シミュレーションの前に、終了値 2 と `unsupported: $past with a gating expression (not implemented yet)` で止まります。
+- 再現例：[past_with_gate.sv](tool-gaps/past_with_gate.sv)。
+- 影響：何かが有効だった最後のサイクルについてのプロパティ。
+- 回避策：有効だった最後のサイクルの値を保つレジスタを、プロパティの外に置きます。
+
+## G9 アンパック構造体のキューの添字に使う $
+
+2026-12-20、[APB エージェントの試行](m3-trials.ja.md)で見つけました。
+
+- 起きること：`log` がアンパック構造体のキューのとき、`log[$].number` は、シミュレーションの前に、終了値 2 と `unsupported: '$' in a select of a container of unpacked structures (not implemented yet)` で止まります。
+- 再現例：[last_of_queue.sv](tool-gaps/last_of_queue.sv)。
+- 影響：記録のいちばん新しい要素を見るテストベンチ。
+- 回避策：`log[log.size()-1].number`。

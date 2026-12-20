@@ -171,7 +171,10 @@ def dma(work: Path, queues: int) -> list[str]:
 def gaps(work: Path) -> list[str]:
     """Each gap is still there. One that is gone has to leave the record, and its workaround the code."""
     reasons = []
-    for name, message in (("array_of_queues", "unsupported: type 'struct{"), ("sampled_index", "unsupported: runtime selection in a sampled operand")):
+    for name, message in (("array_of_queues", "unsupported: type 'struct{"), ("sampled_index", "unsupported: runtime selection in a sampled operand"),
+                          ("function_in_property", "unsupported: sampled operand of this form"),
+                          ("not_of_past", "unsupported: effectful sampled operand"), ("past_with_gate", "unsupported: $past with a gating expression"),
+                          ("last_of_queue", "unsupported: '$' in a select of a container of unpacked structures")):
         code, log, _ = simulate(work, f"gap_{name}", [f"docs/notes/tool-gaps/{name}.sv"])
         if code != 2 or message not in log:
             reasons.append(f"{name}: exit code {code}, and not the recorded message; correct docs/notes/tool-gaps.md")
