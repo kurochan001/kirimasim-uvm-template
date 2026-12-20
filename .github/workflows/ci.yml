@@ -18,8 +18,12 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     env:
       KIRIMA_TOOLS: ${{ github.workspace }}/work/tools
     steps:
@@ -51,6 +55,13 @@ jobs:
           ref: ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13
           path: work/tools/kirimasim-regress
 
+      # The release archive does not hold tools/merge_coverage.py, which adds the coverage of the runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kurochan001/kirimasim
+          ref: 2171f3d256e4306b1ca9483a030ffec7d1b45700
+          path: work/tools/kirimasim
+
       # The key is the SHA-256 of the archive, which dv.py checks again after each restore.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -65,12 +76,12 @@ jobs:
 
       # The commits check needs an upstream branch, which a checkout of CI does not have.
       - name: Run every check
-        run: python3 tools/local_ci.py --strict --only licence content generated items docs tests assess sims mutants trials init
+        run: python3 tools/local_ci.py --strict --only licence content generated items docs tests assess sims smoke mutants trials init
 
       - name: Keep the logs of a failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: local-ci-logs
+          name: local-ci-logs-${{ matrix.os }}
           path: work/local_ci-*
           if-no-files-found: ignore

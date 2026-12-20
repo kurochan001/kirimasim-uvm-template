@@ -23,11 +23,12 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Sequence
+from typing import Any, Callable, Sequence
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -148,6 +149,8 @@ def content(_: Path) -> Outcome:
 def generated(_: Path) -> Outcome:
     """The files made from others: the register files, the CRC modules, the text of the specification, the templates in Excel."""
     descriptions = sorted((ROOT / "rtl/regs").glob("*_regs.toml"))
+    if project.load().is_template:  # in a project the generated files would start with the licence of the project
+        descriptions += sorted((ROOT / "tests/reuse").glob("*_regs.toml"))
     extracted = ROOT / "vplan/spec.json"
     parts = [_command(["scripts/gen_regs.py", path.relative_to(ROOT).as_posix(), "--check"]) for path in descriptions] or [nothing("rtl/regs/*_regs.toml")]
     if (ROOT / "scripts/gen_crc.py").is_file():  # the example has it
@@ -216,6 +219,23 @@ def sims(work: Path) -> Outcome:
     return _command(["tests/sims/run.py", "--out", str(work / "sims")])
 
 
+def smoke(work: Path) -> Outcome:
+    """The tests with the tag smoke in the item table, through kirimasim-regress, and their coverage."""
+    tables = list((ROOT / "vplan").glob("*_items.xlsx"))
+    if not tables:
+        return nothing("vplan/*_items.xlsx")
+    if not any("smoke" in entry.get("tags", []) for entry in _tests_of(tables[0].with_suffix(".toml"))):
+        return nothing(f"a test with the tag smoke in {tables[0].name}")
+    return _command(["scripts/dv.py", "regress", "--tag", "smoke", "--jobs", "4", "--out", str(work / "smoke")])
+
+
+def _tests_of(plan: Path) -> list[dict[str, Any]]:
+    """The tests in the copy of the item table that kirimasim-regress reads."""
+    if not plan.is_file():
+        return []
+    return [test for item in tomllib.loads(plan.read_text(encoding="utf-8")).get("item", []) for test in item.get("test", [])]
+
+
 def assessment(work: Path) -> Outcome:
     return _command(["scripts/dv.py", "assess", "--out", str(work / "assess")])
 
@@ -244,6 +264,7 @@ CHECKS: dict[str, tuple[Callable[[Path], Outcome], str]] = {
     "tests": (tests, "unit tests of the scripts"),
     "assess": (assessment, "kirimasim reads each block of the block list"),
     "sims": (sims, "the parts of the template, each simulated by itself"),
+    "smoke": (smoke, "the tests with the tag smoke in the item table, with their coverage"),
     "mutants": (mutants, "each planted bug is found by the check aimed at it"),
     "trials": (trials, "the trials of M0 on kirimasim, with the minimal UVM test"),
     "init": (copy_of_the_template, "a copy of the template becomes a project with dv.py init, and passes its checks"),
