@@ -280,7 +280,7 @@ The [item table](../guide/vplan.md) says which tests belong to an item, with the
 | `functional` | Every functional test |
 | `evidence` | The items of step 3 |
 
-On 2026-12-20 the tag `functional` had 67 runs. They took two and a half minutes with 12 at a time, on a machine with 18 cores. `--jobs` sets this number.
+On 2026-12-20 the tag `functional` had 67 runs. They took two and a half minutes with 12 at a time, on a machine with 18 cores. With the tests added later that day it has 85 runs. `--jobs` sets the number of runs at a time.
 
 The exit code is 1 when a test or an item failed. A change of the workbook needs `dv.py vplan export` first, because the regression reads the TOML copy.
 

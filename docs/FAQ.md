@@ -264,7 +264,7 @@ That no input breaks the property within the depth, 16 samples in the trials her
 
 ### What are the planted bugs for?
 
-They test the tests. A check that never fails may be right, or blind. Of the 35 [mutants](GLOSSARY.md#mutant), the check aimed at each finds it, and the functional tests alone found 31 on 2026-12-20. The other four showed which items had no test yet ([record](notes/m4-environment.md)).
+They test the tests. A check that never fails may be right, or blind. Of the 35 [mutants](GLOSSARY.md#mutant), the check aimed at each finds it, and the functional tests alone find 34 as of 2026-12-20. The first 29 tests had found 31. Three of the other four showed items that had no test yet. The last one cannot be seen at the pins, and a property finds it ([record](notes/m4-environment.md)).
 
 ### `mutate.py` says `MISSED`. What do I do?
 

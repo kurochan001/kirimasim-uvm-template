@@ -280,7 +280,7 @@ python3 scripts/dv.py regress --tag functional --evidence --out work/regress/<�
 | `functional` | すべての機能テスト |
 | `evidence` | 段階 3 の項目 |
 
-2026-12-20 のタグ `functional` は 67 回の実行でした。18 コアのマシンで 12 並列のとき、2 分半かかりました。並列数は `--jobs` で決めます。
+2026-12-20 のタグ `functional` は 67 回の実行でした。18 コアのマシンで 12 並列のとき、2 分半かかりました。同じ日に足したテストを合わせると、いまは 85 回です。並列数は `--jobs` で決めます。
 
 テストか項目が不合格なら、終了値は 1 です。回帰は TOML の写しを読むので、ブックを変えたら、先に `dv.py vplan export` を実行します。
 
