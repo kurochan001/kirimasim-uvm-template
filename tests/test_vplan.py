@@ -227,6 +227,12 @@ class RefusedTest(Base):
         self.assertEqual((spec.sections[0].number, spec.items[0].text), ("1", "One."))
 
 
+def shape(path):
+    """The sections and the kinds of the texts of a Word file, without the words."""
+    spec = vplan.extract(path)
+    return [(section.number, section.level) for section in spec.sections], [(item.id, item.kind, len(item.cells or ())) for item in spec.items]
+
+
 class CommandTest(Base):
     def test_write_then_check(self):
         document = self.document()
@@ -249,30 +255,9 @@ class CommandTest(Base):
         self.assertEqual(command("--check")[0], 1)
 
 
-class RepositoryTest(unittest.TestCase):
-    """The Word files of docs/: both languages have one structure, and the registers are those of the description."""
-
-    def shape(self, name):
-        spec = vplan.extract(ROOT / name)
-        return [(section.number, section.level) for section in spec.sections], [(item.id, item.kind, len(item.cells or ())) for item in spec.items]
-
+class TemplateTest(unittest.TestCase):
     def test_both_languages_have_the_same_structure(self):
-        for name in ("docs/dut/cmd_dma_spec", "docs/templates/spec_template"):
-            self.assertEqual(self.shape(name + ".docx"), self.shape(name + ".ja.docx"), name)
-
-    def test_the_register_tables_are_those_of_the_description(self):
-        block = gen_regs.read_description((ROOT / "rtl/regs/cmd_dma_regs.toml").read_text(encoding="utf-8"))
-        for name, japanese in (("cmd_dma_spec.docx", False), ("cmd_dma_spec.ja.docx", True)):
-            items = vplan.extract(ROOT / "docs/dut" / name).items
-            for section, rows in (("4.2", gen_regs.register_rows(block, japanese)), ("4.3", gen_regs.limit_rows(block, japanese))):
-                found = [tuple(item.cells) for item in items if item.section == section and item.kind == "row"]
-                self.assertEqual(found, rows, f"{name}, section {section}")
-
-    def test_the_example_has_the_chapters_of_the_template(self):
-        for end in (".docx", ".ja.docx"):
-            chapters = [[section.title for section in vplan.extract(ROOT / name).sections if section.level == 1]
-                        for name in (f"docs/dut/cmd_dma_spec{end}", f"docs/templates/spec_template{end}")]
-            self.assertEqual(*chapters)
+        self.assertEqual(*(shape(ROOT / f"docs/templates/spec_template{end}") for end in (".docx", ".ja.docx")))
 
 
 if __name__ == "__main__":

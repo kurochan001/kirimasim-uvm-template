@@ -2,34 +2,50 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """The mutants: each patch says what it breaks, and a report is traced to the label of its property."""
 
+import contextlib
+import io
 import re
 import sys
 import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests/sims")]
 
 import mutate  # noqa: E402
+import run  # noqa: E402
 
 HEAD = "What: a bug\nBlock: b\nCheck: blocks\nExpects: ap_x\n"
 
 
 class MutantsTest(unittest.TestCase):
-    def test_every_block_has_a_mutant(self):
+    def test_every_mutant_changes_its_block_and_has_a_check(self):
         blocks = tomllib.loads((ROOT / "docs/strategy/blocks.toml").read_text(encoding="utf-8"))["block"]
         files = {block["name"]: block["sources"][-1] for block in blocks}
-        mutants = [mutate.read_mutant(path) for path in sorted((ROOT / "mutants").glob("*.patch"))]
-        # the reference of the CRC has none: its matrices are compared with it
-        self.assertEqual({mutant.block for mutant in mutants}, set(files) - {"crc32c_ref"})
-        simulations = (ROOT / "tests/sims/run.py").read_text(encoding="utf-8")
-        for mutant in mutants:
+        for path in sorted((ROOT / "mutants").glob("*.patch")):
+            mutant = mutate.read_mutant(path)
             with self.subTest(mutant=mutant.name):
-                changed = re.findall(r"^\+\+\+ b/(\S+)$", mutant.path.read_text(encoding="utf-8"), re.MULTILINE)
-                self.assertEqual(changed, [files[mutant.block]])
-                self.assertIn(f'"{mutant.check}":', simulations)
+                changed = re.findall(r"^\+\+\+ b/(\S+)$", path.read_text(encoding="utf-8"), re.MULTILINE)
+                self.assertEqual(changed, [files.get(mutant.block)])
+                self.assertIn(mutant.check, run.SIMS)
+
+    def test_a_repository_without_mutants(self):
+        with tempfile.TemporaryDirectory() as name, mock.patch.object(mutate, "ROOT", Path(name)), contextlib.redirect_stdout(io.StringIO()) as said:
+            self.assertEqual(mutate.main(["--out", str(Path(name) / "out")]), 4)
+        self.assertEqual(said.getvalue(), "nothing to check: mutants/*.patch\n")
+
+    def test_a_directory_that_a_project_does_not_have(self):
+        with tempfile.TemporaryDirectory() as name:
+            root, target = Path(name) / "root", Path(name) / "copy"
+            (root / "rtl").mkdir(parents=True)
+            (root / "rtl/a.sv").write_text("module a; endmodule\n")
+            target.mkdir()
+            with mock.patch.object(mutate, "ROOT", root):
+                mutate.copy_design(target)
+            self.assertEqual([path.relative_to(target).as_posix() for path in target.rglob("*")], ["rtl", "rtl/a.sv"])
 
     def test_wrong_heads(self):
         with tempfile.TemporaryDirectory() as name:

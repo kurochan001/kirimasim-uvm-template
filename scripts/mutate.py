@@ -17,7 +17,7 @@ fails with what Expects names. A mutant that does not compile, or that fails for
 not detected. The repository itself is never changed.
 
 Exit codes: 0 every mutant is detected, 1 one is not, 2 the command line is wrong, 3 a tool is
-missing, so something was not run.
+missing, so something was not run, 4 there is no mutant.
 """
 
 from __future__ import annotations
@@ -71,7 +71,7 @@ def copy_design(target: Path) -> None:
         source = ROOT / name
         if source.is_dir():
             shutil.copytree(source, target / name, ignore=shutil.ignore_patterns("__pycache__"))
-        else:
+        elif source.is_file():  # a new project may have no tb/ yet
             shutil.copy2(source, target / name)
 
 
@@ -125,6 +125,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--only", nargs="+", choices=list(mutants), default=list(mutants), help="the mutants to run")
     parser.add_argument("--list", action="store_true", help="list the mutants and run nothing")
     options = parser.parse_args(argv)
+    if not mutants:
+        print("nothing to check: mutants/*.patch")
+        return 4
     try:
         chosen = [read_mutant(mutants[name]) for name in options.only]
     except MutantError as error:

@@ -1,6 +1,6 @@
 What: A push into an empty FIFO goes to the wrong place
 Block: sync_fifo
-Check: blocks
+Check: sync_fifo
 Expects: ap_order
 --- a/rtl/common/sync_fifo.sv
 +++ b/rtl/common/sync_fifo.sv

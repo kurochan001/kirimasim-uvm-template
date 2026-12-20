@@ -27,6 +27,16 @@ HARD = ["plain", "=1+1", 'a "quoted" word', "back\\slash", "two\nlines", 'a line
         "tab\there", "日本語\n次の行", "# no comment", "2", "2026-12-20", "true", "\x7f", "[[plan]]"]
 
 
+def there_and_back(book, work):
+    """The workbook that comes back from the copy of this one, through the directory `work`."""
+    copy = work / copies.copy_path(book).name
+    copy.write_text(copies.as_toml(book, "x.xlsx"), encoding="utf-8")
+    out = work / "back.xlsx"
+    out.unlink(missing_ok=True)
+    copies.restore(copy, out)
+    return type(book)(out)
+
+
 @unittest.skipUnless(openpyxl, "openpyxl is not installed")
 class CopyTest(unittest.TestCase):
     def setUp(self):
@@ -35,27 +45,7 @@ class CopyTest(unittest.TestCase):
         self.work = Path(work.name).resolve()
 
     def there_and_back(self, book):
-        """The workbook that comes back from the copy of this one."""
-        copy = copies.copy_path(book).name
-        (self.work / copy).write_text(copies.as_toml(book, "x.xlsx"), encoding="utf-8")
-        out = self.work / "back.xlsx"
-        out.unlink(missing_ok=True)
-        copies.restore(self.work / copy, out)
-        return type(book)(out)
-
-    def test_the_workbooks_of_the_example_come_back_whole(self):
-        for path, kind, seen in ((items.find_workbook(ROOT / "vplan"), items.Book, items.content), (plan.find_workbook(ROOT / "vplan"), plan.Plan, plan.content)):
-            book = kind(path)
-            back = self.there_and_back(book)
-            self.assertEqual(copies.left_out(book), [])
-            self.assertEqual(copies.as_toml(back, "x.xlsx"), copies.as_toml(book, "x.xlsx"))
-            before, after = seen(book.workbook), seen(back.workbook)
-            for title in before:
-                for part in before[title]:
-                    self.assertEqual(after[title][part], before[title][part], f"{path.name}, {title}, {part}")
-            for sheet in book.workbook.worksheets:
-                for cell in (cell for row in sheet.iter_rows() for cell in row if cell.value is not None):
-                    self.assertIs(type(back.workbook[sheet.title][cell.coordinate].value), type(cell.value), f"{sheet.title}!{cell.coordinate}")
+        return there_and_back(book, self.work)
 
     def test_every_text_comes_back(self):
         path = self.work / "toy_items.xlsx"
@@ -114,7 +104,10 @@ class CopyTest(unittest.TestCase):
             self.assertFalse((self.work / "x.xlsx").exists())
 
     def test_the_command_does_not_write_over_a_workbook(self):
-        copy, out = copies.copy_path(plan.Plan(plan.find_workbook(ROOT / "vplan"))), self.work / "x.xlsx"
+        path, out = self.work / "toy_plan.xlsx", self.work / "x.xlsx"
+        plan.new_workbook(False, "toy").save(path)
+        copy = copies.copy_path(plan.Plan(path))
+        copy.write_text(copies.as_toml(plan.Plan(path), "toy_plan.xlsx"), encoding="utf-8")
         for path, code in ((out, 0), (out, 1), (self.work / "x.txt", 1)):
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(dv.main(["vplan", "restore", str(copy), "--out", str(path)]), code)

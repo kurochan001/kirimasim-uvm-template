@@ -21,6 +21,7 @@ import plan  # noqa: E402
 import plan_check  # noqa: E402
 import progress  # noqa: E402
 import toolchain  # noqa: E402
+import vplan  # noqa: E402
 
 try:
     import openpyxl
@@ -356,20 +357,27 @@ priority = 1
 
 @unittest.skipUnless(openpyxl, "openpyxl is not installed")
 class CommandTest(unittest.TestCase):
-    """The commands on an empty plan, with the item table, the block list and the tools.lock.json of this repository."""
+    """The commands on an empty plan and a small item table, with the block list and the tools.lock.json of this repository."""
 
     def setUp(self):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
         self.work = Path(work.name).resolve()
         self.path = self.work / "toy_plan.xlsx"
-        self.table = items.find_workbook(ROOT / "vplan")
+        self.table, self.spec = self.work / "toy_items.xlsx", self.work / "spec.json"
+        items.new_workbook(False, "toy").save(self.table)
+        book = items.Book(self.table)
+        for name in ITEMS:
+            book.add("plan", {"id": name, "title": "An item", "priority": 1, "method": "simulation", "scenario": "Fill.", "check": "The order.", **DRAFT})
+        book.save()
+        text = vplan.Specification([vplan.Section("1", "Overview", 1, [])], [vplan.Item("1#1", "paragraph", "1", "It keeps the order.")])
+        self.spec.write_text(vplan.as_json(text, "toy.docx", "0" * 64), encoding="utf-8")
         self.assertEqual(self.run_dv("template", "--kind", "plan", "--out", str(self.path), plan=False)[0], 0)
 
     def run_dv(self, step, *arguments, plan=True, table=False):
         command = ["vplan", step, *arguments, *(["--plan", str(self.path)] if plan else []), *(["--workbook", str(self.table)] if table else [])]
         if step in ("check", "sources"):
-            command += ["--spec", str(ROOT / "vplan/spec.json")]
+            command += ["--spec", str(self.spec)]
         said = io.StringIO()
         with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
             code = dv.main(command)

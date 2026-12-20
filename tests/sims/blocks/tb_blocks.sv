@@ -11,21 +11,6 @@ module tb;
     return int'($urandom_range(99)) < percent;
   endfunction
 
-  // sync_fifo --------------------------------------------------------------------------------------
-  logic f_clear = 1'b0, f_push = 1'b0, f_pop = 1'b0, f_empty, f_full;
-  logic [7:0] f_in = '0, f_out;
-  logic [2:0] f_count;
-  sync_fifo #(.WIDTH(8), .DEPTH(4)) u_fifo (
-      .clk, .rst_n, .clear(f_clear), .push(f_push), .wdata(f_in), .pop(f_pop), .rdata(f_out), .count(f_count), .empty(f_empty), .full(f_full));
-  int f_bias = 50;
-  always @(negedge clk) begin
-    if (chance(2)) f_bias = chance(50) ? 80 : 20;
-    f_clear = chance(2);
-    f_push  = !f_full && chance(f_bias);
-    f_pop   = !f_empty && chance(100 - f_bias);
-    f_in    = 8'($urandom);
-  end
-
   // cmd_dma_burst ----------------------------------------------------------------------------------
   logic b_start = 1'b0, b_stop = 1'b0, b_next = 1'b0, b_valid, b_last;
   logic [28:0] b_from = '0, b_addr;
@@ -124,7 +109,8 @@ module tb;
     end
   end
 
-  // The entry as it goes out, against its definition in section 5.7 of the specification
+  // The entry as it goes out, against its definition in section 5.7 of the specification, and its end,
+  // which is the response of the memory
   int c_index = 0;
   bit c_phase = 1'b1, c_beat = 1'b0;
   int checks = 0;
@@ -140,6 +126,10 @@ module tb;
       checks++;
       if (c_wdata !== want || c_wlast !== c_beat) $error("CQ_ENTRY: %h, expected %h", c_wdata, want);
       if (c_wready) c_beat = !c_beat;
+    end
+    if (rst_n && (c_done || c_fail)) begin
+      checks++;
+      if (!c_bvalid || c_done === c_berror || c_fail !== c_berror) $error("CQ_DONE: done %b, fail %b with bvalid %b and an error %b", c_done, c_fail, c_bvalid, c_berror);
     end
     if (rst_n && c_done) begin
       c_index = c_index + 1 == int'(c_entries) ? 0 : c_index + 1;

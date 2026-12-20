@@ -1,7 +1,7 @@
 What: The next command starts when the data of the entry is sent, before its response
 Block: cmd_dma_cq
 Check: blocks
-Expects: am_req
+Expects: CQ_DONE
 --- a/rtl/cmd_dma_cq.sv
 +++ b/rtl/cmd_dma_cq.sv
 @@ -56,7 +56,7 @@
