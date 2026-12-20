@@ -120,6 +120,7 @@ AXI4 では、ID でバーストの目的が分かります。ID が 0 の読み
 | `rtl/cmd_dma_fetch.sv` | フェッチと、キューのヘッド | 5.2、5.3、6.3 |
 | `rtl/cmd_dma_burst.sv` | バーストへの分割。読み出しと書き込みの両方で使う | 5.5 |
 | `rtl/cmd_dma_rd.sv`、`rtl/cmd_dma_wr.sv` | データの読み出しと書き込み | 5.5 |
+| `rtl/cmd_dma_crc.sv` | 1〜8 バイトの CRC の 1 段 | 5.6 |
 | `rtl/crc/crc32c_x64.v` | 8 バイトの CRC を 1 回で計算する | 5.6 |
 | `rtl/cmd_dma_cq.sv` | 完了エントリ、フェーズビット、満杯のキュー | 5.7、6.4 |
 | `rtl/cmd_dma_irq.sv` | 割り込みの数とタイムアウト | 5.8 |

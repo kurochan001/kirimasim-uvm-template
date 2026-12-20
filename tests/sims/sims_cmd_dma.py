@@ -50,7 +50,7 @@ def regs_access(work: Path) -> list[str]:
 
 
 def blocks(work: Path) -> list[str]:
-    files = [name for block in ("cmd_dma_burst", "cmd_dma_arb", "cmd_dma_irq", "cmd_dma_cq", "cmd_dma_check", "cmd_dma_log", "cmd_dma_stat", "crc32c_x64", "crc32c_ref")
+    files = [name for block in ("cmd_dma_burst", "cmd_dma_arb", "cmd_dma_irq", "cmd_dma_cq", "cmd_dma_check", "cmd_dma_log", "cmd_dma_stat", "cmd_dma_crc", "crc32c_ref")
              for name in sources(block)]
     return counted(work, "blocks", [*files, "tests/sims/blocks/tb_blocks.sv", "--seed=1"])
 

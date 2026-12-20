@@ -120,6 +120,7 @@ Section 6.1 of the specification has this table with every register.
 | `rtl/cmd_dma_fetch.sv` | The fetch, the heads of the queues | 5.2, 5.3, 6.3 |
 | `rtl/cmd_dma_burst.sv` | The split into bursts, used for reads and for writes | 5.5 |
 | `rtl/cmd_dma_rd.sv`, `rtl/cmd_dma_wr.sv` | Reading and writing data | 5.5 |
+| `rtl/cmd_dma_crc.sv` | One step of the CRC over 1 to 8 bytes | 5.6 |
 | `rtl/crc/crc32c_x64.v` | The CRC of 8 bytes in one step | 5.6 |
 | `rtl/cmd_dma_cq.sv` | The completion entries, the phase bit, the full queue | 5.7, 6.4 |
 | `rtl/cmd_dma_irq.sv` | The count and the timeout of the interrupt | 5.8 |

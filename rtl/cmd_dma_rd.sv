@@ -89,37 +89,16 @@ module cmd_dma_rd (
 
   // CRC --------------------------------------------------------------------------------------------
 
-  // A last beat of n bytes is moved to the high end of the 64 bits, with the register already added to
-  // it. Zeros that go first through a register of 0 leave it at 0, so the matrices serve every length.
-  // With fewer than 4 bytes, the rest of the register moves down and is added after them.
-  logic [31:0] crc_q, crc_in, crc_out, kept;
-  logic [63:0] mixed, crc_data;
-  logic [2:0] bytes;
+  logic [31:0] crc_q, crc_next;
+  logic [2:0] bytes;   // of this beat, 0 for 8
 
   assign bytes = left_q == 10'd1 ? rest_q : 3'd0;
-  assign mixed = rdata ^ {32'd0, crc_q};
 
-  always_comb begin
-    crc_in   = 32'd0;
-    kept     = 32'd0;
-    crc_data = rdata;
-    case (bytes)
-      3'd1:    begin crc_data = {mixed[7:0], 56'd0};  kept = {8'd0, crc_q[31:8]}; end
-      3'd2:    begin crc_data = {mixed[15:0], 48'd0}; kept = {16'd0, crc_q[31:16]}; end
-      3'd3:    begin crc_data = {mixed[23:0], 40'd0}; kept = {24'd0, crc_q[31:24]}; end
-      3'd4:    crc_data = {mixed[31:0], 32'd0};
-      3'd5:    crc_data = {mixed[39:0], 24'd0};
-      3'd6:    crc_data = {mixed[47:0], 16'd0};
-      3'd7:    crc_data = {mixed[55:0], 8'd0};
-      default: crc_in = crc_q;
-    endcase
-  end
-
-  crc32c_x64 u_crc (.crc_in, .data(crc_data), .crc_out);
+  cmd_dma_crc u_crc (.register(crc_q), .data(rdata), .bytes(bytes), .result(crc_next));
 
   always_ff @(posedge clk) begin
     if (start) crc_q <= 32'hffff_ffff;
-    else if (rvalid) crc_q <= crc_out ^ kept;
+    else if (rvalid) crc_q <= crc_next;
   end
   assign crc = ~crc_q;
 endmodule

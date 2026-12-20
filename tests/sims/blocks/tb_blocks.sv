@@ -210,6 +210,34 @@ module tb;
     if (r_matrix !== r_steps) $error("CRC_EQUAL: %h after %h and %h, expected %h", r_matrix, r_in, r_data, r_steps);
   end
 
+  // cmd_dma_crc ------------------------------------------------------------------------------------
+  logic [31:0] y_in = '0, y_out, y_steps;
+  logic [63:0] y_data = '0;
+  logic [2:0] y_bytes = '0;
+  cmd_dma_crc u_crc_bytes (.register(y_in), .data(y_data), .bytes(y_bytes), .result(y_out));
+  // The same 97 inputs for each number of bytes, and then random ones.
+  int y_next = 0;
+  always @(negedge clk) begin
+    if (y_next < 8 * 97) begin
+      y_bytes = 3'(y_next / 97);
+      {y_in, y_data} = y_next % 97 == 96 ? 96'd0 : 96'd1 << (y_next % 97);
+    end else begin
+      y_bytes = 3'($urandom);
+      y_in    = $urandom;
+      y_data  = {$urandom, $urandom};
+    end
+    y_next++;
+  end
+  always_comb begin
+    y_steps = y_in;
+    for (int i = 0; i < (y_bytes == 0 ? 64 : 8 * int'(y_bytes)); i++)
+      y_steps = {1'b0, y_steps[31:1]} ^ (y_steps[0] ^ y_data[i] ? 32'h82f6_3b78 : 32'd0);
+  end
+  always @(posedge clk) begin
+    checks++;
+    if (y_out !== y_steps) $error("CRC_BYTES: %h after %h and %h of %0d bytes, expected %h", y_out, y_in, y_data, y_bytes, y_steps);
+  end
+
   initial begin
     repeat (3) @(negedge clk);
     rst_n = 1'b1;

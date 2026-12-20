@@ -57,6 +57,26 @@ class CrcTest(unittest.TestCase):
             self.assertIn("  wire [31:0] s0 = crc_in;\n", gen_crc.reference(width))
             self.assertIn(f"  assign crc_out = s{width};\nendmodule", gen_crc.reference(width))
 
+    def test_the_step_of_the_design_is_built_from_xor_alone(self):
+        """The comparison cmd_dma_crc_bytes looks at single bits, and shows equality for this reason only."""
+        text = re.sub(r"//.*", "", (ROOT / "rtl/cmd_dma_crc.sv").read_text(encoding="utf-8")).split(");\n", 1)[1]
+        self.assertEqual(re.findall(r"[&|~+*/%<>!?-]|\bif\b|==|(?<![.\w])\w+\(", text), [])
+        self.assertEqual(re.findall(r"\bcase \((\w+)\)", text), ["bytes"])
+        self.assertEqual(text.count("bytes"), 1)
+        constants = re.findall(r"= (\d+'[dh]\w+);", text)
+        self.assertEqual(set(constants), {"32'd0"})
+
+    def test_the_sides_of_the_comparison_on_single_bits(self):
+        files = gen_crc.for_bytes()
+        for name in ("crc_bytes_rtl", "crc_bytes_ref"):
+            bits = re.search(r"wire \[95:0\] one = \{([^}]+)\};", files[f"{name}.v"]).group(1)
+            self.assertEqual([int(place) for place in re.findall(r"place == 7'd(\d+)", bits)], list(range(95, -1, -1)))
+        steps = re.findall(r"wire \[31:0\] s(\d+) = \{1'b0, s(\d+)\[31:1\]\} \^ \(\{32\{s(\d+)\[0\] \^ data\[(\d+)\]\}\} & 32'h82f63b78\);", files["crc_bytes_ref.v"])
+        self.assertEqual([tuple(map(int, step)) for step in steps], [(k + 1, k, k, k) for k in range(64)])
+        chosen = re.findall(r"bytes == 3'd(\d) \? s(\d+)", files["crc_bytes_ref.v"])
+        self.assertEqual([(int(count), int(step)) for count, step in chosen], [(count, 8 * count) for count in range(1, 8)])
+        self.assertIn(": s64;", files["crc_bytes_ref.v"])
+
     def test_reference_has_one_step_for_each_bit(self):
         for width in gen_crc.WIDTHS:
             steps = re.findall(r"wire \[31:0\] s(\d+) = \{1'b0, s(\d+)\[31:1\]\} \^ \(\{32\{s(\d+)\[0\] \^ data\[(\d+)\]\}\} & 32'h82f63b78\);",

@@ -6,6 +6,8 @@
     python3 scripts/gen_crc.py --check                compare them, write nothing
     python3 scripts/gen_crc.py --width 16 --out <dir> both modules for 16 bits of data, for the trials
                                                       of the equivalence check (section 8.2 of docs/PLAN.md)
+    python3 scripts/gen_crc.py --bytes --out <dir>    the step of the design over 1 to 8 bytes, and the same step
+                                                      bit by bit, for an equivalence check on single bits
 
 Both modules take the register of the CRC and the data, bit 0 first, and give the next value of the
 register. The initial value and the final XOR are the caller's.
@@ -84,16 +86,42 @@ def reference(width: int) -> str:
             "// from the bit of the data.\n\n" + "\n".join(lines) + "\n")
 
 
+def single_bits(name: str, body: Sequence[str], about: str) -> str:
+    """A module whose register and data have one bit at 1, the one with the number `place`, or none."""
+    rows = [", ".join(f"place == 7'd{index}" for index in range(start, start - 6, -1)) for start in range(95, 0, -6)]
+    return "\n".join([first_lines() + f"// {about}", "", f"module {name} (", "  input  wire [6:0] place,   // above 95 for no bit", "  input  wire [2:0] bytes,   // 0 stands for 8",
+                      "  output wire [31:0] crc_out", ");", "  wire [95:0] one = {" + ",\n    ".join(rows) + "};", *body, "endmodule"]) + "\n"
+
+
+def steps_of_bytes() -> list[str]:
+    lines = ["  wire [31:0] s0 = one[95:64];", "  wire [63:0] data = one[63:0];"]
+    for index in range(64):
+        old, new = f"s{index}", f"s{index + 1}"
+        lines.append(f"  wire [31:0] {new} = {{1'b0, {old}[31:1]}} ^ ({{32{{{old}[0] ^ data[{index}]}}}} & 32'h{POLYNOMIAL:08x});")
+    choice = " ".join(f"bytes == 3'd{count} ? s{8 * count} :" for count in range(1, 8))
+    return [*lines, f"  assign crc_out = {choice} s64;"]
+
+
+def for_bytes() -> dict[str, str]:
+    """The files of the comparison over 1 to 8 bytes: the two of the design, and the two sides around them."""
+    design = ["  cmd_dma_crc u_step (.register(one[95:64]), .data(one[63:0]), .bytes(bytes), .result(crc_out));"]
+    return {"crc32c_x64.v": (ROOT / "rtl/crc/crc32c_x64.v").read_text(encoding="utf-8"), "cmd_dma_crc.sv": (ROOT / "rtl/cmd_dma_crc.sv").read_text(encoding="utf-8"),
+            "crc_bytes_rtl.v": single_bits("crc_bytes_rtl", design, "The step of the design, on single bits."),
+            "crc_bytes_ref.v": single_bits("crc_bytes_ref", steps_of_bytes(), "The same step, one bit of data after the other, on single bits.")}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Write the CRC-32C modules.")
     parser.add_argument("--width", type=int, choices=WIDTHS, default=64, help="bits of data (default: 64)")
     parser.add_argument("--out", type=Path, default=ROOT / "rtl/crc", help="the directory (default: rtl/crc)")
+    parser.add_argument("--bytes", action="store_true", help="the files for the comparison of the step over 1 to 8 bytes")
     parser.add_argument("--check", action="store_true", help="compare the files and write nothing")
     options = parser.parse_args(argv)
-    if options.width != 64 and options.out.resolve() == ROOT / "rtl/crc":
-        parser.error("another width needs --out")
+    if (options.width != 64 or options.bytes) and options.out.resolve() == ROOT / "rtl/crc":
+        parser.error("another width and --bytes need --out")
     differs = False
-    for name, text in ((f"crc32c_x{options.width}.v", matrix(options.width)), ("crc32c_ref.v", reference(options.width))):
+    files = for_bytes() if options.bytes else {f"crc32c_x{options.width}.v": matrix(options.width), "crc32c_ref.v": reference(options.width)}
+    for name, text in files.items():
         path = options.out / name
         if options.check:
             same = path.is_file() and path.read_text(encoding="utf-8") == text
