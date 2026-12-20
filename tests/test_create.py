@@ -222,14 +222,19 @@ class ContractTest(unittest.TestCase):
         self.assertEqual(json.loads(out.getvalue())["schema"], create.SCHEMA)
 
     def test_an_old_python(self):
-        found = [path for path in ("/usr/bin/python3", *map(shutil.which, ("python3.9", "python3.10"))) if path and os.path.exists(path)
-                 and subprocess.run([path, "-c", "import sys; sys.exit(sys.version_info >= (3, 11))"], capture_output=True).returncode == 0]
-        if not found:
-            self.skipTest("there is no Python before 3.11 here")
-        done = subprocess.run([found[0], str(TEMPLATE / "scripts/dv.py"), "create", "--name", "a", "--output", "/x", "--json"], capture_output=True)
-        answer = json.loads(done.stdout)
-        validate(answer, SCHEMA)
-        self.assertEqual((done.returncode, answer["errors"][0]["code"]), (3, "TOOL_MISSING"))
+        """dv.py looks at the version before it needs anything new. Where an old Python is installed, it has to read the file too."""
+        pretend = "import runpy, sys; sys.version_info = (3, 9, 6); sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')"
+        old = {path for path in ("/usr/bin/python3", *map(shutil.which, ("python3.9", "python3.10"))) if path and os.path.exists(path)
+               and subprocess.run([path, "-c", "import sys; sys.exit(sys.version_info >= (3, 11))"], capture_output=True).returncode == 0}
+        for start in ([sys.executable, "-c", pretend], *([path] for path in sorted(old))):
+            with self.subTest(start=start):
+                done = subprocess.run([*start, str(TEMPLATE / "scripts/dv.py"), "create", "--name", "a", "--output", "/x", "--json"], capture_output=True)
+                answer = json.loads(done.stdout)
+                validate(answer, SCHEMA)
+                self.assertEqual((done.returncode, answer["errors"][0]["code"]), (3, "TOOL_MISSING"))
+                other = subprocess.run([*start, str(TEMPLATE / "scripts/dv.py"), "doctor"], capture_output=True)
+                self.assertEqual((other.returncode, other.stdout), (1, b""))
+                self.assertIn(b"Python 3.11 or later is needed", other.stderr)
 
 
 class CommandTest(Case):
