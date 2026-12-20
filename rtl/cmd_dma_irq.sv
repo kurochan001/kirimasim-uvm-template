@@ -52,6 +52,11 @@ module cmd_dma_irq (
     else settled_q <= settled_q && timeout == timeout_q && count == count_q;
   end
 
+  // While completions wait, the time that has passed and the time that is left add up to the timeout.
+  logic sound;
+  assign sound = !settled_q || pending_q == 8'd0
+              || (pending_q < count_q && (timeout_q == 16'd0 || (timer_q != 16'd0 && {1'b0, age_q} + {2'd0, timer_q} == {2'd0, timeout_q} + 18'd1)));
+
   am_count: assume property (@(posedge clk) rst_n && cpl |-> count != 8'd0);
 
   ap_below: assert property (@(posedge clk) rst_n && settled_q && timeout == timeout_q && count == count_q && pending_q != 8'd0
@@ -62,15 +67,21 @@ module cmd_dma_irq (
                                |-> age_q <= {1'b0, timeout});
   ap_not_early: assert property (@(posedge clk) rst_n && settled_q && timeout == timeout_q && set && !by_count
                                  |-> age_q == {1'b0, timeout});
+  ap_at_time: assert property (@(posedge clk) rst_n && settled_q && timeout == timeout_q && pending_q != 8'd0 && timeout != 16'd0
+                               && age_q == {1'b0, timeout} |-> set);   // a clear in the same cycle does not hide it
+  ap_cleared: assert property (@(posedge clk) !rst_n || clear |=> pending_q == 8'd0);
   ap_no_timeout: assert property (@(posedge clk) rst_n && timeout == 16'd0 && set |-> cpl);
   ap_kept: assert property (@(posedge clk) rst_n && !clear && cpl && by_time |=> !rst_n || pending_q == 8'd1);
 
   cp_by_count: cover property (@(posedge clk) rst_n && by_count && !by_time);
   cp_by_time: cover property (@(posedge clk) rst_n && by_time && !cpl);
   cp_both: cover property (@(posedge clk) rst_n && by_time && cpl);
+  cp_count_before_time: cover property (@(posedge clk) rst_n && by_count && !by_time && pending_q != 8'd0 && timeout != 16'd0 && timer_q == 16'd2);
   cp_time_at_clear: cover property (@(posedge clk) rst_n && by_time && clear);
-  // A formal checker starts from any state, so the first sample has to be in reset.
+  // A formal checker starts in reset or in any sound state. ap_sound shows that a reset gives a sound state and that
+  // each cycle keeps it, so what holds here holds after any number of cycles.
   logic started_q = 1'b0;
   always_ff @(posedge clk) started_q <= 1'b1;
-  am_reset: assume property (@(posedge clk) !started_q |-> !rst_n);
+  am_first: assume property (@(posedge clk) !started_q |-> !rst_n || sound);
+  ap_sound: assert property (@(posedge clk) rst_n && started_q |-> sound);
 endmodule

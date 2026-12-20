@@ -120,6 +120,8 @@ module cmd_dma_cq (
     else if (w_done) sent_q <= 1'b1;
   end
 
+  logic last_entry;      // CQ_TAIL is at the end of the queue
+  assign last_entry = {1'b0, tail_q} + 9'd1 == entries;
   logic [8:0] visible;   // the entries that software can see
   logic ahead;           // software has freed the entry whose response is still to come
   assign visible = used_q + (b_q && sent_q ? 9'd1 : 9'd0);
@@ -140,10 +142,19 @@ module cmd_dma_cq (
   ap_aw_held: assert property (@(posedge clk) rst_n && awvalid && !awready |=> !rst_n || awvalid);
   ap_w_after_aw: assert property (@(posedge clk) rst_n && wvalid |-> b_q);
   ap_error_kept: assert property (@(posedge clk) rst_n && fail |=> !rst_n || (halted_q && !b_q));
+  // CQ_TAIL moves with a completed entry alone, by one, and from the last entry to 0.
+  ap_tail_moves: assert property (@(posedge clk) rst_n && !clear && done && !last_entry |=> !rst_n || tail_q == $past(tail_q) + 8'd1);
+  ap_tail_wraps: assert property (@(posedge clk) rst_n && !clear && done && last_entry |=> !rst_n || tail_q == 8'd0);
+  ap_tail_kept: assert property (@(posedge clk) rst_n && !clear && !done |=> !rst_n || tail_q == $past(tail_q));
+  // The phase bit is 1 in the first round, and changes when CQ_TAIL goes back to 0.
+  ap_phase_first: assert property (@(posedge clk) !rst_n || clear |=> phase_q && tail_q == 8'd0);
+  ap_phase_round: assert property (@(posedge clk) rst_n && !clear |=> !rst_n || (phase_q != $past(phase_q)) == (tail_q < $past(tail_q)));
+  ap_waits: assert property (@(posedge clk) rst_n |-> waits == (req && !b_q && used_q == entries - 9'd1));
 
   cp_full: cover property (@(posedge clk) rst_n && waits);
   cp_wrap: cover property (@(posedge clk) rst_n && done && after == 8'd0);
   cp_fail: cover property (@(posedge clk) rst_n && fail);
+  cp_clear_in_second_round: cover property (@(posedge clk) rst_n && clear && !phase_q);
   cp_freed_before_response: cover property (@(posedge clk) rst_n && ahead && bvalid);
   cp_freed_while_waiting: cover property (@(posedge clk) rst_n && waits && head_we);
   // A formal checker starts from any state, so the first sample has to be in reset.

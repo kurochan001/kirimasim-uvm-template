@@ -123,6 +123,69 @@ module cmd_dma_arb (
     end
   end
 
+  // The rule of both modes for a new turn: the first eligible queue after the one chosen last.
+  logic [1:0] after1, after2, after3, distance;   // a distance of 0 is a whole round
+  logic passed_over;
+  assign after1      = last_q + 2'd1;
+  assign after2      = last_q + 2'd2;
+  assign after3      = last_q + 2'd3;
+  assign distance    = choice - last_q;
+  assign passed_over = (eligible[after1] && distance != 2'd1) || (eligible[after2] && (distance == 2'd3 || distance == 2'd0))
+                     || (eligible[after3] && distance == 2'd0);
+
+  // The choices of a whole turn of each queue, and the choices that may still come before each queue: the rest of
+  // the present turn, and one turn of each queue in between.
+  logic [5:0] share0, share1, share2, share3, share_last, rest;
+  logic [5:0] ahead0, ahead1, ahead2, ahead3;
+  assign share0 = wrr_q ? {2'd0, weights_q[3:0]} : 6'd1;
+  assign share1 = wrr_q ? {2'd0, weights_q[7:4]} : 6'd1;
+  assign share2 = wrr_q ? {2'd0, weights_q[11:8]} : 6'd1;
+  assign share3 = wrr_q ? {2'd0, weights_q[15:12]} : 6'd1;
+  assign rest   = {2'd0, left_q};
+  always_comb begin
+    case (last_q)
+      2'd0: begin
+        share_last = share0;
+        ahead0 = share1 + share2 + share3;
+        ahead1 = rest;
+        ahead2 = rest + share1;
+        ahead3 = rest + share1 + share2;
+      end
+      2'd1: begin
+        share_last = share1;
+        ahead0 = rest + share2 + share3;
+        ahead1 = share0 + share2 + share3;
+        ahead2 = rest;
+        ahead3 = rest + share2;
+      end
+      2'd2: begin
+        share_last = share2;
+        ahead0 = rest + share3;
+        ahead1 = rest + share3 + share0;
+        ahead2 = share0 + share1 + share3;
+        ahead3 = rest;
+      end
+      default: begin
+        share_last = share3;
+        ahead0 = rest;
+        ahead1 = rest + share0;
+        ahead2 = rest + share0 + share1;
+        ahead3 = share0 + share1 + share2;
+      end
+    endcase
+  end
+
+  // Nobody has waited too long yet, or will before its turn, and the counts of the present turn fit each other.
+  logic sound, sound0, sound1, sound2, sound3, sound_turn;
+  assign sound0     = {1'b0, passed0_q} + {1'b0, ahead0} <= {1'b0, share1 + share2 + share3};
+  assign sound1     = {1'b0, passed1_q} + {1'b0, ahead1} <= {1'b0, share0 + share2 + share3};
+  assign sound2     = {1'b0, passed2_q} + {1'b0, ahead2} <= {1'b0, share0 + share1 + share3};
+  assign sound3     = {1'b0, passed3_q} + {1'b0, ahead3} <= {1'b0, share0 + share1 + share2};
+  assign sound_turn = turn_q == 5'd0 ? left_q == 4'd0 && run_q == 5'd0 :
+                      !wrr_q         ? left_q == 4'd0 :
+                      {1'b0, turn_q} + rest == share_last && {2'd0, last_weight_q} == share_last && run_q <= turn_q;
+  assign sound      = sound0 && sound1 && sound2 && sound3 && sound_turn;
+
   // outside the property: kirimasim takes no variable bit select there (G4 in docs/notes/tool-gaps.md)
   logic chosen_eligible;
   assign chosen_eligible = eligible[choice];
@@ -141,6 +204,7 @@ module cmd_dma_arb (
   am_weight3: assume property (@(posedge clk) rst_n && choose |-> weights[15:12] != 4'd0);
 
   ap_eligible: assert property (@(posedge clk) rst_n && valid |-> chosen_eligible);
+  ap_next: assert property (@(posedge clk) rst_n && choose && !(wrr && in_turn) |-> !passed_over);
   // Nobody waits for more than one choice of each other queue, or for one turn of each.
   ap_wait0: assert property (@(posedge clk) rst_n && choose |-> passed0_q <= wait_limit);
   ap_wait1: assert property (@(posedge clk) rst_n && choose |-> passed1_q <= wait_limit);
@@ -153,9 +217,21 @@ module cmd_dma_arb (
   cp_go_on: cover property (@(posedge clk) rst_n && choose && go_on);
   cp_turn_over_idle: cover property (@(posedge clk) rst_n && !valid && wrr && left_q != 4'd0);
   cp_turn_lost: cover property (@(posedge clk) rst_n && choose && wrr && left_q != 4'd0 && !order[3]);
+  cp_turn_ended: cover property (@(posedge clk) rst_n && choose && wrr && turn_q != 5'd0 && left_q == 4'd0 && order[3] && choice != last_q);
   cp_all: cover property (@(posedge clk) rst_n && choose && eligible == 4'hf);
-  // A formal checker starts from any state, so the first sample has to be in reset.
+  cp_round_robin: cover property (@(posedge clk) rst_n && choose && !wrr);
+  cp_after0: cover property (@(posedge clk) rst_n && choose && last_q == 2'd0);
+  cp_after1: cover property (@(posedge clk) rst_n && choose && last_q == 2'd1);
+  cp_after2: cover property (@(posedge clk) rst_n && choose && last_q == 2'd2);
+  cp_after3: cover property (@(posedge clk) rst_n && choose && last_q == 2'd3);
+  // A formal checker starts in reset or in any sound state. The ap_sound properties show that a reset gives a sound
+  // state and that each cycle keeps it, so what holds here holds after any number of cycles.
   logic started_q = 1'b0;
   always_ff @(posedge clk) started_q <= 1'b1;
-  am_reset: assume property (@(posedge clk) !started_q |-> !rst_n);
+  am_first: assume property (@(posedge clk) !started_q |-> !rst_n || sound);
+  ap_sound0: assert property (@(posedge clk) rst_n && started_q |-> sound0);
+  ap_sound1: assert property (@(posedge clk) rst_n && started_q |-> sound1);
+  ap_sound2: assert property (@(posedge clk) rst_n && started_q |-> sound2);
+  ap_sound3: assert property (@(posedge clk) rst_n && started_q |-> sound3);
+  ap_sound_turn: assert property (@(posedge clk) rst_n && started_q |-> sound_turn);
 endmodule

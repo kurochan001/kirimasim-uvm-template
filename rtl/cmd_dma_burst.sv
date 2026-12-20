@@ -59,6 +59,10 @@ module cmd_dma_burst (
     end
   end
 
+  // What is left, what is sent and the address belong to one transfer.
+  logic sound;
+  assign sound = !valid || ({1'b0, sent_q} + {1'b0, left_q} == {1'b0, total_q} && total_q <= 10'd512 && addr_q == from_q + {19'd0, sent_q});
+
   am_start: assume property (@(posedge clk) rst_n && start |-> !valid && !stop && start_beats != 10'd0 && start_beats <= 10'd512);
   am_next: assume property (@(posedge clk) rst_n && next |-> valid);
 
@@ -71,8 +75,17 @@ module cmd_dma_burst (
   cp_cut: cover property (@(posedge clk) rst_n && valid && !last && beats != 5'd16);
   cp_one: cover property (@(posedge clk) rst_n && valid && last && beats == 5'd1);
   cp_stop: cover property (@(posedge clk) rst_n && valid && stop);
-  // A formal checker starts from any state, so the first sample has to be in reset.
+  // A transfer with each number of bursts. 33 is the most: 4096 bytes that do not begin at a multiple of 128.
+  cp_1_burst: cover property (@(posedge clk) rst_n && start && !valid ##1 valid && last);
+  generate
+    for (genvar n = 2; n <= 33; n++) begin : bursts
+      cp: cover property (@(posedge clk) rst_n && start && !valid ##1 (rst_n && valid && !last && next && !stop)[*n-1] ##1 valid && last);
+    end
+  endgenerate
+  // A formal checker starts in reset or in any sound state. ap_sound shows that a reset gives a sound state and that
+  // each cycle keeps it, so what holds here holds after any number of cycles.
   logic started_q = 1'b0;
   always_ff @(posedge clk) started_q <= 1'b1;
-  am_reset: assume property (@(posedge clk) !started_q |-> !rst_n);
+  am_first: assume property (@(posedge clk) !started_q |-> !rst_n || sound);
+  ap_sound: assert property (@(posedge clk) rst_n && started_q |-> sound);
 endmodule

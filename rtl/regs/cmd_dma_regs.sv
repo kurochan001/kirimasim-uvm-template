@@ -340,4 +340,43 @@ module cmd_dma_regs #(
   assign sq_weight_weight_o = sq_weight_weight_q;
   assign sq_tail_index_o = pwdata[7:0];
   assign sq_tail_index_we_o = {NUM_SQ{write}} & sel_sq_tail;
+
+  // Properties -------------------------------------------------------------------------------------
+
+  // The writes that take effect on the bits that a 1 clears. A set wins over a clear in the same cycle.
+  logic to_int_status;
+  assign to_int_status = psel && penable && pwrite && !pslverr && paddr == 12'h010;
+  logic to_err_info;
+  assign to_err_info = psel && penable && pwrite && !pslverr && paddr == 12'h020;
+
+  ap_int_status_cpl_set: assert property (@(posedge clk) rst_n && int_status_cpl_set_i |=> !rst_n || int_status_cpl_o);
+  ap_int_status_cpl_clear: assert property (@(posedge clk) rst_n && !int_status_cpl_set_i && to_int_status && pwdata[0] |=> !rst_n || !int_status_cpl_o);
+  ap_int_status_cpl_kept: assert property (@(posedge clk) rst_n && !int_status_cpl_set_i && !(to_int_status && pwdata[0]) |=> !rst_n || int_status_cpl_o == $past(int_status_cpl_o));
+  cp_int_status_cpl_both: cover property (@(posedge clk) rst_n && int_status_cpl_set_i && to_int_status && pwdata[0]);
+  ap_int_status_cmd_err_set: assert property (@(posedge clk) rst_n && int_status_cmd_err_set_i |=> !rst_n || int_status_cmd_err_o);
+  ap_int_status_cmd_err_clear: assert property (@(posedge clk) rst_n && !int_status_cmd_err_set_i && to_int_status && pwdata[1] |=> !rst_n || !int_status_cmd_err_o);
+  ap_int_status_cmd_err_kept: assert property (@(posedge clk) rst_n && !int_status_cmd_err_set_i && !(to_int_status && pwdata[1]) |=> !rst_n || int_status_cmd_err_o == $past(int_status_cmd_err_o));
+  cp_int_status_cmd_err_both: cover property (@(posedge clk) rst_n && int_status_cmd_err_set_i && to_int_status && pwdata[1]);
+  ap_int_status_fetch_err_set: assert property (@(posedge clk) rst_n && int_status_fetch_err_set_i |=> !rst_n || int_status_fetch_err_o);
+  ap_int_status_fetch_err_clear: assert property (@(posedge clk) rst_n && !int_status_fetch_err_set_i && to_int_status && pwdata[2] |=> !rst_n || !int_status_fetch_err_o);
+  ap_int_status_fetch_err_kept: assert property (@(posedge clk) rst_n && !int_status_fetch_err_set_i && !(to_int_status && pwdata[2]) |=> !rst_n || int_status_fetch_err_o == $past(int_status_fetch_err_o));
+  cp_int_status_fetch_err_both: cover property (@(posedge clk) rst_n && int_status_fetch_err_set_i && to_int_status && pwdata[2]);
+  ap_int_status_cq_err_set: assert property (@(posedge clk) rst_n && int_status_cq_err_set_i |=> !rst_n || int_status_cq_err_o);
+  ap_int_status_cq_err_clear: assert property (@(posedge clk) rst_n && !int_status_cq_err_set_i && to_int_status && pwdata[3] |=> !rst_n || !int_status_cq_err_o);
+  ap_int_status_cq_err_kept: assert property (@(posedge clk) rst_n && !int_status_cq_err_set_i && !(to_int_status && pwdata[3]) |=> !rst_n || int_status_cq_err_o == $past(int_status_cq_err_o));
+  cp_int_status_cq_err_both: cover property (@(posedge clk) rst_n && int_status_cq_err_set_i && to_int_status && pwdata[3]);
+
+  ap_err_info_valid_set: assert property (@(posedge clk) rst_n && err_info_valid_set_i |=> !rst_n || err_info_valid_o);
+  ap_err_info_valid_clear: assert property (@(posedge clk) rst_n && !err_info_valid_set_i && to_err_info && pwdata[0] |=> !rst_n || !err_info_valid_o);
+  ap_err_info_valid_kept: assert property (@(posedge clk) rst_n && !err_info_valid_set_i && !(to_err_info && pwdata[0]) |=> !rst_n || err_info_valid_o == $past(err_info_valid_o));
+  cp_err_info_valid_both: cover property (@(posedge clk) rst_n && err_info_valid_set_i && to_err_info && pwdata[0]);
+  ap_err_info_overflow_set: assert property (@(posedge clk) rst_n && err_info_overflow_set_i |=> !rst_n || err_info_overflow_o);
+  ap_err_info_overflow_clear: assert property (@(posedge clk) rst_n && !err_info_overflow_set_i && to_err_info && pwdata[1] |=> !rst_n || !err_info_overflow_o);
+  ap_err_info_overflow_kept: assert property (@(posedge clk) rst_n && !err_info_overflow_set_i && !(to_err_info && pwdata[1]) |=> !rst_n || err_info_overflow_o == $past(err_info_overflow_o));
+  cp_err_info_overflow_both: cover property (@(posedge clk) rst_n && err_info_overflow_set_i && to_err_info && pwdata[1]);
+
+  // A formal checker starts from any state, so the first sample has to be in reset.
+  logic started_q = 1'b0;
+  always_ff @(posedge clk) started_q <= 1'b1;
+  am_reset: assume property (@(posedge clk) !started_q |-> !rst_n);
 endmodule

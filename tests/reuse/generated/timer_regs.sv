@@ -92,4 +92,20 @@ module timer_regs (
   assign period_cycles_o = period_cycles_q;
   assign status_expired_o = status_expired_q;
   assign status_expired_clear_o = write & sel_status & pwdata[0];
+
+  // Properties -------------------------------------------------------------------------------------
+
+  // The writes that take effect on the bits that a 1 clears. A set wins over a clear in the same cycle.
+  logic to_status;
+  assign to_status = psel && penable && pwrite && !pslverr && paddr == 8'h00c;
+
+  ap_status_expired_set: assert property (@(posedge clk) rst_n && status_expired_set_i |=> !rst_n || status_expired_o);
+  ap_status_expired_clear: assert property (@(posedge clk) rst_n && !status_expired_set_i && to_status && pwdata[0] |=> !rst_n || !status_expired_o);
+  ap_status_expired_kept: assert property (@(posedge clk) rst_n && !status_expired_set_i && !(to_status && pwdata[0]) |=> !rst_n || status_expired_o == $past(status_expired_o));
+  cp_status_expired_both: cover property (@(posedge clk) rst_n && status_expired_set_i && to_status && pwdata[0]);
+
+  // A formal checker starts from any state, so the first sample has to be in reset.
+  logic started_q = 1'b0;
+  always_ff @(posedge clk) started_q <= 1'b1;
+  am_reset: assume property (@(posedge clk) !started_q |-> !rst_n);
 endmodule

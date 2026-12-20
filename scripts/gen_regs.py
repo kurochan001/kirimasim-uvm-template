@@ -360,6 +360,33 @@ def _merge_loops(lines: Sequence[str]) -> list[str]:
     return out
 
 
+def _properties(block: Block) -> list[str]:
+    """What a bit that software clears with a 1 has to do, in the words of the bus and not of the logic above. A register
+    with copies gets none: a formal checker asks for one label for each, and the number of copies is a parameter."""
+    found = [(register, [field for field in register.fields if field.access == "W1C"]) for register in block.registers if not register.count]
+    found = [(register, fields) for register, fields in found if fields]
+    if not found:
+        return []
+    out = ["", "  // Properties -------------------------------------------------------------------------------------", "",
+           "  // The writes that take effect on the bits that a 1 clears. A set wins over a clear in the same cycle."]
+    for register, _ in found:
+        place = f"{block.address_width}'h{register.offset:03x}"
+        out += [f"  logic to_{register.name.lower()};",
+                f"  assign to_{register.name.lower()} = psel && penable && pwrite && !pslverr && paddr == {place};"]
+    for register, fields in found:
+        out.append("")
+        for field in fields:
+            name = _signal(register, field)
+            write = f"to_{register.name.lower()} && {_data(field)}"
+            out += [f"  ap_{name}_set: assert property (@(posedge clk) rst_n && {name}_set_i |=> !rst_n || {name}_o);",
+                    f"  ap_{name}_clear: assert property (@(posedge clk) rst_n && !{name}_set_i && {write} |=> !rst_n || !{name}_o);",
+                    f"  ap_{name}_kept: assert property (@(posedge clk) rst_n && !{name}_set_i && !({write}) |=> !rst_n || {name}_o == $past({name}_o));",
+                    f"  cp_{name}_both: cover property (@(posedge clk) rst_n && {name}_set_i && {write});"]
+    out += ["", "  // A formal checker starts from any state, so the first sample has to be in reset.", "  logic started_q = 1'b0;",
+            "  always_ff @(posedge clk) started_q <= 1'b1;", "  am_reset: assume property (@(posedge clk) !started_q |-> !rst_n);"]
+    return out
+
+
 def rtl(block: Block, source: str) -> str:
     out = [*(f"// {line}" for line in project.load().header),
            f"// Generated from {source} by scripts/gen_regs.py. Do not edit.",
@@ -450,7 +477,7 @@ def rtl(block: Block, source: str) -> str:
                 out.append(f"  assign {name}_clear_o = {strobe} & {data};")
             elif field.access == "WO":
                 out += [f"  assign {name}_o = {_data(field)};", f"  assign {name}_we_o = {strobe};"]
-    out.append("endmodule")
+    out += [*_properties(block), "endmodule"]
     return "\n".join(_merge_loops(out)) + "\n"
 
 
