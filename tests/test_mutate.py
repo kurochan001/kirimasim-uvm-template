@@ -86,6 +86,26 @@ class MutantsTest(unittest.TestCase):
             with mock.patch.object(mutate.toolchain, "run_regress", return_value=subprocess.CompletedProcess([], 2, "", "a wrong table")):
                 self.assertEqual(mutate.run_check(root, "PERF-03"), (2, "PERF-03: error: a wrong table"))
 
+    def test_every_reason_of_a_failing_run_is_seen(self):
+        """A property of the design can fail too, and then the report that the patch names is not the first one."""
+        rows = [{"test": "t_a", "class": "fail", "reason": "exit code 1", "first_error": "t_a seed 1: the exit code is 1", "directory": "runs/t_a"},
+                {"test": "t_b", "class": "pass", "reason": "", "first_error": None, "directory": "runs/t_b"}]
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            (root / "vplan").mkdir()
+            (root / "vplan/x_items.xlsx").write_bytes(b"")
+
+            def regress(arguments):
+                run = Path(arguments[arguments.index("--out") + 1])
+                for row, text in zip(rows, ("FAIL  t_a\n  the exit code is 1\n  STAT_CPL reads 1\n", "pass  t_b\n  not a reason\n")):
+                    (run / row["directory"]).mkdir(parents=True)
+                    (run / row["directory"] / "output.log").write_text(text)
+                (run / "results.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
+                return subprocess.CompletedProcess(arguments, 1, "", "")
+            with mock.patch.object(mutate.toolchain, "run_regress", side_effect=regress):
+                code, log = mutate.run_check(root, "STAT-03")
+            self.assertEqual((code, mutate.reported(log, root)), (1, {"t_a seed 1: the exit code is 1", "the exit code is 1", "STAT_CPL reads 1"}))
+
     def test_an_item_without_a_tool_is_not_run(self):
         """A missing tool is no failure of the design, and the line names it."""
         with tempfile.TemporaryDirectory() as name:

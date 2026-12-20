@@ -104,7 +104,8 @@ def run_check(root: Path, check: str) -> tuple[int, str]:
 
 
 def run_item(root: Path, item: str, out: Path) -> tuple[int, str]:
-    """The same for the tests of an item, which kirimasim-regress runs and judges. The log has one line for each failure."""
+    """The same for the tests of an item, which kirimasim-regress runs and judges. The log has every reason of each run that fails:
+    a property that fails too can stand before the report that the patch names."""
     try:
         table = items.find_workbook(root / "vplan").with_suffix(".toml")
         done = toolchain.run_regress(["run", str(table), "--root", str(root), "--item", item, "--jobs", "1", "--out", str(out / item)])
@@ -120,7 +121,13 @@ def run_item(root: Path, item: str, out: Path) -> tuple[int, str]:
         logs = sorted((out / item).rglob("output.log"))
         said = logs[0].read_text(encoding="utf-8", errors="replace").strip() if logs else ""
         return 3, said.splitlines()[-1] if said else "a runner misses a tool"
-    return done.returncode, "\n".join(f"{row['test']}: error: {row['first_error'] or row['reason']}" for row in rows if row["class"] != "pass")
+    said = []
+    for row in rows:
+        if row["class"] != "pass":
+            log = out / item / row.get("directory", "") / "output.log"
+            more = [line.strip() for line in log.read_text(encoding="utf-8", errors="replace").splitlines() if line.startswith("  ")] if log.is_file() else []
+            said += [f"{row['test']}: error: {text}" for text in dict.fromkeys([row["first_error"] or row["reason"], *more])]
+    return done.returncode, "\n".join(said)
 
 
 def _first_report(log: str) -> str:
