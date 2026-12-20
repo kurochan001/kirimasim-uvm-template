@@ -2,7 +2,7 @@
 
 [日本語](PROMPT_TESTS.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Prompt version: tests-1, 2026-12-20.
+Prompt version: tests-2, 2026-12-20. Version tests-1 was [tried](TRIALS.md). This one adds the run with a wrong expectation, which that session made by itself.
 
 With this prompt an AI assistant writes sequences and tests for rows of the [item table](../guide/vplan.md), in an environment that exists already. A test that passes shows little by itself. So the prompt asks for goals, which say that the situation really happened, and you check the tests with [mutants](../GLOSSARY.md#mutant).
 
@@ -41,6 +41,8 @@ Rules for the code:
 Run each test with the seeds 1 to 5. When a run fails, find out whether the test, the environment or the design is
 wrong, from the specification. Correct your test only when the specification says that the test is wrong. Never
 change an expected value so that a run passes.
+
+For each row, run the test once in a copy with a wrong expectation for the case in question, and see that it fails.
 
 At the end, report for each row: the test, its goals, the seeds and their results. Then: one bug of a design
 that each test would find, and which check would report it. Then: each failure that you think is a bug of the

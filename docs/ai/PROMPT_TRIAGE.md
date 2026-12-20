@@ -2,7 +2,7 @@
 
 [日本語](PROMPT_TRIAGE.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Prompt version: triage-1, 2026-12-20.
+Prompt version: triage-1, 2026-12-20, [tried](TRIALS.md) once.
 
 With this prompt an AI assistant sorts the failing runs of a regression, looks for the cause of each group, and drafts a bug report for it. Pass and fail were decided before, by `scripts/verdict.py`. The assistant does not judge them again.
 

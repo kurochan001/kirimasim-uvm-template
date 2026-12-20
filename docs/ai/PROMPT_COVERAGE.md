@@ -2,7 +2,7 @@
 
 [日本語](PROMPT_COVERAGE.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Prompt version: coverage-1, 2026-12-20.
+Prompt version: coverage-2, 2026-12-20. Version coverage-1 was [tried](TRIALS.md), and this one has not been.
 
 With this prompt an AI assistant writes [covergroups](../GLOSSARY.md#covergroup) for the items with the method `covergroup`. They say which cases the tests have reached. A bin that nobody can reach costs as much as a missing one, so the prompt asks for a reason from the specification for each bin that is left out.
 
@@ -10,7 +10,7 @@ With this prompt an AI assistant writes [covergroups](../GLOSSARY.md#covergroup)
 
 - A specification of your organization is confidential. Use only an assistant that the organization approves for it.
 - Copy the rows with the method `covergroup` out of the [item table](../guide/vplan.md), and the rows of the same area that are tested in another way.
-- Write the brief: the component that holds the covergroups, the objects that it gets and their fields, and the commands.
+- Write the brief: the component that holds the covergroups, the objects that it gets and their fields, the functions of the component that other files call, and the commands.
 - Open a new session. Do not give it existing covergroups for the same rows, or the coverage that the tests have reached.
 
 ## The prompt
@@ -26,6 +26,8 @@ position in a queue, and two events that matter together. For each case write th
 
 Then write the covergroups:
 - One covergroup for each place in time at which something is known, such as a completed command or a burst.
+- The judge of an item reads whole covergroups. So cases of different rows go into different covergroups, also when
+  they are sampled at the same time.
 - A name for each coverpoint, cross and bin that a reader of the report understands.
 - A range gets its limits as bins of their own, and one bin for the middle. Do not make a bin for each value
   of a wide field.

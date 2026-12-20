@@ -2,7 +2,7 @@
 
 [English](PROMPT_TESTS.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-プロンプトの版：tests-1、2026-12-20。
+プロンプトの版：tests-2、2026-12-20。[試した](TRIALS.ja.md)のは tests-1 です。この版には、誤った期待値での実行を足しました。そのセッションが自分から行ったことです。
 
 このプロンプトで、AI アシスタントは、すでにある環境の中に、[検証項目表](../guide/vplan.ja.md)の行のためのシーケンスとテストを書きます。テストが通っただけでは、多くは分かりません。そこで、その状況が本当に起きたことを示す「目標」を書かせます。さらに人が、[ミュータント](../GLOSSARY.ja.md#mutant)でテストを確かめます。
 
@@ -44,6 +44,8 @@ Run each test with the seeds 1 to 5. When a run fails, find out whether the test
 wrong, from the specification. Correct your test only when the specification says that the test is wrong. Never
 change an expected value so that a run passes.
 
+For each row, run the test once in a copy with a wrong expectation for the case in question, and see that it fails.
+
 At the end, report for each row: the test, its goals, the seeds and their results. Then: one bug of a design
 that each test would find, and which check would report it. Then: each failure that you think is a bug of the
 design or of the environment, with its command and seed. Then: each sentence of the specification that can be
@@ -60,6 +62,7 @@ read in two ways, and each construct that the simulator refused.
 - 待つところには必ず上限を置く。`randomize()` の失敗はテストを止める。わざと起こすエラーは、先に環境へ知らせる。
 - 環境、エージェント、検査は変えない。誤りだと思ったら報告する。
 - シード 1 から 5 で動かす。不合格のときは、誤りがテスト、環境、設計のどれにあるかを、仕様書から判断する。通すために期待値を変えない。
+- 行ごとに、その場合の期待値をわざと誤らせたコピーで 1 回動かし、テストが不合格になることを見る。
 - 最後に、行ごとのテストと目標と結果、各テストが見つけるはずのバグ、設計や環境のバグと思う失敗、2 通りに読める文、シミュレータが拒否した書き方を報告する。
 
 ## 下書きの後

@@ -1,0 +1,71 @@
+The cases that a session of Claude listed for eight rows of the item table, before it wrote covergroups.
+The numbers in brackets are sections of the specification of cmd_dma, version 1.1.
+
+ACC-06, accesses on APB
+
+- A1. A read and a write of each access type: RO, RW, W1C, WO (4.1).
+- A2. Each reason of a refusal: offset not listed, offset not a multiple of 4, registers of a queue that NUM_SQ leaves out (4.1), PSTRB other than 0xF (4.1), a value below and above the range (4.3), the wrong time (4.3).
+
+AXI-10, waits and outstanding bursts
+
+- X1. The address of a read and of a write waits 0, 1, 2 to 10 and more than 10 cycles for READY (2.3: the signals stay until the handshake).
+- X2. The same waits on W, R and B (2.3: RREADY and BREADY may be 0 in any cycle).
+- X3. 1, 2, 3 and 4 outstanding reads, with and without a fetch among them (2.3: at most 4, the fetch included).
+- X4. 1 and 2 outstanding writes (2.3: at most 2).
+- X5. A fetch and a data read are outstanding together, and each of them ends first, whichever was asked for first (2.3: in any order).
+- X6. Their beats come one burst after the other, and mixed (2.3: interleaved beat by beat).
+
+SQ-05, queues
+
+- S1. A fetch from each queue, with the sizes 2, 3, 4 to 255 and 256 (4.3: 2 to 256; 5.2: a ring of SQ_SIZE entries).
+- S2. A fetch at index 0, in the middle and at ENTRIES - 1, for each of these sizes (5.2: the address of entry i).
+- S3. The index goes from ENTRIES - 1 to 0, in each queue (5.2).
+- S4. A doorbell after which the queue holds 0, 1, some and ENTRIES - 1 commands (5.2: at most ENTRIES - 1).
+- S5. A doorbell for a queue that is on, off or stopped (5.2: SQ_TAIL is accepted while SQ_CTRL.ENABLE is 0; 6.3).
+- S6. A completion entry in a queue of each size, at each of these indexes (5.7, 5.2).
+- S7. An entry with the phase bit 1 and 0, at each of these indexes (5.7: inverted when the index moves to 0).
+- S8. An entry written at once, and one that waited because the completion queue was full (5.7).
+
+ARB-08, arbiter
+
+- R1. Each mode, with each set of eligible queues and each queue chosen last (5.3: the search starts after the one chosen last).
+- R2. The first choice after an enable (5.1: the search starts with queue 0).
+- R3. The turn of a queue with the weight 1, 2 to 14 and 15 ends by the weight, because the queue is empty, because it is off, and because it is stopped (5.3).
+- R4. A turn goes on at the next choice, and goes on after a time in which no queue was eligible (5.3).
+
+CMD-12, commands
+
+- C1. Each operation with each status that it can have, and an unknown operation (5.4.2, 5.4.3, 5.7).
+- C2. The first unknown OPCODE, 4, the last one, 255, and one between them (5.4.3, check 1).
+- C3. COPY, FILL and CRC with LEN 1, 2 to 7, 8, 9 to 4095 and 4096, executed (5.4.1, 5.5).
+- C4. LEN refused: 0, 4097 and above (5.4.3, check 2).
+- C5. COPY, FILL and CRC with each remainder of LEN / 8 (5.5: strobes of the last beat, bytes after the source).
+- C6. Each operation after each operation (5.4.4: one at a time, and each reads what the ones before have written).
+- C7. A command that was held already when the one before it was completed, and one that was fetched later (5.3: fewer than two held commands).
+
+DATA-06, places and lengths
+
+- D1. A burst of 1 to 16 beats, for reads and for writes (2.3, 5.5).
+- D2. Each limit that can set the length of a burst: 16 beats, the end of the transfer, the next multiple of 4096, alone and together (5.5), for reads and for writes.
+- D3. SRC and DST of a COPY at 0, 8, the middle and 4088 of a block of 4 KiB, in each combination (5.5).
+- D4. A boundary crossed by none, by SRC alone, by DST alone and by both (5.5). FILL has no SRC and CRC no DST (5.4.2).
+- D5. The last burst of a write with all strobes and with a part of them, in a burst of 1 beat, of 2 to 15 and of 16 (5.5).
+
+INT-09, interrupt
+
+- I1. Each bit of INT_STATUS is set, with the old value 0 and 1, and with INT_ENABLE 0 and 1 (5.8: whatever INT_ENABLE is).
+- I2. CPL is set by the count and by the timer, with COUNT 1, 2 to 254 and 255 and TIMEOUT 0, 1, 2 to 65534 and 65535 (5.8, 4.3).
+- I3. Two bits are set by events in the same cycle (5.8).
+- I4. irq rises because a bit is set, and because INT_ENABLE is written. It falls because the bit is cleared, and because INT_ENABLE is written (5.8: both are 1).
+- I5. irq rises for each bit alone, and for several (5.8).
+
+ERR-14, errors
+
+- E1. A fetch, a data read, a data write and an entry end with SLVERR and with DECERR (2.3, 6.1).
+- E2. The error of a read is in the first beat, in the middle, in the last beat and in several; a data read of 1 beat has its only beat wrong (6.5: at least one error response, taken at the last beat).
+- E3. SLVERR before DECERR and the other order in one burst (6.5: RESP is that of the first beat with an error).
+- E4. Other bursts are outstanding at the error: none, one, several (6.2: they run to their end; 6.3: other queues go on; 6.4: an outstanding fetch runs to its end).
+- E5. Two errors in one command: two reads, two writes, a read and a write in each order (6.2: READ_ERROR also when a write had an error).
+- E6. An error while CTRL.ENABLE is 0, for each kind of burst (5.1: the held commands and an outstanding fetch are completed).
+- E7. An error of a fetch while the engine is halted (6.4), and of a queue that was switched off (5.2).
+- E8. The command after a command with each kind of status (6.2: the next command is executed as usual).
