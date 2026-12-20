@@ -25,7 +25,7 @@ The example design is a small DMA engine with command queues, a kind of block fo
 A copy still holds the example design, its tests and the rules of this repository. `dv.py init` takes them out:
 
 1. On GitHub, choose "Use this template", and clone the new repository.
-2. Look at what would change. Without `--apply`, nothing is written:
+2. Look at what would change. This needs Python 3.11 or later and nothing else. Without `--apply`, nothing is written:
 
    ```sh
    python3 scripts/dv.py init --name my_block
