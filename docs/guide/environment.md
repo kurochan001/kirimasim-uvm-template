@@ -90,6 +90,8 @@ An agent that overlooks an error makes every later test worthless. So each agent
 - Faults were planted in the agents, one at a time, 57 in all. The tests find each of them. This was done once, by hand.
 - A session that had not seen the assertions wrote 139 ways to break the rules. All of them are reported now ([record](../notes/m3-trials.md)).
 
+Not confirmed: the rules come from knowledge of the protocols. Nobody has compared them with the text of the specifications of Arm yet.
+
 The [user manual](../manual/USER_MANUAL.md#simulate-the-parts) has the command that runs these tests.
 
 ## What the agents leave out
