@@ -92,6 +92,12 @@ M6 is written. The maintainer had approved its start for the time when that run 
 
 Plan 0.21 changes two rules, and the maintainer has not approved them yet: a formal target may assume an invariant that it shows itself (section 8.1), and the step of the CRC has a module of its own for the sake of the check (section 8.2). The rows of the two workbooks that M6 changed wait for an approval too: the eight items, and in the plan workbook 11 rows of `strategy`, C-12, R-03, R-05 and T-19.
 
+The integration with kirimasim-vscode has a [plan](docs/integration/PLAN.md) of its own, with the steps U0 to U9. The maintainer asked for it on 2026-12-20. It changes none of the milestones. U0, U1 and the part of U3 in this repository are written, and wait for the maintainer's approval:
+
+- `dv.py create` (`scripts/create.py`): it makes a project in a new directory from the last commit of the template, and shares the classes and the rewriting with `init`. The template stays as it is;
+- the contract for programs: [schemas/create-1.schema.json](schemas/create-1.schema.json) with examples, its [description](docs/integration/create-json.md) and the [page for the developers of the extension](docs/integration/vscode.md);
+- `tests/test_create.py` and the [acceptance tests](docs/integration/acceptance.md).
+
 On 2026-12-20 the maintainer approved every row of the two workbooks that had changed since its last approval: 48 items and 3 requirements of the item table, and five rows of `strategy`, the risk R-17 and four tasks of the plan workbook, as committed in `9c20c05`.
 
 Two more [tool gaps](docs/notes/tool-gaps.md), G16 and G17, end kirimasim without a message. They are the issues #324 and #325 of kirimasim, filed on 2026-12-20 with the maintainer's go. Nothing here uses the two constructs.
@@ -111,6 +117,7 @@ Two more [tool gaps](docs/notes/tool-gaps.md), G16 and G17, end kirimasim withou
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
 6. Close M6: after its push, see that CI passes, and that the workflow `formal` builds both checkers on ubuntu-24.04 and passes. Then remove its row from section 18 of the plan, and start M7 (section 15) when the maintainer gives the go.
    A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
+7. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U2 is work in kirimasim-vscode. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
 
 ## Where the tools are
 
@@ -123,6 +130,7 @@ Two more [tool gaps](docs/notes/tool-gaps.md), G16 and G17, end kirimasim withou
 ## Open questions for the maintainer
 
 - The two rules of plan 0.21 and the changed rows of the two workbooks, as "Where the work stands" lists them.
+- The approvals that the [plan of the integration](docs/integration/PLAN.md#approvals-this-plan-needs) lists: the contract, the steps, section 12 of the plan, and the draft of covergroups that a project still gets.
 - A save of both files of version 1.2 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.
