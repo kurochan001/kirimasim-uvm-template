@@ -1,6 +1,6 @@
 # Copyright (c) 2026 The kirimasim-uvm-template Authors
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-"""Tests of scripts/gen_regs.py on a small description. tests/sims/run.py simulates the files of cmd_dma."""
+"""Tests of scripts/gen_regs.py on a small description."""
 
 import contextlib
 import io

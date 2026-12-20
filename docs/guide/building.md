@@ -6,6 +6,35 @@ Checked with: kirimasim 0.7.0, UVM 2020.3.2.
 
 How this verification environment is built, step by step, in the order in which you would build one for your own design. Each step says what to do, what was decided here and why, and how it was checked. Each milestone of the [plan](../PLAN.md#15-milestones) adds its steps. The parts written so far go from the specification to the agents.
 
+## Step 0: a project from a copy of the template
+
+Skip this step when you only read along with the example.
+
+### What to do
+
+1. On GitHub, choose "Use this template", and clone the new repository. [Set up the tools](../manual/USER_MANUAL.md#set-up).
+2. Look at what `dv.py init` would do, and then let it. The name is that of your block:
+
+   ```sh
+   python3 scripts/dv.py init --name my_block
+   python3 scripts/dv.py init --name my_block --copyright "Copyright 2026 Example Corp." --apply
+   ```
+
+3. Read the changes with `git status` and `git diff`, and commit them.
+4. Run `python3 tools/local_ci.py`. `none` beside a check means that there is nothing of that kind yet.
+
+### What was decided here
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| What happens to the example? | It is removed, and links lead to the repository of the template | Its workbooks, tests and blocks would stand beside yours, and the commands could not tell them apart |
+| Which rules stay? | Those about the verification. Those about the form of the repository are off | A company has rules of its own for licences, addresses and languages |
+| What does the command never do? | Touch a file of yours, stage or commit | You decide what becomes of it |
+
+### How it was checked
+
+The check `init` of `tools/local_ci.py` makes a project out of a copy of the template, and runs the checks there. It also adds files such as a company writes them, and follows the commands of steps 1, 2, 4 and 5 up to the empty workbooks.
+
 ## Step 1: the specification
 
 Everything that follows is checked against the specification. A gap found here costs a question. Found later, it costs a wrong test.
@@ -53,7 +82,7 @@ The same registers appear in the RTL, in the [register model](../GLOSSARY.md#reg
 
 ### What to do
 
-1. Write the registers once, in a TOML file. The head of [cmd_dma_regs.toml](../../rtl/regs/cmd_dma_regs.toml) explains the keys. An AI assistant can draft it from the register table of the specification.
+1. Write the registers once, in a TOML file. [cmd_dma_regs.toml](../../rtl/regs/cmd_dma_regs.toml) is an example, and the [reference](../manual/REFERENCE.md#register-description) explains the keys. An AI assistant can draft it from the register table of the specification.
 2. Generate the rest:
 
    ```sh
@@ -102,7 +131,7 @@ Before a test is written, the table says what has to be verified, and from which
 
 ### What to do
 
-1. Write an empty workbook, and the register rows from the register description:
+1. Write an empty workbook, and the register rows from the register description of step 2. The text of the specification from step 1 has to be there. A design without registers needs the first command alone:
 
    ```sh
    python3 scripts/dv.py vplan template --kind items --name my_block --out vplan/my_block_items.xlsx
@@ -139,7 +168,7 @@ The table says what to verify. The plan says how, by whom and until when. The pl
 
 ### What to do
 
-1. Write an empty workbook, and let the scripts fill in what they know:
+1. Write an empty workbook, and let the scripts fill in what they know. They read the block list of step 3 and the item table of step 4:
 
    ```sh
    python3 scripts/dv.py vplan template --kind plan --name my_block --out vplan/my_block_plan.xlsx
@@ -189,7 +218,7 @@ You have a design already. This step is about what to add to it. For the example
 
 ### How it was checked
 
-- `tests/sims/run.py` runs `blocks`, with random inputs for five blocks and for the CRC. The CRC first gets 97 fixed inputs, zero and each input bit alone. As both forms are built from XOR alone, this shows that they agree on every input. It also runs `dma_1`, `dma_2` and `dma_4`, with the whole design. The memory of the test answers with changing delays and can give errors.
+- `tests/sims/run.py` runs `blocks`, with random inputs for four blocks and for the CRC, and `sync_fifo`, which compares the FIFO with a queue. The CRC first gets 97 fixed inputs, zero and each input bit alone. As both forms are built from XOR alone, this shows that they agree on every input. It also runs `dma_1`, `dma_2` and `dma_4`, with the whole design. The memory of the test answers with changing delays and can give errors.
 - The test found a real bug in the first version. After an error of the memory, the flag that stops the transfer was still set when the next command began, and its data was lost. An `am_` rule of the burst block would have found it earlier, so it was added.
 - The limits of chapter 7 of the specification were estimates. The design meets them in simulation: 4096 bytes take 515 cycles of the 640 allowed.
 - Two formal tools read the five small blocks to the depth of 16 samples, and compared the two forms of the CRC for 8 and 16 bits ([record](../notes/m2-formal.md)). Where both had an answer, it was the same. Two properties of the burst block had an answer from one tool alone.
@@ -214,6 +243,7 @@ You have a design already. This step is about what to add to it. For the example
 
 - A session that saw the specification and the header alone wrote the model. It agrees with the design in simulation with 1, 2 and 4 submission queues.
 - `scripts/mutate.py` plants 35 bugs, and each is found by the check aimed at it.
+- A bug can be found by luck. Only 4 of 12 seeds found `cq_no_wait_for_response`. With a direct check of the end of each completion entry, every seed tried finds it. So try a planted bug with several seeds.
 - The bugs came from two sessions. The checks found 16 of the 17 that the session of the RTL had chosen, and 13 of the 20 that a session without sight of the design had chosen. The seven others showed real gaps, such as a test whose base addresses were all round numbers. The [record](../notes/m2-trials.md) has each gap and the check that closed it.
 
 ## Step 8: the agents

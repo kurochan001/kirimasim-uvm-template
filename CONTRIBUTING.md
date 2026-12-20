@@ -15,6 +15,7 @@ These rules hold for people. AI assistants follow them too, with the additions o
 - Only open-source tools run or judge the verification. Do not commit the output of a commercial tool.
 - Write your own text and code. Do not copy files of other repositories, or the text, figures or example code of IEEE 1800 and IEEE 1800.2. Cite clauses by number.
 - Do not read source code under the GPL or LGPL for this work, in any version (Icarus Verilog, Verilator and others).
+- A new file needs a line in `init/files.toml`, which says what `dv.py init` does with it in a copy. A unit test finds a file without one. A file that a project keeps must not need one that it loses.
 - Keep out: the UVM library, downloaded archives, build outputs, waveforms, coverage of runs, and paths of one machine.
 - Name no workplace and no person, and use no input or waveform of a real project.
 - A new dependency (a pip package, a tool, a library) needs the maintainer's approval first. Give its version and its licence from the official source.
@@ -36,7 +37,7 @@ These rules hold for people. AI assistants follow them too, with the additions o
   SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
   ```
 
-- Reusable parts and parts of one design stay in separate directories. Each reusable part has tests of its own.
+- Reusable parts and parts of one design stay in separate files. Each reusable part has tests of its own, which run without the example design.
 - The rules for SystemVerilog on kirimasim are in section 7.8 of the [plan](docs/PLAN.md#78-rules-for-running-on-kirimasim).
 
 ## Documents

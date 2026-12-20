@@ -4,6 +4,14 @@
 
 この決まりは、すべての AI アシスタント（Claude Code、Codex など）に適用します。[CLAUDE.md](CLAUDE.md) が Claude Code にこのファイルを読ませます。ツールの既定の動作とこの決まりが違うときは、この決まりに従います。全員向けの決まりは [CONTRIBUTING.ja.md](CONTRIBUTING.ja.md) に、その理由は[計画](docs/PLAN.ja.md)にあります。
 
+## テンプレートの複製
+
+[project.toml](project.toml) の `role` は `template` です。ほかの作業の前に、`git remote get-url origin` を、そこに書かれた `repository` と比べます。
+
+- 同じリポジトリのとき：テンプレートそのものです。次の節に進みます。
+- 違うリポジトリのとき：複製したばかりです。HANDOFF.md にあるのはテンプレートの作業なので、始めてはいけません。`python3 scripts/dv.py init --name <名前>` の表示を利用者に見せ、`--apply` は、利用者が言ったときだけ付けます。
+- `origin` がないときと、貢献のためのフォークかもしれないとき：どちらなのかを利用者に聞きます。
+
 ## 最初に読むもの
 
 1. [HANDOFF.md](HANDOFF.ja.md)：作業の現在地と次の作業。

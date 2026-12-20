@@ -228,6 +228,12 @@ def trials(work: Path) -> Outcome:
     return _command(["docs/notes/m0-probes/run.py", "--out", str(work / "trials")])
 
 
+def copy_of_the_template(work: Path) -> Outcome:
+    """A project does not have this script, so that it makes no projects of its own."""
+    trial = "tests/init_trial.py"
+    return _command([trial, "--out", str(work / "init")]) if (ROOT / trial).is_file() else nothing(f"{trial}, which is about the template")
+
+
 CHECKS: dict[str, tuple[Callable[[Path], Outcome], str]] = {
     "licence": (licence, "the licence lines of the source files"),
     "content": (content, "no path of one machine, no person in a Word or Excel file"),
@@ -240,6 +246,7 @@ CHECKS: dict[str, tuple[Callable[[Path], Outcome], str]] = {
     "sims": (sims, "the parts of the template, each simulated by itself"),
     "mutants": (mutants, "each planted bug is found by the check aimed at it"),
     "trials": (trials, "the trials of M0 on kirimasim, with the minimal UVM test"),
+    "init": (copy_of_the_template, "a copy of the template becomes a project with dv.py init, and passes its checks"),
 }
 
 

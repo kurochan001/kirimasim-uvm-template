@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """Generate the register files from a register description (section 7.3 of docs/PLAN.md).
 
-    python3 scripts/gen_regs.py rtl/regs/cmd_dma_regs.toml            write the files of [outputs]
-    python3 scripts/gen_regs.py rtl/regs/cmd_dma_regs.toml --check    compare them, write nothing
+    python3 scripts/gen_regs.py rtl/regs/<name>_regs.toml            write the files of [outputs]
+    python3 scripts/gen_regs.py rtl/regs/<name>_regs.toml --check    compare them, write nothing
 
 It writes the RTL register block, the UVM register model, a C header and the register table in
 English and Japanese. docs/manual/REFERENCE.md explains the description. Each file starts with the

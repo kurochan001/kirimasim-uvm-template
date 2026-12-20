@@ -11,6 +11,7 @@
 | このリポジトリが初めての人 | [README](../README.ja.md)、次に[ユーザーマニュアル](manual/USER_MANUAL.ja.md)でツールを用意 |
 | 検証が初めての人 | [初心者向けの講座](learn/README.ja.md)と[用語集](GLOSSARY.ja.md) |
 | テストベンチを使う人、変える人 | [検証環境の説明](guide/environment.ja.md) |
+| テンプレートの複製で案件を始める人 | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#複製から案件を作る)、次に[環境構築の手引き](guide/building.ja.md) |
 | 新しい設計の環境を作る人 | [環境構築の手引き](guide/building.ja.md)（段階は M1a から M9 で加わる）、次に[計画](PLAN.ja.md)の 4 節から 10 節 |
 | 貢献する人 | [CONTRIBUTING.ja.md](../CONTRIBUTING.ja.md)、次に [HANDOFF.ja.md](../HANDOFF.ja.md) |
 | AI アシスタント | [AGENTS.ja.md](../AGENTS.ja.md)、次に [HANDOFF.ja.md](../HANDOFF.ja.md) と[計画](PLAN.ja.md) |
@@ -20,6 +21,8 @@
 | 作業 | 文書 |
 | --- | --- |
 | ツールを入れ、版を確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#導入) |
+| テンプレートの複製から案件を作る | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#複製から案件を作る) |
+| 検査が守らせるリポジトリの決まりを選ぶ | [リファレンス](manual/REFERENCE.ja.md#リポジトリの設定) |
 | 仕様書を書く | Word のテンプレート。[日本語](templates/spec_template.ja.docx)と[英語](templates/spec_template.docx) |
 | 題材の設計の仕様書を読む | Word の [cmd_dma](dut/cmd_dma_spec.ja.docx)、英語版から取り出した[文章](../vplan/spec.txt)、[レジスタ](dut/registers.ja.md) |
 | 仕様書の文章を取り出す | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#仕様書の文章を取り出す) |

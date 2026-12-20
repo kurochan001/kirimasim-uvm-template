@@ -8,7 +8,11 @@ Questions met while building and using the environment. Each milestone adds its 
 
 ### What can I do with this repository now?
 
-Read the specification and the RTL of the example design, [simulate it](manual/USER_MANUAL.md#simulate-the-parts) against its reference model, plant bugs in it, and draft a verification item table for a design of your own. The UVM environment comes with M3 and M4 of the [plan](PLAN.md#15-milestones).
+Read the specification and the RTL of the example design, [simulate it](manual/USER_MANUAL.md#simulate-the-parts) against its reference model, plant bugs in it, and draft a verification item table for a design of your own. The agents for the buses are there. The UVM environment that joins them to a design comes with M4 of the [plan](PLAN.md#15-milestones).
+
+### What do I do first after copying the template?
+
+Run `python3 scripts/dv.py init --name <your block>`. It shows what it would remove and write, and `--apply` does it. Until then the example design is in the way: the commands find its workbooks beside yours, and the checks hold your files to the rules of this repository. The [user manual](manual/USER_MANUAL.md#make-a-project-from-a-copy) has the details.
 
 ### Which simulators and tools do I need?
 

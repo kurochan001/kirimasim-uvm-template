@@ -1,6 +1,13 @@
 # Copyright (c) 2026 The kirimasim-uvm-template Authors
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-"""The simulations of the example cmd_dma."""
+"""The simulations of the example cmd_dma.
+
+`regs_access` checks the generated register block without UVM.
+`regs_model` runs UVM's register sequences with the generated register model. `blocks` gives the formal
+targets random inputs, and their own properties are the checks. It also compares the two forms of the
+CRC. `dma_1`, `dma_2` and `dma_4` check the whole design with that many submission queues against the
+C++ reference model, without UVM. `learn_apb` is the exercise of chapter 3 of the course.
+"""
 
 from __future__ import annotations
 

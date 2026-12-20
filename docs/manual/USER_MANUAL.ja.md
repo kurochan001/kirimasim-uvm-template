@@ -4,7 +4,7 @@
 
 確認した版：kirimasim 0.7.0、UVM 2020.3.2。
 
-最初の部分として、ツールの導入、実行の判定、すべてのチェックの実行（M0）、仕様書の文章の取り出しとレジスタのファイルの生成（M1a）、検証項目表の管理（M1b）を書きました。後のマイルストーンがそれぞれのコマンドを加え、M8 で完成します。コマンドは macOS arm64 で実行しました。Linux x86-64 では CI のワークフローが実行します。Linux だけのコマンドには、ここでは実行していないと書きます。
+最初の部分として、ツールの導入、実行の判定、すべてのチェックの実行（M0）、仕様書の文章の取り出しとレジスタのファイルの生成（M1a）、検証項目表の管理（M1b）と検証計画の管理（M1c）、部品のシミュレーションとバグを入れる確認（M2 と M3）、複製から案件を作ること（M3b）を書きました。後のマイルストーンがそれぞれのコマンドを加え、M8 で完成します。コマンドは macOS arm64 で実行しました。Linux x86-64 では CI のワークフローが実行します。Linux だけのコマンドには、ここでは実行していないと書きます。
 
 ## 導入
 
@@ -109,6 +109,35 @@ not found  kirimasim-vscode         pinned 19292db81765; needed from M7; set KIR
 
 `DIFFERS` か `MISSING` の行があると、終了値は1です。
 
+## 複製から案件を作る
+
+複製したばかりのテンプレートには、題材の設計とそのテスト、このリポジトリの決まりが入っています。1 つのコマンドで、これを自分の案件に変えます。ほかの作業の前に 1 回だけ実行します。
+
+```sh
+python3 scripts/dv.py init --name my_block
+python3 scripts/dv.py init --name my_block --copyright "Copyright 2026 Example Corp." --apply
+```
+
+1 行目は予定を表示するだけで、何も書きません。`--list` を付けると、ファイルの名前もすべて表示します。2 行目が実行です。`--copyright` には、自分で書くソースファイルの先頭の行を渡します。付けなければ、その決まりは無効になります。
+
+| 対象 | どうなるか |
+| --- | --- |
+| 題材の設計と、そのテスト、文書、ブック。それを使う講座 | 消える |
+| テンプレートの開発のためのファイル。貢献の決まりなど | 消える |
+| 日英の README、AGENTS、CLAUDE、HANDOFF と、ブロックの一覧、`project.toml` | 案件のものに書き直す |
+| `docs/dut/<名前>_spec.docx` | 加わる。仕様書の雛形 |
+| 消えたファイルへのリンク | テンプレートのリポジトリを指す |
+| スクリプト、エージェント、FIFO、手引き、ツールの試行 | そのまま残る |
+
+消すのは、テンプレートに入っていたファイルだけです。自分で足したファイルには触れません。ステージもコミットもしないので、`git status` と `git diff` ですべての変更が見えます。次のときは、何も書かずに止まります。
+
+- すでに案件になっている。
+- コミットしていない変更がある。
+- `origin` が、テンプレートのリポジトリそのものである。
+- 加えるはずの仕様書が、もうある。
+
+文書の日本語版をそろえるといった、リポジトリの形についての決まりは、案件では無効です。使いたいものは `project.toml` で有効にします（[リファレンス](REFERENCE.ja.md#リポジトリの設定)）。検証そのものの検査は無効にできません。
+
 ## 実行を判定する
 
 `scripts/verdict.py` は、ログ、結果ファイル、終了値から、シミュレーションの合否を決めます。UVM のテストはエラーを報告しても終了値0で終わるので、終了値だけでは合否が分かりません。
@@ -152,9 +181,9 @@ Word の仕様書を読み、文章を `vplan/spec.txt` と `vplan/spec.json` �
 python3 scripts/gen_regs.py rtl/regs/cmd_dma_regs.toml
 ```
 
-RTL のレジスタブロック、UVM のレジスタモデル、C のヘッダー、日英の[レジスタの表](../dut/registers.ja.md)を書きます。`--check` を付けると、比べるだけで何も書きません。レジスタ記述の説明は[手引き](../guide/building.ja.md#段階-2レジスタ記述)にあります。
+RTL のレジスタブロック、UVM のレジスタモデル、C のヘッダー、日英の[レジスタの表](../dut/registers.ja.md)を書きます。`--check` を付けると、比べるだけで何も書きません。自分の設計では、自分のレジスタ記述を指定します。書き方は[手引き](../guide/building.ja.md#段階-2レジスタ記述)にあります。
 
-`rise = true` を付けたフィールドには、0 から 1 に変わるサイクルだけ 1 になる出力も付きます。キーの説明は、記述のファイルの先頭にあります。
+`rise = true` を付けたフィールドには、0 から 1 に変わるサイクルだけ 1 になる出力も付きます。すべてのキーの説明は[リファレンス](REFERENCE.ja.md#レジスタ記述)にあります。
 
 ## CRC のモジュールを生成する
 
@@ -162,7 +191,7 @@ RTL のレジスタブロック、UVM のレジスタモデル、C のヘッダ�
 python3 scripts/gen_crc.py
 ```
 
-64 ビットのデータを 1 回で処理する `rtl/crc/crc32c_x64.v` と、1 ビットずつの処理を並べた `rtl/crc/crc32c_ref.v` を書きます。`--check` を付けると、比べるだけで何も書きません。`--width 8 --out <ディレクトリ>` は、別の幅の 2 つを書きます。等価性の検査の試行に使います。
+題材の設計のためのスクリプトです。64 ビットのデータを 1 回で処理する `rtl/crc/crc32c_x64.v` と、1 ビットずつの処理を並べた `rtl/crc/crc32c_ref.v` を書きます。`--check` を付けると、比べるだけで何も書きません。`--width 8 --out <ディレクトリ>` は、別の幅の 2 つを書きます。等価性の検査の試行に使います。
 
 ## 部品をシミュレーションする
 
@@ -174,6 +203,7 @@ python3 tests/sims/run.py --out work/sims
 
 | シミュレーション | 内容 |
 | --- | --- |
+| `sync_fifo` | FIFO に乱数の入力を与え、キューと比べる |
 | `regs_access`、`regs_model` | 生成したレジスタブロック。後者は UVM のレジスタモデルとともに動かす |
 | `blocks` | 制御の小さなブロックに乱数の入力を与え、規則をそのプロパティで確かめる |
 | `dma_1`、`dma_2`、`dma_4` | サブミッションキューが 1、2、4 本の設計全体を、参照モデルと比べる |
@@ -181,6 +211,23 @@ python3 tests/sims/run.py --out work/sims
 | `apb_rules`、`axi4_rules` | バスの規則を 1 つずつ破る。その規則のアサーションだけが報告しなければならない |
 | `learn_apb` | [講座の第 3 章](../learn/03-uvm-blocks.ja.md)の演習 |
 | `gaps` | [ツールの不足](../notes/tool-gaps.ja.md)に書いたことを、kirimasim がまだ拒否する |
+
+`regs_access`、`regs_model`、`blocks`、3 つの `dma`、`learn_apb` は題材の設計のもので、案件にはありません。
+
+自分の設計のシミュレーションを足すには、`tests/sims/sims_<名前>.py` を書きます。スクリプトが名前で見つけます。
+
+```python
+from harness import counted
+
+
+def my_block(work):
+    return counted(work, "my_block", ["rtl/my_block.sv", "tests/sims/my_block/tb_my_block.sv", "--seed=1"])
+
+
+SIMS = {"my_block": my_block}
+```
+
+`counted` は、最上位のモジュールが `tb` のテストベンチを動かします。テストベンチは、誤りごとに `$error` を呼び、最後に `CHECKS <数>` の行を書きます。ログのほかの判定のしかたは `harness.py` にあります。
 
 ## 入れたバグで確かめる
 
@@ -211,6 +258,8 @@ python3 scripts/dv.py assess
 コマンドは、ただ 1 つの `vplan/*_items.xlsx` と `vplan/spec.json` を使います。別のファイルは `--workbook` と `--spec` で指定します。コマンドがブックに書き込む前に、Excel で保存して閉じておきます。
 
 ### 表を始める
+
+テンプレートの複製では、先に[案件に変えます](#複製から案件を作る)。そうしないと、自分の表と題材の表の 2 つが見つかります。2 つ目のコマンドには、取り出した[仕様書の文章](#仕様書の文章を取り出す)と[レジスタ記述](#レジスタのファイルを生成する)が要ります。レジスタのない設計では実行しません。
 
 ```sh
 python3 scripts/dv.py vplan template --kind items --name my_block --out vplan/my_block_items.xlsx
@@ -278,6 +327,8 @@ python3 scripts/dv.py vplan restore vplan/my_block_items.sheets.toml --out work/
 
 ### 計画を始める
 
+計画は検証項目表と[ブロックの一覧](../strategy/blocks.toml)から作るので、その 2 つを先に用意します。
+
 ```sh
 python3 scripts/dv.py vplan template --kind plan --name my_block --out vplan/my_block_plan.xlsx
 python3 scripts/dv.py assess
@@ -311,8 +362,8 @@ python3 tools/local_ci.py
 | --- | --- |
 | `licence` | ソースファイルのライセンスの2行 |
 | `content` | 特定のマシンのパスがないこと。Word と Excel のファイルのプロパティ、コメント、変更履歴に、人や会社の名前がないこと |
-| `generated` | レジスタのファイルがレジスタ記述と合い、CRC のモジュールが生成器の書くものと合い、`vplan/` が Word のファイルと合い、ブックのテンプレートがコマンドの書くものと合うこと |
-| `items` | 検証項目表と計画があれば、それに対する `dv.py vplan check` と `export --check` |
+| `generated` | それぞれのレジスタ記述から作ったファイルが記述と合い、CRC のモジュールが生成器の書くものと合い、`vplan/` が Word のファイルと合い、ブックのテンプレートがコマンドの書くものと合うこと |
+| `items` | 検証項目表と計画に対する `dv.py vplan check` と `export --check` |
 | `commits` | まだプッシュしていないコミットのアドレス、1行目、トレーラー |
 | `docs` | `tools/check_docs.py --run`: リンク、英日の対、用語集の項目、印を付けたコマンド |
 | `tests` | 単体試験 |
@@ -320,8 +371,19 @@ python3 tools/local_ci.py
 | `assess` | `dv.py assess`: ブロックの一覧の各ブロックを kirimasim が読めること |
 | `mutants` | `scripts/mutate.py`: 入れたバグを、それぞれを狙った検査が見つけること |
 | `trials` | kirimasim での [M0 の試行](../notes/m0-probes.ja.md) |
+| `init` | テンプレートだけの検査。複製が `dv.py init` で案件になり、その案件が自分の検査に通ること |
 
-まとめの `PART` は、そのチェックの一部を実行しなかったという意味です。何を実行しなかったかを表示し、合格とは扱いません。CI と同じ `--strict` を付けると不合格になります。`--only <チェック>` で一部だけを実行できます。不合格のときのログは `work/` に残ります。
+まとめには、チェックごとに 1 つの言葉が出ます。
+
+| 言葉 | 意味 |
+| --- | --- |
+| `pass` | 見たものはすべて正しい。見なかったものがあれば、その下の行に書く |
+| `FAIL` | 誤りがある |
+| `PART` | ツールがなく、一部を実行しなかった。何を実行しなかったかを表示する。合格ではなく、CI と同じ `--strict` を付けると不合格になる |
+| `none` | この種類の検査の対象がまだない。新しい案件では普通のことだが、合格ではない。テンプレートでは不合格になる |
+| `off` | `project.toml` がその決まりを無効にしている |
+
+`--only <チェック>` で一部だけを実行できます。不合格のときのログは `work/` に残ります。
 
 ## 困ったとき
 
@@ -333,6 +395,8 @@ python3 tools/local_ci.py
 | `the file has ... tracked change(s)` | Word で変更履歴を承諾するか元に戻し、保存してから取り出し直す |
 | `it names a person or a company` | Word か Excel がファイルに名前を書き込んでいる。Word で個人情報を削除して保存し直す |
 | `differs from the Word file` | `--check` なしで `dv.py vplan extract` を実行し、2 つのファイルを Word のファイルと一緒にコミットする |
+| `has 2 files *_items.xlsx` | テンプレートの複製なら、[`dv.py init` を実行して](#複製から案件を作る)題材を消す。そうでなければ `--workbook` でブックを指定する |
+| `the first lines are not those of the licence` | ファイルを `project.toml` の `header` の行で始めるか、`header` を変える |
 | `the workbooks need openpyxl` | [Python のパッケージを入れ](#python-のパッケージを入れる)、環境を有効にする |
 | `the specification does not have this text` | Word のファイルから、その箇所を写し直す。1 行に 1 か所ずつ、すべてその行の節から取る |
 | `is not the version that was extracted` | Word のファイルが変わった。[新しい版を取り入れる](#仕様書の新しい版を取り入れる) |

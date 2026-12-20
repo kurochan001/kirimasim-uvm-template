@@ -4,7 +4,33 @@
 
 Checked with: kirimasim 0.7.0.
 
-The formats of the files that people and scripts share. The first part is the verification item table (M1b). Later milestones add the other formats. The [user manual](USER_MANUAL.md) shows the commands at work.
+The formats of the files that people and scripts share. Later milestones add theirs. The [user manual](USER_MANUAL.md) shows the commands at work.
+
+## Settings of the repository
+
+`project.toml` says what the repository is, and which of its own rules the checks enforce. `dv.py init` writes it for a project. A missing key, an unknown one and a value of another type are errors, so that no check gets weaker in silence.
+
+| Key | Content |
+| --- | --- |
+| `schema` | `kirimasim-uvm-template.project/1` |
+| `name` | The name of the repository |
+| `role` | `template`, or `project` for a repository made from it. The template keeps every rule |
+| `authors` | The author that the scripts write into a workbook |
+| `[template]` `repository` | The address of the template. Links to files that a project does not have go there |
+| `[licence]` `header` | The first lines of each source file of your own, without the marks of a comment. The generators write them too. With an empty list, a generated file starts without them |
+
+The keys of `[checks]` are `true` or `false`:
+
+| Key | Rule | Check | In a new project |
+| --- | --- | --- | --- |
+| `licence_lines` | A source file starts with `header`, or with the two lines of the template | `licence` | On with `--copyright` |
+| `office_names` | A Word or Excel file names no person and no company | `content` | Off |
+| `noreply_address` | The addresses of a commit are noreply addresses | `commits` | Off |
+| `commit_messages` | The first line has at most 72 characters, and two trailers are not used | `commits` | Off |
+| `language_pairs` | Each document has an English and a Japanese version with the same headings | `docs` | Off |
+| `no_bold` | The documents have no bold text | `docs` | Off |
+
+No other check can be switched off here. Links, paths of one machine, the checks of the workbooks, simulations and mutants hold in every project.
 
 ## Verification item table
 
@@ -156,6 +182,36 @@ A share is rounded down to one decimal, so `100.0 %` means every one. An empty c
 | `comments` | The number of comments in the file |
 
 The kinds are `paragraph`, `list`, `caption`, `footnote`, `title`, `header` and `row`. The number in an `id` changes when a text is added before it, so cite the section and the words, not the `id`.
+
+## Register description
+
+`scripts/gen_regs.py` reads a file `rtl/regs/<name>_regs.toml` with the schema `kirimasim-uvm-template.regs/1`. An unknown key is an error.
+
+| Part | Content |
+| --- | --- |
+| `[block]` | `name` in small letters, and `address_width`, the number of address bits |
+| `[outputs]` | The paths of the five files that it writes: `rtl`, `uvm`, `header`, `document` and `document_ja` |
+| `[parameters.<NAME>]` | `default`, `min` and `max` of a parameter that gives the number of copies of a register. Optional |
+| `[conditions.<name>]` | When a write is accepted. It holds while every field of `all_zero` is 0, or while a field of `any_one` is 1. `text` and `text_ja` say it in words. Optional |
+| `[[register]]` | `name`, `offset` and the list `field`. With `count`, the name of a parameter, and `stride`, the register has several copies |
+
+The keys of a field:
+
+| Key | Content |
+| --- | --- |
+| `name` | Upper-case letters, digits and underscores |
+| `bits` | `"7"` or `"7:0"` |
+| `access` | `RW`, `RO`, `W1C` (hardware sets, software writes 1 to clear, and a set in the same cycle wins) or `WO` (a doorbell: a strobe and a value, nothing is stored) |
+| `reset` | The value after reset. A `WO` field has none |
+| `constant` | `true` for an `RO` field that is always its reset value |
+| `min`, `max` | The values that a write may have |
+| `less_than` | The field, as `REGISTER.FIELD`, that a written value must stay below. In a register with copies, it is the field of the same copy |
+| `writable` | The condition under which a write is accepted |
+| `set_when` | The condition under which a write may change a field of one bit from 0 to 1 |
+| `rise` | `true` gives the RTL an output that is 1 in the cycle that ends with a change from 0 to 1 |
+| `text`, `text_ja` | The description for the register table. Both are needed |
+
+A write that one of these limits refuses completes with [PSLVERR](../GLOSSARY.md#pslverr) and changes nothing. A register with a limit on its values, with `set_when` or with a doorbell stays out of UVM's bit-bash sequence.
 
 ## TOML copies of the workbooks
 

@@ -11,6 +11,7 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | New to the repository | The [README](../README.md), then the [user manual](manual/USER_MANUAL.md) to set up the tools |
 | New to verification | The [course for beginners](learn/README.md), with the [glossary](GLOSSARY.md) |
 | Using or changing the testbench | The [description of the environment](guide/environment.md) |
+| Starting a project with a copy of the template | The [user manual](manual/USER_MANUAL.md#make-a-project-from-a-copy), then the [guide to building an environment](guide/building.md) |
 | Building an environment for a new design | The [guide to building an environment](guide/building.md), whose steps come with M1a to M9, then the [plan](PLAN.md), sections 4 to 10 |
 | Contributing | [CONTRIBUTING.md](../CONTRIBUTING.md), then [HANDOFF.md](../HANDOFF.md) |
 | An AI assistant | [AGENTS.md](../AGENTS.md), then [HANDOFF.md](../HANDOFF.md) and the [plan](PLAN.md) |
@@ -20,6 +21,8 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Task | Document |
 | --- | --- |
 | Install the tools and check their versions | [User manual](manual/USER_MANUAL.md#set-up) |
+| Make a project out of a copy of the template | [User manual](manual/USER_MANUAL.md#make-a-project-from-a-copy) |
+| Choose which rules of the repository the checks enforce | [Reference](manual/REFERENCE.md#settings-of-the-repository) |
 | Write a specification | The template in Word, in [English](templates/spec_template.docx) and [Japanese](templates/spec_template.ja.docx) |
 | Read the specification of the example design | [cmd_dma](dut/cmd_dma_spec.docx) in Word, its [text](../vplan/spec.txt), its [registers](dut/registers.md) |
 | Extract the text of a specification | [User manual](manual/USER_MANUAL.md#extract-a-specification) |

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """The entry point of the verification environment.
 
+    python3 scripts/dv.py init --name <block> [--copyright <line>] [--list] [--apply]
     python3 scripts/dv.py doctor
     python3 scripts/dv.py fetch-uvm [--archive <file>]
     python3 scripts/dv.py vplan extract <file.docx> [--out <directory>] [--check]
@@ -22,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import platform
+import re
 import shutil
 import sys
 import tarfile
@@ -40,6 +42,7 @@ import items_check
 import plan
 import plan_check
 import progress
+import project
 import toolchain
 import vplan
 from toolchain import NotRun, ToolError
@@ -507,9 +510,34 @@ def run_assess(names: list[str] | None, blocks_file: Path, out: Path, seconds: i
     return 1 if failed else 0
 
 
+def _block_name(text: str) -> str:
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", text):
+        raise argparse.ArgumentTypeError(f"{text!r} is not a name of small letters, digits and _, with a letter first")
+    return text
+
+
+def _copyright_line(text: str) -> str:
+    if not text.strip() or not text.isprintable() or "`" in text:
+        raise argparse.ArgumentTypeError("give one line of text, without a backquote")
+    return text.strip()
+
+
+def run_init(options: argparse.Namespace) -> int:
+    """Make a project out of a copy of the template. A project has neither init/ nor scripts/init.py any more."""
+    if not project.load().is_template:
+        raise ToolError("this repository is a project already: project.toml says so")
+    import init
+    return init.run(toolchain.ROOT, options.name, options.copyright, options.list, options.apply)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="dv.py", description="The entry point of the verification environment.")
     commands = parser.add_subparsers(dest="command", required=True)
+    started = commands.add_parser("init", help="make a project out of a copy of the template: take the example away and write the first files")
+    started.add_argument("--name", type=_block_name, required=True, help="the name of your design, such as my_block")
+    started.add_argument("--copyright", type=_copyright_line, help="the first line of your source files, such as 'Copyright 2026 Example Corp.'. The check licence then looks for it")
+    started.add_argument("--list", action="store_true", help="name every file")
+    started.add_argument("--apply", action="store_true", help="do it. Without this option the command only shows what it would do")
     commands.add_parser("doctor", help="compare the tools present with tools.lock.json")
     fetch = commands.add_parser("fetch-uvm", help="fetch the pinned UVM release and check its SHA-256")
     fetch.add_argument("--archive", type=Path, help="an archive that you downloaded, instead of a download")
@@ -557,6 +585,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     facts.add_argument("--seconds", type=int, default=60, help="the limit of each run of a tool (default: 60)")
     options = parser.parse_args(argv)
     try:
+        if options.command == "init":
+            return run_init(options)
         if options.command == "assess":
             return run_assess(options.block, options.blocks, options.out, options.seconds)
         if options.command == "doctor":

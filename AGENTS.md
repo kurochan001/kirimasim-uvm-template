@@ -4,6 +4,14 @@
 
 These rules hold for every AI assistant (Claude Code, Codex and others). [CLAUDE.md](CLAUDE.md) makes Claude Code read this file. Where a default of a tool differs from these rules, the rules hold. [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for everyone, and the [plan](docs/PLAN.md) has their reasons.
 
+## A copy of the template
+
+`role` in [project.toml](project.toml) is `template`. Compare `git remote get-url origin` with `repository` there before any other work:
+
+- The same repository: this is the template. Go on with the next section.
+- Another repository: this is a fresh copy. Do not start the work of HANDOFF.md, which is that of the template. Show the user the preview of `python3 scripts/dv.py init --name <name>`, and run it with `--apply` only when they say so.
+- No `origin`, or a fork that may be meant for a contribution: ask the user which of the two it is.
+
 ## Read first
 
 1. [HANDOFF.md](HANDOFF.md): where the work stands and what comes next.

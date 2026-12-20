@@ -4,7 +4,7 @@
 
 Checked with: kirimasim 0.7.0, UVM 2020.3.2.
 
-The first parts are written: setting up the tools, judging a run and running every check (M0), extracting a specification and generating the register files (M1a), and keeping the verification item table (M1b). Later milestones add their commands, and M8 completes the manual. The commands were run on macOS arm64. On Linux x86-64 the workflow of CI runs them; a command for Linux alone is marked as not run here.
+The first parts are written: setting up the tools, judging a run and running every check (M0), extracting a specification and generating the register files (M1a), keeping the verification item table (M1b) and the plan (M1c), simulating the parts and planting bugs (M2 and M3), and making a project from a copy (M3b). Later milestones add their commands, and M8 completes the manual. The commands were run on macOS arm64. On Linux x86-64 the workflow of CI runs them; a command for Linux alone is marked as not run here.
 
 ## Set up
 
@@ -109,6 +109,35 @@ not found  kirimasim-vscode         pinned 19292db81765; needed from M7; set KIR
 
 The exit code is 1 when a line says `DIFFERS` or `MISSING`.
 
+## Make a project from a copy
+
+A copy of the template starts with the example design, its tests, and the rules of this repository. One command makes a project out of it. Run it once, before any other work:
+
+```sh
+python3 scripts/dv.py init --name my_block
+python3 scripts/dv.py init --name my_block --copyright "Copyright 2026 Example Corp." --apply
+```
+
+The first line is a preview and writes nothing. `--list` adds the name of each file. The second line does it. `--copyright` gives the first line of your own source files. Without it, that rule is off.
+
+| What | What happens |
+| --- | --- |
+| The example design, its tests, documents and workbooks, and the course built on them | Removed |
+| The files about the development of the template, such as its rules for contributions | Removed |
+| README, AGENTS, CLAUDE and HANDOFF in both languages, the block list, `project.toml` | Written anew for your project |
+| `docs/dut/<name>_spec.docx` | Added: the template of a specification |
+| Links to a removed file | Lead to the repository of the template |
+| The scripts, the agents, the FIFO, the guides, the trials of the tools | Stay as they are |
+
+It removes only files that came with the template. A file of your own is not touched. The command stages and commits nothing, so `git status` and `git diff` show all of it. It stops before it writes anything when:
+
+- the repository is a project already,
+- there are changes that are not committed,
+- `origin` is the repository of the template itself,
+- the specification that it would add exists.
+
+The rules about the form of the repository, such as a Japanese version of each document, are off in a project. Switch on those that you want in `project.toml` ([reference](REFERENCE.md#settings-of-the-repository)). The checks of the verification itself cannot be switched off.
+
 ## Judge a run
 
 `scripts/verdict.py` decides whether a simulation passed, from its log, its result file and its exit code. A UVM test that reports errors still ends with exit code 0, so the exit code alone says little.
@@ -152,9 +181,9 @@ It reads a specification in Word and writes its text to `vplan/spec.txt` and `vp
 python3 scripts/gen_regs.py rtl/regs/cmd_dma_regs.toml
 ```
 
-It writes the RTL register block, the register model of UVM, a C header and the [register table](../dut/registers.md) in both languages. With `--check` it compares them and writes nothing. The [guide](../guide/building.md#step-2-the-register-description) explains the register description.
+It writes the RTL register block, the register model of UVM, a C header and the [register table](../dut/registers.md) in both languages. With `--check` it compares them and writes nothing. For your own design, name your own description. The [guide](../guide/building.md#step-2-the-register-description) shows how to write one.
 
-A field with `rise = true` also gets an output that is 1 in the cycle in which the field changes from 0 to 1. The head of the description explains every key.
+A field with `rise = true` also gets an output that is 1 in the cycle in which the field changes from 0 to 1. The [reference](REFERENCE.md#register-description) explains every key.
 
 ## Generate the CRC modules
 
@@ -162,7 +191,7 @@ A field with `rise = true` also gets an output that is 1 in the cycle in which t
 python3 scripts/gen_crc.py
 ```
 
-It writes `rtl/crc/crc32c_x64.v`, which takes 64 bits of data in one step, and `rtl/crc/crc32c_ref.v`, which is built from steps of one bit. With `--check` it compares them and writes nothing. `--width 8 --out <directory>` writes both for another width, for the trials of the equivalence check.
+This script belongs to the example design. It writes `rtl/crc/crc32c_x64.v`, which takes 64 bits of data in one step, and `rtl/crc/crc32c_ref.v`, which is built from steps of one bit. With `--check` it compares them and writes nothing. `--width 8 --out <directory>` writes both for another width, for the trials of the equivalence check.
 
 ## Simulate the parts
 
@@ -174,6 +203,7 @@ It simulates the parts of the template, each by itself. `--only <name>` runs som
 
 | Simulation | What it does |
 | --- | --- |
+| `sync_fifo` | Random inputs for the FIFO, which is compared with a queue |
 | `regs_access`, `regs_model` | The generated register block, and the block with the register model of UVM |
 | `blocks` | Random inputs for the small blocks with control logic, whose properties check the rules |
 | `dma_1`, `dma_2`, `dma_4` | The whole design with 1, 2 and 4 submission queues against the reference model |
@@ -181,6 +211,23 @@ It simulates the parts of the template, each by itself. `--only <name>` runs som
 | `apb_rules`, `axi4_rules` | Break each rule of a bus. The assertion of that rule has to report it, and no other |
 | `learn_apb` | The exercise of [chapter 3 of the course](../learn/03-uvm-blocks.md) |
 | `gaps` | kirimasim still refuses what the [tool gaps](../notes/tool-gaps.md) say |
+
+`regs_access`, `regs_model`, `blocks`, the three `dma` simulations and `learn_apb` belong to the example design, and a project does not have them.
+
+To add a simulation for your design, write a file `tests/sims/sims_<name>.py`. The script finds it by its name:
+
+```python
+from harness import counted
+
+
+def my_block(work):
+    return counted(work, "my_block", ["rtl/my_block.sv", "tests/sims/my_block/tb_my_block.sv", "--seed=1"])
+
+
+SIMS = {"my_block": my_block}
+```
+
+`counted` runs a testbench whose top module is `tb`. The testbench calls `$error` for each fault and prints a line `CHECKS <number>` at its end. `harness.py` has the other ways to judge a log.
 
 ## Check with planted bugs
 
@@ -211,6 +258,8 @@ The table is an Excel workbook: the requirements of the specification, each with
 The commands take the one file `vplan/*_items.xlsx` and `vplan/spec.json`. Name others with `--workbook` and `--spec`. Save and close the workbook in Excel before a command writes to it.
 
 ### Start a table
+
+In a copy of the template, [make it a project](#make-a-project-from-a-copy) first. Otherwise the commands find two tables, yours and that of the example. The second command needs the [text of the specification](#extract-a-specification) and the [register description](#generate-the-register-files). Leave it out when the design has no registers.
 
 ```sh
 python3 scripts/dv.py vplan template --kind items --name my_block --out vplan/my_block_items.xlsx
@@ -278,6 +327,8 @@ The commands take the one file `vplan/*_plan.xlsx`. Name another with `--plan`. 
 
 ### Start a plan
 
+The item table and the [block list](../strategy/blocks.toml) come first, as the plan is made from them.
+
 ```sh
 python3 scripts/dv.py vplan template --kind plan --name my_block --out vplan/my_block_plan.xlsx
 python3 scripts/dv.py assess
@@ -311,8 +362,8 @@ python3 tools/local_ci.py
 | --- | --- |
 | `licence` | The licence lines of the source files |
 | `content` | No path of one machine. No name of a person or a company in the properties, the comments and the changes of a Word or Excel file |
-| `generated` | The register files match the register description, the CRC modules match their generator, `vplan/` matches the Word file, and the templates of the workbooks are those that the command writes |
-| `items` | `dv.py vplan check` and `export --check` on the verification item table and the plan, when they are there |
+| `generated` | The files of each register description match it, the CRC modules match their generator, `vplan/` matches the Word file, and the templates of the workbooks are those that the command writes |
+| `items` | `dv.py vplan check` and `export --check` on the verification item table and the plan |
 | `commits` | Addresses, first lines and trailers of the commits that are not pushed yet |
 | `docs` | `tools/check_docs.py --run`: links, pairs of languages, glossary entries, and the marked commands |
 | `tests` | The unit tests |
@@ -320,8 +371,19 @@ python3 tools/local_ci.py
 | `assess` | `dv.py assess`: kirimasim reads each block of the block list |
 | `mutants` | `scripts/mutate.py`: each planted bug is found by the check aimed at it |
 | `trials` | The [trials of M0](../notes/m0-probes.md) on kirimasim |
+| `init` | Only in the template: a copy of it becomes a project with `dv.py init`, and passes its own checks |
 
-`PART` in the summary means that something in the check was not run. The script lists what, and it is not a pass. With `--strict`, as in CI, it is a failure. `--only <check>` runs some of the checks. The logs of a failed run stay under `work/`.
+The summary has one word for each check:
+
+| Word | Meaning |
+| --- | --- |
+| `pass` | Everything that the check looked at is right. The lines below it name what it did not look at |
+| `FAIL` | Something is wrong |
+| `PART` | Something in the check was not run, because a tool is missing. The script lists what. It is not a pass, and with `--strict`, as in CI, it is a failure |
+| `none` | There is nothing of this kind to check yet. This is normal in a new project, and not a pass. In the template it is a failure |
+| `off` | `project.toml` switches the rule off |
+
+`--only <check>` runs some of the checks. The logs of a failed run stay under `work/`.
 
 ## Troubleshooting
 
@@ -333,6 +395,8 @@ python3 tools/local_ci.py
 | `the file has ... tracked change(s)` | Accept or reject the changes in Word, save the file, and extract it again |
 | `it names a person or a company` | Word or Excel wrote a name into the file. Remove the personal information in Word and save it again |
 | `differs from the Word file` | Run `dv.py vplan extract` without `--check`, and commit the two files with the Word file |
+| `has 2 files *_items.xlsx` | In a copy of the template, [run `dv.py init`](#make-a-project-from-a-copy), which removes the example. Otherwise name the workbook with `--workbook` |
+| `the first lines are not those of the licence` | Start the file with the lines of `header` in `project.toml`, or change them there |
 | `the workbooks need openpyxl` | [Install the Python packages](#install-the-python-packages), and activate the environment |
 | `the specification does not have this text` | Copy the passage again from the Word file. Write one passage on each line, all from the section that the row names |
 | `is not the version that was extracted` | The Word file changed. [Take in the new version](#take-in-a-new-version-of-the-specification) |

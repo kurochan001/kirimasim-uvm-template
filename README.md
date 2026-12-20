@@ -2,10 +2,10 @@
 
 [日本語](README.ja.md) · [Documents](docs/README.md) · [Development plan](docs/PLAN.md) · [Handoff](HANDOFF.md)
 
-[![Status: M3 agents](https://img.shields.io/badge/status-M3%20agents-875400)](docs/PLAN.md#15-milestones)
+[![Status: M3b projects](https://img.shields.io/badge/status-M3b%20projects-875400)](docs/PLAN.md#15-milestones)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
-kirimasim-uvm-template will be a template of a UVM verification environment that runs on the open-source tools of the [kirimasim](https://github.com/kurochan001/kirimasim) series. Copy it with "Use this template" when the verification of a new design starts.
+kirimasim-uvm-template will be a template of a UVM verification environment that runs on the open-source tools of the [kirimasim](https://github.com/kurochan001/kirimasim) series. Copy it with "Use this template" when the verification of a new design starts, and then run `dv.py init` first ([how](#start-your-own-project)). The agents are there, but there is no UVM environment yet.
 
 It covers the work of block verification on an SoC from start to finish:
 
@@ -20,12 +20,29 @@ It covers the work of block verification on an SoC from start to finish:
 
 The example design is a small DMA engine with command queues, a kind of block found in many SoCs.
 
+## Start your own project
+
+A copy still holds the example design, its tests and the rules of this repository. `dv.py init` takes them out:
+
+1. On GitHub, choose "Use this template", and clone the new repository.
+2. Look at what would change. Without `--apply`, nothing is written:
+
+   ```sh
+   python3 scripts/dv.py init --name my_block
+   python3 scripts/dv.py init --name my_block --copyright "Copyright 2026 Example Corp." --apply
+   ```
+
+3. Look at the changes with `git status` and `git diff`, and commit them.
+
+The [guide to building an environment](docs/guide/building.md) goes on from there, and the [user manual](docs/manual/USER_MANUAL.md#make-a-project-from-a-copy) has the details.
+
 ## Status
 
-The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and approved. The maintainer has approved the item table of M1b. The RTL and the reference model of M2 exist and pass a directed test, and both formal checkers have [read the small blocks](docs/notes/m2-formal.md). The [agents](docs/guide/environment.md) of M3 for APB4, AXI4 and the interrupt exist and are tested by themselves. The environment that joins them to the design comes with the next milestones, which Claude Code and Codex implement.
+The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and approved. The maintainer has approved the item table of M1b. The RTL and the reference model of M2 exist and pass a directed test, and both formal checkers have [read the small blocks](docs/notes/m2-formal.md). The [agents](docs/guide/environment.md) of M3 for APB4, AXI4 and the interrupt exist and are tested by themselves. With M3b, a copy can become a project of its own. The environment that joins the agents to a design comes with the next milestones, which Claude Code and Codex implement.
 
 What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md):
 
+- `scripts/dv.py init` makes a project out of a copy of the template,
 - `scripts/dv.py doctor` compares your tools with the pinned versions, and `scripts/dv.py fetch-uvm` fetches UVM and checks it,
 - `scripts/dv.py vplan extract` extracts the text of a [specification in Word](docs/dut/cmd_dma_spec.docx), and `scripts/gen_regs.py` generates the register block, the register model and the [register table](docs/dut/registers.md) from one description,
 - `scripts/dv.py vplan` also starts and checks the [verification item table](docs/guide/vplan.md), an Excel workbook whose rows quote the specification, and lists what a new version of the specification touches,

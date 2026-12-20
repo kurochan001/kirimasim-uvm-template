@@ -2,10 +2,10 @@
 
 [English](README.md) · [文書](docs/README.ja.md) · [開発計画](docs/PLAN.ja.md) · [引き継ぎ](HANDOFF.ja.md)
 
-[![Status: M3 agents](https://img.shields.io/badge/status-M3%20agents-875400)](docs/PLAN.ja.md#15-マイルストーン)
+[![Status: M3b projects](https://img.shields.io/badge/status-M3b%20projects-875400)](docs/PLAN.ja.md#15-マイルストーン)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
-kirimasim-uvm-template は、[kirimasim](https://github.com/kurochan001/kirimasim) シリーズのオープンソースのツールで動く UVM 検証環境のテンプレートになる予定です。新しい設計の検証を始めるときに、「Use this template」で複製して使います。
+kirimasim-uvm-template は、[kirimasim](https://github.com/kurochan001/kirimasim) シリーズのオープンソースのツールで動く UVM 検証環境のテンプレートになる予定です。新しい設計の検証を始めるときに、「Use this template」で複製し、最初に `dv.py init` を実行します（[手順](#自分の案件を始める)）。エージェントはありますが、UVM の環境はまだありません。
 
 SoC のブロック検証の作業を、最初から最後まで扱います。
 
@@ -20,12 +20,29 @@ SoC のブロック検証の作業を、最初から最後まで扱います。
 
 題材の設計は、多くの SoC にある種類のブロックである、コマンドキューを持つ小さな DMA エンジンです。
 
+## 自分の案件を始める
+
+複製したばかりのリポジトリには、題材の設計とそのテスト、このリポジトリの決まりが残っています。`dv.py init` がそれを取り除きます。
+
+1. GitHub で「Use this template」を選び、できたリポジトリを clone します。
+2. 何が変わるかを見ます。`--apply` を付けなければ、何も書きません。
+
+   ```sh
+   python3 scripts/dv.py init --name my_block
+   python3 scripts/dv.py init --name my_block --copyright "Copyright 2026 Example Corp." --apply
+   ```
+
+3. `git status` と `git diff` で変更を見て、コミットします。
+
+続きは[環境構築の手引き](docs/guide/building.ja.md)に、詳しいことは[ユーザーマニュアル](docs/manual/USER_MANUAL.ja.md#複製から案件を作る)にあります。
+
 ## 現状
 
-土台の部分（[開発計画](docs/PLAN.ja.md#15-マイルストーン)の M0）は終わりました。題材の設計の仕様書（M1a）を書き、保守者が承認しました。M1b の検証項目表は、保守者が承認しました。M2 の RTL と参照モデルがあり、直接のテストに通ります。フォーマルの検査器は、2 つとも[小さなブロックを調べ終えました](docs/notes/m2-formal.ja.md)。M3 の[エージェント](docs/guide/environment.ja.md)は、APB4、AXI4、割り込みの 3 つがあり、単独のテストに通ります。これを設計とつなぐ検証環境は、この後のマイルストーンで、Claude Code と Codex が実装します。
+土台の部分（[開発計画](docs/PLAN.ja.md#15-マイルストーン)の M0）は終わりました。題材の設計の仕様書（M1a）を書き、保守者が承認しました。M1b の検証項目表は、保守者が承認しました。M2 の RTL と参照モデルがあり、直接のテストに通ります。フォーマルの検査器は、2 つとも[小さなブロックを調べ終えました](docs/notes/m2-formal.ja.md)。M3 の[エージェント](docs/guide/environment.ja.md)は、APB4、AXI4、割り込みの 3 つがあり、単独のテストに通ります。M3b で、複製を自分の案件に変えられるようになりました。エージェントを設計とつなぐ検証環境は、この後のマイルストーンで、Claude Code と Codex が実装します。
 
 [ユーザーマニュアル](docs/manual/USER_MANUAL.ja.md)のとおりに準備すると、いまは次のものが動きます。
 
+- `scripts/dv.py init` は、テンプレートの複製を自分の案件に変える
 - `scripts/dv.py doctor` は、手元のツールを固定した版と比べる。`scripts/dv.py fetch-uvm` は、UVM を取得して確かめる
 - `scripts/dv.py vplan extract` は、[Word の仕様書](docs/dut/cmd_dma_spec.ja.docx)の文章を取り出す。`scripts/gen_regs.py` は、1 つの記述から、レジスタブロック、レジスタモデル、[レジスタの表](docs/dut/registers.ja.md)を生成する
 - `scripts/dv.py vplan` は、仕様書を引用する Excel のブックである[検証項目表](docs/guide/vplan.ja.md)を作り、検査する。仕様書の新しい版が影響する行も挙げる

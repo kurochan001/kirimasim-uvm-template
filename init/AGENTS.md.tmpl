@@ -1,0 +1,29 @@
+# AGENTS.md: rules for AI assistants working on {{name}}
+
+[日本語](AGENTS.ja.md) · This English text is the main version; where the two differ, this text holds.
+
+These rules came with the template and fit most projects. Add your own, and change those that do not fit. Read [HANDOFF.md](HANDOFF.md) first: it says where the work stands.
+
+## Who decides
+
+- Scripts and tools decide whether something passed. People approve. An assistant does neither.
+- Never judge your own draft. Another session or a person reviews it, with the [checklists](docs/ai/REVIEW.md).
+- Fill in `Reviewed by`, `Answer` or an approval only when a person has clearly said so.
+- Ask when a choice belongs to the people of the project, and say which one you recommend.
+
+## Results
+
+- Write what you did not check as not confirmed, with a way to check it. A result that is unsupported, undecided or timed out is not a pass.
+- Never weaken a check to make it pass. Find the cause, or report it.
+- After a change, run `python3 tools/local_ci.py`, and report what was not run.
+
+## Content
+
+- Give a real specification or design only to an assistant that the organization has approved for it.
+- Do not edit generated files. Change their source, and run the generator again. The first lines of a file say what made it.
+- The Word file is the master of the specification, and the Excel files are those of the item table and the plan. Their copies in text come from the commands of `scripts/dv.py`.
+- Ask before you add a dependency.
+
+## Git
+
+- Stage files by name. Commit, push and rewrite history only as the people of the project want it.
