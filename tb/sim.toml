@@ -204,3 +204,28 @@ kind = "dma"
 name = "t_timer_enable"
 build = "cmd_dma"
 kind = "dma"
+
+[[test]]
+name = "t_perf_nop"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_perf_copy"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_perf_stream"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_stat_cycles"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_stat_clear"
+build = "cmd_dma"
+kind = "dma"

@@ -30,6 +30,7 @@ class cmd_dma_scoreboard extends uvm_component;
   int          sq_head[4], cq_tail;
   bit          phase;
   int unsigned stat_cpl, stat_bytes, pending;   // pending: completions below INT_COALESCE.COUNT
+  int unsigned stat_cleared;                    // the edge of the last clear of the statistics
   bit [3:0]    int_status;                      // without the timer: see settle_timer
   bit          log_valid, log_overflow;
   bit [1:0]    log_place, log_resp, log_sq;
@@ -134,7 +135,7 @@ class cmd_dma_scoreboard extends uvm_component;
       12'h014: int_enable = t.wdata[3:0];
       12'h018: begin count = int'(t.wdata[7:0]); timeout = int'(t.wdata[31:16]); end
       12'h020: begin log_valid &= !t.wdata[0]; log_overflow &= !t.wdata[1]; end
-      12'h03c: if (t.wdata[0]) begin stat_cpl = 0; stat_bytes = 0; end
+      12'h03c: if (t.wdata[0]) begin stat_cpl = 0; stat_bytes = 0; stat_cleared = t.end_cycle; end
       12'h040: cq_base = {t.wdata[31:4], 4'h0};
       12'h044: cq_entries = int'(t.wdata[8:0]);
       12'h048: begin
@@ -346,8 +347,11 @@ class cmd_dma_scoreboard extends uvm_component;
     last_done = t.end_cycle;
     cq_tail = (cq_tail + 1) % cq_entries;
     if (cq_tail == 0) phase = !phase;
-    stat_cpl++;
-    if (command.status == OK) stat_bytes += model_bytes; else int_status[1] = 1'b1;
+    if (t.end_cycle != stat_cleared) begin       // what comes in the cycle of a clear is lost (section 5.9)
+      stat_cpl++;
+      if (command.status == OK) stat_bytes += model_bytes;
+    end
+    if (command.status != OK) int_status[1] = 1'b1;
     if (pending == 0) timer_start = t.end_cycle;
     pending++;
     if (pending >= count) begin int_status[0] = 1'b1; pending = 0; end

@@ -8,6 +8,7 @@ class cmd_dma_vsequencer extends uvm_sequencer #(uvm_sequence_item);
   cmd_dma_reg_block  regs;
   cmd_dma_host       host;
   cmd_dma_scoreboard scoreboard;
+  cmd_dma_perf_monitor perf;
   apb_sequencer      apb;        // for accesses that the register model would not make
   irq_monitor        irq;
   tb_goals           goals;

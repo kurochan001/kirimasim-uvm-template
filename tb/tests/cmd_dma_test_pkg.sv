@@ -39,6 +39,7 @@ package cmd_dma_test_pkg;
       cfg.clk_rst.reset(4);
       vseq.start(env.vsequencer);
       cfg.clk_rst.wait_cycles(20);      // anything that the engine still does shows here
+      vseq.read_statistics();
       phase.drop_objection(this);
     endtask
   endclass
@@ -80,6 +81,11 @@ package cmd_dma_test_pkg;
   `CMD_DMA_TEST(t_err_fetch, cmd_dma_fetch_error_vseq)
   `CMD_DMA_TEST(t_err_entry, cmd_dma_entry_error_vseq)
   `CMD_DMA_TEST(t_axi_error, cmd_dma_log_vseq)
+  `CMD_DMA_TEST(t_perf_nop, cmd_dma_perf_nop_vseq)
+  `CMD_DMA_TEST(t_perf_copy, cmd_dma_perf_copy_vseq)
+  `CMD_DMA_TEST(t_perf_stream, cmd_dma_perf_stream_vseq)
+  `CMD_DMA_TEST(t_stat_cycles, cmd_dma_stat_cycles_vseq)
+
   // The same with a memory whose answers the sequence can hold back
   `define CMD_DMA_GATE_TEST(NAME, VSEQ) \
   class NAME extends cmd_dma_base_test; \
@@ -97,4 +103,5 @@ package cmd_dma_test_pkg;
   `CMD_DMA_GATE_TEST(t_err_both, cmd_dma_two_errors_vseq)
   `CMD_DMA_GATE_TEST(t_log_clear, cmd_dma_log_clear_vseq)
   `CMD_DMA_GATE_TEST(t_timer_enable, cmd_dma_timer_enable_vseq)
+  `CMD_DMA_GATE_TEST(t_stat_clear, cmd_dma_stat_clear_vseq)
 endpackage

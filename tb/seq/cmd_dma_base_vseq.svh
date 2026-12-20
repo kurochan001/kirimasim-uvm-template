@@ -9,6 +9,7 @@ class cmd_dma_base_vseq extends uvm_sequence #(uvm_sequence_item);
   cmd_dma_reg_block  regs;
   cmd_dma_host       host;
   cmd_dma_scoreboard scoreboard;
+  cmd_dma_perf_monitor perf;
   tb_reg_ops         ops;
   tb_goals           goals;
   cmd_dma_setup      setup;
@@ -20,7 +21,7 @@ class cmd_dma_base_vseq extends uvm_sequence #(uvm_sequence_item);
 
   virtual task pre_start();
     cfg = p_sequencer.cfg; regs = p_sequencer.regs; host = p_sequencer.host; scoreboard = p_sequencer.scoreboard;
-    ops = host.ops; goals = p_sequencer.goals;
+    ops = host.ops; goals = p_sequencer.goals; perf = p_sequencer.perf;
   endtask
 
   // Going on with old values after a failed randomize() would hide the conflict
@@ -226,6 +227,14 @@ class cmd_dma_base_vseq extends uvm_sequence #(uvm_sequence_item);
     rg.get_fields(fields);
     return fields[0].get_access() == "WO";
   endfunction
+
+  // Every test ends with this. The monitor compares the reads with what it counted at the pins
+  virtual task read_statistics();
+    bit [31:0] value;
+    ops.read(regs.STAT_CPL, value);
+    ops.read(regs.STAT_BYTES, value);
+    ops.read(regs.STAT_CYCLES, value);
+  endtask
 
   task check_int_status();
     scoreboard.settle_timer(cfg.clk_rst.cycle);

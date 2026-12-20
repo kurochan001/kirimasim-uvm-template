@@ -33,6 +33,7 @@ package cmd_dma_env_pkg;
   `include "cmd_dma_env_cfg.svh"
   `include "cmd_dma_scoreboard.svh"
   `include "cmd_dma_coverage.svh"
+  `include "cmd_dma_perf_monitor.svh"
   `include "cmd_dma_host.svh"
   `include "cmd_dma_vsequencer.svh"
   `include "cmd_dma_env.svh"

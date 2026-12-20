@@ -27,7 +27,7 @@ value = "vplan/cmd_dma_items.xlsx"
 
 [[overview]]
 field = "source.items_sha256"
-value = "f0bbb54f50d1ae9461fcf85b4b985215fe3da57acf81f72473c17f0ba9ff5a62"
+value = "512ded489f1238a6cba81e14386a21748e347c5ffcce2b2bfadcfc653d5f2059"
 
 [[overview]]
 field = "scope.in"
@@ -1481,6 +1481,17 @@ run = "spec12"
 items_planned = 117
 items_with_a_test = 40
 items_passed = 40
+functional_coverage = "89.1 %"
+code_coverage = "line 98.7 %; branch 97.7 %; toggle 93.1 %"
+open_questions = 0
+open_failures = 0
+
+[[progress]]
+date = "2026-12-20"
+run = "m5"
+items_planned = 117
+items_with_a_test = 45
+items_passed = 45
 functional_coverage = "89.1 %"
 code_coverage = "line 98.7 %; branch 97.7 %; toggle 93.1 %"
 open_questions = 0

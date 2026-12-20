@@ -27,6 +27,7 @@ class cmd_dma_env extends uvm_env;
   cmd_dma_host          host;
   cmd_dma_scoreboard    scoreboard;
   cmd_dma_coverage      coverage;
+  cmd_dma_perf_monitor  perf;
   cmd_dma_vsequencer    vsequencer;
 
   function new(string name, uvm_component parent);
@@ -54,11 +55,14 @@ class cmd_dma_env extends uvm_env;
     host = cmd_dma_host::type_id::create("host", this);
     scoreboard = cmd_dma_scoreboard::type_id::create("scoreboard", this);
     coverage = cmd_dma_coverage::type_id::create("coverage", this);
+    perf = cmd_dma_perf_monitor::type_id::create("perf", this);
     vsequencer = cmd_dma_vsequencer::type_id::create("vsequencer", this);
     host.cfg = cfg; host.regs = regs;
     scoreboard.cfg = cfg;
     coverage.cfg = cfg; coverage.scoreboard = scoreboard;
+    perf.cfg = cfg; perf.scoreboard = scoreboard;
     vsequencer.cfg = cfg; vsequencer.regs = regs; vsequencer.host = host; vsequencer.scoreboard = scoreboard;
+    vsequencer.perf = perf;
     vsequencer.goals = tb_goals::type_id::create("goals");
   endfunction
 
@@ -80,6 +84,10 @@ class cmd_dma_env extends uvm_env;
     scoreboard.completed.connect(coverage.analysis_export);
     axi.monitor.ap.connect(coverage.burst);
     irq.monitor.ap.connect(coverage.irq);
+    apb.ap.connect(perf.apb);
+    axi.monitor.request_ap.connect(perf.request);
+    axi.monitor.ap.connect(perf.burst);
+    scoreboard.completed.connect(perf.completed);
   endfunction
 
   virtual function void report_phase(uvm_phase phase);
