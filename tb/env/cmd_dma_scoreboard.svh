@@ -34,6 +34,8 @@ class cmd_dma_scoreboard extends uvm_component;
   bit          log_valid, log_overflow;
   bit [1:0]    log_place, log_resp, log_sq;
   bit [31:0]   log_address;
+  protected bit          log_of_write;          // the log holds the error of a write, which came at this edge
+  protected int unsigned log_cycle;
 
   // What the engine was doing when CTRL.ENABLE went to 0
   int          off_held;
@@ -376,13 +378,20 @@ class cmd_dma_scoreboard extends uvm_component;
 
   // Errors and the interrupt ----------------------------------------------------------------------------
 
+  // When a read and a write end with an error in one cycle, the log takes the read first (section 6.5). The
+  // monitor gives the response of the write first, because section 6.4 needs this order, so the read replaces it here
   protected function void log_error(int place, axi4_mem_item t, int sq);
-    if (log_valid) begin log_overflow = 1'b1; return; end
+    if (log_valid) begin
+      log_overflow = 1'b1;
+      if (t.write || !log_of_write || log_cycle != t.end_cycle) return;
+    end
+    log_of_write = t.write; log_cycle = t.end_cycle;
     log_valid = 1'b1; log_place = 2'(place); log_sq = 2'(sq); log_address = t.at.addr;
     foreach (t.resp[n]) if (t.resp[n] inside {SLVERR, DECERR}) begin log_resp = t.resp[n]; break; end
   endfunction
 
-  // Section 5.8 leaves 2 cycles for the timer. Ask for INT_STATUS.CPL only when no completion is so close to its end
+  // Section 5.8 leaves 2 cycles for the timer. Ask for INT_STATUS.CPL only when no completion and no change of
+  // CTRL.ENABLE is so close to its end: the pins do not show the cycle in which the timer sets the count to 0
   function void settle_timer(int unsigned now);
     if (timeout != 0 && pending > 0 && now > timer_start + timeout) begin int_status[0] = 1'b1; pending = 0; end
   endfunction

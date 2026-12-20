@@ -474,6 +474,22 @@ module tb;
       complete(a);
       same("the place in the log", board.log_place, 1);
 
+      // Section 6.5: the log takes the read first, and the write sets OVERFLOW. The monitor gives the write first
+      part("a read error and a write error in one cycle");
+      a = submit(COPY, 64); doorbell(1);
+      fetch(a); work_out(a);
+      r = read_of(a); r.resp[7] = SLVERR;
+      w = write_of(a); w.resp[0] = DECERR;
+      ask(r); clk_rst.wait_cycles(1);
+      ask(w); clk_rst.wait_cycles(1);
+      finish(w); finish(r);
+      status = READ_ERROR;
+      complete(a);
+      same("the place in the log", board.log_place, 1);
+      same("the response in the log", board.log_resp, SLVERR);
+      same("the address in the log", board.log_address, SRC);
+      same("OVERFLOW", board.log_overflow, 1);
+
       part("wrong data together with a write error", "SCB_DATA");
       a = submit(FILL, 64); doorbell(1);
       fetch(a); work_out(a);
