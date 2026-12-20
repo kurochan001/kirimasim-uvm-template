@@ -15,6 +15,12 @@ What the template needs and the tools of the kirimasim series do not do yet (pri
 | G7 The negation of `$past`, `$rose` or `$stable` in a concurrent assertion | kirimasim 0.7.0 | Open | [kirimasim #309](https://github.com/kurochan001/kirimasim/issues/309), filed on 2026-12-20 |
 | G8 `$past` with a gating expression | kirimasim 0.7.0 | Open | [kirimasim #310](https://github.com/kurochan001/kirimasim/issues/310), filed on 2026-12-20 |
 | G9 `$` as the index of a queue of unpacked structures | kirimasim 0.7.0 | Open | [kirimasim #311](https://github.com/kurochan001/kirimasim/issues/311), filed on 2026-12-20 |
+| G10 A member of a class with the name of an inherited virtual method | kirimasim 0.7.0 | Open | Not filed |
+| G11 An array that is a member of a class as an open array of DPI-C | kirimasim 0.7.0 | Open | Not filed |
+| G12 The assignment of a whole array to a member of a class | kirimasim 0.7.0 | Open | Not filed |
+| G13 `foreach` with two indexes over a member that is an array of queues | kirimasim 0.7.0 | Open | Not filed |
+| G14 `?:` in a concurrent assertion with branch coverage | kirimasim 0.7.0 | Open | Not filed |
+| G15 `shuffle()` of a queue | kirimasim 0.7.0 | Open | Not filed |
 
 ## G1 Dynamic arrays and queues as open arrays of DPI-C
 
@@ -54,7 +60,7 @@ Found on 2026-12-19, while the properties of the arbiter were written.
 - Effect: properties about the chosen one of several requests.
 - Workaround: select the bit in an `assign` outside the property, and use that signal. Its sampled value is the same, as it changes with its inputs. `rtl/cmd_dma_arb.sv` does so.
 
-The simulation `gaps` of `tests/sims/run.py` checks that G3, G4 and G6 to G9 are still refused, so a release that accepts one makes it fail, and this record is updated.
+The simulation `gaps` of `tests/sims/run.py` checks that G3, G4 and G6 to G15 are still refused, so a release that accepts one makes it fail, and this record is updated.
 
 ## G5 Fixed time limits of kirimasim-formal
 
@@ -100,3 +106,57 @@ Found on 2026-12-20, in the [trial of the APB agent](m3-trials.md).
 - Reproduction: [last_of_queue.sv](tool-gaps/last_of_queue.sv).
 - Effect: testbenches that look at the newest entry of a record.
 - Workaround: `log[log.size()-1].number`.
+
+## G10 A member of a class with the name of an inherited virtual method
+
+Found on 2026-12-20, while the scoreboard of cmd_dma was written.
+
+- What happens: a class that declares a variable with the name of a virtual method of its base class stops the run before simulation, with exit code 3 and `internal error: SIR verifier: class !c0: concrete class leaves a virtual method abstract`. The message names neither the class nor the method. A method that is not virtual can be hidden so.
+- Reproduction: [member_hides_method.sv](tool-gaps/member_hides_method.sv).
+- Effect: UVM components have virtual methods with common names. A counter named `dropped` or `raised` in a component is enough.
+- Workaround: another name for the variable. `tb/env/cmd_dma_scoreboard.svh` has `discarded`.
+
+## G11 An array that is a member of a class as an open array of DPI-C
+
+Found on 2026-12-20, while the scoreboard of cmd_dma was written.
+
+- What happens: a fixed-size array that is a member of a class, passed to an [open array](../GLOSSARY.md#open-array), stops the run before simulation, with exit code 2 and the message of G1, `unsupported: DPI-C open array actual without fixed unpacked storage (not implemented yet)`. The same array as a variable of a function works.
+- Reproduction: [member_array_to_dpi.sv](tool-gaps/member_array_to_dpi.sv).
+- Effect: a scoreboard that keeps the data for its reference model.
+- Workaround: a variable of the function that calls the model. `tb/env/cmd_dma_scoreboard.svh` does so.
+
+## G12 The assignment of a whole array to a member of a class
+
+Found on 2026-12-20, while the scoreboard of cmd_dma was written.
+
+- What happens: `data = from;`, where `data` is a member of a class and both are unpacked arrays of a fixed size, stops the run before simulation, with exit code 2 and `unsupported: aggregate assignment target (not implemented yet)`. With another member on the right, the message is `unsupported: assignment of this unpacked array value (not implemented yet)`. Arrays of a module, packed arrays and queues work.
+- Reproduction: [member_array_assigned.sv](tool-gaps/member_array_assigned.sv).
+- Effect: classes that keep a copy of an array.
+- Workaround: a loop over the elements.
+
+## G13 foreach with two indexes over a member that is an array of queues
+
+Found on 2026-12-20, while the scoreboard of cmd_dma was written.
+
+- What happens: `foreach (waiting[n, k])`, where `waiting` is a member of a class and a fixed-size array of queues, stops the run before simulation, with exit code 2 and `unsupported: foreach of this fixed array representation (not implemented yet)`. The same array as a variable of a module works, and so does a member with two fixed sizes.
+- Reproduction: [foreach_two_indexes.sv](tool-gaps/foreach_two_indexes.sv).
+- Effect: loops over the open transactions of every channel.
+- Workaround: two loops, `foreach (waiting[n]) foreach (waiting[n][k])`.
+
+## G14 ?: in a concurrent assertion with branch coverage
+
+Found on 2026-12-20, in the first run of cmd_dma with code coverage.
+
+- What happens: with `--code-coverage=branch`, a property with `?:` stops the run before simulation, with exit code 3 and `internal error: SIR verifier: process @3 tb.ap_limit bb0: syscall: concurrent property guard must be a pure integral expression`. Without branch coverage, or with lines and toggles alone, it works. `&&` in a property works with branch coverage.
+- Reproduction: [conditional_in_property.sv](tool-gaps/conditional_in_property.sv), run with `--code-coverage=branch --coverage=<file>`.
+- Effect: properties in the design whose limits depend on a setting.
+- Workaround: choose the value in an `assign` outside the property, and use that signal. `rtl/cmd_dma_arb.sv` does so.
+
+## G15 shuffle() of a queue
+
+Found on 2026-12-20, while the sequences of cmd_dma were written.
+
+- What happens: kirimasim stops with exit code 2 and `error: unsupported: dynamic container method 'shuffle' (not implemented yet)`.
+- Reproduction: [queue_shuffle.sv](tool-gaps/queue_shuffle.sv).
+- Effect: a sequence that puts a list of commands into a random order.
+- Workaround: exchange each element with one at a random place. `tb/seq/cmd_dma_base_vseq.svh` does so.

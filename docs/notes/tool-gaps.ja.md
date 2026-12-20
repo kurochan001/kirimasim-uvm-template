@@ -15,6 +15,12 @@
 | G7 並行アサーションの中の、`$past`、`$rose`、`$stable` の否定 | kirimasim 0.7.0 | 未解決 | [kirimasim #309](https://github.com/kurochan001/kirimasim/issues/309)。2026-12-20 に提出 |
 | G8 条件つきの `$past` | kirimasim 0.7.0 | 未解決 | [kirimasim #310](https://github.com/kurochan001/kirimasim/issues/310)。2026-12-20 に提出 |
 | G9 アンパック構造体のキューの添字に使う `$` | kirimasim 0.7.0 | 未解決 | [kirimasim #311](https://github.com/kurochan001/kirimasim/issues/311)。2026-12-20 に提出 |
+| G10 継承した仮想メソッドと同じ名前の、クラスのメンバー | kirimasim 0.7.0 | 未解決 | 未提出 |
+| G11 DPI-C のオープン配列に渡す、クラスのメンバーの配列 | kirimasim 0.7.0 | 未解決 | 未提出 |
+| G12 クラスのメンバーへの、配列全体の代入 | kirimasim 0.7.0 | 未解決 | 未提出 |
+| G13 キューの配列であるメンバーを、2 つの添字で回る `foreach` | kirimasim 0.7.0 | 未解決 | 未提出 |
+| G14 分岐カバレッジを測るときの、並行アサーションの中の `?:` | kirimasim 0.7.0 | 未解決 | 未提出 |
+| G15 キューの `shuffle()` | kirimasim 0.7.0 | 未解決 | 未提出 |
 
 ## G1 DPI-C のオープン配列に渡す動的配列とキュー
 
@@ -54,7 +60,7 @@
 - 影響：いくつかの要求から選んだ 1 つについて述べるプロパティ。
 - 回避策：プロパティの外の `assign` でビットを選び、その信号を使います。入力とともに変わる信号なので、サンプルされる値は同じです。`rtl/cmd_dma_arb.sv` ではこうしています。
 
-`tests/sims/run.py` の `gaps` が、G3、G4 と、G6 から G9 がまだ拒否されることを確かめます。受け付けるリリースが出るとこの確認が失敗するので、そのときにこの記録を直します。
+`tests/sims/run.py` の `gaps` が、G3、G4 と、G6 から G15 がまだ拒否されることを確かめます。受け付けるリリースが出るとこの確認が失敗するので、そのときにこの記録を直します。
 
 ## G5 kirimasim-formal の制限時間を変えられない
 
@@ -100,3 +106,57 @@
 - 再現例：[last_of_queue.sv](tool-gaps/last_of_queue.sv)。
 - 影響：記録のいちばん新しい要素を見るテストベンチ。
 - 回避策：`log[log.size()-1].number`。
+
+## G10 継承した仮想メソッドと同じ名前の、クラスのメンバー
+
+2026-12-20、cmd_dma のスコアボードを書いているときに見つけました。
+
+- 起きること：基底クラスの仮想メソッドと同じ名前の変数を宣言したクラスがあると、シミュレーションの前に、終了値 3 と `internal error: SIR verifier: class !c0: concrete class leaves a virtual method abstract` で止まります。メッセージには、クラスの名前もメソッドの名前も出ません。仮想でないメソッドなら、同じように隠しても動きます。
+- 再現例：[member_hides_method.sv](tool-gaps/member_hides_method.sv)。
+- 影響：UVM のコンポーネントには、ありふれた名前の仮想メソッドがあります。コンポーネントに `dropped` や `raised` という名前のカウンターを置くだけで起きます。
+- 回避策：変数を別の名前にします。`tb/env/cmd_dma_scoreboard.svh` では `discarded` です。
+
+## G11 DPI-C のオープン配列に渡す、クラスのメンバーの配列
+
+2026-12-20、cmd_dma のスコアボードを書いているときに見つけました。
+
+- 起きること：クラスのメンバーである固定長の配列を[オープン配列](../GLOSSARY.ja.md#open-array)に渡すと、シミュレーションの前に、終了値 2 と G1 のメッセージ `unsupported: DPI-C open array actual without fixed unpacked storage (not implemented yet)` で止まります。同じ配列でも、関数の変数なら動きます。
+- 再現例：[member_array_to_dpi.sv](tool-gaps/member_array_to_dpi.sv)。
+- 影響：リファレンスモデルに渡すデータを持つスコアボード。
+- 回避策：モデルを呼ぶ関数の変数にします。`tb/env/cmd_dma_scoreboard.svh` がそうしています。
+
+## G12 クラスのメンバーへの、配列全体の代入
+
+2026-12-20、cmd_dma のスコアボードを書いているときに見つけました。
+
+- 起きること：`data` がクラスのメンバーで、両辺が固定長のアンパック配列のとき、`data = from;` は、シミュレーションの前に、終了値 2 と `unsupported: aggregate assignment target (not implemented yet)` で止まります。右辺もメンバーのときのメッセージは `unsupported: assignment of this unpacked array value (not implemented yet)` です。モジュールの配列、パック配列、キューでは動きます。
+- 再現例：[member_array_assigned.sv](tool-gaps/member_array_assigned.sv)。
+- 影響：配列の写しを持つクラス。
+- 回避策：要素ごとのループにします。
+
+## G13 キューの配列であるメンバーを、2 つの添字で回る foreach
+
+2026-12-20、cmd_dma のスコアボードを書いているときに見つけました。
+
+- 起きること：`waiting` がクラスのメンバーで、キューの固定長の配列のとき、`foreach (waiting[n, k])` は、シミュレーションの前に、終了値 2 と `unsupported: foreach of this fixed array representation (not implemented yet)` で止まります。同じ配列でもモジュールの変数なら動き、2 次元とも固定長のメンバーも動きます。
+- 再現例：[foreach_two_indexes.sv](tool-gaps/foreach_two_indexes.sv)。
+- 影響：チャネルごとの、終わっていないトランザクションを回るループ。
+- 回避策：`foreach (waiting[n]) foreach (waiting[n][k])` のように、ループを 2 つにします。
+
+## G14 分岐カバレッジを測るときの、並行アサーションの中の ?:
+
+2026-12-20、cmd_dma をコードカバレッジつきで初めて動かしたときに見つけました。
+
+- 起きること：`--code-coverage=branch` を付けると、`?:` のあるプロパティは、シミュレーションの前に、終了値 3 と `internal error: SIR verifier: process @3 tb.ap_limit bb0: syscall: concurrent property guard must be a pure integral expression` で止まります。分岐カバレッジなし、または行とトグルだけなら動きます。プロパティの中の `&&` は、分岐カバレッジつきでも動きます。
+- 再現例：[conditional_in_property.sv](tool-gaps/conditional_in_property.sv)。`--code-coverage=branch --coverage=<ファイル>` を付けて動かします。
+- 影響：上限が設定で変わる、設計の中のプロパティ。
+- 回避策：プロパティの外の `assign` で値を選び、その信号を使います。`rtl/cmd_dma_arb.sv` がそうしています。
+
+## G15 キューの shuffle()
+
+2026-12-20、cmd_dma のシーケンスを書いているときに見つけました。
+
+- 起きること：kirimasim は終了値 2 と `error: unsupported: dynamic container method 'shuffle' (not implemented yet)` で止まります。
+- 再現例：[queue_shuffle.sv](tool-gaps/queue_shuffle.sv)。
+- 影響：コマンドの並びを乱数で入れ替えるシーケンス。
+- 回避策：各要素を、乱数で選んだ場所の要素と入れ替えます。`tb/seq/cmd_dma_base_vseq.svh` がそうしています。
