@@ -15,12 +15,12 @@
 | G7 並行アサーションの中の、`$past`、`$rose`、`$stable` の否定 | kirimasim 0.7.0 | 未解決 | [kirimasim #309](https://github.com/kurochan001/kirimasim/issues/309)。2026-12-20 に提出 |
 | G8 条件つきの `$past` | kirimasim 0.7.0 | 未解決 | [kirimasim #310](https://github.com/kurochan001/kirimasim/issues/310)。2026-12-20 に提出 |
 | G9 アンパック構造体のキューの添字に使う `$` | kirimasim 0.7.0 | 未解決 | [kirimasim #311](https://github.com/kurochan001/kirimasim/issues/311)。2026-12-20 に提出 |
-| G10 継承した仮想メソッドと同じ名前の、クラスのメンバー | kirimasim 0.7.0 | 未解決 | 未提出 |
-| G11 DPI-C のオープン配列に渡す、クラスのメンバーの配列 | kirimasim 0.7.0 | 未解決 | 未提出 |
-| G12 クラスのメンバーへの、配列全体の代入 | kirimasim 0.7.0 | 未解決 | 未提出 |
-| G13 キューの配列であるメンバーを、2 つの添字で回る `foreach` | kirimasim 0.7.0 | 未解決 | 未提出 |
-| G14 分岐カバレッジを測るときの、並行アサーションの中の `?:` | kirimasim 0.7.0 | 未解決 | 未提出 |
-| G15 キューの `shuffle()` | kirimasim 0.7.0 | 未解決 | 未提出 |
+| G10 継承した仮想メソッドと同じ名前の、クラスのメンバー | kirimasim 0.7.0 | 未解決 | [kirimasim #316](https://github.com/kurochan001/kirimasim/issues/316)。2026-12-20 に提出 |
+| G11 DPI-C のオープン配列に渡す、クラスのメンバーの配列 | kirimasim 0.7.0 | 未解決 | [kirimasim #317](https://github.com/kurochan001/kirimasim/issues/317)。2026-12-20 に提出 |
+| G12 クラスのメンバーへの、配列全体の代入 | kirimasim 0.7.0 | 未解決 | [kirimasim #318](https://github.com/kurochan001/kirimasim/issues/318)。2026-12-20 に提出 |
+| G13 キューの配列であるメンバーを、2 つの添字で回る `foreach` | kirimasim 0.7.0 | 未解決 | [kirimasim #319](https://github.com/kurochan001/kirimasim/issues/319)。2026-12-20 に提出 |
+| G14 分岐カバレッジを測るときの、並行アサーションの中の `?:` | kirimasim 0.7.0 | 未解決 | [kirimasim #320](https://github.com/kurochan001/kirimasim/issues/320)。2026-12-20 に提出 |
+| G15 キューの `shuffle()` | kirimasim 0.7.0 | 未解決 | [kirimasim #321](https://github.com/kurochan001/kirimasim/issues/321)。2026-12-20 に提出 |
 
 ## G1 DPI-C のオープン配列に渡す動的配列とキュー
 
@@ -129,7 +129,7 @@
 
 2026-12-20、cmd_dma のスコアボードを書いているときに見つけました。
 
-- 起きること：`data` がクラスのメンバーで、両辺が固定長のアンパック配列のとき、`data = from;` は、シミュレーションの前に、終了値 2 と `unsupported: aggregate assignment target (not implemented yet)` で止まります。右辺もメンバーのときのメッセージは `unsupported: assignment of this unpacked array value (not implemented yet)` です。モジュールの配列、パック配列、キューでは動きます。
+- 起きること：`data` がクラスのメンバーで、両辺が固定長のアンパック配列のとき、`data = from;` は、シミュレーションの前に、終了値 2 と `unsupported: aggregate assignment target (not implemented yet)` で止まります。逆向きの `from = data;` のメッセージは `unsupported: assignment of this unpacked array value (not implemented yet)` で、比較の `data == from` も断られます。`static` のメンバー、モジュールの配列、パック配列、キューでは動きます。
 - 再現例：[member_array_assigned.sv](tool-gaps/member_array_assigned.sv)。
 - 影響：配列の写しを持つクラス。
 - 回避策：要素ごとのループにします。

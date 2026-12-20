@@ -15,12 +15,12 @@ What the template needs and the tools of the kirimasim series do not do yet (pri
 | G7 The negation of `$past`, `$rose` or `$stable` in a concurrent assertion | kirimasim 0.7.0 | Open | [kirimasim #309](https://github.com/kurochan001/kirimasim/issues/309), filed on 2026-12-20 |
 | G8 `$past` with a gating expression | kirimasim 0.7.0 | Open | [kirimasim #310](https://github.com/kurochan001/kirimasim/issues/310), filed on 2026-12-20 |
 | G9 `$` as the index of a queue of unpacked structures | kirimasim 0.7.0 | Open | [kirimasim #311](https://github.com/kurochan001/kirimasim/issues/311), filed on 2026-12-20 |
-| G10 A member of a class with the name of an inherited virtual method | kirimasim 0.7.0 | Open | Not filed |
-| G11 An array that is a member of a class as an open array of DPI-C | kirimasim 0.7.0 | Open | Not filed |
-| G12 The assignment of a whole array to a member of a class | kirimasim 0.7.0 | Open | Not filed |
-| G13 `foreach` with two indexes over a member that is an array of queues | kirimasim 0.7.0 | Open | Not filed |
-| G14 `?:` in a concurrent assertion with branch coverage | kirimasim 0.7.0 | Open | Not filed |
-| G15 `shuffle()` of a queue | kirimasim 0.7.0 | Open | Not filed |
+| G10 A member of a class with the name of an inherited virtual method | kirimasim 0.7.0 | Open | [kirimasim #316](https://github.com/kurochan001/kirimasim/issues/316), filed on 2026-12-20 |
+| G11 An array that is a member of a class as an open array of DPI-C | kirimasim 0.7.0 | Open | [kirimasim #317](https://github.com/kurochan001/kirimasim/issues/317), filed on 2026-12-20 |
+| G12 The assignment of a whole array to a member of a class | kirimasim 0.7.0 | Open | [kirimasim #318](https://github.com/kurochan001/kirimasim/issues/318), filed on 2026-12-20 |
+| G13 `foreach` with two indexes over a member that is an array of queues | kirimasim 0.7.0 | Open | [kirimasim #319](https://github.com/kurochan001/kirimasim/issues/319), filed on 2026-12-20 |
+| G14 `?:` in a concurrent assertion with branch coverage | kirimasim 0.7.0 | Open | [kirimasim #320](https://github.com/kurochan001/kirimasim/issues/320), filed on 2026-12-20 |
+| G15 `shuffle()` of a queue | kirimasim 0.7.0 | Open | [kirimasim #321](https://github.com/kurochan001/kirimasim/issues/321), filed on 2026-12-20 |
 
 ## G1 Dynamic arrays and queues as open arrays of DPI-C
 
@@ -129,7 +129,7 @@ Found on 2026-12-20, while the scoreboard of cmd_dma was written.
 
 Found on 2026-12-20, while the scoreboard of cmd_dma was written.
 
-- What happens: `data = from;`, where `data` is a member of a class and both are unpacked arrays of a fixed size, stops the run before simulation, with exit code 2 and `unsupported: aggregate assignment target (not implemented yet)`. With another member on the right, the message is `unsupported: assignment of this unpacked array value (not implemented yet)`. Arrays of a module, packed arrays and queues work.
+- What happens: `data = from;`, where `data` is a member of a class and both are unpacked arrays of a fixed size, stops the run before simulation, with exit code 2 and `unsupported: aggregate assignment target (not implemented yet)`. The other way round, `from = data;`, the message is `unsupported: assignment of this unpacked array value (not implemented yet)`, and `data == from` is refused too. A `static` member, arrays of a module, packed arrays and queues work.
 - Reproduction: [member_array_assigned.sv](tool-gaps/member_array_assigned.sv).
 - Effect: classes that keep a copy of an array.
 - Workaround: a loop over the elements.

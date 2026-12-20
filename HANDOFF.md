@@ -64,7 +64,7 @@ M4 is written. The maintainer gave the go for it on 2026-12-20, without waiting 
 - chapters 2 and 4 to 8 of the course, step 9 of the guide, and the prompts for tests, covergroups and the sorting of failures;
 - the [record of the regression](docs/notes/m4-environment.md): 85 runs and 7 items that rest on assertions and covers pass, and the tests alone find 34 of the 35 mutants. It is the first snapshot in the sheet `progress` of the plan workbook;
 - the [record of three trials](docs/notes/m4-trials.md). A session wrote six of the tests and found an error of the scoreboard, one wrote covergroups, which are kept as a draft for M7, and one found the three bugs that were planted for it;
-- six new [tool gaps](docs/notes/tool-gaps.md), G10 to G15, each with a way around it. No issue has been filed for them;
+- six new [tool gaps](docs/notes/tool-gaps.md), G10 to G15, each with a way around it. They are the issues #316 to #321 of kirimasim, filed on 2026-12-20 with the maintainer's go;
 - [cmd_dma at a glance](docs/dut/overview.md), 14 figures, and more of the glossary, the FAQ, the manual, the guides and the course, written at the maintainer's request on 2026-12-20. The session had no UVM library, so it ran no exercise of the course again. Section 14.2 of the plan does not name the overview yet.
 
 The first part of M4 was pushed as `21f98ec` on 2026-12-20. From this push on CI runs on macOS (`macos-26`) too, and the checks pass in its [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50580851216) on both systems. The trials, the six tests and the snapshot came after that push.
@@ -98,7 +98,6 @@ The first part of M4 was pushed as `21f98ec` on 2026-12-20. From this push on CI
 - The approval of 40 rows of the item table with the Status `changed`. M4 linked them to tests, checks and covers, and changed nothing else in them.
 - Two [questions on the specification](docs/notes/m4-trials.md#questions-on-the-specification), on events in one cycle.
 - Whether the [covergroups of the trial](docs/notes/m4-trials.md#the-covergroups) come in with M7, as the note proposes.
-- Whether to file issues on kirimasim for the gaps G10 to G15.
 - CMD-09, LOG-06 and STAT-04 ask for a formal property on logic inside `cmd_dma_top`, which is no formal target. Before M6: modules of their own for this logic, or another method for the items.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.
