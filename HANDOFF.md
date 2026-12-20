@@ -44,7 +44,7 @@ M3 is done. The maintainer gave the go for it on 2026-12-20. It holds:
 - the [prompt for an agent](docs/ai/PROMPT_AGENT.md) and the [record of two trials](docs/notes/m3-trials.md). One session wrote the agent for APB. Another broke the rules of both buses without having seen the assertions, and found that a rule on AxCACHE was missing;
 - four new [tool gaps](docs/notes/tool-gaps.md), G6 to G9, each with a way around it. They are the issues #308 to #311 of kirimasim, filed on 2026-12-20 with the maintainer's go.
 
-57 faults planted in the agents by hand are all found. The checks of M3 pass on macOS arm64. They were pushed as `d418277` on 2026-12-20, and the [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50567799269) was still waiting for a machine when this was written.
+57 faults planted in the agents by hand are all found. The checks of M3 pass on macOS arm64. They were pushed as `d418277` on 2026-12-20. Their run of CI was cancelled while it waited for a machine, because the push of M3b replaced it.
 
 M3b is written: a copy of the template becomes a project of its own. The maintainer gave the go for it on 2026-12-20, after a [review](docs/notes/review-2026-12-20.md). It holds:
 
@@ -54,7 +54,7 @@ M3b is written: a copy of the template becomes a project of its own. The maintai
 - the states `none` and `off` of `tools/local_ci.py`, and its check `init` (`tests/init_trial.py`), which makes a project out of a copy and runs the checks there;
 - the steps for a copy in the README, the [manual](docs/manual/USER_MANUAL.md#make-a-project-from-a-copy) and the [guide](docs/guide/building.md).
 
-The checks of M3b pass on macOS arm64. They have not run in CI yet, and nobody has tried the steps with "Use this template" on GitHub.
+The checks of M3b pass on macOS arm64. M3b was pushed as `97798e8` on 2026-12-20, and its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50571438348), the first with M3 too, was waiting for a machine when this was written. The maintainer approved the words on the licence in `init/README.md.tmpl` on the same day. Nobody has tried the steps with "Use this template" on GitHub yet.
 
 ## First work
 
@@ -67,9 +67,9 @@ The checks of M3b pass on macOS arm64. They have not run in CI yet, and nobody h
    Never fill Reviewed by, Review date, Answer or Answered by for the maintainer without a clear word. A row that changes after the approval needs a new one. Write to the workbook only while Excel has it closed.
    After each change of the workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit the three files together.
 4. Keep the plan workbook right. A row that changes after the approval needs a new one. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
-5. Close M3b. After its push, look at CI, and let the maintainer try the README on a repository made with "Use this template".
+5. Close M3b. Look at its run of CI. The maintainer tries the README on a repository made with "Use this template".
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
-6. Start M4 (section 15 of the plan) when the maintainer gives the go. The agents are ready for it. `cmd_dma` refuses a write with partial strobes, so the environment sets `supports_byte_enable` of `apb_reg_adapter` to 0, as `tests/sims/regs/tb_model.sv` does.
+6. Start M4 (section 15 of the plan) when CI has passed and the trial of step 5 is done. The maintainer gave the go for this on 2026-12-20. The agents are ready for it. `cmd_dma` refuses a write with partial strobes, so the environment sets `supports_byte_enable` of `apb_reg_adapter` to 0, as `tests/sims/regs/tb_model.sv` does.
 
 ## Where the tools are
 
@@ -83,7 +83,6 @@ The checks of M3b pass on macOS arm64. They have not run in CI yet, and nobody h
 
 - CMD-09, LOG-06 and STAT-04 ask for a formal property on logic inside `cmd_dma_top`, which is no formal target. Before M6: modules of their own for this logic, or another method for the items.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
-- Whether the words on the licence in `init/README.md.tmpl`, which every project gets, are right.
 - Which new dependencies to admit, each just before use.
 
 ## Not confirmed
