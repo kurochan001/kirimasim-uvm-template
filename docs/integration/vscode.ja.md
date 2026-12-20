@@ -17,9 +17,9 @@ kirimasim-vscode の開発者に向けた文書です。New UVM Project ボタ�
 
 | 必要なもの | 版 | 状態 |
 | --- | --- | --- |
-| Python | 3.11 以降。標準ライブラリだけを使う | macOS の 3.14 で確認。古い Python でも、`TOOL_MISSING` の JSON が返る |
+| Python | 3.11 以降。標準ライブラリだけを使う | macOS の 3.14 と Linux の 3.12 で確認。古い Python でも、`TOOL_MISSING` の JSON が返る |
 | Git | 下限の版は分かっていない | 2.55.0 で確認 |
-| macOS（arm64）、Linux（x86-64） | - | macOS で確認。Linux は CI が動くまで未確認 |
+| macOS（arm64）、Linux（x86-64） | - | macOS 27 と、CI の ubuntu-24.04 で試験に合格 |
 | Windows | 対応しない。WSL の中は Linux として扱う | WSL は未確認 |
 | テンプレート | `schemas/create-1.schema.json` がある、Git の複製 | `.git` のないディレクトリには、まだ対応しない |
 | ネットワーク | 使わない | - |

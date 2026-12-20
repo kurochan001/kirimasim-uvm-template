@@ -103,6 +103,7 @@ These are the points of U3. They need the button of U2, and none of them has bee
 | A-40 | Pass: the 15 tests of `tests/test_init.py`, and the check `init` |
 | Example for the developers | Runs with Node.js 26.13.1: a preview, a project at a path with blanks, quotes and Japanese letters, a second run that is refused, Python 3.9, no Python, and a directory that is no template. A command stopped in its first 0.09 seconds gave no answer and left nothing |
 | B-01 to B-11 | Not run. U2 is not written |
-| Linux, WSL | Not confirmed |
+| Linux | In a [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728452) on ubuntu-24.04 with Python 3.12.16, the tests pass but for that of A-06 on an old Python. It was left out there, and runs on every machine since |
+| WSL | Not confirmed |
 
 The trial of A-16 found a fault that `dv.py init` had too, since the formal checks of M6: a project kept the pairs of CRC modules in `docs/strategy/blocks.toml`, whose script it does not have. They are taken out now, and a unit test looks for such a rest.

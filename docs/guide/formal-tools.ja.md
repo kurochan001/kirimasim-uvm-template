@@ -55,7 +55,7 @@ Tcl 8.6 は、Ubuntu ではパッケージ `tcl8.6-dev` から入れます。mac
 export INFORMAL_TCL_LIB_DIR="$(brew --prefix tcl-tk@8)/lib"
 ```
 
-この手順は macOS arm64 で実行しました。ワークフロー `.github/workflows/formal.yml` に、同じ手順の ubuntu-24.04 版があります。そこで通るかどうかは、最初の実行まで未確認です。
+この手順は macOS arm64 で実行しました。ワークフロー `.github/workflows/formal.yml` に、同じ手順の ubuntu-24.04 版があります。そこでも、最初の[実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728489)で通りました。
 
 ## 検査を走らせる
 

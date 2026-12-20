@@ -6,7 +6,7 @@
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, and plan 0.21 the results of M6.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, plan 0.21 the results of M6, and plan 0.22 the command `dv.py create`.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS the trial of open arrays needs kirimasim built from source (G2).
 
@@ -87,12 +87,14 @@ M6 is written. The maintainer had approved its start for the time when that run 
 - `mutate.py --formal`: 24 mutants break the property that their line `Formal` names, and the replay repeats each of them;
 - the column Formal of the item table and `regress/runners/formal.py`: eight items rest on a formal target. `dv.py regress --formal` judges them;
 - `dv.py assess` with the facts of the checkers, and the sheet `strategy` compared with them;
-- the check `formal` of `tools/local_ci.py`, and the workflow `.github/workflows/formal.yml`, which has not run yet;
+- the check `formal` of `tools/local_ci.py`, and the workflow `.github/workflows/formal.yml`, which passes on ubuntu-24.04 in its first [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728489);
 - chapter 10 of the course, step 11 of the guide, and the [record](docs/notes/m6-formal.md): 94 runs, 7 items that rest on assertions and covers and 8 that rest on a formal target pass, the fifth snapshot in the sheet `progress`.
 
-Plan 0.21 changes two rules, and the maintainer has not approved them yet: a formal target may assume an invariant that it shows itself (section 8.1), and the step of the CRC has a module of its own for the sake of the check (section 8.2). The rows of the two workbooks that M6 changed wait for an approval too: the eight items, and in the plan workbook 11 rows of `strategy`, C-12, R-03, R-05 and T-19.
+Plan 0.21 changes two rules, which the maintainer approved on 2026-12-20: a formal target may assume an invariant that it shows itself (section 8.1), and the step of the CRC has a module of its own for the sake of the check (section 8.2). On the same day the maintainer approved the rows of the two workbooks that M6 changed, as committed in `c2036e2`: eight items, and in the plan workbook 11 rows of `strategy`, C-12, R-03, R-05 and T-19.
 
-The integration with kirimasim-vscode has a [plan](docs/integration/PLAN.md) of its own, with the steps U0 to U9. The maintainer asked for it on 2026-12-20. It changes none of the milestones. U0, U1 and the part of U3 in this repository are written, and wait for the maintainer's approval:
+M6 was pushed with `c2036e2` on 2026-12-20. The [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728452) says `PART` for the check `tests` on ubuntu-24.04, which `--strict` takes as a failure: a new test of `dv.py create` was left out, because no Python before 3.11 is there. The test needs none any more. Every other check passes on ubuntu-24.04, and every check on macOS (`macos-26`).
+
+The integration with kirimasim-vscode has a [plan](docs/integration/PLAN.md) of its own, with the steps U0 to U9. The maintainer asked for it on 2026-12-20. It changes none of the milestones. U0, U1 and the part of U3 in this repository are done. The maintainer approved the contract, the steps U0 to U3 and the [other points](docs/integration/PLAN.md#approvals) on 2026-12-20:
 
 - `dv.py create` (`scripts/create.py`): it makes a project in a new directory from the last commit of the template, and shares the classes and the rewriting with `init`. The template stays as it is;
 - the contract for programs: [schemas/create-1.schema.json](schemas/create-1.schema.json) with examples, its [description](docs/integration/create-json.md) and the [page for the developers of the extension](docs/integration/vscode.md);
@@ -115,7 +117,7 @@ Two more [tool gaps](docs/notes/tool-gaps.md), G16 and G17, end kirimasim withou
 4. Keep the plan workbook right. A row that changes after the approval needs a new one. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
 5. Close M3b. The maintainer tries the README on a repository made with "Use this template".
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
-6. Close M6: after its push, see that CI passes, and that the workflow `formal` builds both checkers on ubuntu-24.04 and passes. Then remove its row from section 18 of the plan, and start M7 (section 15) when the maintainer gives the go.
+6. Close M6: after the next push, see that CI passes on both systems. Then set M6 to done here and in the README, and start M7 (section 15) when the maintainer gives the go.
    A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
 7. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U2 is work in kirimasim-vscode. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
 
@@ -129,8 +131,7 @@ Two more [tool gaps](docs/notes/tool-gaps.md), G16 and G17, end kirimasim withou
 
 ## Open questions for the maintainer
 
-- The two rules of plan 0.21 and the changed rows of the two workbooks, as "Where the work stands" lists them.
-- The approvals that the [plan of the integration](docs/integration/PLAN.md#approvals-this-plan-needs) lists: the contract, the steps, section 12 of the plan, and the draft of covergroups that a project still gets.
+- The go for M7, and the go for U2 in kirimasim-vscode.
 - A save of both files of version 1.2 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.

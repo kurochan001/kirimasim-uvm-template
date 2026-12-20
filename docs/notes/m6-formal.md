@@ -2,7 +2,7 @@
 
 [日本語](m6-formal.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-20. State: the 12 formal targets pass on macOS arm64. Each mutant that names a property gives a counterexample, and the simulation repeats it. The run in CI is not confirmed.
+2026-12-20. State: the 12 formal targets pass on macOS arm64. Each mutant that names a property gives a counterexample, and the simulation repeats it. They pass on ubuntu-24.04 too, in the first [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728489) of the workflow `formal`.
 
 M6 puts the two checkers behind commands, and lets their results count for items of the item table ([plan](../PLAN.md#8-formal-verification), section 8). The [first experiments](m2-formal.md) were made by hand in M2.
 
@@ -126,6 +126,4 @@ In M5 it was 66 of 72 cover statements. The new covers ask for cases that the te
 
 | Not confirmed | How to check |
 | --- | --- |
-| Whether both checkers build and the targets pass on ubuntu-24.04 | The first run of the workflow `formal` after the push |
-| Whether the limits of time are wide enough on a machine of CI | The same run |
 | The 18 assertions of `cmd_dma_regs` by a second checker | A version of kirimasim-formal-native that takes ports with two packed dimensions |

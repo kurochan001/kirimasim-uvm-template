@@ -18,8 +18,8 @@ The button New UVM Project of kirimasim-vscode is to make a new verification pro
 
 | Step | Content | Repository | Needs | State |
 | --- | --- | --- | --- | --- |
-| U0 | The contract of the command line and the JSON | This one | - | Written, waits for an approval |
-| U1 | `dv.py create` | This one | U0 | Written, waits for an approval |
+| U0 | The contract of the command line and the JSON | This one | - | Done. The maintainer approved it on 2026-12-20 |
+| U1 | `dv.py create` | This one | U0 | Done. The maintainer approved it on 2026-12-20 |
 | U2 | The button New UVM Project: the form, the preview, the errors, opening the project | kirimasim-vscode | U0 | Not started |
 | U3 | Tests of both together with the real template | Both | U1, U2 | The part of this repository is done |
 | U4 | Versions of the template: fetching a pinned one, updating it, telling which one a project came from | Both | U3, a release of this repository (M9) | Not started |
@@ -72,15 +72,17 @@ That second source is not written. `create` therefore needs a clone with Git, an
 | `dv.py` ended with a trace under Python 3.9, which is `python3` on a fresh macOS | It names the version that it needs now, and `create` does so in JSON |
 | Since M6, a project of `init` kept three formal targets of the example, whose script it does not have. Its check `formal` failed | Corrected for both commands, with a unit test |
 | A copy with the name `cmd_dma` would mix up with the example | Both commands refuse it |
-| A project gets the record of the trials in `docs/notes/` too, with a draft of covergroups for the example, `cmd_dma_coverage_draft.svh` | Left as it is, for both commands alike. A question for the maintainer |
-| The development plan has no word on this integration. Its section 12 lists the commands without `create` | Left as it is. See the approvals below |
+| A project gets the record of the trials in `docs/notes/` too, with a draft of covergroups for the example, `cmd_dma_coverage_draft.svh` | Taken out for both commands, as the maintainer chose on 2026-12-20. The links to it lead to the template |
+| The development plan has no word on this integration. Its section 12 lists the commands without `create` | Plan 0.22 adds it, with the maintainer's approval |
 | U6 and U7 touch the generation of code and the reading of RTL, which the development plan has for M9 and `dv.py assess` | Not part of this work. Each needs a proposal that says how it fits |
 
-## Approvals this plan needs
+## Approvals
+
+On 2026-12-20 the maintainer approved the recommendation of every row.
 
 | Question | Recommended |
 | --- | --- |
-| The contract: the members, the codes, the exit codes and `planId` ([page](create-json.md)) | Approve it before U2 begins. A later change of a meaning makes version 2 |
+| The contract: the members, the codes, the exit codes and `planId` ([page](create-json.md)) | Approve it as it stands, before U2 begins. A later change of a meaning makes version 2 |
 | The order and the content of U0 to U9 | Approve U0 to U3. Decide on U4 to U9 with their proposals |
 | Section 12 of the development plan | Add the command and `schemas/` there as plan 0.22, without a change of a milestone |
 | The draft of covergroups in `docs/notes/m4-trials/` | Keep it out of a project from both commands, in a commit of its own |
@@ -89,7 +91,7 @@ That second source is not written. `create` therefore needs a clone with Git, an
 
 | What | How to check it |
 | --- | --- |
-| `create` on Linux and in WSL | The unit tests run in CI after the push, on ubuntu-24.04 and macOS. WSL needs a trial by hand |
+| `create` in WSL. Its tests pass on ubuntu-24.04 | A trial by hand |
 | The oldest version of Git that works | Try older versions, when somebody needs one |
 | A file system without the rename of POSIX, such as some network drives | Try it there. The command answers with an error when the rename fails |
 | The call from the extension itself | U2 and U3. The example of the [page for its developers](vscode.md#an-example) ran in Node.js alone |

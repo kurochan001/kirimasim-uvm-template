@@ -55,7 +55,7 @@ Tcl 8.6 comes from the package `tcl8.6-dev` on Ubuntu. On macOS it comes from th
 export INFORMAL_TCL_LIB_DIR="$(brew --prefix tcl-tk@8)/lib"
 ```
 
-These steps were run on macOS arm64. The workflow `.github/workflows/formal.yml` has the same steps for ubuntu-24.04. Whether they pass there is not confirmed until its first run.
+These steps were run on macOS arm64. The workflow `.github/workflows/formal.yml` has the same steps for ubuntu-24.04. They pass there, in its first [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728489).
 
 ## Run the checks
 
