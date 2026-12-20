@@ -11,10 +11,10 @@ What the template needs and the tools of the kirimasim series do not do yet (pri
 | G3 Arrays of queues of unpacked structures | kirimasim 0.7.0 | Open | [kirimasim #299](https://github.com/kurochan001/kirimasim/issues/299), filed on 2026-12-20 |
 | G4 A variable index inside a concurrent assertion | kirimasim 0.7.0 | Open | [kirimasim #228](https://github.com/kurochan001/kirimasim/issues/228), open before M2 |
 | G5 The time limits of the command line cannot be set | kirimasim-formal `5cca453` | Open | [kirimasim-formal #6](https://github.com/kurochan001/kirimasim-formal/issues/6), filed on 2026-12-20 |
-| G6 A function call inside a concurrent assertion | kirimasim 0.7.0 | Open | Not filed |
-| G7 The negation of `$past`, `$rose` or `$stable` in a concurrent assertion | kirimasim 0.7.0 | Open | Not filed |
-| G8 `$past` with a gating expression | kirimasim 0.7.0 | Open | Not filed |
-| G9 `$` as the index of a queue of unpacked structures | kirimasim 0.7.0 | Open | Not filed |
+| G6 A function call inside a concurrent assertion | kirimasim 0.7.0 | Open | [kirimasim #308](https://github.com/kurochan001/kirimasim/issues/308), filed on 2026-12-20 |
+| G7 The negation of `$past`, `$rose` or `$stable` in a concurrent assertion | kirimasim 0.7.0 | Open | [kirimasim #309](https://github.com/kurochan001/kirimasim/issues/309), filed on 2026-12-20 |
+| G8 `$past` with a gating expression | kirimasim 0.7.0 | Open | [kirimasim #310](https://github.com/kurochan001/kirimasim/issues/310), filed on 2026-12-20 |
+| G9 `$` as the index of a queue of unpacked structures | kirimasim 0.7.0 | Open | [kirimasim #311](https://github.com/kurochan001/kirimasim/issues/311), filed on 2026-12-20 |
 
 ## G1 Dynamic arrays and queues as open arrays of DPI-C
 
@@ -69,7 +69,7 @@ Found on 2026-12-20, in the [experiments with the checkers](m2-formal.md#the-sec
 
 Found on 2026-12-20, while the rules of the AXI4 interface were written.
 
-- What happens: a property that calls a function with signals as arguments stops the run before simulation, with exit code 2 and `unsupported: sampled operand of this form (not implemented yet)`. System functions such as `$stable` and `$isunknown` work.
+- What happens: a property that calls a function with signals as arguments stops the run before simulation, with exit code 2 and `unsupported: sampled operand of this form (not implemented yet)`. Constant arguments make no difference, and `$countones` is refused too. The system functions `$stable`, `$past` and `$isunknown` work.
 - Reproduction: [function_in_property.sv](tool-gaps/function_in_property.sv).
 - Effect: rules that need some arithmetic, such as a burst that must not cross a 4 KiB boundary.
 - Workaround: call the function in an `assign` outside the property, and use that signal. Its sampled value is the same, as it changes with its inputs. `tb/agents/axi4_mem/axi4_if.sv` does so.
@@ -78,7 +78,7 @@ Found on 2026-12-20, while the rules of the AXI4 interface were written.
 
 Found on 2026-12-20, in the [trial of the APB agent](m3-trials.md).
 
-- What happens: a property with `!$past(b)`, `!$rose(b)` or `!$stable(b)` stops the run before simulation, with exit code 2 and `unsupported: effectful sampled operand (not implemented yet)`.
+- What happens: a property with `!$past(b)`, `!$rose(b)` or `!$stable(b)` stops the run before simulation, with exit code 2 and `unsupported: effectful sampled operand (not implemented yet)`. The same holds for `~`, `-` and the reduction operators, and for `$fell`, `$changed` and `$sampled`. `!$isunknown(b)`, comparisons and operators with two operands work.
 - Reproduction: [not_of_past.sv](tool-gaps/not_of_past.sv).
 - Effect: many common properties. The message does not point at the negation, so the cause takes time to find.
 - Workaround: a comparison, such as `$past(b) == 1'b0`.
@@ -87,7 +87,7 @@ Found on 2026-12-20, in the [trial of the APB agent](m3-trials.md).
 
 Found on 2026-12-20, in the [trial of the APB agent](m3-trials.md).
 
-- What happens: `$past(b, 1, enable)` in a property stops the run before simulation, with exit code 2 and `unsupported: $past with a gating expression (not implemented yet)`.
+- What happens: `$past(b, 1, enable)` in a property stops the run before simulation, with exit code 2 and `unsupported: $past with a gating expression (not implemented yet)`. A constant in place of `enable` makes no difference. `$past(b, 2)` and an argument for the clock work.
 - Reproduction: [past_with_gate.sv](tool-gaps/past_with_gate.sv).
 - Effect: properties about the last cycle in which something was enabled.
 - Workaround: a register outside the property that keeps the value of the last enabled cycle.
@@ -96,7 +96,7 @@ Found on 2026-12-20, in the [trial of the APB agent](m3-trials.md).
 
 Found on 2026-12-20, in the [trial of the APB agent](m3-trials.md).
 
-- What happens: `log[$].number`, where `log` is a queue of an unpacked structure, stops the run before simulation, with exit code 2 and `unsupported: '$' in a select of a container of unpacked structures (not implemented yet)`.
+- What happens: `log[$].number`, where `log` is a queue of an unpacked structure, stops the run before simulation, with exit code 2 and `unsupported: '$' in a select of a container of unpacked structures (not implemented yet)`. So do `log[$]` and `log[$-1].number`, read or written. Queues of `int` and of packed structures work.
 - Reproduction: [last_of_queue.sv](tool-gaps/last_of_queue.sv).
 - Effect: testbenches that look at the newest entry of a record.
 - Workaround: `log[log.size()-1].number`.
