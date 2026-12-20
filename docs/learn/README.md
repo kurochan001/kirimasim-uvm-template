@@ -9,10 +9,14 @@ Each chapter takes about an hour with its exercise, and ends with questions and 
 | Chapter | Subject | State |
 | --- | --- | --- |
 | [1](01-verification.md) | What verification is | Written |
-| 2 | Running the first test and reading its log | M4 |
+| [2](02-first-test.md) | Running the first test and reading its log | Written |
 | [3](03-uvm-blocks.md) | The building blocks of UVM | Written |
-| 4 | The register model | M4 |
-| 5 | The scoreboard and the reference model | M4 |
-| 6 | Assertions | M4 |
+| [4](04-register-model.md) | The register model | Written |
+| [5](05-scoreboard.md) | The scoreboard and the reference model | Written |
+| [6](06-assertions.md) | Assertions | Written |
+| [7](07-random.md) | Random stimulus and seeds | Written |
+| [8](08-coverage.md) | Coverage | Written |
 
-The other chapters follow with their milestones ([plan](../PLAN.md#142-documents), section 14.2). Chapter 3 can be read before chapter 2.
+The other chapters follow with their milestones ([plan](../PLAN.md#142-documents), section 14.2).
+
+Some exercises change the sources or plant a bug. Do them in a copy of the repository, or undo the change at the end.
