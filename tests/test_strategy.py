@@ -17,7 +17,7 @@ class BlocksTest(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         for block in data["block"]:
             with self.subTest(block=block["name"]):
-                self.assertLessEqual(set(block), {"name", "top", "sources", "clock", "reset", "same_as"})
+                self.assertLessEqual(set(block), {"name", "top", "sources", "clock", "reset", "same_as", "formal", "formal_covers", "refused_by"})
                 self.assertTrue(block["top"] and block["sources"])
                 self.assertTrue(all(path.startswith("rtl/") and path.endswith((".sv", ".v")) for path in block["sources"]))
                 if "reset" in block:

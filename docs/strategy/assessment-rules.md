@@ -2,7 +2,7 @@
 
 [日本語](assessment-rules.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-`dv.py assess` gathers facts about each block and drafts candidates for its verification methods ([plan](../PLAN.md#51-block-assessment-decision-support), section 5.1). This page has the facts, the rules and the format of `assess.json`. Today the script measures `ports`, `parameters` and `instances`. Every other fact has the state `not_run`, so the rule S1 alone gives a candidate. The rules are tested with invented facts. Numbers in the example are invented.
+`dv.py assess` gathers facts about each block and drafts candidates for its verification methods ([plan](../PLAN.md#51-block-assessment-decision-support), section 5.1). This page has the facts, the rules and the format of `assess.json`. With both formal checkers the script measures every fact of M6. Without them these facts have the state `not_run`, and the rule S1 alone gives a candidate. The facts of M7 are not measured yet. Numbers in the example are invented.
 
 The assessment decides nothing. People read the draft, choose, and write their reasons in the strategy sheet.
 
@@ -28,9 +28,10 @@ Each fact has a state. Only `measured` has a value.
 | `ports` | The name, the direction and the width of each port | `kirimasim inspect` | M2 |
 | `parameters` | The name and the value of each parameter | `kirimasim inspect` | M2 |
 | `instances` | The paths of the instances below the block | `kirimasim inspect` | M2 |
-| `state_bits`, `memory_bits` | Bits of registers and of memories | The report of kirimasim-formal-native, which lists each state signal with its width ([trial](../notes/m2-formal.md#bits-of-state)). Not the SIR of kirimasim, which lists registers and other variables alike | M6 |
-| `accepts.native`, `accepts.fork`, `accepts.unr` | True when kirimasim-formal-native, kirimasim-formal or kirimasim-unr takes the block | A run of the tool | M6 |
-| `depth.native`, `depth.fork` | The greatest depth that the checker finished within the limit | A run of the checker | M6 |
+| `state_bits`, `memory_bits` | Bits of registers and of memories | The reports of both checkers, which have to agree ([trial](../notes/m2-formal.md#bits-of-state)). A small property is put into the block for this run, or around it. Not the SIR of kirimasim, which lists registers and other variables alike | M6 |
+| `accepts.native`, `accepts.fork` | True when kirimasim-formal-native or kirimasim-formal takes the block | A run of the checker | M6 |
+| `accepts.unr` | True when kirimasim-unr takes the block. It needs a simulation of the block alone | A run of the tool | M7 |
+| `depth.native`, `depth.fork` | The greatest of the depths 4, 8, 16 and so on at which the checker has an answer for every assertion within the limit. Only for a formal target, and only with `--max-depth` | Runs of the checker | M6 |
 | `missed_covers` | The cover points that no test hit | Merged coverage | M7 |
 | `unr` | The number of points in each class of kirimasim-unr | kirimasim-unr | M7 |
 

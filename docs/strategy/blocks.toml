@@ -9,6 +9,16 @@
 # clock      the only clock, used at its rising edge. A block without state has one only if its properties need it
 # reset      the synchronous reset, active low. Leave it out for a block without state
 # same_as    another block that must give the same outputs, when there is one
+# formal     for a formal target: the number of samples that a checker looks at. The properties are in the one source
+# formal_covers  for a cover that is further away: the number of samples of a second run, which counts for the covers alone
+# refused_by a checker that does not take the block, "native" or "fork". The answer of the other one then stands alone
+#
+# An [[equivalence]] is a pair of modules that a script makes for a checker to compare.
+#
+# name       the name of the target
+# script     the script and its arguments. --out and a directory are added
+# sources    the files that it writes there
+# tops       the two modules. Their ports are the same
 #
 # Nothing here says which method suits a block: that is what the facts are gathered for.
 
@@ -19,7 +29,7 @@ name = "cmd_dma_top"
 top = "cmd_dma_top"
 sources = [
   "rtl/common/sync_fifo.sv", "rtl/crc/crc32c_x64.v", "rtl/regs/cmd_dma_regs.sv", "rtl/cmd_dma_arb.sv", "rtl/cmd_dma_fetch.sv",
-  "rtl/cmd_dma_burst.sv", "rtl/cmd_dma_rd.sv", "rtl/cmd_dma_wr.sv", "rtl/cmd_dma_cq.sv", "rtl/cmd_dma_irq.sv",
+  "rtl/cmd_dma_burst.sv", "rtl/cmd_dma_crc.sv", "rtl/cmd_dma_rd.sv", "rtl/cmd_dma_wr.sv", "rtl/cmd_dma_cq.sv", "rtl/cmd_dma_irq.sv",
   "rtl/cmd_dma_check.sv", "rtl/cmd_dma_log.sv", "rtl/cmd_dma_stat.sv", "rtl/cmd_dma_top.sv",
 ]
 clock = "clk"
@@ -31,6 +41,8 @@ top = "cmd_dma_regs"
 sources = ["rtl/regs/cmd_dma_regs.sv"]
 clock = "clk"
 reset = "rst_n"
+formal = 16
+refused_by = ["native"]   # its ports with a copy for each queue have two dimensions
 
 [[block]]
 name = "cmd_dma_arb"
@@ -38,6 +50,7 @@ top = "cmd_dma_arb"
 sources = ["rtl/cmd_dma_arb.sv"]
 clock = "clk"
 reset = "rst_n"
+formal = 2
 
 [[block]]
 name = "cmd_dma_fetch"
@@ -52,11 +65,13 @@ top = "cmd_dma_burst"
 sources = ["rtl/cmd_dma_burst.sv"]
 clock = "clk"
 reset = "rst_n"
+formal = 2
+formal_covers = 34   # a transfer of 33 bursts, the most there can be
 
 [[block]]
 name = "cmd_dma_rd"
 top = "cmd_dma_rd"
-sources = ["rtl/common/sync_fifo.sv", "rtl/crc/crc32c_x64.v", "rtl/cmd_dma_burst.sv", "rtl/cmd_dma_rd.sv"]
+sources = ["rtl/common/sync_fifo.sv", "rtl/crc/crc32c_x64.v", "rtl/cmd_dma_crc.sv", "rtl/cmd_dma_burst.sv", "rtl/cmd_dma_rd.sv"]
 clock = "clk"
 reset = "rst_n"
 
@@ -79,11 +94,17 @@ sources = ["rtl/crc/crc32c_x64.v"]
 same_as = "crc32c_ref"
 
 [[block]]
+name = "cmd_dma_crc"
+top = "cmd_dma_crc"
+sources = ["rtl/crc/crc32c_x64.v", "rtl/cmd_dma_crc.sv"]
+
+[[block]]
 name = "cmd_dma_cq"
 top = "cmd_dma_cq"
 sources = ["rtl/cmd_dma_cq.sv"]
 clock = "clk"
 reset = "rst_n"
+formal = 16
 
 [[block]]
 name = "cmd_dma_irq"
@@ -91,12 +112,14 @@ top = "cmd_dma_irq"
 sources = ["rtl/cmd_dma_irq.sv"]
 clock = "clk"
 reset = "rst_n"
+formal = 2
 
 [[block]]
 name = "cmd_dma_check"
 top = "cmd_dma_check"
 sources = ["rtl/cmd_dma_check.sv"]
 clock = "clk"
+formal = 2
 
 [[block]]
 name = "cmd_dma_log"
@@ -104,6 +127,7 @@ top = "cmd_dma_log"
 sources = ["rtl/cmd_dma_log.sv"]
 clock = "clk"
 reset = "rst_n"
+formal = 16
 
 [[block]]
 name = "cmd_dma_stat"
@@ -111,6 +135,7 @@ top = "cmd_dma_stat"
 sources = ["rtl/cmd_dma_stat.sv"]
 clock = "clk"
 reset = "rst_n"
+formal = 2
 
 [[block]]
 name = "sync_fifo"
@@ -118,3 +143,24 @@ top = "sync_fifo"
 sources = ["rtl/common/sync_fifo.sv"]
 clock = "clk"
 reset = "rst_n"
+formal = 16
+
+[[equivalence]]
+name = "crc32c_x8"
+script = ["scripts/gen_crc.py", "--width", "8"]
+sources = ["crc32c_x8.v", "crc32c_ref.v"]
+tops = ["crc32c_x8", "crc32c_ref"]
+
+[[equivalence]]
+name = "crc32c_x16"
+script = ["scripts/gen_crc.py", "--width", "16"]
+sources = ["crc32c_x16.v", "crc32c_ref.v"]
+tops = ["crc32c_x16", "crc32c_ref"]
+
+# One step over 1 to 8 bytes, with at most one bit of the register and the data at 1. Both sides are built from XOR
+# alone, so this shows that they are equal for every input.
+[[equivalence]]
+name = "cmd_dma_crc_bytes"
+script = ["scripts/gen_crc.py", "--bytes"]
+sources = ["crc32c_x64.v", "cmd_dma_crc.sv", "crc_bytes_rtl.v", "crc_bytes_ref.v"]
+tops = ["crc_bytes_rtl", "crc_bytes_ref"]

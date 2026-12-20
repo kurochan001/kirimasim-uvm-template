@@ -21,6 +21,7 @@ Later milestones add the other commands of section 12 of docs/PLAN.md. Exit code
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import platform
 import re
@@ -37,6 +38,7 @@ from typing import Any, Sequence
 import assess
 import copies
 import cov_report
+import formal
 import gen_regs
 import items
 import items_check
@@ -326,7 +328,8 @@ def vplan_check(workbook: Path, spec_file: Path, signoff: bool) -> int:
     _check_source(book, spec, report)
     if sim.SIM_FILE.is_file():
         builds, tests = sim.load()
-        items_check.check_names(book, tests, sim.labels(builds.values()), toolchain.ROOT, report)
+        blocks = toolchain.ROOT / "docs/strategy/blocks.toml"
+        items_check.check_names(book, tests, sim.labels(builds.values()), toolchain.ROOT, report, formal.names(blocks) if blocks.is_file() else ())
     not_run = "" if registers else "the registers were not compared: about has no source.registers"
     try:
         _check_regress(workbook, report)
@@ -485,7 +488,7 @@ def plan_progress(directories: list[Path], book_file: Path, workbook: Path, cove
 
 
 def _run_name(directories: list[Path]) -> str:
-    """The directories `sim` and `evidence` of dv.py regress carry the name of the one above them."""
+    """The directories `sim`, `evidence` and `formal` of dv.py regress carry the name of the one above them."""
     places = [directory.resolve() for directory in directories]
     return places[0].parent.name if len(places) > 1 and len({place.parent for place in places}) == 1 else " + ".join(place.name for place in places)
 
@@ -501,8 +504,9 @@ def _load_blocks(path: Path) -> list[dict[str, Any]]:
         raise ToolError(str(error)) from error
 
 
-def run_assess(names: list[str] | None, blocks_file: Path, out: Path, seconds: int) -> int:
-    """Write assess.json and assess.md. A fact that kirimasim should give and did not is a problem."""
+def run_assess(names: list[str] | None, blocks_file: Path, out: Path, seconds: int, max_depth: int | None = None) -> int:
+    """Write assess.json and assess.md. A fact that kirimasim should give and did not is a problem. The facts of the formal
+    checkers are gathered when both are there, and are not_run otherwise."""
     blocks = _load_blocks(blocks_file)
     known = [block["name"] for block in blocks]
     unknown = [name for name in names or [] if name not in known]
@@ -515,14 +519,45 @@ def run_assess(names: list[str] | None, blocks_file: Path, out: Path, seconds: i
     if kirimasim is None:
         raise NotRun("kirimasim is not found; set KIRIMASIM")
     version, _ = toolchain.kirimasim_version(kirimasim)
-    data = assess.assess(blocks, list(dict.fromkeys(names or known)), toolchain.ROOT, kirimasim, {"kirimasim": version}, seconds)
+    tools = {"kirimasim": version}
+    try:
+        executables = {checker: formal.find(checker) for checker in formal.CHECKERS}
+        tools |= {formal.REPOSITORIES[checker]: formal.version(checker) for checker in executables}
+    except NotRun as error:
+        if max_depth is not None:
+            raise
+        executables = {}
+        print(f"without the formal checkers: {error}")
     out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="checkers-", dir=out) as place:
+        def checked(block: dict[str, Any], gathered: dict[str, assess.Fact]) -> dict[str, assess.Fact]:
+            return formal.facts(block, gathered["ports"], toolchain.ROOT, Path(place).resolve() / block["name"], executables, seconds, max_depth)
+        data = assess.assess(blocks, list(dict.fromkeys(names or known)), toolchain.ROOT, kirimasim, tools, seconds, checked if executables else None, max_depth)
     (out / "assess.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     (out / "assess.md").write_text(assess.markdown(data), encoding="utf-8")
     failed = [(block["name"], fact) for block in data["blocks"] for fact in (block["facts"]["ports"],) if fact["state"] != "measured"]
     for name, fact in failed:
         print(f"{name}: {fact['state']}: {fact.get('detail', '')}")
     print(f"{len(data['blocks'])} blocks, {len(data['blocks']) - len(failed)} read by kirimasim; wrote assess.json and assess.md")
+    return 1 if failed else 0
+
+
+def run_formal(options: argparse.Namespace) -> int:
+    """Check the formal targets with the checkers. An answer that is missing, or that two checkers do not share, is a problem."""
+    out = options.out.resolve()
+    if out.exists():
+        raise ToolError(f"{options.out} exists already; name a new directory")
+    chosen = formal.targets(options.blocks, options.block, toolchain.ROOT, out)
+    if not chosen:
+        print(f"nothing to check: a block with the key formal in {options.blocks.name}")
+        return 4
+    if options.depth:
+        chosen = [target if target.equivalence else dataclasses.replace(target, depth=options.depth) for target in chosen]
+    results = formal.run(chosen, options.checker, out, toolchain.ROOT, formal.Limits(options.seconds, options.total), options.jobs)
+    (out / "formal.json").write_text(json.dumps(formal.manifest(results, options.checker), indent=2) + "\n", encoding="utf-8")
+    print("\n".join(line for result in results for line in formal.describe(result)))
+    failed = sum(bool(result.problems) for result in results)
+    print(f"{len(results) - failed} of {len(results)} targets pass" + ("" if len(options.checker) == 2 else f", with {formal.REPOSITORIES[options.checker[0]]} alone"))
     return 1 if failed else 0
 
 
@@ -560,7 +595,7 @@ def run_perf(directory: Path, most: int) -> int:
     return 0
 
 
-def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool) -> int:
+def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, properties: bool) -> int:
     """Run the tests of the item table with kirimasim-regress, merge their coverage, and judge what rests on it."""
     if out.exists():
         raise ToolError(f"{out} exists already. Name a new directory with --out")
@@ -578,6 +613,8 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool) ->
     if evidence:
         environment = {"DV_COVERAGE": str((out / "coverage" / "summary.json").resolve())}
         states.append(toolchain.run_regress([*common, "--out", str(out / "evidence"), "--tag", "evidence"], shown=True, environment=environment).returncode)
+    if properties:  # last and one at a time, as an answer of a checker depends on the time that it gets
+        states.append(toolchain.run_regress([*common[:4], "--jobs", "1", "--out", str(out / "formal"), "--tag", "formal"], shown=True).returncode)
     return 1 if any(states) else 0
 
 
@@ -639,7 +676,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     drafted = steps.add_parser("assess", help="copy the candidates of dv.py assess into the strategy of the plan")
     drafted.add_argument("--assessment", type=Path, default=Path("work/assess/assess.json"), help="the output of dv.py assess (default: work/assess/assess.json)")
     snapshot = steps.add_parser("progress", help="add the results of a regression to the sheet progress of the plan")
-    snapshot.add_argument("directories", type=Path, nargs="+", help="the output directory of kirimasim-regress run, or sim and evidence of dv.py regress")
+    snapshot.add_argument("directories", type=Path, nargs="+", help="the output directory of kirimasim-regress run, or sim, evidence and formal of dv.py regress")
     snapshot.add_argument("--coverage", type=Path, help="summary.json of dv.py cov-report, or a coverage file of kirimasim")
     snapshot.add_argument("--week", type=int, help="the number of the week (default: from the date and first_week of the sheet overview)")
     for command in (registers, check, diff, export, sources, snapshot):
@@ -654,6 +691,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     facts.add_argument("--blocks", type=Path, default=toolchain.ROOT / "docs/strategy/blocks.toml", help="the block list (default: docs/strategy/blocks.toml)")
     facts.add_argument("--out", type=Path, default=Path("work/assess"), help="the directory of assess.json and assess.md (default: work/assess)")
     facts.add_argument("--seconds", type=int, default=60, help="the limit of each run of a tool (default: 60)")
+    facts.add_argument("--max-depth", type=int, help="measure the depth that each formal checker finishes, up to this one. Run nothing else meanwhile")
+    checked = commands.add_parser("formal", help="check the properties of the formal targets with both checkers, and compare the answers")
+    checked.add_argument("--block", nargs="+", help="the targets (default: every block with the key formal, and every equivalence)")
+    checked.add_argument("--blocks", type=Path, default=toolchain.ROOT / "docs/strategy/blocks.toml", help="the block list (default: docs/strategy/blocks.toml)")
+    checked.add_argument("--checker", nargs="+", choices=formal.CHECKERS, default=list(formal.CHECKERS), help="native: kirimasim-formal-native. fork: kirimasim-formal (default: both)")
+    checked.add_argument("--depth", type=int, help="the number of samples (default: that of the block list)")
+    checked.add_argument("--seconds", type=int, default=formal.Limits.seconds, help=f"the limit of one question to a solver (default: {formal.Limits.seconds})")
+    checked.add_argument("--total", type=int, default=formal.Limits.total, help=f"the limit of one checker on one target (default: {formal.Limits.total})")
+    checked.add_argument("--jobs", type=int, default=4, help="the number of checkers at a time (default: 4)")
+    checked.add_argument("--out", type=Path, required=True, help="a new directory for formal.json and the files of the checkers")
     built = commands.add_parser("build", help="build the testbenches of tb/sim.toml")
     built.add_argument("--name", nargs="+", help="the builds (default: every build)")
     built.add_argument("--cov", action="store_true", help="for runs with coverage")
@@ -672,6 +719,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     regressed = commands.add_parser("regress", help="run the tests of the item table with kirimasim-regress and merge their coverage")
     regressed.add_argument("--tag", nargs="+", default=["smoke"], help="the tests with one of these tags (default: smoke)")
     regressed.add_argument("--jobs", type=int, help="the number of runs at a time (default: the number of CPUs)")
+    regressed.add_argument("--formal", action="store_true", help="then judge the items that rest on a formal property or an equivalence. It needs both checkers")
     regressed.add_argument("--evidence", action="store_true", help="then judge the items that rest on assertions and covergroups. It needs the runs of every functional test")
     regressed.add_argument("--out", type=Path, required=True, help="a new directory for the results")
     measured = commands.add_parser("perf", help="show what the performance monitor measured in a run")
@@ -681,18 +729,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if options.command == "perf":
             return run_perf(options.directory, options.commands)
+        if options.command == "formal":
+            return run_formal(options)
         if options.command == "build":
             return run_build(options.name, options.cov, options.file)
         if options.command == "cov-report":
             return run_cov_report(options.directories, options.out)
         if options.command == "regress":
-            return run_regress(options.tag, options.jobs, options.out, options.evidence)
+            return run_regress(options.tag, options.jobs, options.out, options.evidence, options.formal)
         if options.command == "sim":
             return run_sim(options)
         if options.command == "init":
             return run_init(options)
         if options.command == "assess":
-            return run_assess(options.block, options.blocks, options.out, options.seconds)
+            return run_assess(options.block, options.blocks, options.out, options.seconds, options.max_depth)
         if options.command == "doctor":
             return doctor()
         if options.command == "fetch-uvm":

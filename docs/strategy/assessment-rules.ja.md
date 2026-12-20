@@ -2,7 +2,7 @@
 
 [English](assessment-rules.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-`dv.py assess` は、各ブロックの事実を集め、検証手段の候補を下書きします（[計画](../PLAN.ja.md)の 5.1 節）。この文書には、集める事実、規則、`assess.json` の形式があります。いまスクリプトが測るのは `ports`、`parameters`、`instances` です。ほかの事実はすべて `not_run` なので、候補を出す規則は S1 だけです。規則は、架空の事実を使って試験しています。例の数値は架空です。
+`dv.py assess` は、各ブロックの事実を集め、検証手段の候補を下書きします（[計画](../PLAN.ja.md)の 5.1 節）。この文書には、集める事実、規則、`assess.json` の形式があります。2 つのフォーマル検査器があれば、スクリプトは M6 の事実をすべて測ります。なければそれらの状態は `not_run` になり、候補を出す規則は S1 だけです。M7 の事実はまだ測りません。例の数値は架空です。
 
 評価は何も決めません。人が下書きを読んで選び、理由を戦略のシートに書きます。
 
@@ -28,9 +28,10 @@
 | `ports` | 各ポートの名前、方向、幅 | `kirimasim inspect` | M2 |
 | `parameters` | 各パラメータの名前と値 | `kirimasim inspect` | M2 |
 | `instances` | ブロックの下のインスタンスのパス | `kirimasim inspect` | M2 |
-| `state_bits`、`memory_bits` | レジスタとメモリのビット数 | kirimasim-formal-native の報告。状態の信号を、それぞれの幅とともに並べる（[試行](../notes/m2-formal.ja.md#状態のビット数)）。kirimasim の SIR では分からない。レジスタとほかの変数を区別せずに並べるためである | M6 |
-| `accepts.native`、`accepts.fork`、`accepts.unr` | kirimasim-formal-native、kirimasim-formal、kirimasim-unr がブロックを受け付ければ真 | ツールの実行 | M6 |
-| `depth.native`、`depth.fork` | 制限時間の中で検査器が終えた最大の深さ | 検査器の実行 | M6 |
+| `state_bits`、`memory_bits` | レジスタとメモリのビット数 | 2 つの検査器の報告。両者は一致しなければならない（[試行](../notes/m2-formal.ja.md#状態のビット数)）。この実行のために、小さなプロパティをブロックの中か外側に置く。kirimasim の SIR では分からない。レジスタとほかの変数を区別せずに並べるためである | M6 |
+| `accepts.native`、`accepts.fork` | kirimasim-formal-native、kirimasim-formal がブロックを受け付ければ真 | 検査器の実行 | M6 |
+| `accepts.unr` | kirimasim-unr がブロックを受け付ければ真。ブロック単独のシミュレーションが要る | ツールの実行 | M7 |
+| `depth.native`、`depth.fork` | 深さ 4、8、16、… のうち、検査器が制限時間の中ですべてのアサーションに答える最大のもの。フォーマルの対象だけで、`--max-depth` を付けたときだけ | 検査器の実行 | M6 |
 | `missed_covers` | どのテストも届かなかったカバーの点 | 統合したカバレッジ | M7 |
 | `unr` | kirimasim-unr の分類ごとの点の数 | kirimasim-unr | M7 |
 

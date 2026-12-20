@@ -23,14 +23,15 @@ from typing import Any, Callable, Iterable
 SCHEMA = "kirimasim-assess/1"
 BLOCKS_SCHEMA = "kirimasim-uvm-template.blocks/1"
 INSPECT_SCHEMA = "kirimasim.introspect/1"
-BLOCK_KEYS = {"name", "top", "sources", "clock", "reset", "same_as"}
+BLOCK_KEYS = {"name", "top", "sources", "clock", "reset", "same_as", "formal", "formal_covers", "refused_by"}
+PAIR_KEYS = {"name", "script", "sources", "tops"}
 STATES = ("measured", "refused", "timeout", "error", "not_reported", "not_run")
 FACTS = ("ports", "parameters", "instances", "state_bits", "memory_bits", "accepts.native", "accepts.fork", "accepts.unr",
          "depth.native", "depth.fork", "missed_covers", "unr")
-# The milestone that adds each fact which this version does not gather.
-STATE = "comes with M6, from the report of kirimasim-formal-native; kirimasim's SIR does not tell registers from other variables"
-LATER = {"state_bits": STATE, "memory_bits": STATE,
-         **dict.fromkeys(("accepts.native", "accepts.fork", "accepts.unr", "depth.native", "depth.fork"), "comes with M6"),
+# Why a fact is not there: a tool that is missing, or the milestone that adds it.
+CHECKER = "needs the two formal checkers; docs/guide/formal-tools.md has the steps to build them"
+LATER = {**dict.fromkeys(("state_bits", "memory_bits", "accepts.native", "accepts.fork", "depth.native", "depth.fork"), CHECKER),
+         "accepts.unr": "comes with M7: kirimasim-unr takes a block together with a simulation of the block alone",
          **dict.fromkeys(("missed_covers", "unr"), "comes with M7")}
 
 Fact = dict[str, Any]
@@ -52,12 +53,29 @@ def read_blocks(path: Path) -> list[dict[str, Any]]:
     for block in blocks:
         where = f"{path.name}: {block.get('name')}"
         if set(block) - BLOCK_KEYS or not all(isinstance(block.get(key), str) for key in ("name", "top")) or not block.get("sources"):
-            raise BlocksError(f"{where}: a block has name, top and sources, and may have clock, reset and same_as")
+            raise BlocksError(f"{where}: a block has name, top and sources, and may have clock, reset, same_as, formal, formal_covers and refused_by")
+        if "formal" in block and not (type(block["formal"]) is int and 2 <= block["formal"] <= 256 and "clock" in block and len(block["sources"]) == 1):
+            raise BlocksError(f"{where}: formal is a number of samples from 2 to 256, for a block with a clock and one source")
+        if "formal_covers" in block and not ("formal" in block and type(block["formal_covers"]) is int and block["formal"] < block["formal_covers"] <= 256):
+            raise BlocksError(f"{where}: formal_covers is a number of samples greater than formal, and at most 256")
+        if "refused_by" in block and ("formal" not in block or block["refused_by"] not in (["native"], ["fork"])):
+            raise BlocksError(f"{where}: refused_by is [\"native\"] or [\"fork\"], beside formal")
         if block.get("same_as", block["name"]) not in names:
             raise BlocksError(f"{where}: there is no block {block['same_as']}")
     if not blocks or len(set(names)) != len(names):
         raise BlocksError(f"{path.name}: no block, or two blocks of one name")
     return blocks
+
+
+def read_pairs(path: Path) -> list[dict[str, Any]]:
+    """Each [[equivalence]]: two modules that a script makes, for a checker to compare."""
+    pairs = tomllib.loads(path.read_text(encoding="utf-8")).get("equivalence", [])
+    taken = {block["name"] for block in read_blocks(path)}
+    for pair in pairs:
+        if set(pair) != PAIR_KEYS or len(pair["tops"]) != 2 or not pair["script"] or not pair["sources"] or pair["name"] in taken:
+            raise BlocksError(f"{path.name}: {pair.get('name')}: an equivalence has a name of its own, script, sources and two tops")
+        taken.add(pair["name"])
+    return pairs
 
 
 def measured(value: Any, tool: str) -> Fact:
@@ -139,7 +157,7 @@ def candidates(block: dict[str, Any], facts: dict[str, Fact], reference: dict[st
         missing += lacking
         if not lacking and facts["ports"]["value"] == reference["ports"]["value"] and \
                 all(_is(side, "state_bits", lambda value: value == 0) for side in (facts, reference)):
-            add("E1", "formal_equivalence", needed)
+            add("E1", "equivalence", needed)
     lacking = _open(facts, ["accepts.unr", "missed_covers"])
     missing += lacking
     if not lacking and _is(facts, "accepts.unr") and _is(facts, "missed_covers"):
@@ -147,13 +165,16 @@ def candidates(block: dict[str, Any], facts: dict[str, Fact], reference: dict[st
     return found, missing
 
 
-def assess(blocks: list[dict[str, Any]], chosen: list[str], root: Path, kirimasim: Path, tools: dict[str, str], seconds: int) -> dict[str, Any]:
-    """The whole assessment, as docs/strategy/assessment-rules.md describes it."""
+def assess(blocks: list[dict[str, Any]], chosen: list[str], root: Path, kirimasim: Path, tools: dict[str, str], seconds: int,
+           checked: Callable[[dict[str, Any], dict[str, Fact]], dict[str, Fact]] | None = None, max_depth: int | None = None) -> dict[str, Any]:
+    """The whole assessment, as docs/strategy/assessment-rules.md describes it. `checked` gives the facts of the formal checkers."""
     by_name = {block["name"]: block for block in blocks}
     wanted = dict.fromkeys(name for pick in chosen for name in (pick, by_name[pick].get("same_as")) if name)
     facts = {}
     for name in wanted:
         gathered = inspect(kirimasim, by_name[name], root, seconds)
+        if checked:
+            gathered |= checked(by_name[name], gathered)
         facts[name] = {fact: gathered.get(fact) or {"state": "not_run", "detail": LATER[fact]} for fact in FACTS}
     entries = []
     for name in chosen:
@@ -163,7 +184,7 @@ def assess(blocks: list[dict[str, Any]], chosen: list[str], root: Path, kirimasi
         entries.append({**{key: block[key] for key in ("name", "top", "clock", "reset", "same_as") if key in block},
                         "sources": sources, "facts": facts[name], "candidates": found, "open": missing})
     return {"schema": SCHEMA, "tools": tools, "machine": {"system": platform.system(), "processor": platform.machine()},
-            "limits": {"seconds": seconds, "max_depth": None}, "blocks": entries}
+            "limits": {"seconds": seconds, "max_depth": max_depth}, "blocks": entries}
 
 
 def _short(fact: Fact, name: str) -> str:
@@ -185,11 +206,11 @@ def markdown(data: dict[str, Any]) -> str:
            "A draft for the strategy sheet, written by `dv.py assess`. It decides nothing. A fact that was not measured shows its state.", "",
            "Tools: " + ", ".join(f"{name} {version}" for name, version in data["tools"].items())
            + f". Machine: {data['machine']['system']}, {data['machine']['processor']}.", "",
-           "| Block | Ports | Parameters | Instances | State bits | Candidates | Open facts |", "| --- | --- | --- | --- | --- | --- | --- |"]
+           "| Block | Ports | Parameters | Instances | State bits | Memory bits | Depth, native | Depth, fork | Candidates | Open facts |", "|" + " --- |" * 10]
     for block in data["blocks"]:
         facts = block["facts"]
         out.append("| " + " | ".join([
-            f"`{block['name']}`", *(_short(facts[name], name) for name in ("ports", "parameters", "instances", "state_bits")),
+            f"`{block['name']}`", *(_short(facts[name], name) for name in ("ports", "parameters", "instances", "state_bits", "memory_bits", "depth.native", "depth.fork")),
             ", ".join(f"{item['method']} ({item['rule']})" for item in block["candidates"]), ", ".join(block["open"]) or "none"]) + " |")
     details = [(block["name"], name, fact) for block in data["blocks"] for name, fact in block["facts"].items()
                if fact["state"] in ("refused", "timeout", "error")]

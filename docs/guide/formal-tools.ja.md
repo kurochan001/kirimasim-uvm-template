@@ -1,0 +1,130 @@
+# フォーマル検査器
+
+[English](formal-tools.md) · 英語版が正です。違いがあるときは英語版に従います。
+
+2 つのフォーマル検査器をビルドし、ブロックに対して走らせ、結果を読む方法です。性質の検査の考え方は、[計画](../PLAN.ja.md#8-フォーマル検証)の 8 節を見てください。有界検査などの言葉は[用語集](../GLOSSARY.ja.md)にあります。
+
+## 必要なもの
+
+kirimasim シリーズの 2 つの検査器が、同じファイルを調べます。探索のコードは共有していないので、一方の誤りは結果の違いとして現れます。
+
+| 検査器 | ソルバ | ビルドに使うもの |
+| --- | --- | --- |
+| kirimasim-formal-native | Z3 | CMake 3.28 以降、Ninja、C++23 のコンパイラ |
+| kirimasim-formal | CaDiCaL | Rust 1.100.0、C++ コンパイラ、Make、Tcl 8.6 |
+
+コミットは [tools.lock.json](../../tools.lock.json) に、ライセンスは [M2 の記録](../notes/m2-formal.ja.md#kirimasim-formal-に要るもの)にあります。シミュレーションには、どちらの検査器も要りません。検査器がないとき、チェック `formal` は「実行していない」と報告します。
+
+## ビルドする
+
+どちらも、このリポジトリの外で、シリーズのほかのクローンと並べてビルドします。`KIRIMA_TOOLS` は、それらを置いたディレクトリです。
+
+```sh
+git clone https://github.com/kurochan001/kirimasim-formal-native.git
+git -C kirimasim-formal-native checkout 1cecfc1441c5ddbf17314d57e6d51d0dad388bf1
+git clone https://github.com/kurochan001/kirimasim-formal.git
+git -C kirimasim-formal checkout 5cca4536bf33f9ae9902353e4c453a467b581f0f
+git clone https://github.com/arminbiere/cadical.git
+git -C cadical checkout c60730422e758ef1cebe7aeddf2dda31c996bf04
+export KIRIMA_TOOLS="$PWD"
+```
+
+kirimasim-formal-native は、Z3 を Python のパッケージから使います。
+
+```sh
+python3 -m venv z3
+z3/bin/python -m pip install --only-binary :all: z3-solver==5.3.3.0
+Z3_ROOT="$(z3/bin/python -c 'import pathlib, z3; print(pathlib.Path(z3.__file__).parent)')"
+cmake -S kirimasim-formal-native -B kirimasim-formal-native/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DZ3_ROOT="$Z3_ROOT"
+cmake --build kirimasim-formal-native/build --target kirimasim-formal-native
+```
+
+実行ファイルは Z3 のライブラリをこのディレクトリ `z3` から読むので、あとで動かさないでください。
+
+kirimasim-formal には、先に CaDiCaL が要ります。
+
+```sh
+export INFORMAL_CADICAL_DIR="$PWD/cadical"
+(cd cadical && ./configure -fPIC && make)
+(cd kirimasim-formal && cargo build --locked --release -p informal-cli)
+```
+
+Tcl 8.6 は、Ubuntu ではパッケージ `tcl8.6-dev` から入れます。macOS では Homebrew の `tcl-tk@8` から入れ、`cargo` の前に場所を知らせます。
+
+```sh
+export INFORMAL_TCL_LIB_DIR="$(brew --prefix tcl-tk@8)/lib"
+```
+
+この手順は macOS arm64 で実行しました。ワークフロー `.github/workflows/formal.yml` に、同じ手順の ubuntu-24.04 版があります。そこで通るかどうかは、最初の実行まで未確認です。
+
+## 検査を走らせる
+
+```sh
+python3 scripts/dv.py formal --out work/formal
+python3 scripts/dv.py formal --block cmd_dma_irq --out work/formal_irq
+```
+
+対象ごとに 1 行で、成り立つ assertion の数と到達した cover の数を示します。合格を妨げるものは、すべてその下に並びます。
+
+```text
+pass  cmd_dma_irq        2 samples  8 of 8 assertions hold, 5 of 5 covers are reached  (kirimasim-formal-native 0.4 s, kirimasim-formal 0.3 s)
+```
+
+| 表示 | 意味 |
+| --- | --- |
+| `violated at sample 3` | 反例。最初のサンプルは 0。kirimasim での再現でも、同じ assertion が同じサンプルで破れるかどうかを同じ行に示す |
+| `unreached within 16 samples` | cover に届く経路がない。深さが足りないか、仮定が厳しすぎる |
+| `no answer within the limit of time` | 何も分からない。合格には数えない |
+| `the checkers contradict each other` | どちらかが誤っている。記録する。合格にはしない |
+| `the answer of one checker alone` | 注記。もう一方は時間内に答えがなかったか、そのブロックを受け付けない |
+
+上限は、1 つの問いに 20 秒、1 つの検査器の 1 つの対象に 240 秒です。`--seconds` と `--total` で変えられます。答えは検査器が使えた時間で変わるので、同時にほかのものを走らせないでください。答えがなかったときは、何かを直す前に、その対象だけをもう一度走らせます。
+
+`tools/local_ci.py --only formal` は、すべての対象と、フォーマルの性質を名指しするすべてのミュータントを走らせます。`dv.py regress --formal` は、検証項目表のうちフォーマルの性質に基づく項目を走らせます。
+
+## 対象を増やす
+
+1. 性質を、モジュール自身の論理の下に書く。シミュレーションと 2 つの検査器が同じファイルを読む。検査器が受け付ける書き方は、計画の 8.1 節にある。
+2. [blocks.toml](../strategy/blocks.toml) のブロックに、キー `formal` でサンプル数を書く。
+3. 走らせる。次にバグを植えて、性質が破れることを見る（[ミュータント](../manual/REFERENCE.ja.md#ミュータントの先頭)）。
+
+意味のある結果を得る道は 2 つあります。
+
+### リセットから始める
+
+最初のサンプルをリセット中とし、検査器はそこからのすべての経路をたどります。
+
+```systemverilog
+logic started_q = 1'b0;
+always_ff @(posedge clk) started_q <= 1'b1;
+am_reset: assume property (@(posedge clk) !started_q |-> !rst_n);
+```
+
+結果は、サンプル数より先については何も言いません。16 サンプルでは、45 回の選択という上限も、256 エントリのキューも視野に入りません。
+
+### 健全な状態から始める
+
+状態についていつでも成り立つことを、1 つの信号で書き表します。そして、それに合うどの状態からでも検査器に始めさせます。
+
+```systemverilog
+am_first: assume property (@(posedge clk) !started_q |-> !rst_n || sound);
+ap_sound: assert property (@(posedge clk) rst_n && started_q |-> sound);
+```
+
+`ap_sound` は 2 つのことを同時に示します。リセットの次は健全な状態であること、そして、どの健全な状態からも 1 サイクルで健全な状態に移ることです。つまり設計は健全な状態から出ません。そのすべてで成り立つ性質は、何サイクル後でも成り立ちます。2 サンプルで足り、深くしても時間がかかるだけです。
+
+- `sound` が言いすぎていれば、`ap_sound` が破れる。強すぎる仮定は隠れない。
+- `sound` が言い足りなければ、設計が決して入らない状態から性質が破れる。反例を読み、最初の状態のおかしな点を `sound` に足す。
+- cover は、リセットからは届かない健全な状態から始まることがある。到達できることを示したい cover は、状態全体を決める出来事から始める。[cmd_dma_burst.sv](../../rtl/cmd_dma_burst.sv) の `cp_1_burst` がその例。assertion より多くのサンプルが要る cover には、キー `formal_covers` で深さを与える。
+
+`cmd_dma_arb`、`cmd_dma_burst`、`cmd_dma_irq` は、この方法で書いてあります。
+
+## 2 つのモジュールを比べる
+
+`blocks.toml` の `[[equivalence]]` は、同じポートを持つ 2 つのモジュールと、それを書き出すスクリプトを指定します。検査器は両方に同じ入力を与え、出力ごとに 1 つの assertion を調べます。組は状態を持てません。そのため 1 サンプルですべての場合が分かります。
+
+幅の広い XOR の回路は、ソルバには難問です。CRC の 2 つの形は、データが 8 ビットと 16 ビットなら終わり、64 ビットでは終わりません。`cmd_dma_crc_bytes` はこれを避けています。どちらの側も XOR だけでできているので、1 ビットだけが 1 の入力のすべてで一致すれば、どの入力でも一致します。この組の入力は、1 にするビットの番号とバイト数です。XOR しかないことは、ユニットテストが確かめます。
+
+## 反例を読む
+
+`--out` のディレクトリには、対象ごとのディレクトリがあります。その中の `replay_<ラベル>` に、反例を kirimasim で再現するテスト、そのログ、波形 `replay.vcd` があります。再現では、レジスタを反例の最初の状態にします。メモリの語は設定できないので、設計が書くまで X です。

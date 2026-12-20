@@ -1,0 +1,130 @@
+# The formal checkers
+
+[日本語](formal-tools.ja.md) · This English text is the main version; where the two differ, this text holds.
+
+How to build the two formal checkers, run them on the blocks, and read what they say. For the idea behind a property check, see the [plan](../PLAN.md#8-formal-verification), section 8. Words such as [bounded check](../GLOSSARY.md) are in the glossary.
+
+## What you need
+
+Two checkers of the kirimasim series look at the same file. They share no code for the search, so an error in one of them shows as a difference.
+
+| Checker | Solver | Built with |
+| --- | --- | --- |
+| kirimasim-formal-native | Z3 | CMake 3.28 or later, Ninja, a C++23 compiler |
+| kirimasim-formal | CaDiCaL | Rust 1.100.0, a C++ compiler, Make, Tcl 8.6 |
+
+The commits are in [tools.lock.json](../../tools.lock.json), and the licences in the [record of M2](../notes/m2-formal.md#what-kirimasim-formal-needs). Neither checker is needed to run a simulation. Without them the check `formal` says that it was not run.
+
+## Build them
+
+Build both outside this repository, beside the other clones of the series. `KIRIMA_TOOLS` names the directory that holds them.
+
+```sh
+git clone https://github.com/kurochan001/kirimasim-formal-native.git
+git -C kirimasim-formal-native checkout 1cecfc1441c5ddbf17314d57e6d51d0dad388bf1
+git clone https://github.com/kurochan001/kirimasim-formal.git
+git -C kirimasim-formal checkout 5cca4536bf33f9ae9902353e4c453a467b581f0f
+git clone https://github.com/arminbiere/cadical.git
+git -C cadical checkout c60730422e758ef1cebe7aeddf2dda31c996bf04
+export KIRIMA_TOOLS="$PWD"
+```
+
+kirimasim-formal-native takes Z3 from its Python package:
+
+```sh
+python3 -m venv z3
+z3/bin/python -m pip install --only-binary :all: z3-solver==5.3.3.0
+Z3_ROOT="$(z3/bin/python -c 'import pathlib, z3; print(pathlib.Path(z3.__file__).parent)')"
+cmake -S kirimasim-formal-native -B kirimasim-formal-native/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DZ3_ROOT="$Z3_ROOT"
+cmake --build kirimasim-formal-native/build --target kirimasim-formal-native
+```
+
+The executable looks for the library of Z3 in this directory `z3`, so do not move it.
+
+kirimasim-formal needs CaDiCaL first:
+
+```sh
+export INFORMAL_CADICAL_DIR="$PWD/cadical"
+(cd cadical && ./configure -fPIC && make)
+(cd kirimasim-formal && cargo build --locked --release -p informal-cli)
+```
+
+Tcl 8.6 comes from the package `tcl8.6-dev` on Ubuntu. On macOS it comes from the formula `tcl-tk@8` of Homebrew, and the build has to be told where it is, before `cargo`:
+
+```sh
+export INFORMAL_TCL_LIB_DIR="$(brew --prefix tcl-tk@8)/lib"
+```
+
+These steps were run on macOS arm64. The workflow `.github/workflows/formal.yml` has the same steps for ubuntu-24.04. Whether they pass there is not confirmed until its first run.
+
+## Run the checks
+
+```sh
+python3 scripts/dv.py formal --out work/formal
+python3 scripts/dv.py formal --block cmd_dma_irq --out work/formal_irq
+```
+
+One line for each target says how many assertions hold and how many covers are reached, and below it stands everything that keeps the target from passing:
+
+```text
+pass  cmd_dma_irq        2 samples  8 of 8 assertions hold, 5 of 5 covers are reached  (kirimasim-formal-native 0.4 s, kirimasim-formal 0.3 s)
+```
+
+| It says | It means |
+| --- | --- |
+| `violated at sample 3` | A counterexample. The first sample is 0. The line also says whether the replay in kirimasim breaks the same assertion at the same sample |
+| `unreached within 16 samples` | No path reaches the cover. The depth is too small, or the assumptions are too strict |
+| `no answer within the limit of time` | Nothing is known. It is never counted as a pass |
+| `the checkers contradict each other` | One of the two is wrong. Record the case. It does not pass |
+| `the answer of one checker alone` | A note. The other one had no answer in time, or refuses the block |
+
+The limits are 20 seconds for one question and 240 seconds for one target on one checker. `--seconds` and `--total` change them. An answer depends on the time that a checker gets, so run nothing else beside it. After a missing answer, run the target again alone before you change anything.
+
+`tools/local_ci.py --only formal` runs all targets and then every mutant that names a formal property. `dv.py regress --formal` runs the items of the item table that rest on a formal property.
+
+## Add a target
+
+1. Write the properties into the module itself, below its logic. Simulation and both checkers then read the same file. Section 8.1 of the plan lists what the checkers accept.
+2. Give the block the key `formal` in [blocks.toml](../strategy/blocks.toml): the number of samples.
+3. Run it. Then plant a bug, and see that a property breaks ([mutants](../manual/REFERENCE.md#head-of-a-mutant)).
+
+Two ways lead to a result that is worth something.
+
+### From a reset
+
+The first sample is in reset, and the checker follows every path from there:
+
+```systemverilog
+logic started_q = 1'b0;
+always_ff @(posedge clk) started_q <= 1'b1;
+am_reset: assume property (@(posedge clk) !started_q |-> !rst_n);
+```
+
+The result says nothing beyond the number of samples. With 16 samples, a limit of 45 choices or a queue of 256 entries is out of sight.
+
+### From any sound state
+
+Describe in one signal what is true of the state at all times. Then let the checker start in any state that fits the description:
+
+```systemverilog
+am_first: assume property (@(posedge clk) !started_q |-> !rst_n || sound);
+ap_sound: assert property (@(posedge clk) rst_n && started_q |-> sound);
+```
+
+`ap_sound` shows two things at once: a reset gives a sound state, and one cycle leads from each sound state to another. So the design never leaves the sound states, and a property that holds in all of them holds after any number of cycles. Two samples are enough, and a greater depth only costs time.
+
+- If `sound` says too much, `ap_sound` fails. An assumption that is too strong does not stay hidden.
+- If `sound` says too little, a property fails from a state that the design never reaches. Read the counterexample, and add to `sound` what is wrong with its first state.
+- A cover may begin in a sound state that no reset leads to. Where a cover has to show that something can be reached, let it begin with an event that sets the whole state, as `cp_1_burst` in [cmd_dma_burst.sv](../../rtl/cmd_dma_burst.sv) does. A cover that needs more samples than the assertions gets them with the key `formal_covers`.
+
+`cmd_dma_arb`, `cmd_dma_burst` and `cmd_dma_irq` are written in this way.
+
+## Compare two modules
+
+An `[[equivalence]]` in `blocks.toml` names two modules with the same ports, and the script that writes them. The checkers see both on the same inputs, with one assertion for each output. The pair may have no state, so that one sample shows every case.
+
+Wide networks of XOR are hard for the solvers. The two forms of the CRC complete at 8 and at 16 bits of data, and not at 64. `cmd_dma_crc_bytes` goes around this: both sides are built from XOR alone, so two sides that agree on each single bit agree on every input. The inputs of this pair are the number of the one bit that is 1, and the number of bytes. A unit test sees that there is nothing but XOR.
+
+## Read a counterexample
+
+The directory of `--out` has one directory for each target. `replay_<label>` in it holds the test that repeats the counterexample in kirimasim, with its log and the waveform `replay.vcd`. The replay sets the registers to the first state of the counterexample. Words of a memory cannot be set, so they are X until the design writes them.
