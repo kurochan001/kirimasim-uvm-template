@@ -4,6 +4,20 @@
 
 Questions met while building and using the environment. Each milestone adds its own.
 
+| Part | About |
+| --- | --- |
+| [General](#general) | what is here, what it can do, the licence |
+| [Setting up](#setting-up) | tools, versions, systems, outputs |
+| [Your own project](#your-own-project) | what stays and what you write, a new test, a new register |
+| [Running tests](#running-tests) | pass and fail, failures, seeds, builds, speed |
+| [Checks](#checks) | the scoreboard, the model, assertions, an unclear specification |
+| [Coverage](#coverage) | missed bins, exclusions, refused runs |
+| [The item table and the plan](#the-item-table-and-the-plan) | quotes, editing in Excel, the TOML copies, the sign-off |
+| [Formal checks and planted bugs](#formal-checks-and-planted-bugs) | bounded results, planted bugs |
+| [Limits of the tools](#limits-of-the-tools) | constructs that kirimasim refuses, and what to write instead |
+| [AI assistants](#ai-assistants) | what to give, what not, and how to check it |
+| [Contributing](#contributing) | issues, checks before a push, documents |
+
 ## General
 
 ### What can I do with this repository now?
@@ -14,9 +28,31 @@ Read the specification and the RTL of the example design, [run its tests](manual
 
 Run `python3 scripts/dv.py init --name <your block>`. It shows what it would remove and write, and `--apply` does it. Until then the example design is in the way: the commands find its workbooks beside yours, and the checks hold your files to the rules of this repository. The [user manual](manual/USER_MANUAL.md#make-a-project-from-a-copy) has the details.
 
+### Is this ready for a real project?
+
+Parts of it. The specification, the item table, the plan, the agents, the environment and the regression work, and `dv.py init` makes a project out of a copy. The performance monitor, the formal checks in CI, UNR and the sign-off come with M5 to M8, and the first release with M9 ([plan](PLAN.md#15-milestones)). Nobody has tried the steps with "Use this template" on GitHub yet.
+
+### Why is the example a DMA engine?
+
+Many SoCs have blocks that take commands through queues in memory, move data and report completions. A small one has most of what is verified in practice: registers, a bus, queues, arbitration, data, interrupts, errors and performance. [cmd_dma at a glance](dut/overview.md) introduces it.
+
 ### Which simulators and tools do I need?
 
 Only open-source ones: kirimasim, Python and a C++ compiler now, and the other tools of the series later. The [user manual](manual/USER_MANUAL.md#set-up) lists them. No commercial tool runs or judges anything here.
+
+### Can my design have several clocks or an asynchronous reset?
+
+Not with this template as it is. The design has one clock, used at its rising edge, and a synchronous reset, because the formal tools and kirimasim-unr ask for it. Several clocks, asynchronous resets, CDC and low power are [out of scope](PLAN.md#19-out-of-scope) until the tools support them.
+
+### Two documents disagree. Which one holds?
+
+The specification in Word decides what the design does. For the documents, the English version holds over the Japanese one. A page that explains, such as the overview of cmd_dma or the course, never decides anything. Please report the difference.
+
+### Under which licence can I use it?
+
+`Apache-2.0 WITH LLVM-exception`, with the text in [LICENSE](../LICENSE). After `dv.py init`, the files of the template keep their two lines. The files that you write get the line of `--copyright`, or none. UVM has a licence of its own and is not part of the repository. This is no legal advice.
+
+## Setting up
 
 ### Why is UVM not in the repository?
 
@@ -25,6 +61,75 @@ The plan keeps third-party libraries out. `dv.py fetch-uvm` fetches the release 
 ### Why does UVM come from Accellera and not from GitHub?
 
 The tags of `accellera-official/uvm-core` on GitHub ended at 2020.3.1 on 2026-12-19, and the template uses 2020.3.2.
+
+### I cannot reach accellera.org. What can I do?
+
+Download the archive on another machine from the [UVM page](https://www.accellera.org/downloads/standards/uvm), and pass it with `dv.py fetch-uvm --archive <file>`. The same SHA-256 is checked. Until then, the checks that need UVM say `PART`.
+
+### `dv.py doctor` says `not found` for some tools. Is this a problem?
+
+No. `not found` in small letters is a tool of a later milestone, or of a part of the checks alone. `MISSING` and `DIFFERS` are problems, and the command then ends with exit code 1.
+
+### Can I use another version of kirimasim or UVM?
+
+The scripts run with it, and `dv.py doctor` reports `DIFFERS`. The results in the documents hold for the [pinned versions](GLOSSARY.md#pinned-version) alone. To move a pin for good, run every check with the new version first, and then change `tools.lock.json` and the workflow of CI together.
+
+### Does it run on Windows?
+
+Not directly. The tools need Linux x86-64 with glibc 2.38 or later, or macOS on Apple silicon, and the scripts lock a build in a way that Python has on Unix alone. Linux under WSL 2 may work. This is not confirmed: try `dv.py doctor` and `tools/local_ci.py` there.
+
+### Do I need Word and Excel?
+
+Only to edit by hand. The scripts read and write the files themselves, so CI needs neither. LibreOffice opens the files too. How the bars of the schedule and the chart of the progress look there is not confirmed.
+
+### Where do the outputs go, and may I delete them?
+
+Under `work/`, which git ignores. You may delete all of it. The next run makes its [build](GLOSSARY.md#build) again. Keep the directory of a regression until its results are in the plan.
+
+## Your own project
+
+### Which parts stay, and which do I write?
+
+`dv.py init` sorts the files for you:
+
+| You keep | You write |
+| --- | --- |
+| The scripts and the checks, `scripts/` and `tools/` | The specification, the register description, the RTL |
+| The agents for APB, AXI4 and the interrupt, `tb/agents/` | The environment, the sequences and the tests, with their list `tb/sim.toml` |
+| Clock, reset, register accesses and goals, `tb/common/` | The reference model and the checkers |
+| The empty workbooks, the prompts, the guides | The item table and the plan |
+
+The [guide to building an environment](guide/building.md) goes through your part step by step.
+
+### Can I undo `dv.py init --apply`?
+
+Yes, before you commit: `git restore .`, and delete the new `docs/dut/<name>_spec.docx`. The command stages and commits nothing, and it refuses to start while there are changes that are not committed.
+
+### Can I keep the example beside my design?
+
+Better not. The commands look for one item table and one plan in `vplan/`, and find two. Keep a clone of the template beside your project to read the example. Links to removed files lead there.
+
+### How do I add a test?
+
+Five places, in this order:
+
+| Where | What |
+| --- | --- |
+| `tb/seq/` | A sequence that gives the stimulus, and names its [goals](GLOSSARY.md#goal) at the start |
+| `tb/tests/` | A class of the test that starts the sequence |
+| `tb/sim.toml` | An entry `[[test]]` with name, build and kind ([format](manual/REFERENCE.md#testbenches-and-tests)) |
+| The item table, sheet `plan` | In the row of the item: Test, Script `regress/runners/sim.py`, Args `--test <name>`, Seeds, Tags |
+| `dv.py vplan check`, then `export` | The check finds a name that the sources do not have |
+
+Run it alone with `dv.py sim --test <name>` first. Then plant a bug that it should find.
+
+### How do I change a register?
+
+In the register description first, and then run `scripts/gen_regs.py`. Change the table in the Word file too, and take it in with `vplan diff` and `vplan extract`. `dv.py vplan registers` corrects the generated rows, and `dv.py vplan check` compares the description with the specification.
+
+### Which checks can I switch off?
+
+The six about the form of the repository, such as the licence lines and the pairs of languages. A new project starts with them off. They are keys of `project.toml` ([reference](manual/REFERENCE.md#settings-of-the-repository)). The checks of the verification have no switch.
 
 ## Running tests
 
@@ -40,13 +145,25 @@ A test that waits for something that never comes would not end. With `--max-time
 
 Yes, from M0 on. UVM 2020.3.2 passed the trials with it, without a UVM warning. With `UVM_NO_DPI` the same tests pass too, with 2 warnings, and UVM says that it may drop that mode. It stays as a fallback ([results](notes/m0-probes.md#test-selection-and-uvms-dpi)).
 
-### Why are 200 random values not enough for a small cross?
+### A run has failed. Where do I begin?
 
-The solver does not spread values evenly. In the trial, a write of 1 to 64 bytes did not come once in 200 calls. Reach each possible combination with directed values too, and put the impossible ones in `ignore_bins` ([results](notes/m0-probes.md#constrained-randomization)).
+With the first reason that `dv.py sim` prints, and the first error in `run.log`. What comes after it is often a consequence. The [user manual](manual/USER_MANUAL.md#when-a-run-fails) has a figure that leads from the reason to the place to look, and the [description of the environment](guide/environment.md#where-an-error-shows) explains each message.
 
-### Do more seeds reach the bins that are left?
+### How do I repeat a run exactly?
 
-Only where the chance is fair. The solver gives the weights of a `dist` quite exactly: in three times 600 random commands, the four operations came 128 to 165 times each, and the four special lengths in 39 to 43 of 100 commands, where the weights give 40. But a value that has one chance in 4096 does not come. Give such a value a weight, or set it in a directed test ([chapter 7 of the course](learn/07-random.md)).
+With the same test, seed, sources and tools. `dv.py sim` prints the command after a failure, with `--waves` added. `run.json` keeps the test, the seed and a digest of the sources and the tools, so you can see whether two runs had the same.
+
+### When is the testbench built again?
+
+When something that went into the build has changed: a source, an option, the version of kirimasim or the files of UVM. The scripts compare a digest, not the dates. Runs with and without `--cov` have a build each, so the first run of each kind takes longer.
+
+### Can I start several runs at the same time?
+
+Yes. They share one build, and a process that has to build waits until the others have ended. Give two runs of the same test and seed different directories with `--out`. `dv.py regress --jobs <n>` does all this for you.
+
+### With what do I open `waves.fst`?
+
+With any viewer that reads the format FST, such as [Surfer](https://gitlab.com/surfer-project/surfer). The file can become large, so write it for one failing run, and not for a regression.
 
 ### Is `--tier=native` faster?
 
@@ -60,7 +177,119 @@ A wait without a limit. The design stopped, and the test waits for something tha
 
 Passing a large array that is a member of a class by reference, or copying one, takes time for each element. The memory of the agent therefore keeps lines of 8 bytes and not single bytes, and the tests use the same places again ([description of the environment](guide/environment.md#the-memory)).
 
+## Checks
+
+### The scoreboard reports an error. Is the design wrong?
+
+Not always. The design, the [scoreboard](GLOSSARY.md#scoreboard), the [reference model](GLOSSARY.md#reference-model) and the test can each be wrong. Compare all of them with the specification, which is the only judge. In M4 two assertions turned out to be too strict, and the design was right ([record](notes/m2-formal.md#properties-changed-in-m4)).
+
+### Why does the scoreboard not read the expected data from the memory?
+
+A wrong write of the design would be in the memory too, and would become the expected value. The scoreboard keeps its own record of what software wrote, and asks the model for the rest ([how it works](guide/environment.md#from-a-command-to-its-check)).
+
+### Why does the reference model know nothing of time?
+
+Because the specification leaves much of the timing open. A model with cycles would fail designs that are right. The times that the specification does fix are checked apart: by assertions, by tests and, from M5, by the performance monitor.
+
+### My assertion passes in every run. Is the rule proven?
+
+No. It held in the cases that ran. If its condition never came true, it has checked nothing: this is a [vacuous pass](GLOSSARY.md#vacuous-pass). Put a cover beside it, and plant a bug that it has to find ([chapter 6 of the course](learn/06-assertions.md)).
+
+### The specification does not say what should happen. What do I check?
+
+Nothing yet. Write the case into the sheet `questions` of the item table, and ask the authors. Do not take the behaviour of the design as the answer. If the answer is "not specified", no test may check it.
+
+## Coverage
+
+### Why are 200 random values not enough for a small cross?
+
+The solver does not spread values evenly. In the trial, a write of 1 to 64 bytes did not come once in 200 calls. Reach each possible combination with directed values too, and put the impossible ones in `ignore_bins` ([results](notes/m0-probes.md#constrained-randomization)).
+
+### Do more seeds reach the bins that are left?
+
+Only where the chance is fair. The solver gives the weights of a `dist` quite exactly: in three times 600 random commands, the four operations came 128 to 165 times each, and the four special lengths in 39 to 43 of 100 commands, where the weights give 40. But a value that has one chance in 4096 does not come. Give such a value a weight, or set it in a directed test ([chapter 7 of the course](learn/07-random.md)).
+
+### The coverage is 100 percent. Are we done?
+
+No. The cases that somebody named have happened. Whether a wrong result would have been noticed depends on the checks, and planted bugs show that. The plan says what else has to be reached, in the sheet `criteria`.
+
+### May I leave out a bin that is hard to reach?
+
+No. Only one that cannot be reached, with a sentence of the specification or a proof, and with the approval of a person. For a hard one, give the value a weight or write a [directed test](GLOSSARY.md#directed-test). The [figure in chapter 8](learn/08-coverage.md#how-to-read-the-report) has the three questions.
+
+### Why does the coverage of a failed run not count?
+
+After an error the design may have done things that it should not do. Its bins would hide holes of the good runs. `coverage.md` names the runs that were left out.
+
+### `dv.py cov-report` refuses my runs. Why?
+
+| Message | Reason |
+| --- | --- |
+| `have changed since its runs` | The sources changed after the runs, so their points may be others. Run again |
+| `come from ... different builds` | The directories hold runs of two versions of the sources. Take the runs of one |
+| `list different covergroups` | A test constructs covergroups that the others do not have. Keep them in the environment, which every test builds alike |
+| `no run with coverage` | The runs were started without `--cov` |
+
+### Why do the checkers not count for the code coverage of the design?
+
+They stand below the design in the hierarchy, so the simulator counts them with it. Their lines run in every test and would hide holes. The summary lists them apart, and the property statements inside the design too ([reference](manual/REFERENCE.md#coverage-summary)).
+
+## The item table and the plan
+
+### Why does a requirement need an exact quote?
+
+It lets a script find what people overlook: an invented requirement, a forgotten paragraph, and the rows that a new version of the specification touches. A paraphrase can do none of this ([guide](guide/vplan.md#why-a-table)).
+
+### May I change the workbook in Excel?
+
+Yes, the workbook is the master. Change the cells, move the columns, set colours, and add columns of your own: the scripts find a column by its heading. Do not sort the sheet `plan`, because a row without an ID is a further test of the item above it. Save and close it before a command writes to it. Then run `dv.py vplan check` and `dv.py vplan export`.
+
+### Why are there TOML copies of the workbooks?
+
+Git cannot show what changed in an Excel file, and the copies can. The regression reads one of them too, and a lost workbook can be written again from them. Never edit a copy: the next export writes over it.
+
+### `vplan check` finds no error. Is the table finished?
+
+It is ready for the review. No script can tell whether an item verifies its requirement, or what the specification forgot to say. `--signoff` also lists what is open: rows without a review, items without a test and questions without an answer.
+
+## Formal checks and planted bugs
+
+### Do I need the formal tools now?
+
+No. The small blocks were tried with both checkers, and the [record](notes/m2-formal.md) has the results. The commands and CI come with M6. Until then the properties run as assertions in simulation.
+
+### A bounded check found nothing. What do I know?
+
+That no input breaks the property within the depth, 16 samples in the trials here. A bug that needs more cycles is not excluded. So the report names the depth, and a [bounded check](GLOSSARY.md#bounded-check) is never counted as a proof.
+
+### What are the planted bugs for?
+
+They test the tests. A check that never fails may be right, or blind. Of the 35 [mutants](GLOSSARY.md#mutant), the check aimed at each finds it, and the functional tests alone found 31 on 2026-12-20. The other four showed which items had no test yet ([record](notes/m4-environment.md)).
+
+### `mutate.py` says `MISSED`. What do I do?
+
+Read why. The simulation passed, the patch does not fit the design any more, or the run failed for another reason than the patch names. If the simulation passed, add a check. Do not drop the bug, and do not weaken what the patch expects.
+
 ## Limits of the tools
+
+### kirimasim stops with `unsupported` or `internal error`. What now?
+
+It met a construct that it does not take yet. Exit code 2 goes with `unsupported`, and 3 with `internal error`. Look for the construct in this table. If it is not there, make a small example, and add it to the [tool gaps](notes/tool-gaps.md).
+
+| Instead of | Write | Gap |
+| --- | --- | --- |
+| A dynamic array or a queue as an argument of DPI-C | An array of fixed size, and its length | G1 |
+| An array that is a member of a class, as an argument of DPI-C | A variable of the function | G11 |
+| An array of queues of unpacked structures | Packed structures | G3 |
+| `value[index]` or a function call in an assertion | An `assign` outside, and its signal in the assertion | G4, G6 |
+| `!$past(b)`, `!$rose(b)`, `!$stable(b)` | `$past(b) == 1'b0` and so on | G7 |
+| `$past(b, 1, enable)` | A register that keeps the value | G8 |
+| `log[$].number` with unpacked structures | `log[log.size()-1].number` | G9 |
+| A variable of a class with the name of a virtual method of UVM | Another name | G10 |
+| `data = from;` for arrays that are members of a class | A loop over the elements | G12 |
+| `foreach (waiting[n, k])` over a member that is an array of queues | Two loops | G13 |
+| `?:` in an assertion, with branch coverage | An `assign` outside | G14 |
+| `list.shuffle()` | Exchange each element with one at a random place | G15 |
 
 ### Can I pass a dynamic array or a queue to DPI-C?
 
@@ -74,6 +303,10 @@ If the message names a symbol such as `_svGetArrElemPtr1`, the library uses func
 
 It reads the command line in the result file. It refuses options that it does not know, such as `--timescale`, and it needs to find the sources: with an absolute path in `--result`, the paths of the sources must be absolute too ([results](notes/m0-probes.md#input-form-of-kirimasim-unr)).
 
+### Why is `randomize()` slow?
+
+Each call starts a solver, which took about 20 ms in the trials before the plan ([result](PLAN.md#17-confirmed-trials-of-2026-12-19)). So randomize a command, and not each of its beats. Fields without a constraint need no solver: `post_randomize` fills them with `$urandom`.
+
 ## AI assistants
 
 ### What may I give to an AI assistant?
@@ -83,3 +316,29 @@ The specification and the files of the example are invented, so any assistant ca
 ### May an assistant decide that a test passed?
 
 No. Scripts and tools judge, and people approve. Section 2.1 of the [plan](PLAN.md#21-work-given-to-ai-assistants) lists what is and is not given to an assistant.
+
+### Which assistant do I need?
+
+None in particular, and none at all if you write by hand. The prompts are text and the checks are scripts. Only Claude has been tried here ([trials](ai/TRIALS.md)), so how others do is not confirmed. The checks treat every draft alike.
+
+### The assistant says that everything passes. Is this enough?
+
+No. Run the command yourself, or read its output in CI. Then read what no check can judge: whether the item verifies its requirement, and what the assistant was unsure about ([guide](guide/ai.md#steps-for-each-draft)).
+
+### May one session write the design and its tests?
+
+It can, and the result proves little. A misreading of the specification goes into both, and they agree. Use a new session for the model, the tests and the planted bugs, and show it nothing that it should not know ([table](guide/ai.md#keep-the-sessions-apart)).
+
+## Contributing
+
+### How do I propose a change?
+
+Open an issue first when the [plan](PLAN.md) does not have it. [CONTRIBUTING.md](../CONTRIBUTING.md) has the rules: what may go in, how a commit looks, and which checks run before a push.
+
+### `tools/local_ci.py` says `PART`. What does it mean?
+
+A part was not run, because a tool is missing. The lines above the summary say which. It is no pass: CI runs the same checks with `--strict`, where it is a failure. Say in your report what was not run.
+
+### What does a change of a document need?
+
+The English and the Japanese version in one commit, with the same headings. Figures are SVG, also in both languages, and are looked at before the commit. A new file needs a line in `init/files.toml`. `python3 tools/check_docs.py` finds broken links and missing pairs.

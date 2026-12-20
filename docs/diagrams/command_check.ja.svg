@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 690" width="980" height="690" role="img" aria-label="コマンドがチェックされるまで。上から下へ時間が進む" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7a7a7a"/></marker></defs>
+<rect width="980" height="690" fill="#ffffff"/>
+<line x1="100" y1="70" x2="100" y2="675" stroke="#9a9a9a" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="15" y="16" width="170" height="54" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="100" y="39" text-anchor="middle" font-size="14" fill="#1b1b1b">シーケンス、ホスト</text>
+<text x="100" y="57" text-anchor="middle" font-size="12" fill="#505050">ソフトウェアの役</text>
+<line x1="290" y1="70" x2="290" y2="675" stroke="#9a9a9a" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="205" y="16" width="170" height="54" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="290" y="39" text-anchor="middle" font-size="14" fill="#1b1b1b">メモリ</text>
+<text x="290" y="57" text-anchor="middle" font-size="12" fill="#505050">axi4_mem_agent</text>
+<line x1="480" y1="70" x2="480" y2="675" stroke="#9a9a9a" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="395" y="16" width="170" height="54" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="480" y="39" text-anchor="middle" font-size="14" fill="#1b1b1b">設計</text>
+<text x="480" y="57" text-anchor="middle" font-size="12" fill="#505050">cmd_dma_top</text>
+<line x1="660" y1="70" x2="660" y2="675" stroke="#9a9a9a" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="575" y="16" width="170" height="54" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="660" y="39" text-anchor="middle" font-size="14" fill="#1b1b1b">モニタ</text>
+<text x="660" y="57" text-anchor="middle" font-size="12" fill="#505050">信号だけを見る</text>
+<line x1="860" y1="70" x2="860" y2="675" stroke="#9a9a9a" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="775" y="16" width="170" height="54" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="860" y="39" text-anchor="middle" font-size="14" fill="#1b1b1b">スコアボード</text>
+<text x="860" y="57" text-anchor="middle" font-size="12" fill="#505050">C++ のモデルを使う</text>
+<rect x="15" y="88" width="170" height="42" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="100" y="113.5" text-anchor="middle" font-size="13" fill="#1b1b1b">1 submit(command)</text>
+<polyline points="100,160 290,160" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="195" y="153" text-anchor="middle" font-size="12" fill="#1b1b1b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">2 元データとコマンド</text>
+<polyline points="100,192 860,192" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="385" y="185" text-anchor="middle" font-size="12" fill="#1b1b1b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">2 同じコマンドを、期待するものとして</text>
+<rect x="15" y="210" width="170" height="42" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="100" y="235.5" text-anchor="middle" font-size="13" fill="#1b1b1b">3 ring(queue)</text>
+<polyline points="100,278 480,278" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="385" y="271" text-anchor="middle" font-size="12" fill="#1b1b1b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">3 APB で SQ_TAIL に書く</text>
+<polyline points="480,278 660,278" fill="none" stroke="#7a7a7a" stroke-width="1.6" marker-end="url(#g)" stroke-dasharray="6 4"/>
+<polyline points="660,278 860,278" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="760" y="271" text-anchor="middle" font-size="12" fill="#1b1b1b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">APB の書き込み</text>
+<polyline points="290,330 480,330" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="385" y="323" text-anchor="middle" font-size="12" fill="#1b1b1b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">4 フェッチ、ID 0</text>
+<polyline points="480,330 660,330" fill="none" stroke="#7a7a7a" stroke-width="1.6" marker-end="url(#g)" stroke-dasharray="6 4"/>
+<polyline points="660,330 860,330" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="760" y="323" text-anchor="middle" font-size="12" fill="#1b1b1b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">フェッチ</text>
+<rect x="745" y="346" width="225" height="62" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="857.5" y="363.5" text-anchor="middle" font-size="13" fill="#1b1b1b">5 期待するものを作る</text>
+<text x="857.5" y="381.5" text-anchor="middle" font-size="12" fill="#505050">アドレスからコマンドを見つけ、</text>
+<text x="857.5" y="399.5" text-anchor="middle" font-size="12" fill="#505050">モデルに尋ね、バーストを並べる</text>
+<polyline points="290,446 480,446" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="385" y="439" text-anchor="middle" font-size="12" fill="#1b1b1b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">4 データのバースト、ID 1</text>
+<polyline points="480,446 660,446" fill="none" stroke="#7a7a7a" stroke-width="1.6" marker-end="url(#g)" stroke-dasharray="6 4"/>
+<polyline points="660,446 860,446" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="760" y="439" text-anchor="middle" font-size="12" fill="#1b1b1b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">バーストごと</text>
+<rect x="745" y="462" width="225" height="44" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="857.5" y="479.5" text-anchor="middle" font-size="13" fill="#1b1b1b">6 比べる</text>
+<text x="857.5" y="497.5" text-anchor="middle" font-size="12" fill="#505050">アドレス、長さ、データ、ストローブ</text>
+<polyline points="480,544 290,544" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="385" y="537" text-anchor="middle" font-size="12" fill="#1b1b1b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">4 完了エントリ、ID 0</text>
+<polyline points="480,544 660,544" fill="none" stroke="#7a7a7a" stroke-width="1.6" marker-end="url(#g)" stroke-dasharray="6 4"/>
+<polyline points="660,544 860,544" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="760" y="537" text-anchor="middle" font-size="12" fill="#1b1b1b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">エントリ</text>
+<rect x="745" y="560" width="225" height="44" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="857.5" y="577.5" text-anchor="middle" font-size="13" fill="#1b1b1b">6 比べる</text>
+<text x="857.5" y="595.5" text-anchor="middle" font-size="12" fill="#505050">エントリの中身。不足がないこと</text>
+<polyline points="290,600 100,600" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="195" y="593" text-anchor="middle" font-size="12" fill="#1b1b1b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">7 新しいエントリを受け取る</text>
+<polyline points="100,650 480,650" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="385" y="643" text-anchor="middle" font-size="12" fill="#1b1b1b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">7 CQ_HEAD に書き、エントリを空ける</text>
+<polyline points="480,650 660,650" fill="none" stroke="#7a7a7a" stroke-width="1.6" marker-end="url(#g)" stroke-dasharray="6 4"/>
+<polyline points="660,650 860,650" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="760" y="643" text-anchor="middle" font-size="12" fill="#1b1b1b" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">APB の書き込み</text>
+</svg>

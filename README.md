@@ -18,7 +18,23 @@ It covers the work of block verification on an SoC from start to finish:
 - AI assistants that draft much of the work (plans, tests, assertions, mutants, triage, reports), each draft checked by scripts and tools and approved by people, with the prompts and the record of trials,
 - documents: a description of the environment, a user manual, a guide to building an environment, a course for beginners, a FAQ and a glossary.
 
-The example design is a small DMA engine with command queues, a kind of block found in many SoCs.
+![The work from a specification to the sign-off](docs/diagrams/workflow.svg)
+
+The steps in the figure are those of the [guide to building an environment](docs/guide/building.md).
+
+The example design is a small DMA engine with command queues, a kind of block found in many SoCs. [cmd_dma at a glance](docs/dut/overview.md) introduces it.
+
+## Where to begin
+
+| You want to | Begin with |
+| --- | --- |
+| See what a UVM environment looks like | The [description of the environment](docs/guide/environment.md) |
+| Run it yourself | The [user manual](docs/manual/USER_MANUAL.md), then `python3 scripts/dv.py sim --test t_smoke` |
+| Learn verification from the beginning | The [course for beginners](docs/learn/README.md) |
+| Start your own design | [Start your own project](#start-your-own-project), then the [guide to building an environment](docs/guide/building.md) |
+| Find an answer or a word | The [FAQ](docs/FAQ.md) and the [glossary](docs/GLOSSARY.md) |
+
+The [documentation guide](docs/README.md) lists everything, by reader and by task.
 
 ## Start your own project
 
@@ -40,6 +56,19 @@ The [guide to building an environment](docs/guide/building.md) goes on from ther
 
 The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and approved. The maintainer has approved the item table of M1b. The RTL and the reference model of M2 exist and pass a directed test, and both formal checkers have [read the small blocks](docs/notes/m2-formal.md). The [agents](docs/guide/environment.md) of M3 for APB4, AXI4 and the interrupt exist and are tested by themselves. With M3b, a copy can become a project of its own. With M4 the [environment](docs/guide/environment.md) joins these parts to the design: a scoreboard, checkers of the ports, coverage, 29 tests, and a regression that judges each verification item. Claude Code and Codex implement the next milestones.
 
+| Milestone | Content | State |
+| --- | --- | --- |
+| M0 | Rules, pinned tools, the verdict, CI | Done |
+| M1a, M1b, M1c | The specification, the item table, the plan with its schedule | Approved |
+| M2 | The RTL, the reference model, the planted bugs | Done |
+| M3, M3b | The agents, and a project from a copy | M3 is done. M3b is written, and its steps on GitHub have not been tried yet |
+| M4 | The environment, the tests, the first regression | In progress |
+| M5 | The performance monitor | Not started |
+| M6 | Formal checks and equivalence | Tried on the small blocks. Commands and CI not started |
+| M7 | Missed coverage and UNR | Not started |
+| M8 | The whole regression, reports, the sign-off | Not started |
+| M9 | A trial on another design, the first release | Not started |
+
 What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md):
 
 - `scripts/dv.py init` makes a project out of a copy of the template,
@@ -57,6 +86,20 @@ What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md)
 - `tools/local_ci.py` runs every check.
 
 What the tools cannot do yet is in the [tool gaps](docs/notes/tool-gaps.md).
+
+## What is where
+
+| Directory | Content | In your own project |
+| --- | --- | --- |
+| `docs/` | Guides, manuals, prompts, templates, records | Stays, without the parts about the example |
+| `rtl/` | The example design, and a FIFO | Yours. The FIFO stays |
+| `tb/agents/`, `tb/common/` | The agents for APB, AXI4 and the interrupt, clock, reset and helpers | Stays |
+| `tb/` otherwise | The environment, the model, the checkers and the tests of the example | Yours |
+| `vplan/` | The item table, the plan and the text of the specification | Yours |
+| `mutants/` | The planted bugs | Yours. The one for the FIFO stays |
+| `scripts/`, `tools/`, `regress/` | The commands, the checks and the runners | Stays |
+| `tests/` | Tests of the scripts and of the parts | Stays, without those of the example |
+| `init/` | What `dv.py init` needs | Removed |
 
 ## Tools
 

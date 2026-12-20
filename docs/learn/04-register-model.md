@@ -23,6 +23,8 @@ For each register there are three values. Mixing them up is the usual mistake:
 | Mirror | In the model: what the model believes that the design holds | An access goes through the model |
 | Wanted | In the model: what a test wants the design to hold. UVM calls it the desired value | A test calls `set`, or an access goes through the model |
 
+![The three values of one register, and what changes them](../diagrams/register_values.svg)
+
 `set` moves no signal. `update` writes the registers whose wanted value differs from the mirror.
 
 ## Exercise

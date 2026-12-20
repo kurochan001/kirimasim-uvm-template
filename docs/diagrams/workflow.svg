@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 480" width="980" height="480" role="img" aria-label="The work from a specification to the sign-off" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7a7a7a"/></marker></defs>
+<rect width="980" height="480" fill="#ffffff"/>
+<rect x="20" y="16" width="940" height="62" rx="8" fill="#fafafa" stroke="#b5b5b5" stroke-width="1.6"/>
+<text x="490" y="42" text-anchor="middle" font-size="14" fill="#1b1b1b">At each step: an AI assistant or a person drafts, scripts check, and a person approves</text>
+<text x="490" y="63" text-anchor="middle" font-size="12" fill="#505050">The specification stays the judge of everything below</text>
+<rect x="20" y="110" width="205" height="112" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="122.5" y="137" text-anchor="middle" font-size="15" fill="#1b1b1b">Specification</text>
+<text x="122.5" y="158" text-anchor="middle" font-size="12" fill="#505050">Word: what is promised</text>
+<text x="122.5" y="179" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py vplan extract</text>
+<text x="122.5" y="207" text-anchor="middle" font-size="12" fill="#505050">step 1</text>
+<rect x="265" y="110" width="205" height="112" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="367.5" y="137" text-anchor="middle" font-size="15" fill="#1b1b1b">Registers</text>
+<text x="367.5" y="158" text-anchor="middle" font-size="12" fill="#505050">RTL, model, table from one file</text>
+<text x="367.5" y="179" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">gen_regs.py</text>
+<text x="367.5" y="207" text-anchor="middle" font-size="12" fill="#505050">step 2</text>
+<rect x="510" y="110" width="205" height="112" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="612.5" y="137" text-anchor="middle" font-size="15" fill="#1b1b1b">Item table</text>
+<text x="612.5" y="158" text-anchor="middle" font-size="12" fill="#505050">Excel: what to verify</text>
+<text x="612.5" y="179" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py vplan check</text>
+<text x="612.5" y="207" text-anchor="middle" font-size="12" fill="#505050">step 4</text>
+<rect x="755" y="110" width="205" height="112" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="857.5" y="137" text-anchor="middle" font-size="15" fill="#1b1b1b">Verification plan</text>
+<text x="857.5" y="158" text-anchor="middle" font-size="12" fill="#505050">Excel: how, who, when</text>
+<text x="857.5" y="179" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py assess</text>
+<text x="857.5" y="207" text-anchor="middle" font-size="12" fill="#505050">steps 3 and 5</text>
+<rect x="20" y="274" width="205" height="112" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="122.5" y="301" text-anchor="middle" font-size="15" fill="#1b1b1b">Environment and tests</text>
+<text x="122.5" y="322" text-anchor="middle" font-size="12" fill="#505050">agents, scoreboard, model</text>
+<text x="122.5" y="343" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py sim</text>
+<text x="122.5" y="371" text-anchor="middle" font-size="12" fill="#505050">steps 6 to 9</text>
+<rect x="265" y="274" width="205" height="112" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="367.5" y="301" text-anchor="middle" font-size="15" fill="#1b1b1b">Regression</text>
+<text x="367.5" y="322" text-anchor="middle" font-size="12" fill="#505050">many seeds, added coverage</text>
+<text x="367.5" y="343" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py regress</text>
+<text x="367.5" y="371" text-anchor="middle" font-size="12" fill="#505050">step 9</text>
+<rect x="510" y="274" width="205" height="112" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="612.5" y="301" text-anchor="middle" font-size="15" fill="#1b1b1b">Performance, formal, UNR</text>
+<text x="612.5" y="322" text-anchor="middle" font-size="12" fill="#505050">limits, proofs, missed covers</text>
+<text x="612.5" y="371" text-anchor="middle" font-size="12" fill="#505050">M5 to M7</text>
+<rect x="755" y="274" width="205" height="112" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="857.5" y="301" text-anchor="middle" font-size="15" fill="#1b1b1b">Report and sign-off</text>
+<text x="857.5" y="322" text-anchor="middle" font-size="12" fill="#505050">every criterion, measured</text>
+<text x="857.5" y="371" text-anchor="middle" font-size="12" fill="#505050">M8</text>
+<polyline points="225,166 265,166" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="225,330 265,330" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="470,166 510,166" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="470,330 510,330" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"/>
+<polyline points="715,166 755,166" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="715,330 755,330" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"/>
+<polyline points="857,222 857,248 122,248 122,274" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="367,386 367,412 10,412 10,94 612,94 612,110" fill="none" stroke="#7a7a7a" stroke-width="1.6" marker-end="url(#g)" stroke-dasharray="6 4"/>
+<text x="380" y="408" text-anchor="start" font-size="12" fill="#505050">results and holes go back: progress of the plan, new rows and tests</text>
+<rect x="20" y="438" width="46" height="24" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="76" y="455" text-anchor="start" font-size="13" fill="#1b1b1b">works now</text>
+<rect x="200" y="438" width="46" height="24" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="256" y="455" text-anchor="start" font-size="13" fill="#1b1b1b">a document that works now</text>
+<rect x="490" y="438" width="46" height="24" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="546" y="455" text-anchor="start" font-size="13" fill="#1b1b1b">comes with a later milestone</text>
+</svg>

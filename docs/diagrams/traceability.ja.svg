@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 590" width="980" height="590" role="img" aria-label="仕様書の 1 文から結果まで" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b03030"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7a7a7a"/></marker></defs>
+<rect width="980" height="590" fill="#ffffff"/>
+<rect x="90" y="16" width="190" height="70" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="185" y="56" text-anchor="middle" font-size="14" fill="#1b1b1b">仕様書 5.3 節</text>
+<rect x="290" y="16" width="560" height="70" rx="5" fill="#ffffff" stroke="#c9c9c9" stroke-width="1.4"/>
+<text x="304" y="45" text-anchor="start" font-size="13" fill="#1b1b1b">ARB.MODE が 0 のとき、調停はラウンドロビンです。最後に選んだキューの</text>
+<text x="304" y="66" text-anchor="start" font-size="13" fill="#505050">次から、番号の小さい順に探します。</text>
+<polyline points="185,86 185,126" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="200" y="111" text-anchor="start" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py vplan check</text>
+<text x="350" y="111" text-anchor="start" font-size="12" fill="#505050">引用を仕様書の文と比べる</text>
+<rect x="90" y="126" width="190" height="70" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="185" y="166" text-anchor="middle" font-size="14" fill="#1b1b1b">要求 RQ-ARB-05</text>
+<rect x="290" y="126" width="560" height="70" rx="5" fill="#ffffff" stroke="#c9c9c9" stroke-width="1.4"/>
+<text x="304" y="155" text-anchor="start" font-size="13" fill="#1b1b1b">Quote：この文そのまま（正本は英語の文）</text>
+<text x="304" y="176" text-anchor="start" font-size="13" fill="#505050">Statement：同じことを自分の言葉で</text>
+<polyline points="185,196 185,236" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="200" y="221" text-anchor="start" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py vplan check</text>
+<text x="350" y="221" text-anchor="start" font-size="12" fill="#505050">項目のない要求を見つける</text>
+<rect x="90" y="236" width="190" height="70" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="185" y="276" text-anchor="middle" font-size="14" fill="#1b1b1b">検証項目 ARB-01</text>
+<rect x="290" y="236" width="560" height="70" rx="5" fill="#ffffff" stroke="#c9c9c9" stroke-width="1.4"/>
+<text x="304" y="265" text-anchor="start" font-size="13" fill="#1b1b1b">Method：simulation。Check：フェッチの順番が 0、1、2、3、0</text>
+<text x="304" y="286" text-anchor="start" font-size="13" fill="#505050">To cover：最後のキューからキュー 0 へ探しに行った</text>
+<polyline points="185,306 185,346" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="200" y="331" text-anchor="start" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py vplan check</text>
+<text x="350" y="331" text-anchor="start" font-size="12" fill="#505050">そのテストがあるかを見る</text>
+<rect x="90" y="346" width="190" height="70" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="185" y="386" text-anchor="middle" font-size="14" fill="#1b1b1b">テスト t_arb_rr</text>
+<rect x="290" y="346" width="560" height="70" rx="5" fill="#ffffff" stroke="#c9c9c9" stroke-width="1.4"/>
+<text x="304" y="375" text-anchor="start" font-size="13" fill="#1b1b1b">Seeds：3。Tags：functional</text>
+<text x="304" y="396" text-anchor="start" font-size="13" fill="#505050">テストの目標は、To cover の場合</text>
+<polyline points="185,416 185,456" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="200" y="441" text-anchor="start" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py regress</text>
+<text x="350" y="441" text-anchor="start" font-size="12" fill="#505050">決めたシードで動かす</text>
+<rect x="90" y="456" width="190" height="70" rx="5" fill="#eef7ee" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="185" y="496" text-anchor="middle" font-size="14" fill="#1b1b1b">結果</text>
+<rect x="290" y="456" width="560" height="70" rx="5" fill="#ffffff" stroke="#c9c9c9" stroke-width="1.4"/>
+<text x="304" y="485" text-anchor="start" font-size="13" fill="#1b1b1b">実行ごとの合否と、その理由</text>
+<text x="304" y="506" text-anchor="start" font-size="13" fill="#505050">項目のテストが合格すれば、項目も合格</text>
+<polyline points="90,51 40,51 40,271 90,271" fill="none" stroke="#b03030" stroke-width="1.6" marker-end="url(#r)" stroke-dasharray="6 4"/>
+<polyline points="40,161 90,161" fill="none" stroke="#b03030" stroke-width="1.6" marker-end="url(#r)" stroke-dasharray="6 4"/>
+<polyline points="850,491 930,491 930,450" fill="none" stroke="#7a7a7a" stroke-width="1.6" marker-end="url(#g)"/>
+<text x="930" y="404" text-anchor="middle" font-size="12" fill="#505050">進捗を</text>
+<text x="930" y="420" text-anchor="middle" font-size="12" fill="#505050">計画へ</text>
+<text x="930" y="436" text-anchor="middle" font-size="10" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">vplan progress</text>
+<text x="40" y="566" text-anchor="start" font-size="13" fill="#b03030">破線：文が変わると、dv.py vplan diff --mark がこれらの行を changed にし、人がもう一度見る。</text>
+</svg>

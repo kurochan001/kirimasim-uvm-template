@@ -4,7 +4,26 @@
 
 Checked with: kirimasim 0.7.0, UVM 2020.3.2.
 
-How this verification environment is built, step by step, in the order in which you would build one for your own design. Each step says what to do, what was decided here and why, and how it was checked. Each milestone of the [plan](../PLAN.md#15-milestones) adds its steps. The parts written so far go from the specification to the agents.
+How this verification environment is built, step by step, in the order in which you would build one for your own design. Each step says what to do, what was decided here and why, and how it was checked. Each milestone of the [plan](../PLAN.md#15-milestones) adds its steps. The parts written so far go from the specification to the first regression.
+
+## The steps at a glance
+
+![The work from a specification to the sign-off](../diagrams/workflow.svg)
+
+| Step | You need | You get | What checks it |
+| --- | --- | --- | --- |
+| [0](#step-0-a-project-from-a-copy-of-the-template) | A copy of the template | A project of your own | `tools/local_ci.py` |
+| [1](#step-1-the-specification) | The people who know what the design must do | The specification in Word, and its text in `vplan/` | `dv.py vplan extract --check` |
+| [2](#step-2-the-register-description) | The register table of step 1 | One description, and from it the RTL, the model, the C header and the table | `gen_regs.py --check` |
+| [3](#step-3-the-blocks) | The structure of the design | The list of the blocks | `dv.py assess` |
+| [4](#step-4-the-verification-item-table) | Steps 1 and 2 | The item table: what to verify | `dv.py vplan check`, then a review |
+| [5](#step-5-the-verification-plan) | Steps 3 and 4, and the days of the team | The plan: how, by whom and until when | `dv.py vplan check`, then a review |
+| [6](#step-6-the-design-and-its-properties) | The RTL | Properties in the small blocks, and a first directed test | `tests/sims/run.py` |
+| [7](#step-7-the-reference-model-and-the-planted-bugs) | The specification alone | The reference model, and bugs to plant | `scripts/mutate.py` |
+| [8](#step-8-the-agents) | The signals and the role of each bus | The agents | Their self-tests and rule tests |
+| [9](#step-9-the-environment-the-tests-and-the-first-regression) | All of the above | The environment, the tests and the first regression | `dv.py regress`, and the planted bugs |
+
+The order is that of the dependencies, and not a timetable. Steps 6, 7 and 8 can go on side by side. A question to the authors of the specification can come out of any step.
 
 ## Step 0: a project from a copy of the template
 

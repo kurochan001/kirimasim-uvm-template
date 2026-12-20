@@ -21,6 +21,12 @@ ap_ar_fixed: assert property (@(posedge clk) disable iff (!rst_n) m_axi_arvalid 
 | `disable iff (!rst_n)` | Not during a reset |
 | `a \|-> b` | Whenever `a` holds, `b` holds in the same cycle. `\|=>` means the next cycle |
 
+The two arrows differ by one cycle, and this cycle is the most common mistake. The figure has both on the same signals:
+
+![The two forms of the implication, on the same signals](../diagrams/implication.svg)
+
+At an edge the assertion sees the value that the signal had just before it. At edge 2 both signals are 1, so `a |-> b` holds. `a |=> b` looks at edge 3, where `b` is 0 again, and fails. At edges 5 and 6 it is the other way round. A simulation with kirimasim 0.7.0 gave these four results.
+
 When `a` never holds, the assertion passes without having checked anything. So each assertion needs a [cover](../GLOSSARY.md#cover-property) beside it. It counts how often the case happened.
 
 ## Where they stand

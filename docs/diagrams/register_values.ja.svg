@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 360" width="980" height="360" role="img" aria-label="1 つのレジスタの 3 つの値と、それを変えるもの" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b03030"/></marker></defs>
+<rect width="980" height="360" fill="#ffffff"/>
+<rect x="20" y="120" width="130" height="70" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="85" y="151" text-anchor="middle" font-size="14" fill="#1b1b1b">テスト</text>
+<text x="85" y="169" text-anchor="middle" font-size="12" fill="#505050">モデルを呼ぶ</text>
+<rect x="270" y="30" width="260" height="290" rx="8" fill="#f3f6fc" stroke="#8eaadb" stroke-width="1.6"/>
+<text x="284" y="53" text-anchor="start" font-size="15" fill="#1f3864">レジスタモデル：オブジェクト</text>
+<rect x="300" y="76" width="200" height="72" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="400" y="99" text-anchor="middle" font-size="14" fill="#1b1b1b">望む値</text>
+<text x="400" y="117" text-anchor="middle" font-size="12" fill="#505050">テストが設計に</text>
+<text x="400" y="135" text-anchor="middle" font-size="12" fill="#505050">持たせたい値</text>
+<rect x="300" y="220" width="200" height="72" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="400" y="243" text-anchor="middle" font-size="14" fill="#1b1b1b">ミラー</text>
+<text x="400" y="261" text-anchor="middle" font-size="12" fill="#505050">設計が持っていると</text>
+<text x="400" y="279" text-anchor="middle" font-size="12" fill="#505050">モデルが思う値</text>
+<rect x="740" y="30" width="220" height="290" rx="8" fill="#eef7ee" stroke="#5b8c5a" stroke-width="1.6"/>
+<text x="754" y="53" text-anchor="start" font-size="15" fill="#2f5d2e">設計</text>
+<rect x="765" y="76" width="170" height="72" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="850" y="108" text-anchor="middle" font-size="14" fill="#1b1b1b">レジスタ</text>
+<text x="850" y="126" text-anchor="middle" font-size="12" fill="#505050">フリップフロップ</text>
+<rect x="765" y="220" width="170" height="72" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="850" y="252" text-anchor="middle" font-size="14" fill="#1b1b1b">エンジン</text>
+<text x="850" y="270" text-anchor="middle" font-size="12" fill="#505050">状態のビットを変える</text>
+<polyline points="150,140 210,140 210,112 300,112" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="215" y="88" text-anchor="middle" font-size="13" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">set(v)</text>
+<text x="215" y="104" text-anchor="middle" font-size="11" fill="#505050">信号は動かない</text>
+<polyline points="500,100 765,100" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="632" y="74" text-anchor="middle" font-size="13" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">update()  write(v)</text>
+<text x="632" y="91" text-anchor="middle" font-size="12" fill="#505050" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">バスでの書き込み</text>
+<polyline points="765,132 600,132 600,256 500,256" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="676" y="152" text-anchor="middle" font-size="13" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">read()</text>
+<text x="676" y="169" text-anchor="middle" font-size="12" fill="#505050" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">バスで読んだ値</text>
+<polyline points="850,220 850,148" fill="none" stroke="#b03030" stroke-width="1.6" marker-end="url(#r)"/>
+<text x="842" y="190" text-anchor="end" font-size="12" fill="#b03030" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">できごと</text>
+<polyline points="400,148 400,220" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"/>
+<text x="410" y="180" text-anchor="start" font-size="11" fill="#505050">書き込みの後は</text>
+<text x="410" y="194" text-anchor="start" font-size="11" fill="#505050">ミラーも同じ値</text>
+<text x="490" y="346" text-anchor="middle" font-size="13" fill="#b03030">できごとは、モデルには伝わりません。次に読むまでミラーは古いままです。これはエラーではありません。</text>
+</svg>

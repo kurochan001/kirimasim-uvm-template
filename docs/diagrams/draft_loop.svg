@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 340" width="980" height="340" role="img" aria-label="The way of a draft" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b03030"/></marker></defs>
+<rect width="980" height="340" fill="#ffffff"/>
+<rect x="20" y="60" width="160" height="74" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="100" y="84" text-anchor="middle" font-size="14" fill="#1b1b1b">Inputs</text>
+<text x="100" y="102" text-anchor="middle" font-size="12" fill="#505050">extracted text, brief,</text>
+<text x="100" y="120" text-anchor="middle" font-size="12" fill="#505050">prompt</text>
+<rect x="230" y="60" width="160" height="74" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="310" y="93" text-anchor="middle" font-size="14" fill="#1b1b1b">New session</text>
+<text x="310" y="111" text-anchor="middle" font-size="12" fill="#505050">sees its inputs alone</text>
+<rect x="440" y="60" width="160" height="74" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="520" y="84" text-anchor="middle" font-size="14" fill="#1b1b1b">Scripts</text>
+<text x="520" y="102" text-anchor="middle" font-size="12" fill="#505050">quotes, references,</text>
+<text x="520" y="120" text-anchor="middle" font-size="12" fill="#505050">compile, simulate</text>
+<rect x="650" y="60" width="140" height="74" rx="5" fill="#f7f0fb" stroke="#7a4b9a" stroke-width="1.4"/>
+<text x="720" y="84" text-anchor="middle" font-size="14" fill="#1b1b1b">A person</text>
+<text x="720" y="102" text-anchor="middle" font-size="12" fill="#505050">reads what no</text>
+<text x="720" y="120" text-anchor="middle" font-size="12" fill="#505050">check can judge</text>
+<rect x="840" y="60" width="120" height="74" rx="5" fill="#eef7ee" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="900" y="84" text-anchor="middle" font-size="14" fill="#1b1b1b">Approved</text>
+<text x="900" y="102" text-anchor="middle" font-size="12" fill="#505050">commit, with</text>
+<text x="900" y="120" text-anchor="middle" font-size="12" fill="#505050">the record</text>
+<polyline points="180,97 230,97" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="390,97 440,97" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="600,97 650,97" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="790,97 840,97" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="520,134 520,180 330,180 330,134" fill="none" stroke="#b03030" stroke-width="1.6" marker-end="url(#r)"/>
+<text x="425" y="200" text-anchor="middle" font-size="12" fill="#b03030">errors: the message itself goes back,</text>
+<text x="425" y="217" text-anchor="middle" font-size="12" fill="#b03030">not your guess of the cause</text>
+<polyline points="690,134 690,240 290,240 290,134" fill="none" stroke="#b03030" stroke-width="1.6" marker-end="url(#r)"/>
+<text x="490" y="258" text-anchor="middle" font-size="12" fill="#b03030">not good enough: correct it, and the prompt too when it happens twice</text>
+<polyline points="750,134 750,276" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="640" y="276" width="320" height="50" rx="5" fill="#f7f0fb" stroke="#7a4b9a" stroke-width="1.4"/>
+<text x="800" y="297" text-anchor="middle" font-size="14" fill="#1b1b1b">Authors of the specification</text>
+<text x="800" y="315" text-anchor="middle" font-size="12" fill="#505050">an unclear sentence becomes a question</text>
+<text x="20" y="32" text-anchor="start" font-size="13" fill="#505050">Never given to an assistant: pass or fail, exclusions, the sign-off, the meaning of an unclear sentence</text>
+</svg>

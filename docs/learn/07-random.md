@@ -15,6 +15,18 @@ constraint c_len { soft len dist {1 := 2, [2:7] :/ 3, 8 := 2, [9:63] :/ 3, 64 :=
 
 `dist` gives weights. `1 := 2` gives the value 1 the weight 2, and `[2:7] :/ 3` gives the weight 3 to the whole range. `soft` means that a test may overrule it.
 
+What do the weights do? Their sum is 15, so the length 1 comes in 2 of 15 commands. The table compares this with equal chances for all 4096 lengths. The numbers are computed, and not measured:
+
+| Length | Share with the weights | Share with equal chances | At least once in 40 commands, weights | At least once in 40 commands, equal |
+| --- | --- | --- | --- | --- |
+| 1 | 13.3 % | 0.02 % | 99.7 % | 1.0 % |
+| 2 to 7 | 20.0 % | 0.15 % | over 99.9 % | 5.7 % |
+| 8 | 13.3 % | 0.02 % | 99.7 % | 1.0 % |
+| 9 to 63 | 20.0 % | 1.34 % | over 99.9 % | 41.8 % |
+| 64 | 6.7 % | 0.02 % | 93.7 % | 1.0 % |
+| 65 to 4095 | 20.0 % | 98.41 % | over 99.9 % | over 99.9 % |
+| 4096 | 6.7 % | 0.02 % | 93.7 % | 1.0 % |
+
 Random does not mean without a plan:
 
 - The legal values and the interesting ones are chosen by people, in the constraints.

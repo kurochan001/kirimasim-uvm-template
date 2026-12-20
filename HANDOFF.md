@@ -63,7 +63,8 @@ M4 is in progress. The maintainer gave the go on 2026-12-20, without waiting for
 - a second design, a timer, in `tests/reuse/`, whose register test uses the shared parts alone;
 - chapters 2 and 4 to 8 of the course, step 9 of the guide, and the prompts for tests, covergroups and the sorting of failures;
 - the [record of the first regression](docs/notes/m4-environment.md): 67 runs and 7 items that rest on assertions and covers pass, and the tests alone find 31 of the 35 mutants;
-- six new [tool gaps](docs/notes/tool-gaps.md), G10 to G15, each with a way around it. No issue has been filed for them.
+- six new [tool gaps](docs/notes/tool-gaps.md), G10 to G15, each with a way around it. No issue has been filed for them;
+- [cmd_dma at a glance](docs/dut/overview.md), 14 figures, and more of the glossary, the FAQ, the manual, the guides and the course, written at the maintainer's request on 2026-12-20. The session had no UVM library, so it ran no exercise of the course again. Section 14.2 of the plan does not name the overview yet.
 
 That regression ran before three waits in `tb/seq/` got a limit. The two tests concerned pass with seeds 1 and 2 since then. The whole regression has not been repeated. CI runs on macOS (`macos-26`) too from this push on, which is not confirmed yet.
 

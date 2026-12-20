@@ -26,8 +26,8 @@ Two questions are easy to mix up:
 | [Verification items](../GLOSSARY.md#verification-item) | What has to be checked, each with the words of the specification behind it | [cmd_dma_items.xlsx](../../vplan/cmd_dma_items.xlsx) |
 | Verification plan | With which methods, by whom, until when | [cmd_dma_plan.xlsx](../../vplan/cmd_dma_plan.xlsx) |
 | Testbench | The program around the design. It drives the inputs and looks at the outputs | `tb/`, `tests/` |
-| Check | Compares what happened with what should happen | Assertions, and later the scoreboard |
-| Coverage | Says which cases have happened at all | Comes with M5 |
+| Check | Compares what happened with what should happen | Assertions and the [scoreboard](../GLOSSARY.md#scoreboard) |
+| Coverage | Says which cases have happened at all | Covergroups and covers, in `tb/env/` and beside the assertions |
 
 The design and the checks both come from the specification, on two different ways. This is the main idea. If the expected value were taken from the design, the check would always pass, also where the design is wrong. So the person who writes the checks reads the specification, and not the code of the design.
 
@@ -38,6 +38,13 @@ A check without coverage says little. A test that never fills the queue passes, 
 Coverage without a check says little too. It shows that the queue was full once. It does not say whether the design did the right thing.
 
 You need both: the case has happened, and the result was right.
+
+| A full queue | Nobody checks the result | A check compares the result |
+| --- | --- | --- |
+| It never happened | You know nothing | The test passes, and you still know nothing |
+| It happened | You know that it can happen. A bug would go by unseen | You know that the design did the right thing this time |
+
+The lower right cell is the only one that counts. The upper right one is the dangerous one, because it looks like a success.
 
 ## How a verification item is made
 

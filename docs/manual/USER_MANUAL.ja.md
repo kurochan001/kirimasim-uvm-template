@@ -4,7 +4,40 @@
 
 確認した版：kirimasim 0.7.0、UVM 2020.3.2。
 
-最初の部分として、ツールの導入、実行の判定、すべてのチェックの実行（M0）、仕様書の文章の取り出しとレジスタのファイルの生成（M1a）、検証項目表の管理（M1b）と検証計画の管理（M1c）、部品のシミュレーションとバグを入れる確認（M2 と M3）、複製から案件を作ること（M3b）を書きました。後のマイルストーンがそれぞれのコマンドを加え、M8 で完成します。コマンドは macOS arm64 で実行しました。Linux x86-64 では CI のワークフローが実行します。Linux だけのコマンドには、ここでは実行していないと書きます。
+最初の部分として、ツールの導入、実行の判定、すべてのチェックの実行（M0）、仕様書の文章の取り出しとレジスタのファイルの生成（M1a）、検証項目表の管理（M1b）と検証計画の管理（M1c）、部品のシミュレーションとバグを入れる確認（M2 と M3）、複製から案件を作ること（M3b）、テストと回帰の実行（M4）を書きました。後のマイルストーンがそれぞれのコマンドを加え、M8 で完成します。コマンドは macOS arm64 で実行しました。Linux x86-64 では CI のワークフローが実行します。Linux だけのコマンドには、ここでは実行していないと書きます。
+
+## コマンドの一覧
+
+どのコマンドも、リポジトリの先頭で実行します。「要るもの」は、Python のほかに要るものです。
+
+| 作業 | コマンド | 要るもの | 書くもの |
+| --- | --- | --- | --- |
+| [複製から案件を作る](#複製から案件を作る) | `dv.py init --name <名前>` | Git | `--apply` を付けると、案件のファイル |
+| [ツールを固定した版と比べる](#版を確かめる) | `dv.py doctor` | - | なし |
+| [UVM を取得する](#uvm-を取得する) | `dv.py fetch-uvm` | ネットワーク、または `--archive` | `third_party/uvm/` |
+| [仕様書の文章を取り出す](#仕様書の文章を取り出す) | `dv.py vplan extract <docx>` | - | `vplan/spec.txt`、`vplan/spec.json` |
+| [レジスタのファイルを生成する](#レジスタのファイルを生成する) | `gen_regs.py <toml>` | - | RTL、モデル、ヘッダー、表 |
+| [ブロックを評価する](#ブロックを評価する) | `dv.py assess` | kirimasim | `work/assess/` |
+| [ブックを始める](#表を始める) | `dv.py vplan template` | openpyxl | ブック |
+| [ブックを検査する](#表を検査する) | `dv.py vplan check` | openpyxl、kirimasim-regress | なし |
+| [新しい仕様書で変わることを見る](#仕様書の新しい版を取り入れる) | `dv.py vplan diff <docx>` | openpyxl | `--mark` を付けると、行の状態 |
+| [ブックの写しを書く](#toml-の写しを書く) | `dv.py vplan export` | openpyxl、kirimasim-regress | `vplan/` の TOML ファイル |
+| [テストを実行する](#テストを実行する) | `dv.py sim --test <名前>` | kirimasim、UVM、C++ コンパイラ | `work/sim/<テスト>-<シード>/` |
+| [回帰を実行する](#回帰を実行する) | `dv.py regress --tag <タグ> --out <ディレクトリ>` | 上と同じものと、kirimasim-regress、kirimasim のソース | `--out` のディレクトリ |
+| [実行のカバレッジを足し合わせる](#回帰を実行する) | `dv.py cov-report <ディレクトリ>` | kirimasim、UVM、kirimasim のソース | `work/coverage/` |
+| [回帰を計画に足す](#回帰の結果を足す) | `dv.py vplan progress <ディレクトリ>` | openpyxl、kirimasim-regress | シート `progress` の 1 行 |
+| [部品をシミュレーションする](#部品をシミュレーションする) | `tests/sims/run.py` | kirimasim。一部は UVM も | `--out` のディレクトリ |
+| [入れたバグで確かめる](#入れたバグで確かめる) | `mutate.py` | kirimasim、コマンド `patch` | `--out` のディレクトリ |
+| [すべてのチェックを実行する](#すべてのチェックを実行する) | `tools/local_ci.py` | 上のすべて | `work/` |
+
+`dv.py`、`gen_regs.py`、`mutate.py` は `scripts/` にあります。`dv.py` と `local_ci.py` の終了値は次のとおりです。
+
+| 終了値 | `dv.py` | `tools/local_ci.py` |
+| --- | --- | --- |
+| 0 | 終わった。問題はない | 不合格のチェックはない。実行しなかったものを読む |
+| 1 | 問題を見つけた。不合格のテスト、ブックのエラー、食い違いなど | 不合格のチェックがある |
+| 2 | コマンドの書き方が間違っている | コマンドの書き方が間違っている |
+| 3 | ツールがなく、一部を実行しなかった。合格ではない | - |
 
 ## 導入
 
@@ -77,6 +110,15 @@ git clone https://github.com/kurochan001/kirimasim.git
 git -C kirimasim checkout 2171f3d256e4306b1ca9483a030ffec7d1b45700
 export KIRIMA_TOOLS="$PWD"
 ```
+
+### 環境変数
+
+| 変数 | 指定するもの | 設定しないとき |
+| --- | --- | --- |
+| `KIRIMASIM` | kirimasim の実行ファイル | `PATH` の `kirimasim` |
+| `UVM_HOME` | UVM の `src/` を含むディレクトリ | `third_party/uvm/2020.3.2/` |
+| `KIRIMA_TOOLS` | ほかのツールのクローンを置いたディレクトリ | それが要る部分は実行しない |
+| `CXX` | C++ コンパイラ | `c++` |
 
 ### 版を確かめる
 
@@ -185,11 +227,46 @@ pass  t_smoke  seed 1  work/sim/t_smoke-1
 
 `dv.py build` は、ビルドだけをします。たくさん実行する前に、分けて行う価値があります。
 
+### 実行が不合格のとき
+
+コマンドが表示する最初の理由から始めます。そこから見るところへ、図が案内します。
+
+![実行が不合格のとき、最初に見るところ](../diagrams/failure_triage.ja.svg)
+
+| 理由 | 意味 |
+| --- | --- |
+| `the build ... failed with exit code ...` | ソースをコンパイルできなかった。メッセージに `build.log` の場所がある |
+| `there is no result file` | kirimasim が最後まで動かなかった。`run.log` の最後の行を読む |
+| `the run ended in stage ..., before the end of simulation` | 時刻 0 の前に断られた。kirimasim が受け付けない書き方があるときなど |
+| `the exit code is 1` | アサーションが破れたか、`$error` か `$fatal` が呼ばれた |
+| `the exit code is 4`、`the simulation ended with time_limit` | シミュレーションの時間の上限。`tb/sim.toml` の `max_time` |
+| `the run was stopped after ... s` | 実際の時間の上限。`--timeout` |
+| `the log names the test (none), not ...` | テストが始まらなかった。その名前のクラスがないときなど |
+| `... UVM_ERROR or UVM_FATAL message(s), the first: ...` | テストベンチがエラーを見つけた。角括弧の中の ID の意味は[メッセージの表](../guide/environment.ja.md#エラーの現れ方)にある |
+| `the log has 0 UVM summaries instead of 1` | report フェーズの前にシミュレーションが終わった |
+| `the scoreboard expected no command`、`no register operation ran` | 何も確かめていないので、合格ではない |
+| `the scoreboard expected ... commands and ... completed` | 終わりに、完了していないコマンドがある |
+
+いくつもの理由に、原因は 1 つということがよくあります。直したら、同じテストを同じシードで動かし、次に同じタグのテストを動かします。
+
+kirimasim 自身の終了値は次のとおりです。`dv.py sim` が受け入れるのは 0 だけで、ログも読みます。
+
+| 終了値 | 意味 |
+| --- | --- |
+| 0 | シミュレーションが普通に終わった。UVM のエラーがあっても変わらない |
+| 1 | `$fatal`。または `--fail-on-error` を付けたときの `$error` と、破れたアサーション |
+| 2 | コマンドの書き方の間違い、受け付けない入力、動作中の設計のエラー |
+| 3 | kirimasim の内部エラー |
+| 4 | 時間の上限 |
+| 5、6 | 時間が進まないまま続いたときの上限、または資源の上限 |
+
 ## 回帰を実行する
 
 ```sh
 python3 scripts/dv.py regress --tag functional --evidence --out work/regress/<名前>
 ```
+
+![回帰が読むもの、動かすもの、書くもの](../diagrams/regression_flow.ja.svg)
 
 項目ごとのテストと、そのシードとタグは、[検証項目表](../guide/vplan.ja.md)にあります。コマンドは 3 段階で進みます。
 

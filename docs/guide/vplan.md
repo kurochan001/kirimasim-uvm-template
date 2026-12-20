@@ -18,6 +18,12 @@ A list of tests says what was done. It does not say what was forgotten. The tabl
 
 An exact quote looks like extra work. It is what lets a script find an invented requirement, a forgotten paragraph, and the rows that a new version of the specification touches.
 
+### One sentence, followed to its result
+
+![From a sentence of the specification to a result](../diagrams/traceability.svg)
+
+The figure follows a sentence of the example. Each arrow is a link that a script checks, so a broken link shows as soon as the check runs. Read it upwards too: for a failed test, it says which promise is broken.
+
 ## The work, step by step
 
 | Step | Who | Result |
@@ -32,6 +38,12 @@ An exact quote looks like extra work. It is what lets a script find an invented 
 | 8. Write the TOML copies and commit | `dv.py vplan export` | Three files in one commit |
 
 Steps 3 and 6 are the work. The scripts of the others take seconds.
+
+### The status of a row
+
+![The status of a row](../diagrams/row_status.svg)
+
+Only a person moves a row to `reviewed`. After any change of its content the row needs a new approval, also when the change looks small.
 
 ## How to write a good row
 
@@ -83,7 +95,7 @@ Nothing marks an item whose requirement kept its words while the meaning around 
 
 ## From the table to the plan
 
-The table says what to verify. The plan workbook says with which methods, by whom, until when, and what must be reached at the end. Start it when the table is reviewed: a schedule drafted from items that still change is drafted twice. The [user manual](../manual/USER_MANUAL.md#keep-the-verification-plan) has the commands, and the [prompt](../ai/PROMPT_PLAN.md) is for an AI assistant. The prompt has not been tried yet.
+The table says what to verify. The plan workbook says with which methods, by whom, until when, and what must be reached at the end. Start it when the table is reviewed: a schedule drafted from items that still change is drafted twice. The [user manual](../manual/USER_MANUAL.md#keep-the-verification-plan) has the commands, and the [prompt](../ai/PROMPT_PLAN.md) is for an AI assistant. A [trial](../notes/m1c-trial-plan.md) with its first version gave a draft that passed the check and still had to be corrected: the session knew neither the RTL nor what the tools accept.
 
 Three things only your team knows, and no assistant should invent them: who has how many days, when the RTL arrives, and how long such work took before. Write them down first.
 

@@ -51,6 +51,8 @@ The easy way is a directory that holds the inputs and nothing else, and a new se
 
 ## Steps for each draft
 
+![The way of a draft](../diagrams/draft_loop.svg)
+
 1. Put the inputs together. Take the text that a script extracted, so that the assistant and the check read the same words.
 2. Start a new session with the prompt. Do not tell it what you expect.
 3. Run the checks before you read the draft. Keep their first numbers: they say how far you can trust the next draft.
@@ -62,3 +64,16 @@ When a check fails, give its message back to the session, and not your guess of 
 ## What the trials found
 
 [TRIALS](../ai/TRIALS.md) has one row for each trial, with links to the records. They hold for one design and one model of an assistant.
+
+What was wrong in the drafts is worth more than what was right. Each of these looked like good work:
+
+| Draft | What was wrong | What found it |
+| --- | --- | --- |
+| Item table | One item named 42 ports, and the specification has 45 | Reading. No script can know this |
+| Item table | 74 of 109 items had the highest priority, so it set no order | Reading. The prompt now says what the priority 1 means |
+| Plan | It gave UNR to nine blocks, and the tool takes five of them | Comparing with the RTL and with earlier experiments |
+| Agent for APB | A rule that is too strict for a bus with several completers | Reading |
+| Tests of that agent | They missed 7 of 22 faults | Planting the faults |
+| The checks of that time, written by the session of the RTL | They missed 7 of 20 bugs that another session had chosen | Planting the bugs |
+
+None of these showed up in `dv.py vplan check`, or in tests that passed. So the review and the planted bugs are no formality.

@@ -17,6 +17,21 @@ Each chapter takes about an hour with its exercise, and ends with questions and 
 | [7](07-random.md) | Random stimulus and seeds | Written |
 | [8](08-coverage.md) | Coverage | Written |
 
+What you do in each chapter, and what you need for it:
+
+| Chapter | You will | Tools for the exercise |
+| --- | --- | --- |
+| 1 | Turn one section of a specification into checks, and compare them with a reviewed table | A program that opens `.xlsx` |
+| 2 | Run a test, read its log, and make it fail | kirimasim, UVM, a C++ compiler |
+| 3 | Follow one register access from the sequence to the wires and back | kirimasim, UVM |
+| 4 | Predict three values of a register, and see where the model is behind the design | kirimasim, UVM |
+| 5 | Find a planted bug from its first error message | As in chapter 2, and a viewer for FST |
+| 6 | Write an assertion and its cover, and attach them without changing the design | As in chapter 2, and the sources of kirimasim |
+| 7 | Change a constraint, and measure what the tests lose | As in chapter 6 |
+| 8 | Add a coverpoint, and close the hole that it shows | As in chapter 6 |
+
+The chapters build on each other in this order. Chapters 1 and 3 need no knowledge of cmd_dma. For the others, read [cmd_dma at a glance](../dut/overview.md) first. The [glossary](../GLOSSARY.md#words-that-are-easily-mixed-up) has a table of words that are easily mixed up.
+
 The other chapters follow with their milestones ([plan](../PLAN.md#142-documents), section 14.2).
 
 Some exercises change the sources or plant a bug. Do them in a copy of the repository, or undo the change at the end.

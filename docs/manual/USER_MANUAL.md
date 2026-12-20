@@ -4,7 +4,40 @@
 
 Checked with: kirimasim 0.7.0, UVM 2020.3.2.
 
-The first parts are written: setting up the tools, judging a run and running every check (M0), extracting a specification and generating the register files (M1a), keeping the verification item table (M1b) and the plan (M1c), simulating the parts and planting bugs (M2 and M3), and making a project from a copy (M3b). Later milestones add their commands, and M8 completes the manual. The commands were run on macOS arm64. On Linux x86-64 the workflow of CI runs them; a command for Linux alone is marked as not run here.
+The first parts are written: setting up the tools, judging a run and running every check (M0), extracting a specification and generating the register files (M1a), keeping the verification item table (M1b) and the plan (M1c), simulating the parts and planting bugs (M2 and M3), making a project from a copy (M3b), and running a test and a regression (M4). Later milestones add their commands, and M8 completes the manual. The commands were run on macOS arm64. On Linux x86-64 the workflow of CI runs them; a command for Linux alone is marked as not run here.
+
+## The commands at a glance
+
+Run every command from the top of the repository. The column Needs names what the command needs beside Python.
+
+| Task | Command | Needs | Writes |
+| --- | --- | --- | --- |
+| [Make a project from a copy](#make-a-project-from-a-copy) | `dv.py init --name <name>` | Git | With `--apply`: the files of the project |
+| [Compare the tools with the pins](#check-the-versions) | `dv.py doctor` | - | Nothing |
+| [Fetch UVM](#fetch-uvm) | `dv.py fetch-uvm` | The network, or `--archive` | `third_party/uvm/` |
+| [Extract a specification](#extract-a-specification) | `dv.py vplan extract <docx>` | - | `vplan/spec.txt`, `vplan/spec.json` |
+| [Generate the register files](#generate-the-register-files) | `gen_regs.py <toml>` | - | RTL, model, header, table |
+| [Assess the blocks](#assess-the-blocks) | `dv.py assess` | kirimasim | `work/assess/` |
+| [Start a workbook](#start-a-table) | `dv.py vplan template` | openpyxl | The workbook |
+| [Check the workbooks](#check-the-table) | `dv.py vplan check` | openpyxl, kirimasim-regress | Nothing |
+| [See what a new specification changes](#take-in-a-new-version-of-the-specification) | `dv.py vplan diff <docx>` | openpyxl | With `--mark`: the status of the rows |
+| [Write the copies of the workbooks](#write-the-toml-copies) | `dv.py vplan export` | openpyxl, kirimasim-regress | The TOML files in `vplan/` |
+| [Run a test](#run-a-test) | `dv.py sim --test <name>` | kirimasim, UVM, a C++ compiler | `work/sim/<test>-<seed>/` |
+| [Run a regression](#run-a-regression) | `dv.py regress --tag <tag> --out <directory>` | The same, kirimasim-regress and the sources of kirimasim | The directory of `--out` |
+| [Add the coverage of runs](#run-a-regression) | `dv.py cov-report <directory>` | kirimasim, UVM and the sources of kirimasim | `work/coverage/` |
+| [Add a regression to the plan](#add-the-results-of-a-regression) | `dv.py vplan progress <directory>` | openpyxl, kirimasim-regress | A row of the sheet `progress` |
+| [Simulate the parts](#simulate-the-parts) | `tests/sims/run.py` | kirimasim, and UVM for some | The directory of `--out` |
+| [Check with planted bugs](#check-with-planted-bugs) | `mutate.py` | kirimasim, the command `patch` | The directory of `--out` |
+| [Run every check](#run-every-check) | `tools/local_ci.py` | All of the above | `work/` |
+
+`dv.py`, `gen_regs.py` and `mutate.py` are in `scripts/`. `dv.py` and `local_ci.py` use these exit codes:
+
+| Exit code | `dv.py` | `tools/local_ci.py` |
+| --- | --- | --- |
+| 0 | Done, and nothing is wrong | No check failed. Read what was not run |
+| 1 | It found a problem: a test that failed, an error in a workbook, a difference | A check failed |
+| 2 | The command line is wrong | The command line is wrong |
+| 3 | A part was not run, because a tool is missing. This is not a pass | - |
 
 ## Set up
 
@@ -77,6 +110,15 @@ git clone https://github.com/kurochan001/kirimasim.git
 git -C kirimasim checkout 2171f3d256e4306b1ca9483a030ffec7d1b45700
 export KIRIMA_TOOLS="$PWD"
 ```
+
+### The variables of the environment
+
+| Variable | Names | Without it |
+| --- | --- | --- |
+| `KIRIMASIM` | The executable of kirimasim | `kirimasim` on `PATH` |
+| `UVM_HOME` | The directory that holds the `src/` of UVM | `third_party/uvm/2020.3.2/` |
+| `KIRIMA_TOOLS` | The directory with the clones of the other tools | What needs them is not run |
+| `CXX` | The C++ compiler | `c++` |
 
 ### Check the versions
 
@@ -185,11 +227,46 @@ A failure names the reasons, and the command that repeats the run with waveforms
 
 `dv.py build` only builds. This is worth a separate step before many runs.
 
+### When a run fails
+
+Begin with the first reason that the command prints. The figure leads from there to the place to look:
+
+![Where to look first when a run has failed](../diagrams/failure_triage.svg)
+
+| Reason | Meaning |
+| --- | --- |
+| `the build ... failed with exit code ...` | The sources did not compile. The message names `build.log` |
+| `there is no result file` | kirimasim did not finish. Read the last lines of `run.log` |
+| `the run ended in stage ..., before the end of simulation` | The design was refused before time 0, for example for a construct that kirimasim does not take |
+| `the exit code is 1` | An assertion failed, or `$error` or `$fatal` was called |
+| `the exit code is 4`, `the simulation ended with time_limit` | The limit of simulated time, `max_time` in `tb/sim.toml` |
+| `the run was stopped after ... s` | The limit of real time, `--timeout` |
+| `the log names the test (none), not ...` | The test did not start, for example because no class has this name |
+| `... UVM_ERROR or UVM_FATAL message(s), the first: ...` | The testbench found an error. The [table of messages](../guide/environment.md#where-an-error-shows) explains the ID in the brackets |
+| `the log has 0 UVM summaries instead of 1` | The simulation ended before the report phase |
+| `the scoreboard expected no command`, `no register operation ran` | Nothing was checked, so it is no pass |
+| `the scoreboard expected ... commands and ... completed` | Commands are missing at the end |
+
+Several reasons often have one cause. Once it is repaired, run the same test with the same seed, and then the tests of the same tag.
+
+kirimasim itself ends with these exit codes. `dv.py sim` accepts only 0, and reads the log too:
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | The simulation ended normally. Errors of UVM do not change it |
+| 1 | `$fatal`, or `$error` or a failed assertion with `--fail-on-error` |
+| 2 | A wrong command line, an input that it does not take, or an error of the design at run time |
+| 3 | An internal error of kirimasim |
+| 4 | A limit of time |
+| 5, 6 | A limit of steps without progress of time, or of resources |
+
 ## Run a regression
 
 ```sh
 python3 scripts/dv.py regress --tag functional --evidence --out work/regress/<name>
 ```
+
+![What a regression reads, runs and writes](../diagrams/regression_flow.svg)
 
 The [item table](../guide/vplan.md) says which tests belong to an item, with their seeds and tags. The command has three steps:
 

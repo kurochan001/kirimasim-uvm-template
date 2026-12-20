@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 250" width="980" height="250" role="img" aria-label="行の状態" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker></defs>
+<rect width="980" height="250" fill="#ffffff"/>
+<rect x="30" y="60" width="150" height="60" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="105" y="86" text-anchor="middle" font-size="14" fill="#1b1b1b">draft</text>
+<text x="105" y="104" text-anchor="middle" font-size="12" fill="#505050">書いた。承認はまだ</text>
+<rect x="400" y="60" width="150" height="60" rx="5" fill="#eef7ee" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="475" y="86" text-anchor="middle" font-size="14" fill="#1b1b1b">reviewed</text>
+<text x="475" y="104" text-anchor="middle" font-size="12" fill="#505050">人が承認した</text>
+<rect x="790" y="60" width="160" height="60" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="870" y="86" text-anchor="middle" font-size="14" fill="#1b1b1b">changed</text>
+<text x="870" y="104" text-anchor="middle" font-size="12" fill="#505050">読み直しが要る</text>
+<rect x="400" y="180" width="150" height="54" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="475" y="203" text-anchor="middle" font-size="14" fill="#1b1b1b">out of scope</text>
+<text x="475" y="221" text-anchor="middle" font-size="12" fill="#505050">ここでは確かめない</text>
+<polyline points="180,90 400,90" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="290" y="64" text-anchor="middle" font-size="12" fill="#1b1b1b">人が承認する：</text>
+<text x="290" y="80" text-anchor="middle" font-size="12" fill="#505050">Reviewed by, Review date</text>
+<polyline points="550,78 790,78" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="670" y="52" text-anchor="middle" font-size="12" fill="#1b1b1b">仕様書か行が変わった：</text>
+<text x="670" y="68" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">vplan diff --mark</text>
+<polyline points="790,104 550,104" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="670" y="122" text-anchor="middle" font-size="12" fill="#1b1b1b">直して、もう一度承認する</text>
+<polyline points="475,120 475,180" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="105,120 105,207 400,207" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="240" y="198" text-anchor="middle" font-size="12" fill="#1b1b1b">理由を Notes に書く</text>
+<text x="568" y="203" text-anchor="start" font-size="12" fill="#505050">サインオフで認めるのは、reviewed の行と、</text>
+<text x="568" y="220" text-anchor="start" font-size="12" fill="#505050">理由のある out of scope の行だけです。</text>
+</svg>

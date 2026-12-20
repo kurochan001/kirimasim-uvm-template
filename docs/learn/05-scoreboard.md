@@ -53,6 +53,10 @@ What you should have found:
 - At 405 ns the first fetch ends, and `sq_head` becomes 1. The engine fetches ahead: at 465 ns the second fetch ends, and `sq_head` becomes 2. The entry of the first command is written at 555 ns, with the 2.
 - The design puts the present head of the queue into the entry, and not the index behind the command. `sq_head_after` holds the right value, and is 1 at that time.
 
+![What the waveform of the exercise shows](../diagrams/head_timeline.svg)
+
+The figure is drawn from the times above. It leaves out the other signals.
+
 ## Reading backwards
 
 The steps are the same for most failures:

@@ -10,6 +10,7 @@
 | --- | --- |
 | このリポジトリが初めての人 | [README](../README.ja.md)、次に[ユーザーマニュアル](manual/USER_MANUAL.ja.md)でツールを用意 |
 | 検証が初めての人 | [初心者向けの講座](learn/README.ja.md)と[用語集](GLOSSARY.ja.md) |
+| 題材の設計が初めての人 | [cmd_dma の概要](dut/overview.ja.md)、次に[仕様書](dut/cmd_dma_spec.ja.docx) |
 | テストベンチを使う人、変える人 | [検証環境の説明](guide/environment.ja.md) |
 | テンプレートの複製で案件を始める人 | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#複製から案件を作る)、次に[環境構築の手引き](guide/building.ja.md) |
 | 新しい設計の環境を作る人 | [環境構築の手引き](guide/building.ja.md)（段階は M1a から M9 で加わる）、次に[計画](PLAN.ja.md)の 4 節から 10 節 |
@@ -20,10 +21,12 @@
 
 | 作業 | 文書 |
 | --- | --- |
+| 作業に使うコマンドを探す | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#コマンドの一覧) |
 | ツールを入れ、版を確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#導入) |
 | テンプレートの複製から案件を作る | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#複製から案件を作る) |
 | 検査が守らせるリポジトリの決まりを選ぶ | [リファレンス](manual/REFERENCE.ja.md#リポジトリの設定) |
 | 仕様書を書く | Word のテンプレート。[日本語](templates/spec_template.ja.docx)と[英語](templates/spec_template.docx) |
+| 題材の設計を短い時間でつかむ | [cmd_dma の概要](dut/overview.ja.md) |
 | 題材の設計の仕様書を読む | Word の [cmd_dma](dut/cmd_dma_spec.ja.docx)、英語版から取り出した[文章](../vplan/spec.txt)、[レジスタ](dut/registers.ja.md) |
 | 仕様書の文章を取り出す | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#仕様書の文章を取り出す) |
 | 検証項目を書く、下書きさせる | [検証項目表の手引き](guide/vplan.ja.md)、空のブック（[日本語](templates/items_template.ja.xlsx)、[英語](templates/items_template.xlsx)）、[プロンプト](ai/PROMPT_ITEMS.ja.md) |
@@ -34,15 +37,33 @@
 | ブロックごとの手段を下書きする | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#ブロックを評価する)、[評価の規則](strategy/assessment-rules.ja.md) |
 | バスを駆動する、観測する、メモリの遅れとエラーを設定する | [検証環境の説明](guide/environment.ja.md#設定) |
 | テストを動かす、回帰を動かしてカバレッジを見る | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#テストを実行する) |
-| 実行が不合格になった理由を調べる | [検証環境の説明](guide/environment.ja.md#エラーの現れ方)、[講座の第 5 章](learn/05-scoreboard.ja.md) |
+| 実行が不合格になった理由を調べる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行が不合格のとき)、[検証環境の説明](guide/environment.ja.md#エラーの現れ方)、[講座の第 5 章](learn/05-scoreboard.ja.md) |
 | 部品をシミュレーションする、入れたバグで確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#部品をシミュレーションする) |
 | AI アシスタントに作業を頼む | [AI アシスタントの手引き](guide/ai.ja.md)、[検証項目](ai/PROMPT_ITEMS.ja.md)・[計画](ai/PROMPT_PLAN.ja.md)・[参照モデル](ai/PROMPT_MODEL.ja.md)・[エージェント](ai/PROMPT_AGENT.ja.md)・[テスト](ai/PROMPT_TESTS.ja.md)・[カバーグループ](ai/PROMPT_COVERAGE.ja.md)・[入れるバグ](ai/PROMPT_MUTANTS.ja.md)・[失敗の切り分け](ai/PROMPT_TRIAGE.ja.md)のプロンプト、[試行](ai/TRIALS.ja.md) |
 | 実行の合否を決める | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行を判定する) |
 | プッシュの前にすべてのチェックを実行する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#すべてのチェックを実行する) |
-| 用語を調べる | [用語集](GLOSSARY.ja.md) |
-| 動かない理由を調べる | [FAQ](FAQ.ja.md)、次に[ツールの不足](notes/tool-gaps.ja.md) |
+| 用語を調べる、似た言葉を区別する | [用語集](GLOSSARY.ja.md)と、その中の[混同しやすい言葉の表](GLOSSARY.ja.md#混同しやすい言葉) |
+| 動かない理由を調べる | [FAQ](FAQ.ja.md)と、その中の[避ける書き方の表](FAQ.ja.md#kirimasim-が-unsupported-や-internal-error-で止まりますどうしますか)、次に[ツールの不足](notes/tool-gaps.ja.md) |
 | 試したことと結果を見る | [M0 の試行](notes/m0-probes.ja.md)、[フォーマルの検査器の実験](notes/m2-formal.ja.md)、[AI アシスタントの試行](ai/TRIALS.ja.md)、[計画前の試行](notes/probes-2026-12-19/README.ja.md) |
 | 計画がこうなった理由を見る | [計画0.2のレビュー](notes/review-2026-12-19.ja.md)、[計画0.4のレビュー](notes/review-2026-12-19-plan-0.4.ja.md) |
+
+## 図
+
+図の方が早く分かることもあります。
+
+| 図 | ある場所 |
+| --- | --- |
+| 仕様書からサインオフまでの作業 | [環境構築の手引き](guide/building.ja.md#段階の一覧) |
+| 仕様書の 1 文から結果まで | [検証項目表の手引き](guide/vplan.ja.md#1-つの文を結果まで追う) |
+| ブックの行の状態 | [検証項目表の手引き](guide/vplan.ja.md#行の状態) |
+| 検証環境の部品 | [検証環境の説明](guide/environment.ja.md#部品) |
+| コマンドがチェックされるまで | [検証環境の説明](guide/environment.ja.md#コマンドがチェックされるまで) |
+| 1 回のレジスタアクセスがエージェントを通る道 | [検証環境の説明](guide/environment.ja.md#エージェント) |
+| 実行が不合格のとき、最初に見るところ | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行が不合格のとき) |
+| 回帰が読むもの、動かすもの、書くもの | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#回帰を実行する) |
+| アシスタントの下書きが通る道 | [AI アシスタントの手引き](guide/ai.ja.md#下書きごとの手順) |
+| 題材のブロック、キュー、バースト | [cmd_dma の概要](dut/overview.ja.md) |
+| 合否まで、フェーズ、レジスタの値、入れたバグ、`\|->` と `\|=>`、届かないビン | [初心者向けの講座](learn/README.ja.md) |
 
 ## これから加わる文書
 

@@ -74,6 +74,10 @@ With its first values the memory answers as fast as AXI4 allows with registered 
 
 ## From a command to its check
 
+The figure goes down with the time. The numbers are those of the list below it.
+
+![From a command to its check, in the order of time](../diagrams/command_check.svg)
+
 1. A sequence makes a command, with fields that it chooses or that the solver chooses, and calls `submit()` of the host.
 2. The host writes the source data and the command into the memory of the agent. It sends the same command to the scoreboard.
 3. The sequence calls `ring()`. The host writes SQ_TAIL through the register model.
@@ -81,6 +85,17 @@ With its first values the memory answers as fast as AXI4 allows with registered 
 5. The scoreboard finds the command by the address of the fetch, asks the C++ model for the results, and works out which bursts have to come.
 6. It compares each burst with them: address, length, data and [strobes](../GLOSSARY.md#strobe). At the completion entry nothing may be missing.
 7. The host takes the entry from memory, as software that polls the phase bit, and writes CQ_HEAD.
+
+The dashed arrows are the signals that the monitors watch. A monitor knows nothing of its listeners. `connect_phase` of `tb/env/cmd_dma_env.svh` joins them:
+
+| Port | Carries | Who listens |
+| --- | --- | --- |
+| `host.submitted` | Each command, before its doorbell | The scoreboard |
+| `apb.ap` | Each register access on the bus | The scoreboard, and the [predictor](../GLOSSARY.md#predictor) of the register model |
+| `axi.monitor.request_ap` | The address of a burst, at its handshake | The scoreboard |
+| `axi.monitor.ap` | A whole burst, at its end | The scoreboard and the coverage |
+| `irq.monitor.ap` | Each edge of the interrupt | The coverage |
+| `scoreboard.completed` | Each completed command | The coverage |
 
 The scoreboard never looks into the memory. A wrong write of the design would be in there, and would become an expectation. For the same reason it follows the bursts and not the memory at the end: a stray write that a later command repairs would leave no trace there.
 
@@ -144,6 +159,8 @@ Each rule has [cover](../GLOSSARY.md#cover-property) statements beside it. They 
 
 ## Where an error shows
 
+The [user manual](../manual/USER_MANUAL.md#when-a-run-fails) shows where to begin. This table has every message of the testbench.
+
 | Message | Comes from | Meaning |
 | --- | --- | --- |
 | `ap_...` | An assertion of an interface or of the design | A rule was broken in this cycle |
@@ -190,5 +207,6 @@ The 35 planted bugs of `mutants/` show the same for the whole environment. On 20
 
 ## Read more
 
+- The design itself, with figures and examples: [cmd_dma at a glance](../dut/overview.md).
 - Follow one access step by step: [chapter 3 of the course](../learn/03-uvm-blocks.md).
 - Build an agent for another bus: [step 8 of the guide](building.md#step-8-the-agents).

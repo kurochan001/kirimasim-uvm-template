@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 340" width="980" height="340" role="img" aria-label="下書きが通る道" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b03030"/></marker></defs>
+<rect width="980" height="340" fill="#ffffff"/>
+<rect x="20" y="60" width="160" height="74" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="100" y="84" text-anchor="middle" font-size="14" fill="#1b1b1b">入力</text>
+<text x="100" y="102" text-anchor="middle" font-size="12" fill="#505050">取り出した文章、前提、</text>
+<text x="100" y="120" text-anchor="middle" font-size="12" fill="#505050">プロンプト</text>
+<rect x="230" y="60" width="160" height="74" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="310" y="93" text-anchor="middle" font-size="14" fill="#1b1b1b">新しいセッション</text>
+<text x="310" y="111" text-anchor="middle" font-size="12" fill="#505050">入力だけを見る</text>
+<rect x="440" y="60" width="160" height="74" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="520" y="84" text-anchor="middle" font-size="14" fill="#1b1b1b">スクリプト</text>
+<text x="520" y="102" text-anchor="middle" font-size="12" fill="#505050">引用、参照、</text>
+<text x="520" y="120" text-anchor="middle" font-size="12" fill="#505050">コンパイル、実行</text>
+<rect x="650" y="60" width="140" height="74" rx="5" fill="#f7f0fb" stroke="#7a4b9a" stroke-width="1.4"/>
+<text x="720" y="84" text-anchor="middle" font-size="14" fill="#1b1b1b">人</text>
+<text x="720" y="102" text-anchor="middle" font-size="12" fill="#505050">検査で分からない</text>
+<text x="720" y="120" text-anchor="middle" font-size="12" fill="#505050">ことを読む</text>
+<rect x="840" y="60" width="120" height="74" rx="5" fill="#eef7ee" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="900" y="84" text-anchor="middle" font-size="14" fill="#1b1b1b">承認</text>
+<text x="900" y="102" text-anchor="middle" font-size="12" fill="#505050">記録を付けて</text>
+<text x="900" y="120" text-anchor="middle" font-size="12" fill="#505050">コミット</text>
+<polyline points="180,97 230,97" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="390,97 440,97" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="600,97 650,97" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="790,97 840,97" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="520,134 520,180 330,180 330,134" fill="none" stroke="#b03030" stroke-width="1.6" marker-end="url(#r)"/>
+<text x="425" y="200" text-anchor="middle" font-size="12" fill="#b03030">エラー：メッセージをそのまま返す。</text>
+<text x="425" y="217" text-anchor="middle" font-size="12" fill="#b03030">推測した原因は返さない</text>
+<polyline points="690,134 690,240 290,240 290,134" fill="none" stroke="#b03030" stroke-width="1.6" marker-end="url(#r)"/>
+<text x="490" y="258" text-anchor="middle" font-size="12" fill="#b03030">足りない：直す。同じことが 2 度起きたら、プロンプトも直す</text>
+<polyline points="750,134 750,276" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="640" y="276" width="320" height="50" rx="5" fill="#f7f0fb" stroke="#7a4b9a" stroke-width="1.4"/>
+<text x="800" y="297" text-anchor="middle" font-size="14" fill="#1b1b1b">仕様書の作成者</text>
+<text x="800" y="315" text-anchor="middle" font-size="12" fill="#505050">はっきりしない文は、質問にする</text>
+<text x="20" y="32" text-anchor="start" font-size="13" fill="#505050">アシスタントに任せないこと：合否、除外、サインオフ、はっきりしない文の意味</text>
+</svg>

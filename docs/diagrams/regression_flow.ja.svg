@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" width="980" height="430" role="img" aria-label="回帰が読むもの、動かすもの、書くもの" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker></defs>
+<rect width="980" height="430" fill="#ffffff"/>
+<rect x="20" y="30" width="180" height="62" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="110" y="57" text-anchor="middle" font-size="14" fill="#1b1b1b">検証項目表</text>
+<text x="110" y="75" text-anchor="middle" font-size="12" fill="#505050">*_items.xlsx</text>
+<rect x="20" y="180" width="180" height="62" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="110" y="207" text-anchor="middle" font-size="14" fill="#1b1b1b">TOML の写し</text>
+<text x="110" y="225" text-anchor="middle" font-size="12" fill="#505050">*_items.toml</text>
+<polyline points="110,92 110,180" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="122" y="140" text-anchor="start" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">vplan export</text>
+<rect x="230" y="16" width="730" height="290" rx="8" fill="#f3f6fc" stroke="#8eaadb" stroke-width="1.6"/>
+<text x="244" y="39" text-anchor="start" font-size="15" fill="#1f3864">dv.py regress --tag functional --evidence</text>
+<rect x="250" y="60" width="210" height="84" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="355" y="89" text-anchor="middle" font-size="14" fill="#1b1b1b">1 テストを動かす</text>
+<text x="355" y="107" text-anchor="middle" font-size="12" fill="#505050">kirimasim-regress、sim.py</text>
+<text x="355" y="125" text-anchor="middle" font-size="12" fill="#505050">テストごと、シードごと</text>
+<rect x="250" y="196" width="210" height="84" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="355" y="225" text-anchor="middle" font-size="14" fill="#1b1b1b">sim/</text>
+<text x="355" y="243" text-anchor="middle" font-size="12" fill="#505050">run.log  result.json</text>
+<text x="355" y="261" text-anchor="middle" font-size="12" fill="#505050">run.json  coverage.json</text>
+<polyline points="355,144 355,196" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="490" y="60" width="210" height="84" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="595" y="89" text-anchor="middle" font-size="14" fill="#1b1b1b">2 カバレッジを足す</text>
+<text x="595" y="107" text-anchor="middle" font-size="12" fill="#505050">dv.py cov-report</text>
+<text x="595" y="125" text-anchor="middle" font-size="12" fill="#505050">合格した実行だけ</text>
+<rect x="490" y="196" width="210" height="84" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="595" y="225" text-anchor="middle" font-size="14" fill="#1b1b1b">coverage/</text>
+<text x="595" y="243" text-anchor="middle" font-size="12" fill="#505050">coverage.md</text>
+<text x="595" y="261" text-anchor="middle" font-size="12" fill="#505050">summary.json</text>
+<polyline points="595,144 595,196" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="730" y="60" width="210" height="84" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="835" y="89" text-anchor="middle" font-size="14" fill="#1b1b1b">3 証跡で判定する</text>
+<text x="835" y="107" text-anchor="middle" font-size="12" fill="#505050">evidence.py</text>
+<text x="835" y="125" text-anchor="middle" font-size="12" fill="#505050">アサーションと、その cover</text>
+<rect x="730" y="196" width="210" height="84" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="835" y="225" text-anchor="middle" font-size="14" fill="#1b1b1b">evidence/</text>
+<text x="835" y="243" text-anchor="middle" font-size="12" fill="#505050">項目ごとの合否</text>
+<text x="835" y="261" text-anchor="middle" font-size="12" fill="#505050">junit.xml</text>
+<polyline points="835,144 835,196" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="200,211 215,211 215,102 250,102" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="460,238 475,238 475,102 490,102" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="700,238 715,238 715,102 730,102" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="355,280 355,345" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="595,280 595,345" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="835,280 835,345" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="250" y="345" width="690" height="62" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="595" y="372" text-anchor="middle" font-size="14" fill="#1b1b1b">計画のブックのシート progress</text>
+<text x="595" y="390" text-anchor="middle" font-size="12" fill="#505050">回帰ごとに 1 行</text>
+<text x="240" y="380" text-anchor="end" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">vplan progress</text>
+</svg>

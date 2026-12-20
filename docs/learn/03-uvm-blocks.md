@@ -24,6 +24,10 @@ UVM calls the same functions of all components in a fixed order, the phases. Thr
 | `connect_phase` | The components are connected with each other | No |
 | `run_phase` | The simulation runs, in all components at the same time | Yes |
 
+![The components of the exercise, and the phases](../diagrams/uvm_phases.svg)
+
+The left side shows the tree of the exercise below. After the run phase come phases without time again, such as `report_phase`, in which the components say what they have counted.
+
 A run phase ends when nobody objects any more. So a test calls `phase.raise_objection(this)` before its work, and `phase.drop_objection(this)` after it. A test that forgets the first ends at time 0, without having tested anything.
 
 ## Items and sequences

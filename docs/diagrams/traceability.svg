@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 590" width="980" height="590" role="img" aria-label="From a sentence of the specification to a result" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b03030"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7a7a7a"/></marker></defs>
+<rect width="980" height="590" fill="#ffffff"/>
+<rect x="90" y="16" width="190" height="70" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="185" y="56" text-anchor="middle" font-size="14" fill="#1b1b1b">Specification, 5.3</text>
+<rect x="290" y="16" width="560" height="70" rx="5" fill="#ffffff" stroke="#c9c9c9" stroke-width="1.4"/>
+<text x="304" y="45" text-anchor="start" font-size="13" fill="#1b1b1b">When ARB.MODE is 0, the arbiter works in round robin. It searches the queues</text>
+<text x="304" y="66" text-anchor="start" font-size="13" fill="#505050">in increasing order of their numbers, from the queue after the one chosen last, ...</text>
+<polyline points="185,86 185,126" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="200" y="111" text-anchor="start" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py vplan check</text>
+<text x="350" y="111" text-anchor="start" font-size="12" fill="#505050">compares the quote with the text</text>
+<rect x="90" y="126" width="190" height="70" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="185" y="166" text-anchor="middle" font-size="14" fill="#1b1b1b">Requirement RQ-ARB-05</text>
+<rect x="290" y="126" width="560" height="70" rx="5" fill="#ffffff" stroke="#c9c9c9" stroke-width="1.4"/>
+<text x="304" y="155" text-anchor="start" font-size="13" fill="#1b1b1b">Quote: these words, exactly</text>
+<text x="304" y="176" text-anchor="start" font-size="13" fill="#505050">Statement: the same in your own words</text>
+<polyline points="185,196 185,236" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="200" y="221" text-anchor="start" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py vplan check</text>
+<text x="350" y="221" text-anchor="start" font-size="12" fill="#505050">finds requirements without an item</text>
+<rect x="90" y="236" width="190" height="70" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="185" y="276" text-anchor="middle" font-size="14" fill="#1b1b1b">Item ARB-01</text>
+<rect x="290" y="236" width="560" height="70" rx="5" fill="#ffffff" stroke="#c9c9c9" stroke-width="1.4"/>
+<text x="304" y="265" text-anchor="start" font-size="13" fill="#1b1b1b">Method: simulation. Check: the order of the fetches is 0, 1, 2, 3, 0</text>
+<text x="304" y="286" text-anchor="start" font-size="13" fill="#505050">To cover: the search went past the last queue to queue 0</text>
+<polyline points="185,306 185,346" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="200" y="331" text-anchor="start" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py vplan check</text>
+<text x="350" y="331" text-anchor="start" font-size="12" fill="#505050">sees that the test exists</text>
+<rect x="90" y="346" width="190" height="70" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="185" y="386" text-anchor="middle" font-size="14" fill="#1b1b1b">Test t_arb_rr</text>
+<rect x="290" y="346" width="560" height="70" rx="5" fill="#ffffff" stroke="#c9c9c9" stroke-width="1.4"/>
+<text x="304" y="375" text-anchor="start" font-size="13" fill="#1b1b1b">Seeds: 3. Tag: functional</text>
+<text x="304" y="396" text-anchor="start" font-size="13" fill="#505050">The goals of the test are the cases of To cover</text>
+<polyline points="185,416 185,456" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="200" y="441" text-anchor="start" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py regress</text>
+<text x="350" y="441" text-anchor="start" font-size="12" fill="#505050">runs it with its seeds</text>
+<rect x="90" y="456" width="190" height="70" rx="5" fill="#eef7ee" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="185" y="496" text-anchor="middle" font-size="14" fill="#1b1b1b">Result</text>
+<rect x="290" y="456" width="560" height="70" rx="5" fill="#ffffff" stroke="#c9c9c9" stroke-width="1.4"/>
+<text x="304" y="485" text-anchor="start" font-size="13" fill="#1b1b1b">Pass or fail of each run, with its reasons</text>
+<text x="304" y="506" text-anchor="start" font-size="13" fill="#505050">The item passes when its tests pass</text>
+<polyline points="90,51 40,51 40,271 90,271" fill="none" stroke="#b03030" stroke-width="1.6" marker-end="url(#r)" stroke-dasharray="6 4"/>
+<polyline points="40,161 90,161" fill="none" stroke="#b03030" stroke-width="1.6" marker-end="url(#r)" stroke-dasharray="6 4"/>
+<polyline points="850,491 930,491 930,450" fill="none" stroke="#7a7a7a" stroke-width="1.6" marker-end="url(#g)"/>
+<text x="930" y="404" text-anchor="middle" font-size="12" fill="#505050">progress</text>
+<text x="930" y="420" text-anchor="middle" font-size="12" fill="#505050">of the plan</text>
+<text x="930" y="436" text-anchor="middle" font-size="10" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">vplan progress</text>
+<text x="40" y="566" text-anchor="start" font-size="13" fill="#b03030">Dashed: when the sentence changes, dv.py vplan diff --mark sets these rows to changed, and a person looks at them again.</text>
+</svg>

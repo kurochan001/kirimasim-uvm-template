@@ -10,6 +10,7 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | --- | --- |
 | New to the repository | The [README](../README.md), then the [user manual](manual/USER_MANUAL.md) to set up the tools |
 | New to verification | The [course for beginners](learn/README.md), with the [glossary](GLOSSARY.md) |
+| New to the example design | [cmd_dma at a glance](dut/overview.md), then the [specification](dut/cmd_dma_spec.docx) |
 | Using or changing the testbench | The [description of the environment](guide/environment.md) |
 | Starting a project with a copy of the template | The [user manual](manual/USER_MANUAL.md#make-a-project-from-a-copy), then the [guide to building an environment](guide/building.md) |
 | Building an environment for a new design | The [guide to building an environment](guide/building.md), whose steps come with M1a to M9, then the [plan](PLAN.md), sections 4 to 10 |
@@ -20,10 +21,12 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 
 | Task | Document |
 | --- | --- |
+| Find the command for a task | [User manual](manual/USER_MANUAL.md#the-commands-at-a-glance) |
 | Install the tools and check their versions | [User manual](manual/USER_MANUAL.md#set-up) |
 | Make a project out of a copy of the template | [User manual](manual/USER_MANUAL.md#make-a-project-from-a-copy) |
 | Choose which rules of the repository the checks enforce | [Reference](manual/REFERENCE.md#settings-of-the-repository) |
 | Write a specification | The template in Word, in [English](templates/spec_template.docx) and [Japanese](templates/spec_template.ja.docx) |
+| Understand the example design quickly | [cmd_dma at a glance](dut/overview.md) |
 | Read the specification of the example design | [cmd_dma](dut/cmd_dma_spec.docx) in Word, its [text](../vplan/spec.txt), its [registers](dut/registers.md) |
 | Extract the text of a specification | [User manual](manual/USER_MANUAL.md#extract-a-specification) |
 | Write or draft verification items | [Guide to the verification item table](guide/vplan.md), the empty workbook in [English](templates/items_template.xlsx) and [Japanese](templates/items_template.ja.xlsx), the [prompt](ai/PROMPT_ITEMS.md) |
@@ -34,15 +37,33 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Draft the methods for each block | [User manual](manual/USER_MANUAL.md#assess-the-blocks), [rules of the assessment](strategy/assessment-rules.md) |
 | Drive or watch a bus, set the delays and errors of the memory | [Description of the environment](guide/environment.md#the-settings) |
 | Run a test, or a regression with its coverage | [User manual](manual/USER_MANUAL.md#run-a-test) |
-| Understand why a run failed | [Description of the environment](guide/environment.md#where-an-error-shows), [chapter 5 of the course](learn/05-scoreboard.md) |
+| Understand why a run failed | [User manual](manual/USER_MANUAL.md#when-a-run-fails), [description of the environment](guide/environment.md#where-an-error-shows), [chapter 5 of the course](learn/05-scoreboard.md) |
 | Simulate a part, or check with planted bugs | [User manual](manual/USER_MANUAL.md#simulate-the-parts) |
 | Give work to an AI assistant | [Guide to AI assistants](guide/ai.md), the prompts for [items](ai/PROMPT_ITEMS.md), a [plan](ai/PROMPT_PLAN.md), a [reference model](ai/PROMPT_MODEL.md), an [agent](ai/PROMPT_AGENT.md), [tests](ai/PROMPT_TESTS.md), [covergroups](ai/PROMPT_COVERAGE.md), [planted bugs](ai/PROMPT_MUTANTS.md) and [failures](ai/PROMPT_TRIAGE.md), the [trials](ai/TRIALS.md) |
 | Decide whether a run passed | [User manual](manual/USER_MANUAL.md#judge-a-run) |
 | Run every check before a push | [User manual](manual/USER_MANUAL.md#run-every-check) |
-| Look up a term | [Glossary](GLOSSARY.md) |
-| Find out why something does not run | [FAQ](FAQ.md), then the [tool gaps](notes/tool-gaps.md) |
+| Look up a term, or tell two terms apart | [Glossary](GLOSSARY.md), with its [table of words that are easily mixed up](GLOSSARY.md#words-that-are-easily-mixed-up) |
+| Find out why something does not run | [FAQ](FAQ.md), with a [table of constructs to avoid](FAQ.md#kirimasim-stops-with-unsupported-or-internal-error-what-now), then the [tool gaps](notes/tool-gaps.md) |
 | See what was tried, with the results | [Trials of M0](notes/m0-probes.md), [of the formal checkers](notes/m2-formal.md), [of AI assistants](ai/TRIALS.md), [trials before the plan](notes/probes-2026-12-19/README.md) |
 | See why the plan is as it is | [Review of plan 0.2](notes/review-2026-12-19.md), [review of plan 0.4](notes/review-2026-12-19-plan-0.4.md) |
+
+## Figures
+
+Some questions are answered faster by a figure:
+
+| Figure | In |
+| --- | --- |
+| The work from a specification to the sign-off | [Guide to building an environment](guide/building.md#the-steps-at-a-glance) |
+| From a sentence of the specification to a result | [Guide to the item table](guide/vplan.md#one-sentence-followed-to-its-result) |
+| The status of a row of the workbooks | [Guide to the item table](guide/vplan.md#the-status-of-a-row) |
+| The parts of the environment | [Description of the environment](guide/environment.md#the-parts) |
+| From a command to its check, in the order of time | [Description of the environment](guide/environment.md#from-a-command-to-its-check) |
+| One register access through an agent | [Description of the environment](guide/environment.md#an-agent) |
+| Where to look first when a run has failed | [User manual](manual/USER_MANUAL.md#when-a-run-fails) |
+| What a regression reads, runs and writes | [User manual](manual/USER_MANUAL.md#run-a-regression) |
+| The way of a draft of an assistant | [Guide to AI assistants](guide/ai.md#steps-for-each-draft) |
+| The blocks, the queues and the bursts of the example | [cmd_dma at a glance](dut/overview.md) |
+| Verdict, phases, register values, a planted bug, `\|->` and `\|=>`, missed bins | [Course for beginners](learn/README.md) |
 
 ## Still to come
 

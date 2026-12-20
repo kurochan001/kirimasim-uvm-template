@@ -27,6 +27,8 @@ python3 scripts/dv.py cov-report work/sim --out work/coverage
 
 Each covergroup has a line with its share and its missed bins. `cp_len[4]` is the fifth bin of the coverpoint `cp_len`, counted from 0 in the order of the source. Ask three questions for each missed bin:
 
+![Three questions for a missed bin](../diagrams/missed_bin.svg)
+
 1. Has no test tried it? Then write one, or change a constraint.
 2. Has a test tried it, and the bin was not counted? Then the sampling is wrong.
 3. Can it not happen? Then the specification has to say so, or a formal tool has to prove it. Nobody may leave it out because it is hard to reach.

@@ -59,6 +59,14 @@ A log without an error is not enough. A test that never started has no error eit
 - The line `SCOREBOARD` says that at least one command was expected, and that all were completed. `extra`, `missing` and `duplicate` are 0.
 - The simulator wrote its result file and ended normally, with no failed assertion.
 
+Each of the three sources sees what the others cannot:
+
+| Source | Alone, it misses |
+| --- | --- |
+| The exit code | Errors of UVM. The run still ends with 0 |
+| The log | A simulator that stopped in the middle. The lines up to there look healthy |
+| The result file | Errors of UVM, and whether the right test ran |
+
 The [user manual](../manual/USER_MANUAL.md#judge-a-run) has the whole list, and the [description of the environment](../guide/environment.md#where-an-error-shows) says what each ID of an error means.
 
 ## Questions
