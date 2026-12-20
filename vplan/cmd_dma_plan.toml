@@ -27,7 +27,7 @@ value = "vplan/cmd_dma_items.xlsx"
 
 [[overview]]
 field = "source.items_sha256"
-value = "9bb3b898cb207a4784c8f7260932cbce1c80f634053b0fce581acf58e3bedfdf"
+value = "f1b3445046a59532f5779f6342bc23063e3c65706860eb1d301bfa1972533b05"
 
 [[overview]]
 field = "scope.in"
@@ -1463,6 +1463,17 @@ status = "planned"
 drafted_by = "Claude, claude-opus-5-5"
 reviewed_by = "maintainer"
 review_date = "2026-12-20"
+
+[[progress]]
+date = "2026-12-20"
+run = "m4"
+items_planned = 117
+items_with_a_test = 40
+items_passed = 40
+functional_coverage = "89.1 %"
+code_coverage = "line 98.7 %; branch 97.7 %; toggle 93.1 %"
+open_questions = 0
+open_failures = 0
 
 [[drafting]]
 date = "2026-12-20"
