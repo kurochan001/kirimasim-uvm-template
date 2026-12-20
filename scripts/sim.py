@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Iterator
 
+import perf
 import toolchain
 import verdict
 from toolchain import ROOT, NotRun, ToolError
@@ -43,7 +44,7 @@ COVERGROUPS = re.compile(r"^\s*covergroup\s+(\w+)", re.MULTILINE)
 BUILD_KEYS = {"name": str, "base": str, "top": str, "design": str, "files": list, "include": list, "defines": list, "dpi": list, "scope": str}
 TEST_KEYS = {"name": str, "build": str, "kind": str, "max_time": str}
 # What a run writes. They are taken away before it, so that an old file can never pass for a new one
-OUTPUTS = ("run.log", "result.json", "run.json", "coverage.json", "waves.fst")
+OUTPUTS = ("run.log", "result.json", "run.json", "coverage.json", "waves.fst", perf.PERF_FILE, perf.MEASUREMENTS_FILE)
 
 
 @dataclass(frozen=True)
@@ -298,7 +299,7 @@ def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = Fals
         (out / name).unlink(missing_ok=True)
     with ready(build, coverage) as (directory, build_digest, _):
         command = [str(kirimasim), f"--load-sir={directory / 'design.sir'}", "--uvm-dpi", f"+UVM_TESTNAME={test.name}", "+UVM_NO_RELNOTES", f"--seed={seed}",
-                   "--fail-on-error", f"--max-time={test.max_time}", f"--result={out / 'result.json'}"]
+                   "--fail-on-error", f"--max-time={test.max_time}", f"--result={out / 'result.json'}", f"+PERF_FILE={out / perf.PERF_FILE}"]
         if build.dpi:
             command += ["-sv_lib", str(directory / "libdpi")]
         if coverage:
@@ -316,6 +317,10 @@ def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = Fals
     reasons = [*([f"the run was stopped after {timeout} s"] if late else []), *judged.reasons]
     if coverage and not (out / "coverage.json").is_file():
         reasons.append("the run wrote no coverage file")
+    try:
+        perf.hand_over(out)
+    except ToolError as error:
+        reasons.append(str(error))
     record = {"schema": RUN_SCHEMA, "test": test.name, "build": build.name, "seed": seed, "passed": not reasons, "reasons": reasons,
               "error_ids": judged.error_ids, "coverage": coverage, "digest": build_digest}
     (out / "run.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

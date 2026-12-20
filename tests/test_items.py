@@ -175,6 +175,21 @@ class LayoutTest(Base):
                        "error questions: the workbook has no such sheet", "warning spec_notes: rows stand outside the Excel table"):
             self.assertTrue(any(message.startswith(wanted) for message in messages), (wanted, messages))
 
+    def test_a_table_from_before_the_column_measurements(self):
+        self.book()
+        workbook = openpyxl.load_workbook(self.path)
+        sheet = workbook["plan"]
+        self.assertEqual(sheet.cell(1, sheet.max_column).value, "Measurements")
+        sheet.delete_cols(sheet.max_column)
+        table = sheet.tables["t_plan"]
+        table.tableColumns.pop()
+        table.ref = table.autoFilter.ref = table.ref.replace("X", "W")
+        workbook.save(self.path)
+        book = items.Book(self.path)
+        self.assertEqual([problem for problem in book.problems if problem[0] == "error"], [])
+        with self.assertRaisesRegex(toolchain.ToolError, "no column for measurements"):
+            book.put("plan", 2, {"measurements": "{}"})
+
     def test_files_that_are_no_workbook(self):
         for data in (None, b"text"):
             if data:

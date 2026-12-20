@@ -62,7 +62,8 @@ SHEETS: dict[str, tuple[Column, ...]] = {
              Column("test", "Test", "テスト", 20), Column("build", "Build", "ビルド", 12), Column("script", "Script", "スクリプト", 16),
              Column("args", "Args", "引数", 24), Column("seeds", "Seeds", "種", 8), Column("timeout", "Timeout", "時間の上限", 10),
              Column("tags", "Tags", "タグ", 14), Column("goals", "Coverage goals", "カバレッジの目標", 24),
-             Column("skip", "Skip", "スキップ", 18), Column("known_issue", "Known issue", "既知の問題", 18)),
+             Column("skip", "Skip", "スキップ", 18), Column("known_issue", "Known issue", "既知の問題", 18),
+             Column("measurements", "Measurements", "測定値", 40)),
     "spec_notes": (_SECTION, Column("paragraph", "Paragraph", "段落", 50), Column("reason", "Reason", "理由", 46), _DRAFTED, _REVIEWED),
     "questions": (Column("id", "ID", "ID", 8), _SECTION, Column("question", "Question", "質問", 60),
                   Column("raised_by", "Raised by", "質問者", 18), Column("answer", "Answer", "回答", 50),
@@ -76,7 +77,9 @@ SHEETS: dict[str, tuple[Column, ...]] = {
     "about": _PAIRS,
 }
 ITEM_KEYS = ("title", "priority", "refs", "method", "scenario", "check", "cover", "status", "drafted_by", "reviewed_by", "review_date", "notes")
-TEST_KEYS = ("test", "build", "script", "args", "seeds", "timeout", "tags", "goals", "skip", "known_issue")
+TEST_KEYS = ("test", "build", "script", "args", "seeds", "timeout", "tags", "goals", "skip", "known_issue", "measurements")
+# Columns that came after the first version of the layout. A table without them is still right.
+LATER_KEYS = ("measurements",)
 # The columns of the sheet plan that kirimasim-regress does not know: it names each of them in a warning.
 OWN_PLAN_KEYS = ("method", "scenario", "check", "cover", "status", "drafted_by", "reviewed_by", "review_date")
 
@@ -108,6 +111,8 @@ GUIDE: tuple[tuple[str, str, str, str], ...] = (
     ("plan", "cover", "What must have happened for a pass to count", "合格を数えるために、起きていなければならないこと"),
     ("plan", "status", "As in requirements", "requirements と同じ"),
     ("plan", "test", "This column and those to its right stay empty in a draft. They are filled when the test exists", "この列から右は、下書きでは空。テストができたら書く"),
+    ("plan", "measurements", 'The limits of the values that the test measures, as JSON: {"manifest": "measurements.json", "rules": [{"name": "latency", "unit": "cycles", "max": "40"}]}. Each number is a text',
+     'テストが測る値の限界を JSON で。{"manifest": "measurements.json", "rules": [{"name": "latency", "unit": "cycles", "max": "40"}]}。数は文字列で書く'),
     ("spec_notes", "section", "The section of a text that states no requirement. 0 for the text before the first heading", "要求を述べていない文の節。最初の見出しより前の文では 0"),
     ("spec_notes", "paragraph", "The start of the paragraph, exact. For a table row, its first cells, joined by |. Empty for the whole section and the sections below it",
      "段落の書き出しを、そのまま。表の行では、初めのほうのセルを | でつなぐ。空なら、節の全体とその下の節"),
@@ -227,7 +232,7 @@ class Book:
                 self.unread.append(f"{name}!{cell.coordinate}, the column {heading}")
         self.columns[name] = places
         for column in self.layout[name]:
-            if column.key not in places:
+            if column.key not in places and column.key not in LATER_KEYS:
                 self.problems.append(("error", name, f"the sheet has no column {column.en}"))
         rows = []
         for cells in sheet.iter_rows(min_row=2):

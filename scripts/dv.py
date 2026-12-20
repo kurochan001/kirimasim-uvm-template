@@ -40,6 +40,7 @@ import cov_report
 import gen_regs
 import items
 import items_check
+import perf
 import plan
 import plan_check
 import progress
@@ -550,6 +551,15 @@ def run_cov_report(directories: list[Path], out: Path) -> int:
     return 0
 
 
+def run_perf(directory: Path, most: int) -> int:
+    """What the performance monitor measured in one run, as a text."""
+    path = directory / perf.PERF_FILE
+    if not path.is_file():
+        raise ToolError(f"{directory} has no {perf.PERF_FILE}. Name the directory of a run whose testbench measures")
+    print("\n".join(perf.describe(perf.read(path), most)))
+    return 0
+
+
 def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool) -> int:
     """Run the tests of the item table with kirimasim-regress, merge their coverage, and judge what rests on it."""
     if out.exists():
@@ -664,8 +674,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     regressed.add_argument("--jobs", type=int, help="the number of runs at a time (default: the number of CPUs)")
     regressed.add_argument("--evidence", action="store_true", help="then judge the items that rest on assertions and covergroups. It needs the runs of every functional test")
     regressed.add_argument("--out", type=Path, required=True, help="a new directory for the results")
+    measured = commands.add_parser("perf", help="show what the performance monitor measured in a run")
+    measured.add_argument("directory", type=Path, help="the directory of the run, such as work/sim/t_perf_copy-1")
+    measured.add_argument("--commands", type=int, default=20, metavar="N", help="show the stages of the first N commands (default: 20)")
     options = parser.parse_args(argv)
     try:
+        if options.command == "perf":
+            return run_perf(options.directory, options.commands)
         if options.command == "build":
             return run_build(options.name, options.cov, options.file)
         if options.command == "cov-report":
