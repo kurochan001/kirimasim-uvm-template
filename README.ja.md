@@ -2,7 +2,7 @@
 
 [English](README.md) · [文書](docs/README.ja.md) · [開発計画](docs/PLAN.ja.md) · [引き継ぎ](HANDOFF.ja.md)
 
-[![Status: M2 design](https://img.shields.io/badge/status-M2%20design-875400)](docs/PLAN.ja.md#15-マイルストーン)
+[![Status: M3 agents](https://img.shields.io/badge/status-M3%20agents-875400)](docs/PLAN.ja.md#15-マイルストーン)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
 kirimasim-uvm-template は、[kirimasim](https://github.com/kurochan001/kirimasim) シリーズのオープンソースのツールで動く UVM 検証環境のテンプレートになる予定です。新しい設計の検証を始めるときに、「Use this template」で複製して使います。
@@ -22,7 +22,7 @@ SoC のブロック検証の作業を、最初から最後まで扱います。
 
 ## 現状
 
-土台の部分（[開発計画](docs/PLAN.ja.md#15-マイルストーン)の M0）は終わりました。題材の設計の仕様書（M1a）を書き、保守者が承認しました。M1b の検証項目表は、保守者が承認しました。M2 の RTL と参照モデルがあり、直接のテストに通ります。フォーマルの検査器は、2 つとも[小さなブロックを調べ終えました](docs/notes/m2-formal.ja.md)。UVM の検証環境はまだありません。この後のマイルストーンで、Claude Code と Codex が実装します。
+土台の部分（[開発計画](docs/PLAN.ja.md#15-マイルストーン)の M0）は終わりました。題材の設計の仕様書（M1a）を書き、保守者が承認しました。M1b の検証項目表は、保守者が承認しました。M2 の RTL と参照モデルがあり、直接のテストに通ります。フォーマルの検査器は、2 つとも[小さなブロックを調べ終えました](docs/notes/m2-formal.ja.md)。M3 の[エージェント](docs/guide/environment.ja.md)は、APB4、AXI4、割り込みの 3 つがあり、単独のテストに通ります。これを設計とつなぐ検証環境は、この後のマイルストーンで、Claude Code と Codex が実装します。
 
 [ユーザーマニュアル](docs/manual/USER_MANUAL.ja.md)のとおりに準備すると、いまは次のものが動きます。
 
@@ -31,6 +31,8 @@ SoC のブロック検証の作業を、最初から最後まで扱います。
 - `scripts/dv.py vplan` は、仕様書を引用する Excel のブックである[検証項目表](docs/guide/vplan.ja.md)を作り、検査する。仕様書の新しい版が影響する行も挙げる
 - 同じコマンドは、戦略、スケジュール、進捗を入れるもう 1 つのブックである[検証計画](docs/manual/USER_MANUAL.ja.md#検証計画を管理する)も扱う。題材の[計画](vplan/cmd_dma_plan.xlsx)は承認済み
 - `tests/sims/run.py` は、[題材の設計](rtl/cmd_dma_top.sv)を C++ の[参照モデル](tb/refmodel/cmd_dma_model.h)と比べながらシミュレーションする。`scripts/mutate.py` は、入れたバグが見つかることを示す
+- 同じスクリプトが、[エージェント](docs/guide/environment.ja.md#エージェントのテスト)の自己テストを動かし、両方のバスの規則を 1 つずつ破る
+- [初心者向けの講座](docs/learn/README.ja.md)の最初の 2 つの章。動かせる演習がある
 - `scripts/dv.py assess` は、手段を選ぶために、各ブロックの事実を集める
 - `scripts/verdict.py` は、UVM の実行の合否を決める
 - [M0 の試行](docs/notes/m0-probes.ja.md)は、最小の UVM 環境を kirimasim で動かし、故障のある 3 つの設計が不合格になることを示す

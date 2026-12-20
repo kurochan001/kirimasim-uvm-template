@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md) · [Documents](docs/README.md) · [Development plan](docs/PLAN.md) · [Handoff](HANDOFF.md)
 
-[![Status: M2 design](https://img.shields.io/badge/status-M2%20design-875400)](docs/PLAN.md#15-milestones)
+[![Status: M3 agents](https://img.shields.io/badge/status-M3%20agents-875400)](docs/PLAN.md#15-milestones)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
 kirimasim-uvm-template will be a template of a UVM verification environment that runs on the open-source tools of the [kirimasim](https://github.com/kurochan001/kirimasim) series. Copy it with "Use this template" when the verification of a new design starts.
@@ -22,7 +22,7 @@ The example design is a small DMA engine with command queues, a kind of block fo
 
 ## Status
 
-The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and approved. The maintainer has approved the item table of M1b. The RTL and the reference model of M2 exist and pass a directed test, and both formal checkers have [read the small blocks](docs/notes/m2-formal.md). The UVM environment is not there yet. It comes with the next milestones, which Claude Code and Codex implement.
+The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and approved. The maintainer has approved the item table of M1b. The RTL and the reference model of M2 exist and pass a directed test, and both formal checkers have [read the small blocks](docs/notes/m2-formal.md). The [agents](docs/guide/environment.md) of M3 for APB4, AXI4 and the interrupt exist and are tested by themselves. The environment that joins them to the design comes with the next milestones, which Claude Code and Codex implement.
 
 What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md):
 
@@ -31,6 +31,8 @@ What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md)
 - `scripts/dv.py vplan` also starts and checks the [verification item table](docs/guide/vplan.md), an Excel workbook whose rows quote the specification, and lists what a new version of the specification touches,
 - the same command keeps the [verification plan](docs/manual/USER_MANUAL.md#keep-the-verification-plan), a second workbook with the strategy, the schedule and the progress. The [example](vplan/cmd_dma_plan.xlsx) is approved,
 - `tests/sims/run.py` simulates the [example design](rtl/cmd_dma_top.sv) against a [reference model](tb/refmodel/cmd_dma_model.h) in C++, and `scripts/mutate.py` shows that planted bugs are found,
+- the same script runs the self-tests of the [agents](docs/guide/environment.md#how-the-agents-are-tested), and breaks each rule of both buses,
+- the first two chapters of a [course for beginners](docs/learn/README.md), with an exercise that runs,
 - `scripts/dv.py assess` gathers facts about each block for the choice of methods,
 - `scripts/verdict.py` decides whether a UVM run passed,
 - the [trials of M0](docs/notes/m0-probes.md) run a minimal UVM environment on kirimasim, and show that three faulty designs fail,
