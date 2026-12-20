@@ -472,7 +472,7 @@ def plan_progress(directories: list[Path], book_file: Path, workbook: Path, cove
     """Add a row to the sheet progress. kirimasim-regress judges each item, and several regressions make one row."""
     book, table = plan.Plan(book_file), items.Book(workbook)
     regression = progress.combine([_read_regression(directory) for directory in directories])
-    in_scope = [(item.row.get("id"), bool(item.row.get("tests"))) for item in table.items()[0] if item.row.get("status") != "out of scope"]
+    in_scope = [(item.row.get("id"), bool(item.tests)) for item in table.items()[0] if item.row.get("status") != "out of scope"]
     open_questions = sum(not row.get("answer") for row in table.rows["questions"])
     row, remarks = progress.snapshot(book, _run_name(directories), regression, in_scope, open_questions,
                                      progress.read_coverage(coverage) if coverage else {}, week)

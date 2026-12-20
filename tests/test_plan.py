@@ -433,7 +433,11 @@ class CommandTest(unittest.TestCase):
 
     @unittest.skipUnless(toolchain.find_repository("kirimasim-regress"), "kirimasim-regress is not here")
     def test_progress_of_a_regression(self):
-        first, second = [item.row.get("id") for item in items.Book(self.table).items()[0]][:2]
+        table = items.Book(self.table)
+        listed = [item.row for item in table.items()[0]]
+        first, second = [row.get("id") for row in listed[:2]]
+        table.put("plan", listed[0].number, {"test": "t_one", "script": "runner.py"})      # one item names a test
+        table.save()
         (self.work / "toy.toml").write_text(TOY.format(first, second), encoding="utf-8")
         (self.work / "runner.py").write_text("import sys\nsys.exit(int(sys.argv[1]))\n", encoding="utf-8")
         done = toolchain.run_regress(["run", str(self.work / "toy.toml"), "--out", str(self.work / "first_run")])
@@ -442,6 +446,7 @@ class CommandTest(unittest.TestCase):
         self.assertEqual(code, 0, said)
         row = plan.Plan(self.path).rows["progress"][0]
         self.assertEqual([row.get(key) for key in ("week", "run", "passed", "failures", "functional", "code")], ["2", "first_run", "1", "1", "", ""])
+        self.assertEqual([row.get(key) for key in ("planned", "tested")], [str(len(listed)), "1"])
         self.assertEqual(self.run_dv("progress", str(self.work / "first_run"), table=True)[0], 1)
         self.assertEqual(self.run_dv("progress", str(self.work), table=True)[0], 1)
 
