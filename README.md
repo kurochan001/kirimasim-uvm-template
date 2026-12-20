@@ -2,10 +2,10 @@
 
 [日本語](README.ja.md) · [Documents](docs/README.md) · [Development plan](docs/PLAN.md) · [Handoff](HANDOFF.md)
 
-[![Status: M3b projects](https://img.shields.io/badge/status-M3b%20projects-875400)](docs/PLAN.md#15-milestones)
+[![Status: M4 environment](https://img.shields.io/badge/status-M4%20environment-875400)](docs/PLAN.md#15-milestones)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
-kirimasim-uvm-template will be a template of a UVM verification environment that runs on the open-source tools of the [kirimasim](https://github.com/kurochan001/kirimasim) series. Copy it with "Use this template" when the verification of a new design starts, and then run `dv.py init` first ([how](#start-your-own-project)). The agents are there, but there is no UVM environment yet.
+kirimasim-uvm-template will be a template of a UVM verification environment that runs on the open-source tools of the [kirimasim](https://github.com/kurochan001/kirimasim) series. Copy it with "Use this template" when the verification of a new design starts, and then run `dv.py init` first ([how](#start-your-own-project)). The UVM environment of the example design runs, with its functional tests and a regression. The performance monitor, the formal checks in CI, the closure of the coverage and the sign-off are still to come.
 
 It covers the work of block verification on an SoC from start to finish:
 
@@ -38,7 +38,7 @@ The [guide to building an environment](docs/guide/building.md) goes on from ther
 
 ## Status
 
-The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and approved. The maintainer has approved the item table of M1b. The RTL and the reference model of M2 exist and pass a directed test, and both formal checkers have [read the small blocks](docs/notes/m2-formal.md). The [agents](docs/guide/environment.md) of M3 for APB4, AXI4 and the interrupt exist and are tested by themselves. With M3b, a copy can become a project of its own. The environment that joins the agents to a design comes with the next milestones, which Claude Code and Codex implement.
+The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and approved. The maintainer has approved the item table of M1b. The RTL and the reference model of M2 exist and pass a directed test, and both formal checkers have [read the small blocks](docs/notes/m2-formal.md). The [agents](docs/guide/environment.md) of M3 for APB4, AXI4 and the interrupt exist and are tested by themselves. With M3b, a copy can become a project of its own. With M4 the [environment](docs/guide/environment.md) joins these parts to the design: a scoreboard, checkers of the ports, coverage, 29 tests, and a regression that judges each verification item. Claude Code and Codex implement the next milestones.
 
 What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md):
 
@@ -48,8 +48,9 @@ What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md)
 - `scripts/dv.py vplan` also starts and checks the [verification item table](docs/guide/vplan.md), an Excel workbook whose rows quote the specification, and lists what a new version of the specification touches,
 - the same command keeps the [verification plan](docs/manual/USER_MANUAL.md#keep-the-verification-plan), a second workbook with the strategy, the schedule and the progress. The [example](vplan/cmd_dma_plan.xlsx) is approved,
 - `tests/sims/run.py` simulates the [example design](rtl/cmd_dma_top.sv) against a [reference model](tb/refmodel/cmd_dma_model.h) in C++, and `scripts/mutate.py` shows that planted bugs are found,
-- the same script runs the self-tests of the [agents](docs/guide/environment.md#how-the-agents-are-tested), and breaks each rule of both buses,
-- the first two chapters of a [course for beginners](docs/learn/README.md), with an exercise that runs,
+- `scripts/dv.py sim` runs one [test](docs/manual/USER_MANUAL.md#run-a-test) of the UVM environment, and `scripts/dv.py regress` runs a [regression](docs/manual/USER_MANUAL.md#run-a-regression) from the item table, with the coverage of its runs,
+- `tests/sims/run.py` also runs the self-tests of the [agents](docs/guide/environment.md#how-the-agents-are-tested), and breaks each rule of both buses,
+- the first eight chapters of a [course for beginners](docs/learn/README.md), with exercises on the example design,
 - `scripts/dv.py assess` gathers facts about each block for the choice of methods,
 - `scripts/verdict.py` decides whether a UVM run passed,
 - the [trials of M0](docs/notes/m0-probes.md) run a minimal UVM environment on kirimasim, and show that three faulty designs fail,

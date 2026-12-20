@@ -66,13 +66,15 @@ python3 scripts/dv.py fetch-uvm --archive <ファイル>
 
 ### シリーズのほかのツール
 
-このリポジトリの外に並べてクローンし、`tools.lock.json` のコミットに合わせます。クローンを置いたディレクトリを `KIRIMA_TOOLS` に設定します。いまのチェックが使うのは kirimasim-unr と kirimasim-regress です。
+このリポジトリの外に並べてクローンし、`tools.lock.json` のコミットに合わせます。クローンを置いたディレクトリを `KIRIMA_TOOLS` に設定します。いまのチェックが使うのは kirimasim-unr と kirimasim-regress です。kirimasim のソースも必要です。いくつもの実行のカバレッジを足し合わせる `tools/merge_coverage.py` が、リリースのアーカイブに入っていないためです。
 
 ```sh
 git clone https://github.com/kurochan001/kirimasim-unr.git
 git -C kirimasim-unr checkout c29566a78510920cc439b3a1803522062d56a07e
 git clone https://github.com/kurochan001/kirimasim-regress.git
 git -C kirimasim-regress checkout ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13
+git clone https://github.com/kurochan001/kirimasim.git
+git -C kirimasim checkout 2171f3d256e4306b1ca9483a030ffec7d1b45700
 export KIRIMA_TOOLS="$PWD"
 ```
 
@@ -157,6 +159,62 @@ python3 scripts/verdict.py --test t_regs --kind register --log run.log --result 
 
 `PASS` か `FAIL` と、すべての理由を表示します。終了値は、合格なら0、不合格なら1です。サマリー、結果ファイル、件数のどれかがなければ不合格です。条件は[計画](../PLAN.ja.md)の 10 節にあります。
 
+## テストを実行する
+
+<!-- run: kirimasim uvm example -->
+```sh
+python3 scripts/dv.py sim --test t_smoke
+```
+
+ソースに合うビルドがなければテストベンチをビルドし、テストを実行し、上と同じ条件で判定します。合格なら 1 行だけ表示します。
+
+```text
+pass  t_smoke  seed 1  work/sim/t_smoke-1
+```
+
+| オプション | 意味 |
+| --- | --- |
+| `--seed <n>` | 別の[シード](../GLOSSARY.ja.md#seed)。既定は 1 |
+| `--waves` | `waves.fst` も書く |
+| `--cov` | 機能カバレッジとコードカバレッジを測る。このためのビルドは別にできる |
+| `--out <ディレクトリ>` | `work/sim/<テスト>-<シード>` とは別の場所 |
+| `--timeout <秒>` | この時間で実行を止める。既定は 600 |
+| `--file <一覧>` | `tb/sim.toml` とは別の一覧 |
+
+不合格のときは、理由と、同じ実行を波形付きで繰り返すコマンドを表示します。メッセージの意味は[検証環境の説明](../guide/environment.ja.md#エラーの現れ方)に、ディレクトリのファイルは[リファレンス](REFERENCE.ja.md#実行のファイル)にあります。
+
+`dv.py build` は、ビルドだけをします。たくさん実行する前に、分けて行う価値があります。
+
+## 回帰を実行する
+
+```sh
+python3 scripts/dv.py regress --tag functional --evidence --out work/regress/<名前>
+```
+
+項目ごとのテストと、そのシードとタグは、[検証項目表](../guide/vplan.ja.md)にあります。コマンドは 3 段階で進みます。
+
+1. kirimasim-regress が、そのタグのテストを、それぞれのシードで、`regress/runners/sim.py` を通して実行します。結果は `sim` に入ります。
+2. 合格した実行のカバレッジを足し合わせ、`coverage` に入れます。まずそこの `coverage.md` を読みます。
+3. `--evidence` を付けると、アサーションと cover で示す項目を、このカバレッジから判定し、`evidence` に入れます。すべての機能テストの実行が必要です。
+
+| タグ | テスト |
+| --- | --- |
+| `smoke` | 短いテスト 7 本。チェック `smoke` と CI が実行する |
+| `functional` | すべての機能テスト |
+| `evidence` | 段階 3 の項目 |
+
+2026-12-20 のタグ `functional` は 67 回の実行でした。18 コアのマシンで 12 並列のとき、2 分半かかりました。並列数は `--jobs` で決めます。
+
+テストか項目が不合格なら、終了値は 1 です。回帰は TOML の写しを読むので、ブックを変えたら、先に `dv.py vplan export` を実行します。
+
+1 回ずつの実行のカバレッジを足し合わせるには、そのディレクトリを指定します。
+
+```sh
+python3 scripts/dv.py cov-report work/sim --out work/coverage
+```
+
+いまと違うソースの実行は断ります。カバレッジの点が違うかもしれないためです。
+
 ## 仕様書の文章を取り出す
 
 ```sh
@@ -210,9 +268,12 @@ python3 tests/sims/run.py --out work/sims
 | `apb`、`axi4_mem`、`irq` | 各[エージェント](../guide/environment.ja.md#エージェントのテスト)の自己テスト。設計は使わない |
 | `apb_rules`、`axi4_rules` | バスの規則を 1 つずつ破る。その規則のアサーションだけが報告しなければならない |
 | `learn_apb` | [講座の第 3 章](../learn/03-uvm-blocks.ja.md)の演習 |
+| `learn_mirror` | [講座の第 4 章](../learn/04-register-model.ja.md)の演習 |
+| `scoreboard` | エンジンの役が誤りを 1 つずつ入れ、[スコアボード](../guide/environment.ja.md#スコアボードのテスト)がそれを報告しなければならない |
+| `reuse` | 2 つ目の設計 `tests/reuse/` のレジスタテスト。共有の部品だけを使う |
 | `gaps` | [ツールの不足](../notes/tool-gaps.ja.md)に書いたことを、kirimasim がまだ拒否する |
 
-`regs_access`、`regs_model`、`blocks`、3 つの `dma`、`learn_apb` は題材の設計のもので、案件にはありません。
+`regs_access`、`regs_model`、`blocks`、3 つの `dma`、`scoreboard`、`learn_apb`、`learn_mirror` は題材の設計のもので、案件にはありません。
 
 自分の設計のシミュレーションを足すには、`tests/sims/sims_<名前>.py` を書きます。スクリプトが名前で見つけます。
 
@@ -242,6 +303,14 @@ python3 scripts/mutate.py --list
 | --- | --- |
 | `detected` | 狙った検査がバグを見つけた |
 | `MISSED` | シミュレーションが通った、コンパイルできなかった、または別の理由で失敗した。終了値は 1 |
+
+機能テストだけで、バグをいくつ見つけられるでしょうか。
+
+```sh
+python3 scripts/mutate.py --out work/mutants_by_tests --jobs 8 --tests t_commands t_strobe t_cq_full
+```
+
+バグごとに、指定したテストを 1 つずつ、どれかが失敗するまで実行します。最後の行が割合です。見逃したバグは、ここではエラーではありません。テストがまだ届いていない場合を教えてくれます。`--seeds <n>` は、シード 1 から n までを試します。
 
 ## ブロックを評価する
 
@@ -347,10 +416,10 @@ python3 scripts/dv.py vplan assess
 ### 回帰の結果を足す
 
 ```sh
-python3 scripts/dv.py vplan progress <ディレクトリ> --coverage <統合したカバレッジのファイル>
+python3 scripts/dv.py vplan progress work/regress/<名前>/sim work/regress/<名前>/evidence --coverage work/regress/<名前>/coverage/summary.json
 ```
 
-ディレクトリは `kirimasim-regress run` の出力です。項目の合否は kirimasim-regress が決めます。カバレッジのファイルは、合格した実行から統合した kirimasim のものです。`--coverage` がなければ、2 つのセルは空のままです。最後まで終わらなかった回帰と、もうシートにある回帰は断ります。
+ディレクトリは `kirimasim-regress run` の出力です。項目の合否は kirimasim-regress が決めます。いくつか渡すと、1 行にまとまります。どれかで合格し、どれでも不合格でない項目が合格です。行の名前は、1 つ上のディレクトリの名前です。`--coverage` には、`dv.py cov-report` のまとめか、kirimasim のカバレッジファイルを渡します。`--coverage` がなければ、2 つのセルは空のままです。最後まで終わらなかった回帰と、もうシートにある回帰は断ります。
 
 ## すべてのチェックを実行する
 
@@ -368,6 +437,7 @@ python3 tools/local_ci.py
 | `docs` | `tools/check_docs.py --run`: リンク、英日の対、用語集の項目、印を付けたコマンド |
 | `tests` | 単体試験 |
 | `sims` | `tests/sims/run.py`: テンプレートの部品を、それぞれ単独でシミュレーションする |
+| `smoke` | `dv.py regress --tag smoke`: 検証項目表の短いテストと、そのカバレッジ |
 | `assess` | `dv.py assess`: ブロックの一覧の各ブロックを kirimasim が読めること |
 | `mutants` | `scripts/mutate.py`: 入れたバグを、それぞれを狙った検査が見つけること |
 | `trials` | kirimasim での [M0 の試行](../notes/m0-probes.ja.md) |
@@ -400,6 +470,10 @@ python3 tools/local_ci.py
 | `the workbooks need openpyxl` | [Python のパッケージを入れ](#python-のパッケージを入れる)、環境を有効にする |
 | `the specification does not have this text` | Word のファイルから、その箇所を写し直す。1 行に 1 か所ずつ、すべてその行の節から取る |
 | `is not the version that was extracted` | Word のファイルが変わった。[新しい版を取り入れる](#仕様書の新しい版を取り入れる) |
+| `there is no test ...`、`there is no cover ...` | 検証項目表が、ソースにないものを指定している。Args を直すか、テストを `tb/sim.toml` に足す |
+| `is not the copy of` | 最後の書き出しのあとでブックが変わった。`dv.py vplan export` を実行する |
+| `have changed since its runs` | カバレッジが違うソースのもの。回帰をやり直す |
+| `the sources of kirimasim are not found` | `tools.lock.json` のコミットで[クローンする](#シリーズのほかのツール) |
 | `differs from the release` | UVM のファイルが変更されている。ディレクトリを移してから取得し直す |
 | `gap G2: this kirimasim executable does not export the functions of svdpi.h` | 0.6.2 の macOS 用アーカイブにある不足。固定した版を使う。[ツールの不足](../notes/tool-gaps.ja.md)を参照 |
 | `cannot open DPI library` | `-sv_lib` には拡張子なしの名前を渡す。ファイルの拡張子は Linux が `.so`、macOS が `.dylib` |

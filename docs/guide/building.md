@@ -279,6 +279,39 @@ Two rules were wrong at first and are worth a look in any interface. An assertio
 - A session without sight of the assertions wrote 139 parts that break a rule. Two were not reported, because a rule on AxCACHE was missing. It was added. None of its 58 legal parts was reported ([record](../notes/m3-trials.md)).
 - `regs_model` drives the generated registers through `apb_agent`. Its own small driver is gone.
 
+## Step 9: the environment, the tests and the first regression
+
+Now the parts come together: the agents, the register model and the reference model under one [scoreboard](../GLOSSARY.md#scoreboard), with tests that the [item table](vplan.md) names. The [description of the environment](environment.md) shows the result.
+
+### What to do
+
+1. List the testbench in `tb/sim.toml`: the files, the top module and the tests ([format](../manual/REFERENCE.md#testbenches-and-tests)). The scripts know your design from this file alone.
+2. Write the scoreboard first, and one test with one command. Let the scoreboard fail on everything that it did not expect.
+3. Write the checkers of the ports from the specification, and attach them with `bind`. Give each assertion a cover.
+4. Write a test for each item with the priority 1. Name the situations that it needs as goals, and let the test fail when one was not reached.
+5. Put the name of each test, its seeds and its tags into the item table, and export it. Run `dv.py regress`.
+6. Test the checks themselves: a played engine that makes one fault at a time, and the mutants against the tests alone.
+7. Draft further tests or covergroups with an AI assistant, if you like, with the prompts for [tests](../ai/PROMPT_TESTS.md) and [coverage](../ai/PROMPT_COVERAGE.md).
+
+### What was decided here
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Where does the scoreboard take the expected order from? | From the fetches on the bus, checked against the rules | The specification leaves the moment of a fetch open |
+| When does a run fail that has no wrong data? | When a goal was not reached, when nothing was checked, or when a wait reaches its limit | A test that does nothing also has no error |
+| How does an item get a result that many tests show, such as an assertion? | A second step after the simulations reads the added coverage: no run reported the assertion, and its cover matched | One test cannot say it for all of them |
+| Which runs count for the coverage? | The passing ones | After an error the rest of a run says little |
+| Which code counts for the design? | Its lines without the property statements and without the attached checkers | The checks would otherwise hide holes of the design |
+| Do the scripts know the design? | No. They read `tb/sim.toml`, the block list and the item table | A project changes these files, and no script |
+
+### How it was checked
+
+- The functional tests of the example pass with the seeds of the item table: `dv.py regress --tag functional --evidence`.
+- A played engine makes 37 faults and variations before the scoreboard, without the design. Each message of the scoreboard has a part that provokes it, and the script refuses one that has none.
+- The 35 planted bugs ran against the functional tests alone, with one seed. The tests found 31. The other four need cases of items with the priority 2 that had no test at that time.
+- A second small design in `tests/reuse/` runs a register test with the shared parts, the same scripts and no change in them.
+- Two assertions were too strict, and the tests showed it ([record](../notes/m2-formal.md#properties-changed-in-m4)). Three waits of the tests had no limit. With a bug that stops the engine, these runs went on until the limit of time. So try the tests on a design that hangs.
+
 ## Next
 
-Step 9, the environment with the scoreboard and the first tests, comes with M4.
+Step 10, the performance monitor and its limits, comes with M5.

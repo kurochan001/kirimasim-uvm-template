@@ -66,13 +66,15 @@ To use a copy of UVM that you already have, set `UVM_HOME` to the directory that
 
 ### The other tools of the series
 
-Clone them side by side, outside this repository, at the commits of `tools.lock.json`, and set `KIRIMA_TOOLS` to the directory that holds the clones. The checks use kirimasim-unr and kirimasim-regress now:
+Clone them side by side, outside this repository, at the commits of `tools.lock.json`, and set `KIRIMA_TOOLS` to the directory that holds the clones. The checks use kirimasim-unr and kirimasim-regress now. They also need the sources of kirimasim, because the release archive does not hold `tools/merge_coverage.py`, which adds the coverage of several runs:
 
 ```sh
 git clone https://github.com/kurochan001/kirimasim-unr.git
 git -C kirimasim-unr checkout c29566a78510920cc439b3a1803522062d56a07e
 git clone https://github.com/kurochan001/kirimasim-regress.git
 git -C kirimasim-regress checkout ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13
+git clone https://github.com/kurochan001/kirimasim.git
+git -C kirimasim checkout 2171f3d256e4306b1ca9483a030ffec7d1b45700
 export KIRIMA_TOOLS="$PWD"
 ```
 
@@ -157,6 +159,62 @@ python3 scripts/verdict.py --test t_regs --kind register --log run.log --result 
 
 It prints `PASS` or `FAIL` with every reason. The exit code is 0 for a pass and 1 for a failure. A missing summary, a missing result file and a missing count are failures. The criteria are in section 10 of the [plan](../PLAN.md#10-regression-and-reports).
 
+## Run a test
+
+<!-- run: kirimasim uvm example -->
+```sh
+python3 scripts/dv.py sim --test t_smoke
+```
+
+It builds the testbench when no build fits the sources, runs the test, and judges it as above. The output has one line for a pass:
+
+```text
+pass  t_smoke  seed 1  work/sim/t_smoke-1
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--seed <n>` | Another [seed](../GLOSSARY.md#seed). The default is 1 |
+| `--waves` | Write `waves.fst` too |
+| `--cov` | Measure functional and code coverage. The testbench has a build of its own for this |
+| `--out <directory>` | Another place than `work/sim/<test>-<seed>` |
+| `--timeout <seconds>` | Stop the run after this time. The default is 600 |
+| `--file <list>` | Another list than `tb/sim.toml` |
+
+A failure names the reasons, and the command that repeats the run with waveforms. The [description of the environment](../guide/environment.md#where-an-error-shows) says what each message means, and the [reference](REFERENCE.md#files-of-a-run) which files the directory has.
+
+`dv.py build` only builds. This is worth a separate step before many runs.
+
+## Run a regression
+
+```sh
+python3 scripts/dv.py regress --tag functional --evidence --out work/regress/<name>
+```
+
+The [item table](../guide/vplan.md) says which tests belong to an item, with their seeds and tags. The command has three steps:
+
+1. kirimasim-regress runs the tests with the tag, each with its seeds, through `regress/runners/sim.py`. Its results go into `sim`.
+2. The coverage of the passing runs is added, into `coverage`. Read `coverage.md` there first.
+3. With `--evidence`, the items that rest on assertions and covers are judged from this coverage, into `evidence`. It needs the runs of all functional tests.
+
+| Tag | Tests |
+| --- | --- |
+| `smoke` | Seven short tests. The check `smoke` and CI run them |
+| `functional` | Every functional test |
+| `evidence` | The items of step 3 |
+
+On 2026-12-20 the tag `functional` had 67 runs. They took two and a half minutes with 12 at a time, on a machine with 18 cores. `--jobs` sets this number.
+
+The exit code is 1 when a test or an item failed. A change of the workbook needs `dv.py vplan export` first, because the regression reads the TOML copy.
+
+To add the coverage of single runs, name their directories:
+
+```sh
+python3 scripts/dv.py cov-report work/sim --out work/coverage
+```
+
+Runs of other sources than the present ones are refused, since their points may be others.
+
 ## Extract a specification
 
 ```sh
@@ -210,9 +268,12 @@ It simulates the parts of the template, each by itself. `--only <name>` runs som
 | `apb`, `axi4_mem`, `irq` | The self-test of each [agent](../guide/environment.md#how-the-agents-are-tested), without a design |
 | `apb_rules`, `axi4_rules` | Break each rule of a bus. The assertion of that rule has to report it, and no other |
 | `learn_apb` | The exercise of [chapter 3 of the course](../learn/03-uvm-blocks.md) |
+| `learn_mirror` | The exercise of [chapter 4 of the course](../learn/04-register-model.md) |
+| `scoreboard` | A played engine makes one fault at a time, and the [scoreboard](../guide/environment.md#how-the-scoreboard-is-tested) has to report it |
+| `reuse` | The register test of a second design, `tests/reuse/`, with the shared parts alone |
 | `gaps` | kirimasim still refuses what the [tool gaps](../notes/tool-gaps.md) say |
 
-`regs_access`, `regs_model`, `blocks`, the three `dma` simulations and `learn_apb` belong to the example design, and a project does not have them.
+`regs_access`, `regs_model`, `blocks`, the three `dma` simulations, `scoreboard`, `learn_apb` and `learn_mirror` belong to the example design, and a project does not have them.
 
 To add a simulation for your design, write a file `tests/sims/sims_<name>.py`. The script finds it by its name:
 
@@ -242,6 +303,14 @@ Each file of `mutants/` is a patch with one bug ([mutant](../GLOSSARY.md#mutant)
 | --- | --- |
 | `detected` | The check aimed at the bug found it |
 | `MISSED` | The simulation passed, did not compile, or failed for another reason. The exit code is 1 |
+
+How many of the bugs do the functional tests find by themselves?
+
+```sh
+python3 scripts/mutate.py --out work/mutants_by_tests --jobs 8 --tests t_commands t_strobe t_cq_full
+```
+
+For each bug it runs the named tests, one after the other, until one fails. The last line gives the share. A bug that the tests miss is no error here: it names a case that the tests do not reach yet. `--seeds <n>` tries the seeds 1 to n.
 
 ## Assess the blocks
 
@@ -347,10 +416,10 @@ The other rows come from you, or from an AI assistant with the [prompt](../ai/PR
 ### Add the results of a regression
 
 ```sh
-python3 scripts/dv.py vplan progress <directory> --coverage <merged coverage file>
+python3 scripts/dv.py vplan progress work/regress/<name>/sim work/regress/<name>/evidence --coverage work/regress/<name>/coverage/summary.json
 ```
 
-The directory is the output of `kirimasim-regress run`, which judges each item. The coverage file is that of kirimasim, merged from the passing runs. Without `--coverage` the two cells stay empty. A regression that did not finish is refused, and so is one that the sheet has already.
+The directories are outputs of `kirimasim-regress run`, which judges each item. Several of them make one row: an item passes when it passes in one and fails in none. The row has the name of the directory above them. `--coverage` takes the summary of `dv.py cov-report`, or a coverage file of kirimasim. Without `--coverage` the two cells stay empty. A regression that did not finish is refused, and so is one that the sheet has already.
 
 ## Run every check
 
@@ -368,6 +437,7 @@ python3 tools/local_ci.py
 | `docs` | `tools/check_docs.py --run`: links, pairs of languages, glossary entries, and the marked commands |
 | `tests` | The unit tests |
 | `sims` | `tests/sims/run.py`: parts of the template, each simulated by itself |
+| `smoke` | `dv.py regress --tag smoke`: the short tests of the item table, with their coverage |
 | `assess` | `dv.py assess`: kirimasim reads each block of the block list |
 | `mutants` | `scripts/mutate.py`: each planted bug is found by the check aimed at it |
 | `trials` | The [trials of M0](../notes/m0-probes.md) on kirimasim |
@@ -400,6 +470,10 @@ The summary has one word for each check:
 | `the workbooks need openpyxl` | [Install the Python packages](#install-the-python-packages), and activate the environment |
 | `the specification does not have this text` | Copy the passage again from the Word file. Write one passage on each line, all from the section that the row names |
 | `is not the version that was extracted` | The Word file changed. [Take in the new version](#take-in-a-new-version-of-the-specification) |
+| `there is no test ...`, `there is no cover ...` | The item table names something that the sources do not have. Correct Args, or add the test to `tb/sim.toml` |
+| `is not the copy of` | The workbook changed after the last export. Run `dv.py vplan export` |
+| `have changed since its runs` | The coverage comes from other sources. Run the regression again |
+| `the sources of kirimasim are not found` | [Clone them](#the-other-tools-of-the-series) at the commit of `tools.lock.json` |
 | `differs from the release` | A file of UVM was changed. Move the directory away and fetch again |
 | `gap G2: this kirimasim executable does not export the functions of svdpi.h` | The macOS archive of 0.6.2 has this gap. Use the pinned version. See the [tool gaps](../notes/tool-gaps.md) |
 | `cannot open DPI library` | `-sv_lib` takes the name without its suffix. The file ends in `.so` on Linux and in `.dylib` on macOS |

@@ -4,20 +4,20 @@
 <rect width="980" height="600" fill="#ffffff"/>
 <rect x="20" y="20" width="940" height="290" rx="8" fill="#f3f6fc" stroke="#8eaadb" stroke-width="1.6"/>
 <text x="34" y="43" font-size="15" fill="#1f3864">uvm_test：クラスのオブジェクト</text>
-<rect x="40" y="60" width="170" height="56" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4" stroke-dasharray="6 4"/>
+<rect x="40" y="60" width="170" height="56" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
 <text x="125.0" y="84" text-anchor="middle" font-size="14">シーケンス</text>
 <text x="125.0" y="102" text-anchor="middle" font-size="12" fill="#505050">ソフトウェアの動作</text>
 <rect x="40" y="160" width="170" height="56" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
 <text x="125.0" y="184" text-anchor="middle" font-size="14">レジスタモデル</text>
 <text x="125.0" y="202" text-anchor="middle" font-size="12" fill="#505050">生成したもの</text>
-<rect x="300" y="52" width="200" height="110" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4" stroke-dasharray="6 4"/>
+<rect x="300" y="52" width="200" height="110" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
 <text x="400.0" y="94" text-anchor="middle" font-size="14">スコアボード</text>
 <text x="400.0" y="112" text-anchor="middle" font-size="12" fill="#505050">期待値と</text>
 <text x="400.0" y="130" text-anchor="middle" font-size="12" fill="#505050">観測値の比較</text>
 <rect x="560" y="52" width="170" height="56" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
 <text x="645.0" y="76" text-anchor="middle" font-size="14">参照モデル</text>
 <text x="645.0" y="94" text-anchor="middle" font-size="12" fill="#505050">C++、DPI-C 経由</text>
-<rect x="780" y="52" width="160" height="56" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4" stroke-dasharray="6 4"/>
+<rect x="780" y="52" width="160" height="56" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
 <text x="860.0" y="76" text-anchor="middle" font-size="14">カバレッジ</text>
 <text x="860.0" y="94" text-anchor="middle" font-size="12" fill="#505050">コマンドについて</text>
 <rect x="780" y="122" width="160" height="56" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4" stroke-dasharray="6 4"/>
@@ -32,15 +32,15 @@
 <rect x="740" y="240" width="200" height="56" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
 <text x="840.0" y="264" text-anchor="middle" font-size="14">irq_agent</text>
 <text x="840.0" y="282" text-anchor="middle" font-size="12" fill="#505050">受動：観測だけ</text>
-<polyline points="125,116 125,160" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"/>
+<polyline points="125,116 125,160" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
 <polyline points="125,216 125,240" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
-<polyline points="210,88 300,88" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"/>
-<polyline points="500,80 560,80" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)" stroke-dasharray="6 4"/>
-<polyline points="240,268 340,268 340,162" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"/>
-<polyline points="450,240 450,162" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"/>
-<polyline points="740,256 690,256 690,200 480,200 480,162" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"/>
-<polyline points="570,240 570,215 755,215 755,150 780,150" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"/>
-<polyline points="755,150 755,80 780,80" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"/>
+<polyline points="210,88 300,88" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="500,80 560,80" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<polyline points="240,268 340,268 340,162" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="450,240 450,162" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="940,256 950,256 950,80 940,80" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="570,240 570,215 755,215 755,80 780,80" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="755,150 780,150" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"/>
 <rect x="20" y="330" width="940" height="180" rx="8" fill="#eef7ee" stroke="#5b8c5a" stroke-width="1.6"/>
 <text x="154" y="353" font-size="15" fill="#2f5d2e">tb_top：モジュールとインターフェース</text>
 <rect x="40" y="370" width="200" height="50" rx="5" fill="#ffffff" stroke="#5b8c5a" stroke-width="1.4"/>
@@ -53,7 +53,7 @@
 <text x="840.0" y="391" text-anchor="middle" font-size="14">irq_if</text>
 <text x="840.0" y="409" text-anchor="middle" font-size="12" fill="#505050">信号とアサーション</text>
 <rect x="40" y="446" width="900" height="50" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
-<text x="490.0" y="476" text-anchor="middle" font-size="14">cmd_dma_top（検証対象の設計）。自分のプロパティも持つ</text>
+<text x="490.0" y="476" text-anchor="middle" font-size="14">cmd_dma_top：検証する設計。自分のプロパティと、tb/sva のチェッカーを持つ</text>
 <polyline points="140,296 140,370" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
 <polyline points="500,296 500,370" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
 <polyline points="840,370 840,296" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>

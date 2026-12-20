@@ -33,8 +33,10 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Change a register | [User manual](manual/USER_MANUAL.md#generate-the-register-files) |
 | Draft the methods for each block | [User manual](manual/USER_MANUAL.md#assess-the-blocks), [rules of the assessment](strategy/assessment-rules.md) |
 | Drive or watch a bus, set the delays and errors of the memory | [Description of the environment](guide/environment.md#the-settings) |
+| Run a test, or a regression with its coverage | [User manual](manual/USER_MANUAL.md#run-a-test) |
+| Understand why a run failed | [Description of the environment](guide/environment.md#where-an-error-shows), [chapter 5 of the course](learn/05-scoreboard.md) |
 | Simulate a part, or check with planted bugs | [User manual](manual/USER_MANUAL.md#simulate-the-parts) |
-| Give work to an AI assistant | [Guide to AI assistants](guide/ai.md), the prompts for [items](ai/PROMPT_ITEMS.md), a [plan](ai/PROMPT_PLAN.md), a [reference model](ai/PROMPT_MODEL.md), an [agent](ai/PROMPT_AGENT.md) and [planted bugs](ai/PROMPT_MUTANTS.md), the [trials](ai/TRIALS.md) |
+| Give work to an AI assistant | [Guide to AI assistants](guide/ai.md), the prompts for [items](ai/PROMPT_ITEMS.md), a [plan](ai/PROMPT_PLAN.md), a [reference model](ai/PROMPT_MODEL.md), an [agent](ai/PROMPT_AGENT.md), [tests](ai/PROMPT_TESTS.md), [covergroups](ai/PROMPT_COVERAGE.md), [planted bugs](ai/PROMPT_MUTANTS.md) and [failures](ai/PROMPT_TRIAGE.md), the [trials](ai/TRIALS.md) |
 | Decide whether a run passed | [User manual](manual/USER_MANUAL.md#judge-a-run) |
 | Run every check before a push | [User manual](manual/USER_MANUAL.md#run-every-check) |
 | Look up a term | [Glossary](GLOSSARY.md) |
@@ -46,5 +48,5 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 
 | Document | Milestone |
 | --- | --- |
-| The other chapters of the course for beginners | M4 to M9 |
+| The other chapters of the course for beginners | M5 to M8 |
 | How to use the template for a new design, `ADAPTING.md` | M9 |

@@ -100,6 +100,10 @@ The component that compares what the design did with what it should have done. U
 
 The number that starts the random choices. The same seed, with the same sources and tools, gives the same run. kirimasim takes it with `--seed`.
 
+## Strobe
+
+A bit that says whether one byte of a write counts. A write of 5 bytes on a bus of 8 bytes has 5 strobes at 1. WSTRB on AXI4, PSTRB on APB. Checked by the [scoreboard](#scoreboard).
+
 ## SVA
 
 SystemVerilog assertions: statements of what must hold over clock cycles. Used in the checkers and by the formal checks. IEEE 1800-2023, clause 16.

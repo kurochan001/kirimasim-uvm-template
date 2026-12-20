@@ -8,7 +8,7 @@ Questions met while building and using the environment. Each milestone adds its 
 
 ### What can I do with this repository now?
 
-Read the specification and the RTL of the example design, [simulate it](manual/USER_MANUAL.md#simulate-the-parts) against its reference model, plant bugs in it, and draft a verification item table for a design of your own. The agents for the buses are there. The UVM environment that joins them to a design comes with M4 of the [plan](PLAN.md#15-milestones).
+Read the specification and the RTL of the example design, [run its tests](manual/USER_MANUAL.md#run-a-test) in a UVM environment, run a [regression](manual/USER_MANUAL.md#run-a-regression) with its coverage, plant bugs in the design, and draft a verification item table for a design of your own. The [plan](PLAN.md#15-milestones) lists what comes later, such as the limits of the performance and the sign-off.
 
 ### What do I do first after copying the template?
 
@@ -43,6 +43,22 @@ Yes, from M0 on. UVM 2020.3.2 passed the trials with it, without a UVM warning. 
 ### Why are 200 random values not enough for a small cross?
 
 The solver does not spread values evenly. In the trial, a write of 1 to 64 bytes did not come once in 200 calls. Reach each possible combination with directed values too, and put the impossible ones in `ignore_bins` ([results](notes/m0-probes.md#constrained-randomization)).
+
+### Do more seeds reach the bins that are left?
+
+Only where the chance is fair. The solver gives the weights of a `dist` quite exactly: in three times 600 random commands, the four operations came 128 to 165 times each, and the four special lengths in 39 to 43 of 100 commands, where the weights give 40. But a value that has one chance in 4096 does not come. Give such a value a weight, or set it in a directed test ([chapter 7 of the course](learn/07-random.md)).
+
+### Is `--tier=native` faster?
+
+Little, for these tests. On 2026-12-20 a test of 1.0 s on the VM took 1.3 s, and one of 21 to 26 s took 19 to 25 s, on macOS arm64 while other programs ran. It also needs a C++20 compiler. So the default of kirimasim, the VM, is used.
+
+### A test went on until the limit of time. What is wrong?
+
+A wait without a limit. The design stopped, and the test waits for something that does not come. Each wait of the environment has a limit of 20000 cycles and reports `HANG`. Use `wait_done`, `wait_held` and `take` in place of a loop of your own.
+
+### Why does a simulation get slower the more data it keeps?
+
+Passing a large array that is a member of a class by reference, or copying one, takes time for each element. The memory of the agent therefore keeps lines of 8 bytes and not single bytes, and the tests use the same places again ([description of the environment](guide/environment.md#the-memory)).
 
 ## Limits of the tools
 

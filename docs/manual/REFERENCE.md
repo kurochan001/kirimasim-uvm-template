@@ -99,6 +99,7 @@ An Excel workbook. An empty one comes from `dv.py vplan template --kind items`, 
 | Error | A generated row that is missing or was edited, and a register table that differs from the register description |
 | Error | A workbook, an extracted text and a Word file of different versions |
 | Error | What `plan validate` of kirimasim-regress calls an error |
+| Error | A test, an assertion, a cover or a covergroup in Args that the sources do not have, and a Script that does not exist |
 | Warning | A sentence of a quoted paragraph, or a cell of a quoted row, that is in no quote |
 | Warning | A note on a text that a requirement quotes |
 | Warning | A column that the template does not have, and rows outside the Excel table |
@@ -146,8 +147,8 @@ An Excel workbook with the strategy, the completion criteria, the risks and the 
 | Week | `--week`, or the date and `first_week`. Empty without either |
 | Items planned, Items with a test | The item table, without the items out of scope |
 | Items passed | The verdicts of kirimasim-regress, whose required coverage goals count too |
-| Functional coverage | `--coverage`: the bins that reached their threshold, of all bins |
-| Code coverage | `--coverage`: the points with a count, of all points, for `line`, `branch` and `toggle` apart. Points that kirimasim lists as unmeasured are in neither number |
+| Functional coverage | `--coverage`: the bins that reached their threshold, of all bins. Of a [summary](#coverage-summary), those of its first build |
+| Code coverage | `--coverage`: the points with a count, of all points, for `line`, `branch` and `toggle` apart. Points that kirimasim lists as unmeasured are in neither number. Of a summary, the code of the design alone |
 | Open questions | The questions of the item table without an answer |
 | Open failures | The tests that failed, ended in error or ran out of time, with the known failures |
 
@@ -232,6 +233,86 @@ They are for git and for scripts. The workbook is the master. The first two have
 | `days` in `[[team]]` | The person-days of each week, such as `{ W1 = 5, W2 = 2.5 }` |
 
 The dates beside the schedule are formulas, and the template has them.
+
+## Testbenches and tests
+
+`tb/sim.toml` lists them. `dv.py build`, `dv.py sim` and the runner of the regression read it, so no script names a design. `--file` names another list, such as that of the second design in `tests/reuse/`. An unknown key, a name used twice and a file that does not exist are errors.
+
+Each `[[build]]` is a testbench:
+
+| Key | Content |
+| --- | --- |
+| `name` | Letters, digits and `_` |
+| `base` | A build that stands above. This one takes all its keys, and changes those that it names |
+| `top` | The top module |
+| `design` | A block of [blocks.toml](../strategy/blocks.toml). Its files come first, and their code coverage is that of the design |
+| `files` | The other files, in the order of compilation |
+| `include` | Directories for `` `include `` |
+| `defines` | Macros, such as `NUM_SQ=4` |
+| `dpi` | C++ sources of the DPI-C functions |
+| `scope` | The instance below which code coverage is measured. The default is `top` |
+
+Each `[[test]]` is a test of UVM:
+
+| Key | Content |
+| --- | --- |
+| `name` | The class of the test |
+| `build` | The testbench |
+| `kind` | `uvm`, `register` or `dma`: which [lines of the log](#lines-of-a-log) it needs |
+| `max_time` | The limit of simulated time. The default is `50ms` |
+
+## Lines of a log
+
+The test prints them in its report phase, and `scripts/verdict.py` reads them. A missing line is a failure.
+
+| Line | Kind | A pass needs |
+| --- | --- | --- |
+| `SCOREBOARD: expected <n> completed <n> extra <n> missing <n> duplicate <n>` | `dma` | At least one expected command, all completed, and 0 for the other three |
+| `REGISTERS: operations <n> failed <n>` | `register` | At least one operation, and none failed |
+
+`GOALS: named <n> reached <n>` is for people. A goal that was not reached is an error of UVM too, which fails the run.
+
+## Files of a run
+
+`dv.py sim` and the runner of the regression write them into the directory of the run.
+
+| File | Content |
+| --- | --- |
+| `run.log` | The output of kirimasim |
+| `result.json` | The result file of kirimasim |
+| `run.json` | The schema `kirimasim-uvm-template.run/1`: test, build, seed, `passed`, the reasons of a failure, the IDs of the errors of UVM, whether coverage was measured, and the digest of the build |
+| `coverage.json` | With `--cov`: the coverage file of kirimasim |
+| `waves.fst` | With `--waves`: the waveforms |
+| `junit.xml` | From the runner: one test case, for kirimasim-regress |
+
+The digest covers the options, the versions of the tools and the content of every file of the build. `dv.py cov-report` uses it to refuse runs of other sources.
+
+## Coverage summary
+
+`dv.py cov-report` writes `summary.json` with the schema `kirimasim-uvm-template.coverage-summary/1`, `coverage.md` for people, and one merged file of kirimasim for each build. Only passing runs are merged.
+
+| Key | Content |
+| --- | --- |
+| `runs` | Each run with its test, seed, build and `passed`. `assertions` has the labels of the assertions that a failing run reported |
+| `builds.<name>.runs`, `.merged` | The number of merged runs, and the name of the merged file |
+| `.groups.<covergroup>` | `hit` and `bins`, and `missed` with the bins below their threshold |
+| `.covers` | How often each cover statement matched |
+| `.code.design` | For `line`, `branch` and `toggle`: the points that were reached, and all points |
+| `.code.properties`, `.code.checkers` | The same for property statements inside the design, and for modules attached with `bind`. They do not count for the design |
+| `.missed` | The points of the design that no run reached, for each instance |
+
+Not confirmed: kirimasim 0.7.0 gives 0 for the line points of property statements, also for properties that were evaluated. This is another reason to keep them apart.
+
+## Evidence for an item
+
+`regress/runners/evidence.py` judges an item that no single test shows. It reads the summary above.
+
+| Option | A pass needs |
+| --- | --- |
+| `--assert <label> ...` | The assertion is in the sources, and no run reported it. It needs a `--cover` beside it |
+| `--cover <label> ...` | The cover matched in at least one passing run |
+| `--group <name> ...` | One build reached every bin of the covergroup |
+| `--summary <file>` | The summary. Without it the variable `DV_COVERAGE`, which `dv.py regress --evidence` sets |
 
 ## Head of a mutant
 

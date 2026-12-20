@@ -2,10 +2,10 @@
 
 [English](README.md) · [文書](docs/README.ja.md) · [開発計画](docs/PLAN.ja.md) · [引き継ぎ](HANDOFF.ja.md)
 
-[![Status: M3b projects](https://img.shields.io/badge/status-M3b%20projects-875400)](docs/PLAN.ja.md#15-マイルストーン)
+[![Status: M4 environment](https://img.shields.io/badge/status-M4%20environment-875400)](docs/PLAN.ja.md#15-マイルストーン)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
-kirimasim-uvm-template は、[kirimasim](https://github.com/kurochan001/kirimasim) シリーズのオープンソースのツールで動く UVM 検証環境のテンプレートになる予定です。新しい設計の検証を始めるときに、「Use this template」で複製し、最初に `dv.py init` を実行します（[手順](#自分の案件を始める)）。エージェントはありますが、UVM の環境はまだありません。
+kirimasim-uvm-template は、[kirimasim](https://github.com/kurochan001/kirimasim) シリーズのオープンソースのツールで動く UVM 検証環境のテンプレートになる予定です。新しい設計の検証を始めるときに、「Use this template」で複製し、最初に `dv.py init` を実行します（[手順](#自分の案件を始める)）。題材の設計の UVM 環境が、機能テストと回帰とともに動きます。性能モニタ、CI でのフォーマルの検査、カバレッジを仕上げる作業、サインオフはこれからです。
 
 SoC のブロック検証の作業を、最初から最後まで扱います。
 
@@ -38,7 +38,7 @@ SoC のブロック検証の作業を、最初から最後まで扱います。
 
 ## 現状
 
-土台の部分（[開発計画](docs/PLAN.ja.md#15-マイルストーン)の M0）は終わりました。題材の設計の仕様書（M1a）を書き、保守者が承認しました。M1b の検証項目表は、保守者が承認しました。M2 の RTL と参照モデルがあり、直接のテストに通ります。フォーマルの検査器は、2 つとも[小さなブロックを調べ終えました](docs/notes/m2-formal.ja.md)。M3 の[エージェント](docs/guide/environment.ja.md)は、APB4、AXI4、割り込みの 3 つがあり、単独のテストに通ります。M3b で、複製を自分の案件に変えられるようになりました。エージェントを設計とつなぐ検証環境は、この後のマイルストーンで、Claude Code と Codex が実装します。
+土台の部分（[開発計画](docs/PLAN.ja.md#15-マイルストーン)の M0）は終わりました。題材の設計の仕様書（M1a）を書き、保守者が承認しました。M1b の検証項目表は、保守者が承認しました。M2 の RTL と参照モデルがあり、直接のテストに通ります。フォーマルの検査器は、2 つとも[小さなブロックを調べ終えました](docs/notes/m2-formal.ja.md)。M3 の[エージェント](docs/guide/environment.ja.md)は、APB4、AXI4、割り込みの 3 つがあり、単独のテストに通ります。M3b で、複製を自分の案件に変えられるようになりました。M4 の[検証環境](docs/guide/environment.ja.md)が、これらの部品を設計とつなぎます。スコアボード、端子のチェッカー、カバレッジ、29 のテスト、検証項目ごとに合否を出す回帰があります。この後のマイルストーンも、Claude Code と Codex が実装します。
 
 [ユーザーマニュアル](docs/manual/USER_MANUAL.ja.md)のとおりに準備すると、いまは次のものが動きます。
 
@@ -48,8 +48,9 @@ SoC のブロック検証の作業を、最初から最後まで扱います。
 - `scripts/dv.py vplan` は、仕様書を引用する Excel のブックである[検証項目表](docs/guide/vplan.ja.md)を作り、検査する。仕様書の新しい版が影響する行も挙げる
 - 同じコマンドは、戦略、スケジュール、進捗を入れるもう 1 つのブックである[検証計画](docs/manual/USER_MANUAL.ja.md#検証計画を管理する)も扱う。題材の[計画](vplan/cmd_dma_plan.xlsx)は承認済み
 - `tests/sims/run.py` は、[題材の設計](rtl/cmd_dma_top.sv)を C++ の[参照モデル](tb/refmodel/cmd_dma_model.h)と比べながらシミュレーションする。`scripts/mutate.py` は、入れたバグが見つかることを示す
-- 同じスクリプトが、[エージェント](docs/guide/environment.ja.md#エージェントのテスト)の自己テストを動かし、両方のバスの規則を 1 つずつ破る
-- [初心者向けの講座](docs/learn/README.ja.md)の最初の 2 つの章。動かせる演習がある
+- `scripts/dv.py sim` は、UVM 環境の[テスト](docs/manual/USER_MANUAL.ja.md#テストを実行する)を 1 つ動かす。`scripts/dv.py regress` は、検証項目表から[回帰](docs/manual/USER_MANUAL.ja.md#回帰を実行する)を動かし、そのカバレッジをまとめる
+- `tests/sims/run.py` は、[エージェント](docs/guide/environment.ja.md#エージェントのテスト)の自己テストも動かし、両方のバスの規則を 1 つずつ破る
+- [初心者向けの講座](docs/learn/README.ja.md)の最初の 8 つの章。題材の設計を使う演習がある
 - `scripts/dv.py assess` は、手段を選ぶために、各ブロックの事実を集める
 - `scripts/verdict.py` は、UVM の実行の合否を決める
 - [M0 の試行](docs/notes/m0-probes.ja.md)は、最小の UVM 環境を kirimasim で動かし、故障のある 3 つの設計が不合格になることを示す

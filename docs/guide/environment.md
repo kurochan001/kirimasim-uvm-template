@@ -4,7 +4,7 @@
 
 Checked with: kirimasim 0.7.0, UVM 2020.3.2.
 
-What the verification environment is made of, and how a check works from one end to the other. This is the first version. The agents, the register model and the reference model exist. The scoreboard, the sequences and the tests of the whole design come with M4, and M7 completes this text.
+What the verification environment is made of, and how a check works from one end to the other. The performance monitor comes with M5, and M7 completes this text.
 
 ## The parts
 
@@ -19,9 +19,13 @@ The lower part consists of modules: the design and the interfaces with the signa
 | `irq_agent` | `tb/agents/irq/` | Reports each edge of the interrupt | Tested |
 | [Register model](../GLOSSARY.md#register-model) | `tb/ral/` | Gives each register a name, and keeps the expected value | Generated, tested |
 | [Reference model](../GLOSSARY.md#reference-model) | `tb/refmodel/` | Computes in C++ what a command has to do | Tested |
-| [Scoreboard](../GLOSSARY.md#scoreboard) | `tb/env/` | Compares what the design did with what the model says | M4 |
-| Sequences and tests | `tb/seq/`, `tb/tests/` | Submit commands as software does | M4, M5 |
-| Coverage of the commands, performance monitor | `tb/env/` | Count which cases have happened, and measure times | M5 |
+| Host | `tb/env/cmd_dma_host.svh` | Does what driver software does: writes commands into memory, rings doorbells, takes completion entries | Used by every test |
+| [Scoreboard](../GLOSSARY.md#scoreboard) | `tb/env/` | Compares what the design did with what the specification asks | Tested |
+| Coverage of the commands | `tb/env/` | Counts which cases have happened | Used by every test |
+| Sequences and tests | `tb/seq/`, `tb/tests/` | Say what the software does, one sequence for each test | 29 tests |
+| Checkers | `tb/sva/` | Assertions on the pins of the design, attached with `bind` | Used by every test |
+| `clk_rst_if`, `tb_util_pkg` | `tb/common/` | Clock and reset, register accesses with a look at their status, the goals of a test | Used by the second design too |
+| Performance monitor | `tb/env/` | Measures times | M5 |
 
 ## An agent
 
@@ -68,6 +72,76 @@ Each agent has an object with its settings. The environment fills it in and hand
 
 With its first values the memory answers as fast as AXI4 allows with registered outputs. Section 7.1 of the [specification](../dut/cmd_dma_spec.docx) measures the performance with such a memory.
 
+## From a command to its check
+
+1. A sequence makes a command, with fields that it chooses or that the solver chooses, and calls `submit()` of the host.
+2. The host writes the source data and the command into the memory of the agent. It sends the same command to the scoreboard.
+3. The sequence calls `ring()`. The host writes SQ_TAIL through the register model.
+4. The design fetches the command, moves the data and writes the completion entry. The monitors report each burst.
+5. The scoreboard finds the command by the address of the fetch, asks the C++ model for the results, and works out which bursts have to come.
+6. It compares each burst with them: address, length, data and [strobes](../GLOSSARY.md#strobe). At the completion entry nothing may be missing.
+7. The host takes the entry from memory, as software that polls the phase bit, and writes CQ_HEAD.
+
+The scoreboard never looks into the memory. A wrong write of the design would be in there, and would become an expectation. For the same reason it follows the bursts and not the memory at the end: a stray write that a later command repairs would leave no trace there.
+
+### What the scoreboard knows
+
+| State | Changes with | Used for |
+| --- | --- | --- |
+| The queue registers, the enables, the weights | Each write on APB that is not refused | Which fetch is allowed, and where the entries are |
+| Commands that are submitted, held and completed | `submit()`, the end of a fetch, the response of a completion entry | Order, missing and extra commands |
+| The bytes that commands may read | `submit()`, and each completed command | The source data for the model |
+| The bursts that are still to come | The start of a command, each burst | Stray, missing and wrong bursts |
+| Expected INT_STATUS, error log and statistics | The same events | The tests compare the registers with them when the engine is idle |
+
+Two kinds of data have no expectation, because the specification leaves them open. They are the destination of a COPY that overlaps its own source, and the destination of a command that ends with a read error.
+
+### The memory
+
+The memory of `axi4_mem_agent` is an object of the class `axi4_memory`. It takes any address, and keeps only what was written.
+
+| Function | What it does |
+| --- | --- |
+| `read`, `write` | One byte |
+| `read_word`, `write_word` | 32 bits |
+| `read_line`, `write_line` | 8 bytes, the write with strobes. The fast way for data |
+| `written`, `marks` | Whether a byte, or which bytes of a line, have been written |
+| `untouched` | The value of a byte that nobody has written. A class of your own can change it |
+| `forget`, `clear` | Take back one byte, or everything |
+
+## The tests
+
+Each test builds the same environment and runs one sequence. So the coverage of all runs of one build can be added. `tb/sim.toml` lists the tests, and the [item table](vplan.md) says which item each one shows.
+
+| Subject | Tests |
+| --- | --- |
+| Commands and data | `t_smoke`, `t_commands`, `t_copy_rand`, `t_bad_cmd`, `t_4k_boundary`, `t_strobe`, `t_crc_check` |
+| Queues | `t_sq_wrap`, `t_multi_sq`, `t_cq_wrap`, `t_cq_full`, `t_arb_rr`, `t_arb_wrr` |
+| Registers, reset, enable | `t_reg_reset`, `t_reg_access`, `t_reg_refused`, `t_reset`, `t_enable`, `t_disable`, `t_stats` |
+| Interrupt | `t_irq_sources`, `t_irq_coalesce`, `t_irq_timeout` |
+| Errors | `t_err_read`, `t_err_write`, `t_err_fetch`, `t_err_entry`, `t_axi_error` |
+| Delays on the bus | `t_backpressure` |
+
+A test passes only when all of this holds:
+
+- The run ends by itself, without an error or a fatal message, and without a failed assertion.
+- The scoreboard has completed every command that it expects, with none extra, missing or twice.
+- Every register access ended as the test expects.
+- Every goal was reached. A test names its goals at the start, such as "a fetch was outstanding at the disable". Without them a test could pass although its case never came.
+
+`scripts/verdict.py` reads this from the log and from the result file. The [reference](../manual/REFERENCE.md#lines-of-a-log) has the lines.
+
+## The checkers on the pins
+
+| Module | Checks |
+| --- | --- |
+| `cmd_dma_port_checker` | The form and the number of the bursts, stable signals, outputs in reset, `irq` against the registers |
+| `cmd_dma_access_checker` | Which register accesses are refused, and when the error log changes |
+
+`cmd_dma_bind.sv` attaches both to `cmd_dma_top`, so the RTL does not change. The rules of `cmd_dma_access_checker` are written from the specification and not from the register description. An error in the description would otherwise be in the design and in the check.
+
+Each rule has [cover](../GLOSSARY.md#cover-property) statements beside it. They show that the case has happened at all. The runner `regress/runners/evidence.py` judges an item by them, after the simulations.
+
 ## Where an error shows
 
 | Message | Comes from | Meaning |
@@ -78,6 +152,14 @@ With its first values the memory answers as fast as AXI4 allows with registered 
 | `APB_LIMIT`, `APB_BROKEN`, `APB_OPEN` | The driver or the monitor for APB | Too many wait states, a transfer that was dropped, a transfer that is open at the end |
 | `AXI4_STRAY`, `AXI4_OPEN` | The monitor for AXI4 | Data or a response without a request, a burst that is open at the end |
 | `CFG` | An agent | A setting or the interface is missing |
+| `SCB_FETCH`, `SCB_COMMAND`, `SCB_DOORBELL` | The scoreboard | A fetch that is not allowed, another command in memory than the test wrote, a doorbell without its commands |
+| `SCB_DATA`, `SCB_STROBE`, `SCB_BURST`, `SCB_STRAY` | The scoreboard | Wrong data, wrong strobes, a burst at another place or of another length, a burst that no command needs |
+| `SCB_ENTRY`, `SCB_EARLY`, `SCB_CQ_FULL` | The scoreboard | A wrong completion entry, one before the end of the data, one into a full queue |
+| `SCB_EXTRA`, `SCB_DUPLICATE`, `SCB_MISSING`, `SCB_DROPPED` | The scoreboard | An entry of no command, a second one of a command, a command without one, a command that a reset or an error dropped in a test that expects none |
+| `SCB_AFTER_ERROR`, `SCB_SOURCE` | The scoreboard | A new burst after an error, a source that the test did not describe |
+| `REG_STATUS`, `REG_VALUE` | `tb_reg_ops` | An access that ended in another way than expected, a wrong value |
+| `GOAL_OPEN`, `GOAL_UNKNOWN` | `tb_goals` | A case that did not happen, a goal that the test did not name |
+| `HANG`, `RANDOMIZE` | The host and the sequences | Nothing comes any more, and the test stops. The solver found no values |
 
 Each agent also prints every transfer it has seen at the verbosity `UVM_HIGH`, with the ID `APB_SEEN`, `AXI4_SEEN` or `IRQ_SEEN`.
 
@@ -93,6 +175,12 @@ An agent that overlooks an error makes every later test worthless. So each agent
 Not confirmed: the rules come from knowledge of the protocols. Nobody has compared them with the text of the specifications of Arm yet.
 
 The [user manual](../manual/USER_MANUAL.md#simulate-the-parts) has the command that runs these tests.
+
+## How the scoreboard is tested
+
+`tests/sims/scoreboard/tb_scoreboard.sv` plays the engine to the scoreboard, without the design. It makes one fault at a time, such as one wrong bit, two entries in the wrong order or a stray write that a later command repairs. Each part has to lead to its message and to no other. Every message of the scoreboard has a part.
+
+The 35 planted bugs of `mutants/` show the same for the whole environment. On 2026-12-20 the functional tests found 31 of them with one seed. The other four need cases that are items of priority 2 without a test yet: ACC-01, EN-06, ERR-03 and INT-10.
 
 ## What the agents leave out
 
