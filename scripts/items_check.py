@@ -320,15 +320,16 @@ def _registers(book: Book, block: gen_regs.Block, spec: dict[str, Any], report: 
 
 
 # The runners that this repository gives, with what each of their options names
-NAMES = {"regress/runners/sim.py": {"--test": "test"}, "regress/runners/evidence.py": {"--assert": "assertion", "--cover": "cover", "--group": "covergroup"}}
+NAMES = {"regress/runners/sim.py": {"--test": "test"}, "regress/runners/evidence.py": {"--assert": "assertion", "--cover": "cover", "--group": "covergroup"},
+         "regress/runners/formal.py": {"--block": "formal target", "--assert": "assertion", "--cover": "cover"}}
 
 
-def check_names(book: Book, tests: Iterable[str], labels: sim.Labels, root: Path, report: Report) -> None:
-    """Every test, assertion, cover and covergroup that the plan names has to be in the sources.
+def check_names(book: Book, tests: Iterable[str], labels: sim.Labels, root: Path, report: Report, targets: Iterable[str] = ()) -> None:
+    """Every test, assertion, cover, covergroup and formal target that the plan names has to be in the sources.
 
     Without this a misspelt name shows only at the end of a regression.
     """
-    known = {"test": frozenset(tests), "assertion": labels.asserts, "cover": labels.covers, "covergroup": labels.groups}
+    known = {"test": frozenset(tests), "assertion": labels.asserts, "cover": labels.covers, "covergroup": labels.groups, "formal target": frozenset(targets)}
     general = {row.get("field"): row.get("value") for row in book.rows["defaults"]}.get("script", "")
     for item in book.items()[0]:
         for row in item.tests:
@@ -344,7 +345,7 @@ def check_names(book: Book, tests: Iterable[str], labels: sim.Labels, root: Path
             for word in words:
                 if word.startswith("-"):
                     what = NAMES.get(script, {}).get(word)
-                elif what and word not in known[what]:
+                elif what and re.sub(r"^(?:\w+\[\d+\]\.)+", "", word) not in known[what]:  # a label in a generate loop stands after its scope
                     report.error(row.at("args"), f"there is no {what} {word}")
 
 

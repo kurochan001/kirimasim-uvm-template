@@ -63,7 +63,7 @@ SHEETS: dict[str, tuple[Column, ...]] = {
              Column("args", "Args", "引数", 24), Column("seeds", "Seeds", "種", 8), Column("timeout", "Timeout", "時間の上限", 10),
              Column("tags", "Tags", "タグ", 14), Column("goals", "Coverage goals", "カバレッジの目標", 24),
              Column("skip", "Skip", "スキップ", 18), Column("known_issue", "Known issue", "既知の問題", 18),
-             Column("measurements", "Measurements", "測定値", 40)),
+             Column("measurements", "Measurements", "測定値", 40), Column("formal", "Formal", "フォーマル", 26)),
     "spec_notes": (_SECTION, Column("paragraph", "Paragraph", "段落", 50), Column("reason", "Reason", "理由", 46), _DRAFTED, _REVIEWED),
     "questions": (Column("id", "ID", "ID", 8), _SECTION, Column("question", "Question", "質問", 60),
                   Column("raised_by", "Raised by", "質問者", 18), Column("answer", "Answer", "回答", 50),
@@ -77,9 +77,9 @@ SHEETS: dict[str, tuple[Column, ...]] = {
     "about": _PAIRS,
 }
 ITEM_KEYS = ("title", "priority", "refs", "method", "scenario", "check", "cover", "status", "drafted_by", "reviewed_by", "review_date", "notes")
-TEST_KEYS = ("test", "build", "script", "args", "seeds", "timeout", "tags", "goals", "skip", "known_issue", "measurements")
+TEST_KEYS = ("test", "build", "script", "args", "seeds", "timeout", "tags", "goals", "skip", "known_issue", "measurements", "formal")
 # Columns that came after the first version of the layout. A table without them is still right.
-LATER_KEYS = ("measurements",)
+LATER_KEYS = ("measurements", "formal")
 # The columns of the sheet plan that kirimasim-regress does not know: it names each of them in a warning.
 OWN_PLAN_KEYS = ("method", "scenario", "check", "cover", "status", "drafted_by", "reviewed_by", "review_date")
 
@@ -113,6 +113,8 @@ GUIDE: tuple[tuple[str, str, str, str], ...] = (
     ("plan", "test", "This column and those to its right stay empty in a draft. They are filled when the test exists", "この列から右は、下書きでは空。テストができたら書く"),
     ("plan", "measurements", 'The limits of the values that the test measures, as JSON: {"manifest": "measurements.json", "rules": [{"name": "latency", "unit": "cycles", "max": "40"}]}. Each number is a text',
      'テストが測る値の限界を JSON で。{"manifest": "measurements.json", "rules": [{"name": "latency", "unit": "cycles", "max": "40"}]}。数は文字列で書く'),
+    ("plan", "formal", 'For the runner formal.py: {"manifest": "formal.json"}. The report then lists each property with its status and its depth',
+     'ランナー formal.py のとき：{"manifest": "formal.json"}。レポートに、プロパティごとの状態と深さが並ぶ'),
     ("spec_notes", "section", "The section of a text that states no requirement. 0 for the text before the first heading", "要求を述べていない文の節。最初の見出しより前の文では 0"),
     ("spec_notes", "paragraph", "The start of the paragraph, exact. For a table row, its first cells, joined by |. Empty for the whole section and the sections below it",
      "段落の書き出しを、そのまま。表の行では、初めのほうのセルを | でつなぐ。空なら、節の全体とその下の節"),
