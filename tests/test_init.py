@@ -42,6 +42,11 @@ class ClassesTest(unittest.TestCase):
                     self.assertTrue(any(init.classes_of(name, {label: [entry]}) for name in self.files))
                     self.assertTrue(label == init.SHARED or not entry.endswith("/"), "only shared may name a directory")
 
+    def test_a_line_of_a_file_goes_before_its_directory(self):
+        classes = {init.EXAMPLE: ["docs/notes/a.sv"], init.SHARED: ["docs/notes/"]}
+        self.assertEqual([init.classes_of(name, classes) for name in ("docs/notes/a.sv", "docs/notes/b.md", "docs/a.md")], [[init.EXAMPLE], [init.SHARED], []])
+        self.assertEqual(init.classes_of("a", {init.EXAMPLE: ["a"], init.SHARED: ["a"]}), [init.EXAMPLE, init.SHARED])  # two lines are still a fault
+
     def test_the_rewritten_files(self):
         self.assertEqual(set(self.classes[init.REPLACED]), {*init.DOCUMENTS, init.BLOCKS, init.SIMULATIONS, init.SETTINGS})
 

@@ -268,8 +268,7 @@ class CommandTest(Case):
 
         classes = init.read_classes(TEMPLATE)
         self.assertEqual({name for label in (init.EXAMPLE, init.DEVELOPMENT) for name in classes[label]} & set(found), set())
-        # docs/notes/ has the records of the trials, and a project keeps them as they are
-        self.assertEqual([name for name in found if "cmd_dma" in name and not name.startswith("docs/notes/")], [])
+        self.assertEqual([name for name in found if "cmd_dma" in name], [])
         for directory in ("tb/agents/", "tb/common/"):
             kept = {name: value for name, value in content(TEMPLATE).items() if name.startswith(directory)}
             self.assertTrue(kept)

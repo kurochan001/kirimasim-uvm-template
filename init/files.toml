@@ -3,6 +3,7 @@
 #
 # The files that init removes are named one by one. A pattern such as docs/dut/* would also take a file that
 # the user of a copy put there. An entry that ends with / is a whole directory, and only shared has such entries.
+# A file of such a directory may have a line of its own in another class, and this line counts then.
 
 schema = "kirimasim-uvm-template.init/1"
 
@@ -56,6 +57,7 @@ example = [
   "docs/learn/README.md",
   "docs/learn/apb_access/tb_apb_access.sv",
   "docs/learn/registers/tb_mirror.sv",
+  "docs/notes/m4-trials/cmd_dma_coverage_draft.svh",
   "mutants/arb_long_turn.patch",
   "mutants/arb_restart.patch",
   "mutants/arb_turn_ends_idle.patch",

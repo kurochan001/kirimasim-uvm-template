@@ -94,9 +94,9 @@ def classes_from(text: str) -> dict[str, list[str]]:
 
 
 def classes_of(name: str, classes: dict[str, list[str]]) -> list[str]:
-    """The classes whose entries fit this file. An entry that ends with / stands for a whole directory."""
-    return [label for label, entries in classes.items() for entry in entries
-            if name == entry or (entry.endswith("/") and name.startswith(entry))]
+    """The classes whose entries fit this file. An entry that ends with / stands for the rest of a directory: a line of the file itself goes first."""
+    named = [label for label, entries in classes.items() for entry in entries if name == entry]
+    return named or [label for label, entries in classes.items() for entry in entries if entry.endswith("/") and name.startswith(entry)]
 
 
 def git(root: Path, *arguments: str) -> str:
