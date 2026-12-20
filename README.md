@@ -54,7 +54,7 @@ The [guide to building an environment](docs/guide/building.md) goes on from ther
 
 ## Status
 
-The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and approved. The maintainer has approved the item table of M1b. The RTL and the reference model of M2 exist and pass a directed test, and both formal checkers have [read the small blocks](docs/notes/m2-formal.md). The [agents](docs/guide/environment.md) of M3 for APB4, AXI4 and the interrupt exist and are tested by themselves. With M3b, a copy can become a project of its own. With M4 the [environment](docs/guide/environment.md) joins these parts to the design: a scoreboard, checkers of the ports, coverage, 29 tests, and a regression that judges each verification item. Claude Code and Codex implement the next milestones.
+The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and approved. The maintainer has approved the item table of M1b. The RTL and the reference model of M2 exist and pass a directed test, and both formal checkers have [read the small blocks](docs/notes/m2-formal.md). The [agents](docs/guide/environment.md) of M3 for APB4, AXI4 and the interrupt exist and are tested by themselves. With M3b, a copy can become a project of its own. With M4 the [environment](docs/guide/environment.md) joins these parts to the design: a scoreboard, checkers of the ports, coverage, 35 tests, and a regression that judges each verification item. Claude Code and Codex implement the next milestones.
 
 | Milestone | Content | State |
 | --- | --- | --- |

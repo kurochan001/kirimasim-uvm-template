@@ -22,7 +22,7 @@ The lower part consists of modules: the design and the interfaces with the signa
 | Host | `tb/env/cmd_dma_host.svh` | Does what driver software does: writes commands into memory, rings doorbells, takes completion entries | Used by every test |
 | [Scoreboard](../GLOSSARY.md#scoreboard) | `tb/env/` | Compares what the design did with what the specification asks | Tested |
 | Coverage of the commands | `tb/env/` | Counts which cases have happened | Used by every test |
-| Sequences and tests | `tb/seq/`, `tb/tests/` | Say what the software does, one sequence for each test | 29 tests |
+| Sequences and tests | `tb/seq/`, `tb/tests/` | Say what the software does, one sequence for each test | 35 tests |
 | Checkers | `tb/sva/` | Assertions on the pins of the design, attached with `bind` | Used by every test |
 | `clk_rst_if`, `tb_util_pkg` | `tb/common/` | Clock and reset, register accesses with a look at their status, the goals of a test | Used by the second design too |
 | Performance monitor | `tb/env/` | Measures times | M5 |
@@ -197,7 +197,7 @@ The [user manual](../manual/USER_MANUAL.md#simulate-the-parts) has the command t
 
 `tests/sims/scoreboard/tb_scoreboard.sv` plays the engine to the scoreboard, without the design. It makes one fault at a time, such as one wrong bit, two entries in the wrong order or a stray write that a later command repairs. Each part has to lead to its message and to no other. Every message of the scoreboard has a part.
 
-The 35 planted bugs of `mutants/` show the same for the whole environment. On 2026-12-20 the functional tests found 31 of them with one seed. The other four need cases that are items of priority 2 without a test yet: ACC-01, EN-06, ERR-03 and INT-10.
+The 35 planted bugs of `mutants/` show the same for the whole environment. On 2026-12-20 the functional tests found 34 of them with one seed. The last one, `irq_lost_completion`, cannot be told from a correct design at the pins, and a property finds it ([record](../notes/m4-environment.md#the-planted-bugs-against-the-tests-alone)).
 
 ## What the agents leave out
 

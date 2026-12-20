@@ -56,17 +56,18 @@ M3b is written: a copy of the template becomes a project of its own. The maintai
 
 The checks of M3b pass on macOS arm64. M3b was pushed as `97798e8` on 2026-12-20, and the checks pass in its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50571438348), the first with M3 too, on ubuntu-24.04. The maintainer approved the words on the licence in `init/README.md.tmpl` on the same day. Nobody has tried the steps with "Use this template" on GitHub yet.
 
-M4 is in progress. The maintainer gave the go on 2026-12-20, without waiting for CI. It holds so far:
+M4 is written. The maintainer gave the go for it on 2026-12-20, without waiting for CI. It holds:
 
-- the environment of cmd_dma in `tb/` with 29 tests, its scoreboard, coverage and two checkers for the ports and the register accesses ([description](docs/guide/environment.md)), and a test of the scoreboard itself in `tests/sims/scoreboard/`;
+- the environment of cmd_dma in `tb/` with 35 tests, its scoreboard, coverage and two checkers for the ports and the register accesses ([description](docs/guide/environment.md)), and a test of the scoreboard itself in `tests/sims/scoreboard/`;
 - `dv.py` commands that build, run, add up coverage and run a regression with kirimasim-regress (`scripts/sim.py`, `scripts/cov_report.py`, `regress/runners/`), with the list of builds and tests in `tb/sim.toml`, and the check `smoke` of `tools/local_ci.py`;
 - a second design, a timer, in `tests/reuse/`, whose register test uses the shared parts alone;
 - chapters 2 and 4 to 8 of the course, step 9 of the guide, and the prompts for tests, covergroups and the sorting of failures;
-- the [record of the first regression](docs/notes/m4-environment.md): 67 runs and 7 items that rest on assertions and covers pass, and the tests alone find 31 of the 35 mutants;
+- the [record of the regression](docs/notes/m4-environment.md): 85 runs and 7 items that rest on assertions and covers pass, and the tests alone find 34 of the 35 mutants. It is the first snapshot in the sheet `progress` of the plan workbook;
+- the [record of three trials](docs/notes/m4-trials.md). A session wrote six of the tests and found an error of the scoreboard, one wrote covergroups, which are kept as a draft for M7, and one found the three bugs that were planted for it;
 - six new [tool gaps](docs/notes/tool-gaps.md), G10 to G15, each with a way around it. No issue has been filed for them;
 - [cmd_dma at a glance](docs/dut/overview.md), 14 figures, and more of the glossary, the FAQ, the manual, the guides and the course, written at the maintainer's request on 2026-12-20. The session had no UVM library, so it ran no exercise of the course again. Section 14.2 of the plan does not name the overview yet.
 
-That regression ran before three waits in `tb/seq/` got a limit. The two tests concerned pass with seeds 1 and 2 since then. The whole regression has not been repeated. CI runs on macOS (`macos-26`) too from this push on, which is not confirmed yet.
+The first part of M4 was pushed as `21f98ec` on 2026-12-20. From this push on CI runs on macOS (`macos-26`) too, and its [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50580851216) was waiting for a machine when this was written. The trials, the six tests and the snapshot came after that push.
 
 ## First work
 
@@ -81,11 +82,8 @@ That regression ran before three waits in `tb/seq/` got a limit. The two tests c
 4. Keep the plan workbook right. A row that changes after the approval needs a new one. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
 5. Close M3b. The maintainer tries the README on a repository made with "Use this template".
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
-6. Finish M4 (section 15 of the plan):
-   - evaluate the three trials (tests, covergroups, sorting of failures), and record them in `docs/ai/TRIALS.md` and a note. A test that is taken in changes rows of the item table;
-   - repeat the whole regression on the final files, and take the first snapshot of progress from it;
-   - look at the bars of the schedule and the chart of progress in LibreOffice;
-   - see that CI passes on both systems, then report and stop.
+6. Close M4: see that CI passes on both systems. Then start M5 (section 15 of the plan) when the maintainer gives the go.
+   A change of a test or of the environment needs the whole regression again: `dv.py regress --tag functional --evidence`, and then `dv.py vplan progress`.
 
 ## Where the tools are
 
@@ -97,7 +95,9 @@ That regression ran before three waits in `tb/seq/` got a limit. The two tests c
 
 ## Open questions for the maintainer
 
-- The approval of 34 rows of the item table with the Status `changed`. M4 linked them to tests, checks and covers.
+- The approval of 40 rows of the item table with the Status `changed`. M4 linked them to tests, checks and covers, and changed nothing else in them.
+- Two [questions on the specification](docs/notes/m4-trials.md#questions-on-the-specification), on events in one cycle.
+- Whether the [covergroups of the trial](docs/notes/m4-trials.md#the-covergroups) come in with M7, as the note proposes.
 - Whether to file issues on kirimasim for the gaps G10 to G15.
 - CMD-09, LOG-06 and STAT-04 ask for a formal property on logic inside `cmd_dma_top`, which is no formal target. Before M6: modules of their own for this logic, or another method for the items.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.

@@ -21,6 +21,16 @@ The command was `dv.py regress --tag functional --evidence`, with kirimasim 0.7.
 
 The holes are the work of M7. Nothing was excluded.
 
+The regression was repeated after three waits had got a limit, with the same results. It ran again with the six tests of a [trial](m4-trials.md), on the final files of M4. This run is the first row of the sheet `progress` of the [plan workbook](../../vplan/cmd_dma_plan.xlsx):
+
+| With the six tests | Result |
+| --- | --- |
+| Simulations | 85 runs of 35 tests. All passed |
+| Items that rest on assertions and covers | 7, all passed |
+| Items of the table | 40 of 117 have a test, and all 40 passed |
+| Line, branch and toggle coverage of the RTL | 714 of 723, 521 of 533, 11506 of 12356 |
+| Covergroups and cover statements | 386 of 433 bins, 66 of 72 |
+
 ## The planted bugs against the tests alone
 
 In the other runs, each of the 35 [mutants](../GLOSSARY.md#mutant) meets the check that is aimed at it. Here the 28 tests that use the engine ran against each, with seed 1, one after the other until one failed. `t_reg_access` and the assertions inside the RTL count too.
@@ -32,15 +42,19 @@ In the other runs, each of the 35 [mutants](../GLOSSARY.md#mutant) meets the che
 | `regs_write_wins` | A write of 1 wins over an event of the same cycle | ACC-01 |
 | `regs_enable_while_busy` | CTRL.ENABLE can be set while the engine is busy | EN-06 |
 | `top_first_error` | The status is that of the first error | ERR-03 |
-| `irq_lost_completion` | A completion in the cycle of the timeout is not counted | INT-10 |
+| `irq_lost_completion` | A completion in the cycle of the timeout is not counted | INT-08 |
 
-Each belongs to an item with the priority 2 that had no test then. So the list of items told before the run where the tests were blind. A trial, in which a new session of an assistant writes tests for these items, was running when this was written.
+Each belongs to an item with the priority 2 that had no test then. So the list of items told before the run where the tests were blind. A new session of an assistant then wrote tests for three of these items and for three others ([record](m4-trials.md)).
+
+All 35 tests together find 34 of the 35, with seed 1. The last one is `irq_lost_completion`. Section 5.8 of the specification allows two results for this cycle, and the pins do not tell them apart. The property `ap_kept` finds it, in simulation of the block and with both formal checkers.
 
 ## What the tests showed about our own checks
 
 | Found | Where | What was changed |
 | --- | --- | --- |
 | Two assertions were too strict, and an assumption hid the case from both formal checkers | `cmd_dma_cq` | The [record](m2-formal.md#properties-changed-in-m4) has the details |
+| The log of the scoreboard had the write first when a read and a write end with an error in one cycle | `cmd_dma_scoreboard` | The read is first, as section 6.5 of the specification says. A [trial](m4-trials.md) found it |
+| The snapshot of progress said that no item has a test | `dv.py vplan progress` | It counts the rows of the tests now, and a unit test sees to it |
 | Three waits had no limit. With a bug that stops the engine, the run went on until the limit of time | `t_multi_sq`, `t_disable` | Each wait reports `HANG` after 20000 cycles |
 | A failed property without a message has no label in the log, only a file and a line. The judgement of items could miss it | `scripts/cov_report.py` | The label is looked up at that place |
 | The predictor of UVM changes the mirror after an access that the design refused | The register model | The environment has a predictor of its own, which leaves the mirror as it is |

@@ -823,7 +823,7 @@ M4 ran with kirimasim 0.7.0 on macOS arm64, on 2026-12-20:
 
 | Trial of M4 | Result |
 | --- | --- |
-| HDL access through UVM's DPI | `uvm_hdl_read` and `uvm_hdl_deposit` reach a signal of an instance, and `uvm_hdl_check_path` refuses a wrong name. The environment uses none of them |
+| HDL access through UVM's DPI | `uvm_hdl_read` and `uvm_hdl_deposit` reach a signal of an instance, and `uvm_hdl_check_path` refuses a wrong name. One test reads the count of the interrupt block with it (INT-10), as the pins do not show it |
 | The speed of `--tier=native` with UVM | One run at a time, three of each, with other programs running: a short test took 1.0 to 1.2 s on the VM and 1.3 to 3.0 s on the native tier, a long one 21 to 26 s and 19 to 25 s. The VM stays the default |
 | UVM register coverage | A register with covergroups behind `UVM_CVR_FIELD_VALS` and `UVM_CVR_REG_BITS` samples both. The generated model has none, since `cg_cmd` and the checkers count what matters here |
 | How the solver spreads values | In three times 600 commands the weights of `dist` came out as given: 39 to 43 in 100 for four lengths with 40 % of the weight, and 128 to 165 for each of four operations. So a rare value needs a weight of its own or a directed test. In M0 the spread had no `dist` |
@@ -841,7 +841,7 @@ M4 ran with kirimasim 0.7.0 on macOS arm64, on 2026-12-20:
 | Whether kirimasim-vscode opens this repository's results | Open them with V1 | M7 |
 | Whether kirimasim-formal-native's `tools/replay.py` fits the blocks here | Replay one counterexample of a mutant with it | M6 |
 | How cross-references and tables inside tables extract from a file that Word itself saved. Automatic heading numbers, the table of contents and plain tables extract correctly from the four files that the maintainer saved on 2026-12-19 | A small file that the maintainer saves with Word | M1a |
-| Whether the bars of the schedule and the chart of progress show the same in LibreOffice as in Excel. In Excel, the maintainer found them in order on 2026-12-20, in a sample with made-up rows | Open the example in both. The template has no rows, so it shows neither | M4, with the first snapshot of progress |
+| Whether the bars of the schedule and the chart of progress show the same in LibreOffice as in Excel. In Excel, the maintainer found them in order on 2026-12-20, in a sample with made-up rows | Open the example in both: it has tasks, and one snapshot of progress since M4. The machine of M4 has no LibreOffice | Before M8 |
 | Whether the assertions of the agents agree with the text of the APB and AXI specifications. They were written from knowledge of the protocols, and two sessions that did not see each other's work agree on them | A person compares each assertion with the specifications of Arm | Before the agents are used for another design, M9 at the latest |
 | How well an assistant does each work of section 2.1 | The trials recorded in `docs/ai/TRIALS.md` | M1a to M9 |
 | How ChatGPT and Microsoft 365 Copilot handle the example specification and the prompt | The maintainer repeats the trial of section 6.5 | M1b or later |

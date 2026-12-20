@@ -326,8 +326,8 @@ Now the parts come together: the agents, the register model and the reference mo
 ### How it was checked
 
 - The functional tests of the example pass with the seeds of the item table: `dv.py regress --tag functional --evidence`.
-- A played engine makes 37 faults and variations before the scoreboard, without the design. Each message of the scoreboard has a part that provokes it, and the script refuses one that has none.
-- The 35 planted bugs ran against the functional tests alone, with one seed. The tests found 31. The other four need cases of items with the priority 2 that had no test at that time.
+- A played engine makes 38 faults and variations before the scoreboard, without the design. Each message of the scoreboard has a part that provokes it, and the script refuses one that has none.
+- The 35 planted bugs ran against the functional tests alone, with one seed. The first 29 tests found 31. Three of the other four were cases of items that had no test yet, and tests for these items find them. The last one cannot be seen at the pins, and a property finds it.
 - A second small design in `tests/reuse/` runs a register test with the shared parts, the same scripts and no change in them.
 - Two assertions were too strict, and the tests showed it ([record](../notes/m2-formal.md#properties-changed-in-m4)). Three waits of the tests had no limit. With a bug that stops the engine, these runs went on until the limit of time. So try the tests on a design that hangs.
 
