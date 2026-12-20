@@ -1,0 +1,15 @@
+What: STAT_CYCLES counts only while a command is held, not while the first fetch is on its way
+Block: cmd_dma_top
+Check: STAT-02
+Expects: STAT_CYCLES reads
+--- a/rtl/cmd_dma_top.sv
++++ b/rtl/cmd_dma_top.sv
+@@ -350,7 +350,7 @@
+     end else begin
+       if (entry_done) stat_cpl_q <= stat_cpl_q + 32'd1;
+       if (entry_done && status_q == OK && opcode != NOP) stat_bytes_q <= stat_bytes_q + {19'd0, len};
+-      if (busy) stat_cycles_q <= stat_cycles_q + 32'd1;
++      if (held != 2'd0) stat_cycles_q <= stat_cycles_q + 32'd1;
+     end
+   end
+ endmodule

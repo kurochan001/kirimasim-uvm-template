@@ -4,7 +4,9 @@
 
 import contextlib
 import io
+import json
 import re
+import subprocess
 import sys
 import tempfile
 import tomllib
@@ -30,7 +32,11 @@ class MutantsTest(unittest.TestCase):
             with self.subTest(mutant=mutant.name):
                 changed = re.findall(r"^\+\+\+ b/(\S+)$", path.read_text(encoding="utf-8"), re.MULTILINE)
                 self.assertEqual(changed, [files.get(mutant.block)])
-                self.assertIn(mutant.check, run.SIMS)
+                if mutate.ITEM.fullmatch(mutant.check):
+                    table = tomllib.loads(mutate.items.find_workbook(ROOT / "vplan").with_suffix(".toml").read_text(encoding="utf-8"))
+                    self.assertTrue([item for item in table["item"] if item["id"] == mutant.check and item.get("test")])
+                else:
+                    self.assertIn(mutant.check, run.SIMS)
 
     def test_a_repository_without_mutants(self):
         with tempfile.TemporaryDirectory() as name, mock.patch.object(mutate, "ROOT", Path(name)), contextlib.redirect_stdout(io.StringIO()) as said:
@@ -56,6 +62,29 @@ class MutantsTest(unittest.TestCase):
                 path.write_text(text + "--- a/x\n+++ b/x\n")
                 with self.subTest(text=text), self.assertRaises(mutate.MutantError):
                     mutate.read_mutant(path)
+
+    def test_the_check_of_an_item(self):
+        """kirimasim-regress judges it, and only what it calls a failure or an error is a report."""
+        passed = {"test": "t_a", "class": "pass", "reason": "", "first_error": None}
+        slow = {"test": "t_b", "class": "fail", "reason": "measurement limits", "first_error": "copy: 900 cycles is outside its limits"}
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            (root / "vplan").mkdir()
+            (root / "vplan/x_items.xlsx").write_bytes(b"")
+
+            def regress(arguments):
+                out = Path(arguments[arguments.index("--out") + 1])
+                out.mkdir(parents=True)
+                (out / "results.jsonl").write_text("".join(json.dumps(row) + "\n" for row in (passed, slow)))
+                self.assertEqual([arguments[1], arguments[arguments.index("--item") + 1]], [str(root / "vplan/x_items.toml"), "PERF-02"])
+                return subprocess.CompletedProcess(arguments, 1, "", "")
+            with mock.patch.object(mutate.toolchain, "run_regress", side_effect=regress):
+                code, log = mutate.run_check(root, "PERF-02")
+            self.assertEqual((code, mutate.reported(log, root)), (1, {"copy: 900 cycles is outside its limits"}))
+            with mock.patch.object(mutate.toolchain, "run_regress", side_effect=mutate.toolchain.NotRun("no tool")):
+                self.assertEqual(mutate.run_check(root, "PERF-02"), (3, "no tool"))
+            with mock.patch.object(mutate.toolchain, "run_regress", return_value=subprocess.CompletedProcess([], 2, "", "a wrong table")):
+                self.assertEqual(mutate.run_check(root, "PERF-03"), (2, "PERF-03: error: a wrong table"))
 
     def test_the_share_that_the_tests_find(self):
         chosen = [mutate.Mutant(name, Path(f"{name}.patch"), "a bug", "b", "blocks", "ap_x") for name in ("one", "two")]

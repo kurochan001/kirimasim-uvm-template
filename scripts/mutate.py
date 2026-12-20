@@ -10,12 +10,15 @@ A mutant is a patch whose first lines say what it breaks:
 
     What: the bug, in one sentence
     Block: the block that it changes
-    Check: the simulation of tests/sims/run.py that must fail
+    Check: the simulation of tests/sims/run.py that must fail, or the ID of an item of the item table
     Expects: the label of the property, or a part of the message, that must report it
 
 A mutant counts as detected only when the design without it passes the same check, and the check
 fails with what Expects names. A mutant that does not compile, or that fails for another reason, is
 not detected. The repository itself is never changed.
+
+With the ID of an item, kirimasim-regress runs the tests of this item and judges them, with the limits of the
+column Measurements. This is for a bug that only makes the design slow.
 
 With --tests the tests of tb/sim.toml stand in for the check of the patch, one after the other until one fails. This
 says how many of the bugs the functional tests find by themselves, so a mutant that they miss is no error: the
@@ -28,6 +31,7 @@ missing, so something was not run, 4 there is no mutant.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import shutil
 import subprocess
@@ -37,11 +41,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
 
+import items
 import sim
+import toolchain
 
 ROOT = Path(__file__).resolve().parent.parent
-COPIED = ("docs/strategy", "regress/runners", "rtl", "scripts", "tb", "tests/sims", "tools.lock.json")
+COPIED = ("docs/strategy", "regress/runners", "rtl", "scripts", "tb", "tests/sims", "tools.lock.json", "vplan")
 KEYS = ("What", "Block", "Check", "Expects")
+ITEM = re.compile(r"[A-Z][A-Z0-9-]*-[0-9]+")          # the ID of an item, where a simulation has a name in small letters
 
 
 class MutantError(Exception):
@@ -87,10 +94,28 @@ def reported(log: str, root: Path) -> set[str]:
 def run_check(root: Path, check: str) -> tuple[int, str]:
     """The exit code of the simulation in the copy `root`, and its log."""
     out = root / "out"
+    if ITEM.fullmatch(check):
+        return run_item(root, check, out)
     done = subprocess.run([sys.executable, str(root / "tests/sims/run.py"), "--out", str(out), "--only", check],
                           capture_output=True, text=True, errors="replace", timeout=600)
     log = out / f"{check}.log"
     return done.returncode, log.read_text(encoding="utf-8") if log.is_file() else done.stdout + done.stderr
+
+
+def run_item(root: Path, item: str, out: Path) -> tuple[int, str]:
+    """The same for the tests of an item, which kirimasim-regress runs and judges. The log has one line for each failure."""
+    try:
+        table = items.find_workbook(root / "vplan").with_suffix(".toml")
+        done = toolchain.run_regress(["run", str(table), "--root", str(root), "--item", item, "--jobs", "1", "--out", str(out / item)])
+    except toolchain.NotRun as error:
+        return 3, str(error)
+    except toolchain.ToolError as error:
+        return 2, f"{item}: error: {error}"
+    results = out / item / "results.jsonl"
+    if not results.is_file():
+        return 2, f"{item}: error: {(done.stderr or done.stdout).strip()}"
+    rows = [json.loads(line) for line in results.read_text(encoding="utf-8").splitlines()]
+    return done.returncode, "\n".join(f"{row['test']}: error: {row['first_error'] or row['reason']}" for row in rows if row["class"] != "pass")
 
 
 def judge(mutant: Mutant, root: Path) -> tuple[int, str]:
