@@ -1,22 +1,33 @@
 # Copyright (c) 2026 The kirimasim-uvm-template Authors
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-"""The entry point of the verification environment.
+"""The entry point of the verification environment. docs/guide/dv-py.md explains how it works.
 
     python3 scripts/dv.py init --name <block> [--copyright <line>] [--list] [--apply]
     python3 scripts/dv.py create --name <block> --output <new directory> [--json] [--apply] ...
     python3 scripts/dv.py doctor
     python3 scripts/dv.py fetch-uvm [--archive <file>]
     python3 scripts/dv.py vplan extract <file.docx> [--out <directory>] [--check]
-    python3 scripts/dv.py vplan template --kind items --out <file.xlsx> [--headings ja] [--check]
+    python3 scripts/dv.py vplan template --kind items|plan --out <file.xlsx> [--headings ja] [--check]
     python3 scripts/dv.py vplan registers [--registers <file.toml>]
     python3 scripts/dv.py vplan check [--signoff]
     python3 scripts/dv.py vplan diff <file.docx> [--mark]
     python3 scripts/dv.py vplan export [--check]
     python3 scripts/dv.py vplan restore <copy.toml> --out <file.xlsx>
-    python3 scripts/dv.py assess [--block <name> ...] [--out <directory>]
+    python3 scripts/dv.py vplan sources
+    python3 scripts/dv.py vplan assess [--assessment <assess.json>]
+    python3 scripts/dv.py vplan progress <regression directory> ... [--coverage <summary.json>] [--week <n>]
+    python3 scripts/dv.py assess [--block <name> ...] [--out <directory>] [--max-depth <n>]
+    python3 scripts/dv.py formal --out <new directory> [--block <name> ...] [--checker native|fork] [--depth <n>]
+    python3 scripts/dv.py build [--name <build> ...] [--cov]
+    python3 scripts/dv.py sim --test <name> [--seed <n>] [--waves] [--cov] [--out <directory>]
+    python3 scripts/dv.py cov-report <directory> ... [--out <directory>]
+    python3 scripts/dv.py perf <run directory> [--commands <n>]
+    python3 scripts/dv.py regress --out <new directory> [--tag <tag> ...] [--evidence] [--formal]
 
-Later milestones add the other commands of section 12 of docs/PLAN.md. Exit codes: 0 done,
-1 the command found a problem, 2 the command line is wrong, 3 a part was not run.
+Each command has --help. Run them from the top of the repository: some defaults are paths below the
+current directory. Section 12 of docs/PLAN.md lists the commands, and M7 adds `unr`. Exit codes: 0 done,
+1 the command found a problem, 2 the command line is wrong, 3 a part was not run, 4 nothing to check
+(dv.py formal alone).
 """
 
 from __future__ import annotations
