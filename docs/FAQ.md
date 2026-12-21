@@ -7,8 +7,8 @@ Questions met while building and using the environment. Each milestone adds its 
 | Part | About |
 | --- | --- |
 | [General](#general) | what is here, what it can do, the licence |
-| [Setting up](#setting-up) | tools, versions, systems, outputs |
-| [Your own project](#your-own-project) | what stays and what you write, a new test, a new register |
+| [Setting up](#setting-up) | tools, versions, systems, outputs, messages of `dv.py` |
+| [Your own project](#your-own-project) | what stays and what you write, a new test, a new register, a new command |
 | [Running tests](#running-tests) | pass and fail, failures, seeds, builds, speed |
 | [Checks](#checks) | the scoreboard, the model, assertions, an unclear specification |
 | [Coverage](#coverage) | missed bins, exclusions, refused runs |
@@ -86,6 +86,14 @@ Only to edit by hand. The scripts read and write the files themselves, so CI nee
 
 Under `work/`, which git ignores. You may delete all of it. The next run makes its [build](GLOSSARY.md#build) again. Keep the directory of a regression until its results are in the plan.
 
+### `dv.py` does not find `vplan/` or a workbook. Why?
+
+Start it from the top of the repository. Some defaults, such as `vplan/` and `work/assess/`, are paths below the current directory ([guide to dv.py](guide/dv-py.md#paths)). Elsewhere, name the files with `--workbook`, `--plan` and `--spec`.
+
+### `dv.py` ended with exit code 3. Did it fail?
+
+It did not pass either. A tool is missing, and the line `dv.py: not run:` says which one and how to get it. Get the tool and run the command again, or say in your report what was [not run](GLOSSARY.md#not-run). The [guide to dv.py](guide/dv-py.md#exit-codes) lists every exit code and where it comes from.
+
 ## Your own project
 
 ### Which parts stay, and which do I write?
@@ -130,6 +138,10 @@ In the register description first, and then run `scripts/gen_regs.py`. Change th
 ### Which checks can I switch off?
 
 The six about the form of the repository, such as the licence lines and the pairs of languages. A new project starts with them off. They are keys of `project.toml` ([reference](manual/REFERENCE.md#settings-of-the-repository)). The checks of the verification have no switch.
+
+### Can I add a command to `dv.py`?
+
+Yes. Write the work in a script of `scripts/`, and add to `dv.py` only a small function that calls it, with its parser. Raise `NotRun` for a missing tool, so that the command ends with exit code 3 and not with a pass. The [guide to dv.py](guide/dv-py.md#change-or-add-a-command) has the steps.
 
 ## Running tests
 

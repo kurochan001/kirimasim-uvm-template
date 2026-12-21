@@ -104,6 +104,8 @@ On 2026-12-20 the maintainer approved every row of the two workbooks that had ch
 
 Two more [tool gaps](docs/notes/tool-gaps.md), G16 and G17, end kirimasim without a message. They are the issues #324 and #325 of kirimasim, filed on 2026-12-20 with the maintainer's go. Nothing here uses the two constructs.
 
+The [guide to dv.py](docs/guide/dv-py.md), with two figures, says what each command does inside: the scripts it calls, the tools it starts, the files it reads and writes, and where each exit code comes from. It was written at the maintainer's request on 2026-12-21. When a command of `dv.py` changes, change the guide in the same commit.
+
 ## First work
 
 1. Read [AGENTS.md](AGENTS.md) and the whole [plan](docs/PLAN.md).

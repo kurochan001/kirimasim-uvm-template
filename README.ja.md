@@ -30,6 +30,7 @@ SoC のブロック検証の作業を、最初から最後まで扱います。
 | --- | --- |
 | UVM の検証環境がどんなものかを見る | [検証環境の説明](docs/guide/environment.ja.md) |
 | 自分で動かす | [ユーザーマニュアル](docs/manual/USER_MANUAL.ja.md)。次に `python3 scripts/dv.py sim --test t_smoke` |
+| `scripts/dv.py` がコマンドで何をするかを知る | [dv.py の手引き](docs/guide/dv-py.ja.md) |
 | 検証を最初から学ぶ | [初心者向けの講座](docs/learn/README.ja.md) |
 | 自分の設計で始める | [自分の案件を始める](#自分の案件を始める)。次に[環境構築の手引き](docs/guide/building.ja.md) |
 | 答えや言葉を探す | [FAQ](docs/FAQ.ja.md) と[用語集](docs/GLOSSARY.ja.md) |

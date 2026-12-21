@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 620" width="980" height="620" role="img" aria-label="dv.py: its commands, the scripts that do the work, and the tools they start" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker></defs>
+<rect width="980" height="620" fill="#ffffff"/>
+<rect x="330" y="16" width="320" height="44" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="490" y="44" text-anchor="middle" font-size="14" fill="#1b1b1b" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">python3 scripts/dv.py &lt;command&gt;</text>
+<polyline points="490,60 490,74 237.5,74 237.5,92" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="490,60 490,74 442.5,74 442.5,92" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="490,60 490,74 647.5,74 647.5,92" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="490,60 490,74 852.5,74 852.5,92" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="140" y="92" width="195" height="178" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="237.5" y="116" text-anchor="middle" font-size="14" fill="#1b1b1b">Start</text>
+<text x="237.5" y="140" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">init</text>
+<text x="237.5" y="160" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">create</text>
+<text x="237.5" y="180" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">doctor</text>
+<text x="237.5" y="200" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">fetch-uvm</text>
+<rect x="345" y="92" width="195" height="178" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="442.5" y="116" text-anchor="middle" font-size="14" fill="#1b1b1b">Workbooks</text>
+<text x="442.5" y="140" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">vplan extract</text>
+<text x="442.5" y="160" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">template · registers</text>
+<text x="442.5" y="180" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">check · diff</text>
+<text x="442.5" y="200" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">export · restore</text>
+<text x="442.5" y="220" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">sources · assess</text>
+<text x="442.5" y="240" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">progress</text>
+<rect x="550" y="92" width="195" height="178" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="647.5" y="116" text-anchor="middle" font-size="14" fill="#1b1b1b">Facts of the blocks</text>
+<text x="647.5" y="140" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">assess</text>
+<text x="647.5" y="160" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">formal</text>
+<rect x="755" y="92" width="195" height="178" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="852.5" y="116" text-anchor="middle" font-size="14" fill="#1b1b1b">Runs</text>
+<text x="852.5" y="140" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">build</text>
+<text x="852.5" y="160" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">sim</text>
+<text x="852.5" y="180" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">cov-report</text>
+<text x="852.5" y="200" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">perf</text>
+<text x="852.5" y="220" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">regress</text>
+<polyline points="237.5,270 237.5,290" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="140" y="290" width="195" height="118" rx="5" fill="#ffffff" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="237.5" y="314" text-anchor="middle" font-size="12" fill="#2f5d2e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">init.py</text>
+<text x="237.5" y="334" text-anchor="middle" font-size="12" fill="#2f5d2e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">create.py</text>
+<text x="237.5" y="354" text-anchor="middle" font-size="12" fill="#2f5d2e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">project.py</text>
+<polyline points="442.5,270 442.5,290" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="345" y="290" width="195" height="118" rx="5" fill="#ffffff" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="442.5" y="314" text-anchor="middle" font-size="12" fill="#2f5d2e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">vplan.py · items.py</text>
+<text x="442.5" y="334" text-anchor="middle" font-size="12" fill="#2f5d2e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">items_check.py</text>
+<text x="442.5" y="354" text-anchor="middle" font-size="12" fill="#2f5d2e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">plan.py · plan_check.py</text>
+<text x="442.5" y="374" text-anchor="middle" font-size="12" fill="#2f5d2e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">copies.py · progress.py</text>
+<text x="442.5" y="394" text-anchor="middle" font-size="12" fill="#2f5d2e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">gen_regs.py</text>
+<polyline points="647.5,270 647.5,290" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="550" y="290" width="195" height="118" rx="5" fill="#ffffff" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="647.5" y="314" text-anchor="middle" font-size="12" fill="#2f5d2e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">assess.py</text>
+<text x="647.5" y="334" text-anchor="middle" font-size="12" fill="#2f5d2e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">formal.py</text>
+<text x="647.5" y="354" text-anchor="middle" font-size="12" fill="#2f5d2e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">replay.py</text>
+<polyline points="852.5,270 852.5,290" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="755" y="290" width="195" height="118" rx="5" fill="#ffffff" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="852.5" y="314" text-anchor="middle" font-size="12" fill="#2f5d2e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">sim.py · verdict.py</text>
+<text x="852.5" y="334" text-anchor="middle" font-size="12" fill="#2f5d2e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">cov_report.py</text>
+<text x="852.5" y="354" text-anchor="middle" font-size="12" fill="#2f5d2e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">perf.py</text>
+<polyline points="237.5,408 237.5,428" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="140" y="428" width="195" height="104" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="237.5" y="452" text-anchor="middle" font-size="12" fill="#1b1b1b">Git</text>
+<text x="237.5" y="472" text-anchor="middle" font-size="12" fill="#1b1b1b">the network, or --archive</text>
+<polyline points="442.5,408 442.5,428" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="345" y="428" width="195" height="104" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="442.5" y="452" text-anchor="middle" font-size="12" fill="#1b1b1b">openpyxl</text>
+<text x="442.5" y="472" text-anchor="middle" font-size="12" fill="#1b1b1b">kirimasim-regress</text>
+<polyline points="647.5,408 647.5,428" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="550" y="428" width="195" height="104" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="647.5" y="452" text-anchor="middle" font-size="12" fill="#1b1b1b">kirimasim</text>
+<text x="647.5" y="472" text-anchor="middle" font-size="12" fill="#1b1b1b">kirimasim-formal-native</text>
+<text x="647.5" y="492" text-anchor="middle" font-size="12" fill="#1b1b1b">kirimasim-formal</text>
+<polyline points="852.5,408 852.5,428" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="755" y="428" width="195" height="104" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="852.5" y="452" text-anchor="middle" font-size="12" fill="#1b1b1b">kirimasim, UVM</text>
+<text x="852.5" y="472" text-anchor="middle" font-size="12" fill="#1b1b1b">a C++ compiler</text>
+<text x="852.5" y="492" text-anchor="middle" font-size="12" fill="#1b1b1b">kirimasim-regress</text>
+<text x="852.5" y="512" text-anchor="middle" font-size="12" fill="#1b1b1b">the sources of kirimasim</text>
+<text x="20" y="181" text-anchor="start" font-size="14" fill="#1f3864">Commands</text>
+<text x="20" y="200" text-anchor="start" font-size="12" fill="#505050">argparse</text>
+<text x="20" y="349" text-anchor="start" font-size="14" fill="#1f3864">Scripts</text>
+<text x="20" y="368" text-anchor="start" font-size="12" fill="#505050">scripts/*.py</text>
+<text x="20" y="480" text-anchor="start" font-size="14" fill="#1f3864">Tools</text>
+<text x="20" y="499" text-anchor="start" font-size="12" fill="#505050">installed apart</text>
+<rect x="20" y="550" width="940" height="56" rx="8" fill="#fafafa" stroke="#b5b5b5" stroke-width="1.6"/>
+<text x="490" y="573" text-anchor="middle" font-size="13" fill="#1b1b1b">toolchain.py finds each tool: KIRIMASIM, UVM_HOME, KIRIMA_TOOLS, CXX, and the pins of tools.lock.json</text>
+<text x="490" y="594" text-anchor="middle" font-size="12" fill="#505050">A missing tool raises NotRun: exit code 3. Any other problem raises ToolError: exit code 1</text>
+</svg>

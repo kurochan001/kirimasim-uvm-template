@@ -16,7 +16,7 @@ The terms of this repository: a short definition, where it is used, and the clau
 | Coverage | [Coverage](#coverage), [Functional coverage](#functional-coverage), [Code coverage](#code-coverage), [Covergroup](#covergroup), [Coverpoint](#coverpoint), [Bin](#bin), [Cross](#cross), [Cover property](#cover-property), [Evidence](#evidence) |
 | Formal | [Formal verification](#formal-verification), [Assumption](#assumption), [Bounded check](#bounded-check), [Depth](#depth), [Invariant](#invariant), [Proof](#proof), [Counterexample](#counterexample), [Witness](#witness), [Equivalence check](#equivalence-check), [Miter](#miter), [UNR](#unr) |
 | Performance | [Performance monitor](#performance-monitor), [Latency](#latency), [Throughput](#throughput), [Limit](#limit) |
-| Runs | [Build](#build), [Saved SIR](#saved-sir), [Tier](#tier), [Result file](#result-file), [Verdict](#verdict), [Waveform](#waveform), [Smoke test](#smoke-test), [Regression](#regression), [Runner](#runner), [Tag](#tag), [Pinned version](#pinned-version), [Mutant](#mutant) |
+| Runs | [Build](#build), [Saved SIR](#saved-sir), [Tier](#tier), [Result file](#result-file), [Verdict](#verdict), [Waveform](#waveform), [Smoke test](#smoke-test), [Regression](#regression), [Runner](#runner), [Tag](#tag), [Pinned version](#pinned-version), [Mutant](#mutant), [Entry point](#entry-point), [Exit code](#exit-code), [Not run](#not-run) |
 | Buses | [APB](#apb), [Wait state](#wait-state), [AXI4](#axi4), [Handshake](#handshake), [Burst](#burst), [Beat](#beat), [Strobe](#strobe), [Response](#response), [Outstanding](#outstanding), [Interleaving](#interleaving), [Back-pressure](#back-pressure) |
 | The example cmd_dma | [DUT](#dut), [Queue](#queue), [Doorbell](#doorbell), [Fetch](#fetch), [Completion entry](#completion-entry), [Phase bit](#phase-bit), [Arbitration](#arbitration), [Host](#host) |
 
@@ -36,6 +36,7 @@ The terms of this repository: a short definition, where it is used, and the clau
 | [Driver](#driver), driver software | A component of UVM for one bus. The program of the host, which `cmd_dma_host` plays |
 | [Result file](#result-file), [verdict](#verdict) | What the simulator reports. What the script concludes from all the evidence |
 | [Build](#build), run | Compiled once. Started for each test and seed |
+| [Not run](#not-run), failed | Nothing was judged, because a tool is missing. It ran and found a problem. Neither is a pass |
 | [Latency](#latency), [throughput](#throughput) | How long one piece of work takes. How much work is done in a time |
 
 ## Adapter
@@ -174,6 +175,10 @@ The component of UVM that turns a transaction into signals on the bus. Used in e
 
 Design under test: the design that the environment checks. The example is `cmd_dma` (section 4 of the plan).
 
+## Entry point
+
+The one command with which every task starts: [scripts/dv.py](../scripts/dv.py). It reads the command line and calls the script that does the work. The [guide to dv.py](guide/dv-py.md) describes it. Used in section 12 of the plan.
+
 ## Equivalence check
 
 A formal check that two implementations give the same outputs for the same inputs. Used for the two forms of the CRC (section 8.2 of the plan).
@@ -185,6 +190,10 @@ What shows an item that no single test can show: an assertion that held in every
 ## Exclusion
 
 A coverage point that is taken out of the count because it cannot happen. It needs a sentence of the specification or a proof, and the approval of a person. That a point is hard to reach is no reason.
+
+## Exit code
+
+The number with which a command ends. For `dv.py`: 0 done, 1 a problem, 2 a wrong command line, 3 a part [not run](#not-run), 4 nothing to check. CI and `tools/local_ci.py` read it. The [guide to dv.py](guide/dv-py.md#exit-codes) says where each one comes from.
 
 ## Factory
 
@@ -249,6 +258,10 @@ The component of UVM that watches the bus and reports what it saw as transaction
 ## Mutant
 
 A copy of the design with one planted bug. A test or a property that should find the bug is checked against it. Used in section 7.7 of the plan; the faulty designs of the M0 trials have the same purpose.
+
+## Not run
+
+A part of a command or of a check that did not run, because a tool is missing. `dv.py` then ends with [exit code](#exit-code) 3, and `tools/local_ci.py` says `PART`. It is no pass: say in a report what was not run.
 
 ## Objection
 

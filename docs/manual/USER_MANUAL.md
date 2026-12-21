@@ -41,6 +41,9 @@ Run every command from the top of the repository. The column Needs names what th
 | 1 | It found a problem: a test that failed, an error in a workbook, a difference | A check failed |
 | 2 | The command line is wrong | The command line is wrong |
 | 3 | A part was not run, because a tool is missing. This is not a pass | - |
+| 4 | `dv.py formal` alone: no block has the key `formal`, so there is nothing to check | - |
+
+The [guide to dv.py](../guide/dv-py.md) shows what each command does inside: the scripts it calls, the tools it starts, the files it reads and writes, and where each exit code comes from.
 
 ## Set up
 

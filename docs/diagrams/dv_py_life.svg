@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 600" width="980" height="600" role="img" aria-label="The way of one command through dv.py, and the exit code it ends with" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker></defs>
+<rect width="980" height="600" fill="#ffffff"/>
+<rect x="60" y="16" width="360" height="44" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="240" y="44" text-anchor="middle" font-size="13" fill="#1b1b1b" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">python3 scripts/dv.py &lt;command&gt; ...</text>
+<polyline points="240,60 240,84" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="60" y="84" width="360" height="52" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="240" y="106" text-anchor="middle" font-size="14" fill="#1b1b1b">1 Python 3.11 or later?</text>
+<text x="240" y="124" text-anchor="middle" font-size="12" fill="#505050">before any script is imported</text>
+<polyline points="420,110 600,110" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="510" y="102" text-anchor="middle" font-size="12" fill="#505050">no</text>
+<rect x="600" y="84" width="360" height="52" rx="5" fill="#fdeeee" stroke="#b03030" stroke-width="1.4"/>
+<text x="780" y="106" text-anchor="middle" font-size="14" fill="#1b1b1b">exit code 1</text>
+<text x="780" y="124" text-anchor="middle" font-size="12" fill="#505050">create: 3, with TOOL_MISSING in JSON</text>
+<polyline points="240,136 240,160" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="250" y="153" text-anchor="start" font-size="12" fill="#505050">yes</text>
+<rect x="60" y="160" width="360" height="44" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="240" y="187" text-anchor="middle" font-size="14" fill="#1b1b1b">2 import the scripts of scripts/</text>
+<polyline points="240,204 240,228" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="60" y="228" width="360" height="52" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="240" y="250" text-anchor="middle" font-size="14" fill="#1b1b1b">3 is the command create?</text>
+<text x="240" y="268" text-anchor="middle" font-size="12" fill="#505050">it has a parser of its own</text>
+<polyline points="420,254 600,254" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="510" y="246" text-anchor="middle" font-size="12" fill="#505050">yes</text>
+<rect x="600" y="228" width="360" height="52" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="780" y="250" text-anchor="middle" font-size="14" fill="#1b1b1b">create.main of create.py</text>
+<text x="780" y="268" text-anchor="middle" font-size="12" fill="#505050">0, 1, 2 or 3; in JSON with --json</text>
+<polyline points="240,280 240,304" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="250" y="297" text-anchor="start" font-size="12" fill="#505050">no</text>
+<rect x="60" y="304" width="360" height="44" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="240" y="331" text-anchor="middle" font-size="14" fill="#1b1b1b">4 argparse reads the command line</text>
+<polyline points="420,326 600,326" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="510" y="318" text-anchor="middle" font-size="12" fill="#505050">wrong</text>
+<rect x="600" y="304" width="360" height="44" rx="5" fill="#fdeeee" stroke="#b03030" stroke-width="1.4"/>
+<text x="780" y="322" text-anchor="middle" font-size="14" fill="#1b1b1b">exit code 2</text>
+<text x="780" y="340" text-anchor="middle" font-size="12" fill="#505050">argparse prints the usage and the error</text>
+<polyline points="240,348 240,372" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="60" y="372" width="360" height="70" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="240" y="394" text-anchor="middle" font-size="14" fill="#1b1b1b">5 the function of the command</text>
+<text x="240" y="412" text-anchor="middle" font-size="12" fill="#505050">run_sim, vplan_check, fetch_uvm, ...</text>
+<text x="240" y="430" text-anchor="middle" font-size="12" fill="#505050">the work is in the other scripts</text>
+<polyline points="420,407 600,407" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="510" y="399" text-anchor="middle" font-size="12" fill="#505050">returns</text>
+<rect x="600" y="372" width="360" height="70" rx="5" fill="#eef7ee" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="780" y="394" text-anchor="middle" font-size="14" fill="#1b1b1b">its return value</text>
+<text x="780" y="412" text-anchor="middle" font-size="12" fill="#505050">0 done · 1 a problem found</text>
+<text x="780" y="430" text-anchor="middle" font-size="12" fill="#505050">3 a part not run · 4 nothing to check</text>
+<polyline points="240,442 240,470" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="250" y="461" text-anchor="start" font-size="12" fill="#505050">raises</text>
+<rect x="60" y="470" width="360" height="70" rx="5" fill="#fdeeee" stroke="#b03030" stroke-width="1.4"/>
+<text x="240" y="492" text-anchor="middle" font-size="14" fill="#1b1b1b">6 an exception</text>
+<text x="240" y="510" text-anchor="middle" font-size="12" fill="#505050">NotRun: a tool is missing</text>
+<text x="240" y="528" text-anchor="middle" font-size="12" fill="#505050">ToolError, SpecError: any other problem</text>
+<polyline points="420,505 600,505" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="510" y="497" text-anchor="middle" font-size="12" fill="#505050">caught</text>
+<rect x="600" y="470" width="360" height="70" rx="5" fill="#fdeeee" stroke="#b03030" stroke-width="1.4"/>
+<text x="780" y="492" text-anchor="middle" font-size="14" fill="#1b1b1b">exit code 3 or 1</text>
+<text x="780" y="510" text-anchor="middle" font-size="12" fill="#505050">3: dv.py: not run: &lt;what is missing&gt;</text>
+<text x="780" y="528" text-anchor="middle" font-size="12" fill="#505050">1: dv.py: &lt;the problem&gt;</text>
+<text x="490" y="580" text-anchor="middle" font-size="12" fill="#505050">Exit code 3 is no pass: say what was not run. Code 4 comes from dv.py formal alone.</text>
+</svg>

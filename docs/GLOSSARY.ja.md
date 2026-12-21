@@ -16,7 +16,7 @@
 | カバレッジ | [カバレッジ](#coverage)、[機能カバレッジ](#functional-coverage)、[コードカバレッジ](#code-coverage)、[カバーグループ](#covergroup)、[カバーポイント](#coverpoint)、[ビン](#bin)、[クロス](#cross)、[cover property](#cover-property)、[証跡](#evidence) |
 | フォーマル | [フォーマル検証](#formal-verification)、[仮定](#assumption)、[有界の検査](#bounded-check)、[深さ](#depth)、[不変条件](#invariant)、[証明](#proof)、[反例](#counterexample)、[到達例](#witness)、[等価性の検査](#equivalence-check)、[マイター](#miter)、[UNR](#unr) |
 | 性能 | [性能モニタ](#performance-monitor)、[レイテンシ](#latency)、[スループット](#throughput)、[上限](#limit) |
-| 実行 | [ビルド](#build)、[保存 SIR](#saved-sir)、[ティア](#tier)、[結果のファイル](#result-file)、[判定](#verdict)、[波形](#waveform)、[スモークテスト](#smoke-test)、[回帰](#regression)、[ランナー](#runner)、[タグ](#tag)、[固定した版](#pinned-version)、[ミュータント](#mutant) |
+| 実行 | [ビルド](#build)、[保存 SIR](#saved-sir)、[ティア](#tier)、[結果のファイル](#result-file)、[判定](#verdict)、[波形](#waveform)、[スモークテスト](#smoke-test)、[回帰](#regression)、[ランナー](#runner)、[タグ](#tag)、[固定した版](#pinned-version)、[ミュータント](#mutant)、[実行の入口](#entry-point)、[終了値](#exit-code)、[実行しない](#not-run) |
 | バス | [APB](#apb)、[ウェイトステート](#wait-state)、[AXI4](#axi4)、[ハンドシェイク](#handshake)、[バースト](#burst)、[ビート](#beat)、[ストローブ](#strobe)、[応答](#response)、[未完了](#outstanding)、[インターリーブ](#interleaving)、[バックプレッシャー](#back-pressure) |
 | 題材の cmd_dma | [DUT](#dut)、[キュー](#queue)、[ドアベル](#doorbell)、[フェッチ](#fetch)、[完了エントリ](#completion-entry)、[フェーズビット](#phase-bit)、[調停](#arbitration)、[ホスト](#host) |
 
@@ -36,6 +36,7 @@
 | [ドライバ](#driver)、ドライバソフトウェア | 1 つのバスを受け持つ UVM のコンポーネント。ホストのプログラムで、`cmd_dma_host` がその役をする |
 | [結果のファイル](#result-file)、[判定](#verdict) | シミュレータが報告すること。すべての証跡からスクリプトが出す結論 |
 | [ビルド](#build)、実行 | コンパイルは一度だけ。実行はテストとシードごと |
+| [実行しない](#not-run)、不合格 | ツールがないため、何も判定していない。実行して問題を見つけた。どちらも合格ではない |
 | [レイテンシ](#latency)、[スループット](#throughput) | 1 つの仕事にかかる時間。一定の時間にこなす仕事の量 |
 
 ## Adapter
@@ -174,6 +175,10 @@ SystemVerilog と C・C++ の関数が互いに呼び出すためのインタフ
 
 検証の対象になる設計（design under test）。題材は `cmd_dma`（計画の 4 節）。
 
+## Entry point
+
+実行の入口。どの作業もここから始める 1 つのコマンド [scripts/dv.py](../scripts/dv.py)。コマンド行を読み、仕事をするスクリプトを呼ぶ。[dv.py の手引き](guide/dv-py.ja.md)が説明する。計画の 12 節で使う。
+
 ## Equivalence check
 
 等価性の検査。2 つの実装が、同じ入力に同じ出力を返すことを調べるフォーマルの検査。CRC の 2 つの形で使う（計画の 8.2 節）。
@@ -185,6 +190,10 @@ SystemVerilog と C・C++ の関数が互いに呼び出すためのインタフ
 ## Exclusion
 
 除外。起こりえないので数えないことにした、カバレッジの点。仕様書の文か証明と、人の承認が要る。届きにくいことは理由にならない。
+
+## Exit code
+
+終了値。コマンドが終わるときの数。`dv.py` では、0 完了、1 問題あり、2 コマンド行の誤り、3 一部を[実行しない](#not-run)、4 調べるものがない。CI と `tools/local_ci.py` がこれを読む。それぞれがどこから来るかは [dv.py の手引き](guide/dv-py.ja.md#終了値)にある。
 
 ## Factory
 
@@ -249,6 +258,10 @@ SystemVerilog と C・C++ の関数が互いに呼び出すためのインタフ
 ## Mutant
 
 ミュータント。わざと故障を 1 つ入れた設計の写し。その故障を見つけるはずのテストや性質を確かめるために使う。計画の 7.7 節で使う。M0 の試行の故障のある設計も目的は同じ。
+
+## Not run
+
+実行しない。ツールがないため、コマンドやチェックの一部が走らなかったこと。`dv.py` はそのとき[終了値](#exit-code) 3 で終わり、`tools/local_ci.py` は `PART` と表示する。合格ではないので、報告には何を実行しなかったかを書く。
 
 ## Objection
 

@@ -12,6 +12,7 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | New to verification | The [course for beginners](learn/README.md), with the [glossary](GLOSSARY.md) |
 | New to the example design | [cmd_dma at a glance](dut/overview.md), then the [specification](dut/cmd_dma_spec.docx) |
 | Using or changing the testbench | The [description of the environment](guide/environment.md) |
+| Changing the scripts | The [guide to dv.py](guide/dv-py.md), then [CONTRIBUTING.md](../CONTRIBUTING.md) |
 | Starting a project with a copy of the template | The [user manual](manual/USER_MANUAL.md#make-a-project-from-a-copy), then the [guide to building an environment](guide/building.md) |
 | Building an environment for a new design | The [guide to building an environment](guide/building.md), whose steps come with M1a to M9, then the [plan](PLAN.md), sections 4 to 10 |
 | Calling the template from another program, such as kirimasim-vscode | [Calling dv.py create from VS Code](integration/vscode.md), then [its JSON](integration/create-json.md) |
@@ -23,6 +24,7 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Task | Document |
 | --- | --- |
 | Find the command for a task | [User manual](manual/USER_MANUAL.md#the-commands-at-a-glance) |
+| Understand what `dv.py` does inside, read its exit codes, or add a command | [Guide to dv.py](guide/dv-py.md) |
 | Install the tools and check their versions | [User manual](manual/USER_MANUAL.md#set-up) |
 | Make a project out of a copy of the template | [User manual](manual/USER_MANUAL.md#make-a-project-from-a-copy) |
 | Make a project in a new directory, from a clone of the template | [User manual](manual/USER_MANUAL.md#make-a-project-in-a-new-directory) |
@@ -64,6 +66,8 @@ Some questions are answered faster by a figure:
 | The parts of the environment | [Description of the environment](guide/environment.md#the-parts) |
 | From a command to its check, in the order of time | [Description of the environment](guide/environment.md#from-a-command-to-its-check) |
 | One register access through an agent | [Description of the environment](guide/environment.md#an-agent) |
+| The commands of `dv.py`, their scripts and tools | [Guide to dv.py](guide/dv-py.md#the-parts) |
+| The way of one command, and its exit code | [Guide to dv.py](guide/dv-py.md#the-way-of-a-command) |
 | Where to look first when a run has failed | [User manual](manual/USER_MANUAL.md#when-a-run-fails) |
 | What a regression reads, runs and writes | [User manual](manual/USER_MANUAL.md#run-a-regression) |
 | The way of a draft of an assistant | [Guide to AI assistants](guide/ai.md#steps-for-each-draft) |

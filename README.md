@@ -30,6 +30,7 @@ The example design is a small DMA engine with command queues, a kind of block fo
 | --- | --- |
 | See what a UVM environment looks like | The [description of the environment](docs/guide/environment.md) |
 | Run it yourself | The [user manual](docs/manual/USER_MANUAL.md), then `python3 scripts/dv.py sim --test t_smoke` |
+| Understand what `scripts/dv.py` does with a command | The [guide to dv.py](docs/guide/dv-py.md) |
 | Learn verification from the beginning | The [course for beginners](docs/learn/README.md) |
 | Start your own design | [Start your own project](#start-your-own-project), then the [guide to building an environment](docs/guide/building.md) |
 | Find an answer or a word | The [FAQ](docs/FAQ.md) and the [glossary](docs/GLOSSARY.md) |

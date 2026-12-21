@@ -12,6 +12,7 @@
 | 検証が初めての人 | [初心者向けの講座](learn/README.ja.md)と[用語集](GLOSSARY.ja.md) |
 | 題材の設計が初めての人 | [cmd_dma の概要](dut/overview.ja.md)、次に[仕様書](dut/cmd_dma_spec.ja.docx) |
 | テストベンチを使う人、変える人 | [検証環境の説明](guide/environment.ja.md) |
+| スクリプトを変える人 | [dv.py の手引き](guide/dv-py.ja.md)、次に [CONTRIBUTING.ja.md](../CONTRIBUTING.ja.md) |
 | テンプレートの複製で案件を始める人 | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#複製から案件を作る)、次に[環境構築の手引き](guide/building.ja.md) |
 | 新しい設計の環境を作る人 | [環境構築の手引き](guide/building.ja.md)（段階は M1a から M9 で加わる）、次に[計画](PLAN.ja.md)の 4 節から 10 節 |
 | kirimasim-vscode など、別のプログラムからテンプレートを呼ぶ人 | [VS Code から dv.py create を呼ぶ](integration/vscode.ja.md)、次に[その JSON](integration/create-json.ja.md) |
@@ -23,6 +24,7 @@
 | 作業 | 文書 |
 | --- | --- |
 | 作業に使うコマンドを探す | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#コマンドの一覧) |
+| `dv.py` の中で起きることを知る、終了値を読む、コマンドを足す | [dv.py の手引き](guide/dv-py.ja.md) |
 | ツールを入れ、版を確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#導入) |
 | テンプレートの複製から案件を作る | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#複製から案件を作る) |
 | テンプレートの複製から、新しいディレクトリに案件を作る | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#新しいディレクトリに案件を作る) |
@@ -64,6 +66,8 @@
 | 検証環境の部品 | [検証環境の説明](guide/environment.ja.md#部品) |
 | コマンドがチェックされるまで | [検証環境の説明](guide/environment.ja.md#コマンドがチェックされるまで) |
 | 1 回のレジスタアクセスがエージェントを通る道 | [検証環境の説明](guide/environment.ja.md#エージェント) |
+| `dv.py` のコマンドと、そのスクリプトとツール | [dv.py の手引き](guide/dv-py.ja.md#部品) |
+| 1 つのコマンドが通る道と、その終了値 | [dv.py の手引き](guide/dv-py.ja.md#コマンドが通る道) |
 | 実行が不合格のとき、最初に見るところ | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行が不合格のとき) |
 | 回帰が読むもの、動かすもの、書くもの | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#回帰を実行する) |
 | アシスタントの下書きが通る道 | [AI アシスタントの手引き](guide/ai.ja.md#下書きごとの手順) |
