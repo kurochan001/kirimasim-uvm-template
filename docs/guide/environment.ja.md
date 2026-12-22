@@ -22,7 +22,7 @@
 | ホスト | `tb/env/cmd_dma_host.svh` | ドライバソフトウェアの役。コマンドをメモリに書き、ドアベルを鳴らし、完了エントリを受け取る | すべてのテストが使う |
 | [スコアボード](../GLOSSARY.ja.md#scoreboard) | `tb/env/` | 設計がしたことを、仕様の求めることと比べる | テスト済み |
 | コマンドのカバレッジ | `tb/env/` | どの場合が起きたかを数える | すべてのテストが使う |
-| シーケンスとテスト | `tb/seq/`、`tb/tests/` | ソフトウェアがすることを決める。テストごとに 1 つのシーケンス | テスト 90 本 |
+| シーケンスとテスト | `tb/seq/`、`tb/tests/` | ソフトウェアがすることを決める。テストごとに 1 つのシーケンス | テスト 91 本 |
 | チェッカー | `tb/sva/` | 設計の端子に対するアサーション。`bind` で取り付ける | すべてのテストが使う |
 | `clk_rst_if`、`tb_util_pkg` | `tb/common/` | クロックとリセット、結果を確かめるレジスタアクセス、テストの目標 | 2 つ目の設計も使う |
 | [性能モニタ](../GLOSSARY.ja.md#performance-monitor) | `tb/env/` | 時間と量を測り、統計レジスタを自分の数と比べる | すべてのテストで使用 |
@@ -137,7 +137,7 @@
 | エラー | `t_err_read`、`t_err_write`、`t_err_fetch`、`t_err_entry`、`t_err_late`、`t_err_halt`、`t_axi_error`、`t_axi_resp`、`t_err_open`、`t_err_burst`、`t_err_enable`、`t_err_held`、`t_err_recover`、`t_err_restart`、`t_log_full`、`t_log_keep` |
 | 同じサイクルか、近いサイクルに起きる 2 つの出来事 | `t_w1c_race`、`t_read_order`、`t_enable_busy`、`t_err_both`、`t_log_clear`、`t_log_race`、`t_timer_enable`、`t_irq_race` |
 | バスの遅れ | `t_backpressure`、`t_axi_ids`、`t_w_first` |
-| 統計と性能 | `t_stat_cycles`、`t_stat_clear`、`t_perf_nop`、`t_perf_copy`、`t_perf_stream` |
+| 統計と性能 | `t_stat_cycles`、`t_stat_clear`、`t_stat_wrap`、`t_perf_nop`、`t_perf_copy`、`t_perf_stream` |
 
 次のすべてが成り立つときだけ、テストは合格です。
 
@@ -172,6 +172,8 @@
 | `cmd_dma_port_widths` | 各ポートの幅。始めに 1 回だけ |
 
 `cmd_dma_bind.sv` がこれらを `cmd_dma_top` に取り付けるので、RTL は変わりません。`cmd_dma_access_checker` の規則は、レジスタ記述からではなく、仕様書から書きました。記述の誤りが、設計とチェックの両方に入らないようにするためです。同じ理由で、`cmd_dma_state_checker` は、エンジンの状態をポートだけから追います。アービタが選んだときに、どのキューが選べる状態だったかのように、1 サイクルの様子を調べるカバーグループも、ここにあります。
+
+このファイルは `cmd_dma_stat_setter` も取り付けます。これは何も確かめません。テスト `t_stat_wrap` が、統計の 3 つのカウンタに値を設定するために使います。上位ビットまで数え上げられるテストはないからです。値の設定は `cmd_dma_stat` のプロパティをわざと破るので、モジュールはその 1 回だけ、プロパティの判定を外します。スコアボード、性能モニタ、`cmd_dma_state_checker` は、それぞれ自分でも数えています。そのため、前の 2 つにはテストが、最後の 1 つにはこのモジュールが、同じ値を設定します。
 
 どの規則のそばにも [cover](../GLOSSARY.ja.md#cover-property) 文があります。その場合が実際に起きたことを示します。シミュレーションのあと、ランナー `regress/runners/evidence.py` が、これらで項目を判定します。
 
@@ -256,7 +258,7 @@
 
 `tests/sims/scoreboard/tb_scoreboard.sv` は、設計なしで、スコアボードに対してエンジンの役をします。誤りを 1 つずつ入れます。誤った 1 ビット、順番の入れ替わった 2 つのエントリ、あとのコマンドが直してしまう余計な書き込みなどです。どの部分も、決まったメッセージだけを起こす必要があります。スコアボードのすべてのメッセージに、対応する部分があります。
 
-`mutants/` の 38 個の埋め込みバグは、環境全体について同じことを示します。2026-12-20 に、機能テストは 1 つのシードで 36 個を見つけました。`wr_half_rate` は設計を遅くするだけなので、上限が見つけます（[記録](../notes/m5-performance.ja.md#回帰)）。`irq_lost_completion` は、端子からは正しい設計と区別できず、プロパティが見つけます（[記録](../notes/m4-environment.ja.md#テストだけで入れたバグを見つける)）。
+`mutants/` の 40 個の埋め込みバグは、環境全体について同じことを示します。2026-12-20 には 38 個あり、機能テストは 1 つのシードで 36 個を見つけました。`wr_half_rate` は設計を遅くするだけなので、上限が見つけます（[記録](../notes/m5-performance.ja.md#回帰)）。`irq_lost_completion` は、端子からは正しい設計と区別できず、プロパティが見つけます（[記録](../notes/m4-environment.ja.md#テストだけで入れたバグを見つける)）。
 
 ## エージェントが扱わないもの
 

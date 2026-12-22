@@ -86,6 +86,7 @@ package cmd_dma_test_pkg;
   `CMD_DMA_TEST(t_perf_copy, cmd_dma_perf_copy_vseq)
   `CMD_DMA_TEST(t_perf_stream, cmd_dma_perf_stream_vseq)
   `CMD_DMA_TEST(t_stat_cycles, cmd_dma_stat_cycles_vseq)
+  `CMD_DMA_TEST(t_stat_wrap, cmd_dma_stat_wrap_vseq)
   `CMD_DMA_TEST(t_reset_hit, cmd_dma_reset_hit_vseq)
   `CMD_DMA_TEST(t_reg_limits, cmd_dma_reg_limits_vseq)
   `CMD_DMA_TEST(t_axi_resp, cmd_dma_resp_vseq)

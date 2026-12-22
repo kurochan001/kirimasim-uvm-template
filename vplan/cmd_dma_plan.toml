@@ -27,7 +27,7 @@ value = "vplan/cmd_dma_items.xlsx"
 
 [[overview]]
 field = "source.items_sha256"
-value = "9c15ed7277d3eacaa1fdb05b0ec3246b9ad66a7d74e11e1dc316e77c6cf3ad84"
+value = "b00805574655ded5ac9295fbc173ab38f92b92ef4900ba29f3608a331c5f1486"
 
 [[overview]]
 field = "scope.in"

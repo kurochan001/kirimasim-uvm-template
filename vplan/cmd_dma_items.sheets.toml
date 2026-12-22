@@ -3854,19 +3854,26 @@ title = "Wrap of the counters"
 priority = 2
 refs = "RQ-STAT-04"
 method = "formal property"
-scenario = "The three counters alone, from any value."
-check = "The next value is the old value plus what is added, modulo 2 to the power of 32, or 0 after a clear."
-to_cover = "Each counter goes from 0xFFFF_FFFF to 0, and STAT_BYTES wraps with a LEN of 4096 to a value other than 0."
-status = "reviewed"
+scenario = "The three counters alone, from any value. In the whole design, the testbench puts values into the counters: each bit alone in each register, every bit 1, and values just before the wrap."
+check = "The next value is the old value plus what is added, modulo 2 to the power of 32, or 0 after a clear. STAT_CPL, STAT_BYTES and STAT_CYCLES read what the counters hold."
+to_cover = "Each counter goes from 0xFFFF_FFFF to 0, and STAT_BYTES wraps with a LEN of 4096 to a value other than 0. Each bit of the three registers reads 1 and 0."
+status = "changed"
 drafted_by = "Claude, claude-opus-5-5"
 reviewed_by = "maintainer"
 review_date = "2026-12-20"
-notes = "Formal property: a simulation from reset would need more than 4000 million cycles or completions to reach the wrap."
+notes = "Formal property: a simulation from reset would need more than 4000 million cycles or completions to reach the wrap. The formal target ends at the outputs of cmd_dma_stat, so the test follows each bit to PRDATA. It sets the counters with cmd_dma_stat_setter."
 test = "f_stat_04"
 script = "regress/runners/formal.py"
 args = "--block cmd_dma_stat --assert ap_zero ap_cpl ap_bytes ap_cycles --cover cp_cpl_wraps cp_bytes_wraps cp_cycles_wraps"
 tags = "formal"
 formal = "{\"manifest\": \"formal.json\"}"
+
+[[plan]]
+test = "t_stat_wrap"
+script = "regress/runners/sim.py"
+args = "--test t_stat_wrap"
+seeds = 2
+tags = "functional"
 
 [[plan]]
 id = "ERR-01"

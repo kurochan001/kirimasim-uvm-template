@@ -165,6 +165,11 @@ class cmd_dma_perf_monitor extends uvm_component;
 
   // The statistics registers ---------------------------------------------------------------------------------
 
+  // A test has put these values into the counters, while the engine was idle
+  function void set_statistics(int unsigned cpl, int unsigned bytes, int unsigned cycles);
+    stat_cpl = cpl; stat_bytes = bytes; stat_cycles = cycles;
+  endfunction
+
   virtual function void write_apb(apb_item t);
     bit same = last_done == t.end_cycle;             // a completion at this edge, which the read does not see
     if (!t.completed() || t.slverr) return;

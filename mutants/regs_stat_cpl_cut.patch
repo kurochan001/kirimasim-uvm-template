@@ -1,0 +1,15 @@
+What: A read of STAT_CPL returns only its lower 16 bits
+Block: cmd_dma_regs
+Check: STAT-04
+Expects: STAT_CPL reads
+--- a/rtl/regs/cmd_dma_regs.sv
++++ b/rtl/regs/cmd_dma_regs.sv
+@@ -234,7 +234,7 @@ module cmd_dma_regs #(
+     if (sel_err_info) rdata[9:8] = err_info_resp_i;
+     if (sel_err_info) rdata[13:12] = err_info_sq_i;
+     if (sel_err_addr) rdata[31:0] = err_addr_addr_i;
+-    if (sel_stat_cpl) rdata[31:0] = stat_cpl_count_i;
++    if (sel_stat_cpl) rdata[31:0] = (stat_cpl_count_i & 32'h0000_ffff);
+     if (sel_stat_bytes) rdata[31:0] = stat_bytes_count_i;
+     if (sel_stat_cycles) rdata[31:0] = stat_cycles_count_i;
+     if (sel_cq_base) rdata[31:4] = cq_base_addr_q;

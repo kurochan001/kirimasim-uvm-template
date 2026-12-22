@@ -1,0 +1,15 @@
+What: The upper 12 bits of the busy cycles do not reach the register block
+Block: cmd_dma_top
+Check: STAT-04
+Expects: STAT_CYCLES reads
+--- a/rtl/cmd_dma_top.sv
++++ b/rtl/cmd_dma_top.sv
+@@ -97,7 +97,7 @@ module cmd_dma_top #(
+     .err_info_valid_set_i(log_valid_set), .err_info_valid_o(log_valid), .err_info_valid_clear_o(log_valid_clear),
+     .err_info_overflow_set_i(log_overflow_set), .err_info_overflow_o(), .err_info_overflow_clear_o(),
+     .err_info_place_i(log_place), .err_info_resp_i(log_resp), .err_info_sq_i(log_sq), .err_addr_addr_i(log_addr),
+-    .stat_cpl_count_i(stat_cpl), .stat_bytes_count_i(stat_bytes), .stat_cycles_count_i(stat_cycles),
++    .stat_cpl_count_i(stat_cpl), .stat_bytes_count_i(stat_bytes), .stat_cycles_count_i({12'd0, stat_cycles[19:0]}),
+     .stat_clear_clear_o(stat_clear), .stat_clear_clear_we_o(stat_clear_we),
+     .cq_base_addr_o(cq_base), .cq_size_entries_o(cq_entries), .cq_head_index_o(cq_head), .cq_head_index_we_o(cq_head_we),
+     .cq_tail_index_i(cq_tail),

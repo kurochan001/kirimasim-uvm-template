@@ -266,7 +266,7 @@ You have a design already. This step is about what to add to it. For the example
 ### How it was checked
 
 - A session that saw the specification and the header alone wrote the model. It agrees with the design in simulation with 1, 2 and 4 submission queues.
-- `scripts/mutate.py` plants 38 bugs, and each is found by the check aimed at it.
+- `scripts/mutate.py` plants 40 bugs, and each is found by the check aimed at it.
 - A bug can be found by luck. Only 4 of 12 seeds found `cq_no_wait_for_response`. With a direct check of the end of each completion entry, every seed tried finds it. So try a planted bug with several seeds.
 - The bugs came from two sessions. The checks found 16 of the 17 that the session of the RTL had chosen, and 13 of the 20 that a session without sight of the design had chosen. The seven others showed real gaps, such as a test whose base addresses were all round numbers. The [record](../notes/m2-trials.md) has each gap and the check that closed it.
 

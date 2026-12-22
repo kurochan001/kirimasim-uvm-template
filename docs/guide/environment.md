@@ -22,7 +22,7 @@ The lower part consists of modules: the design and the interfaces with the signa
 | Host | `tb/env/cmd_dma_host.svh` | Does what driver software does: writes commands into memory, rings doorbells, takes completion entries | Used by every test |
 | [Scoreboard](../GLOSSARY.md#scoreboard) | `tb/env/` | Compares what the design did with what the specification asks | Tested |
 | Coverage of the commands | `tb/env/` | Counts which cases have happened | Used by every test |
-| Sequences and tests | `tb/seq/`, `tb/tests/` | Say what the software does, one sequence for each test | 90 tests |
+| Sequences and tests | `tb/seq/`, `tb/tests/` | Say what the software does, one sequence for each test | 91 tests |
 | Checkers | `tb/sva/` | Assertions on the pins of the design, attached with `bind` | Used by every test |
 | `clk_rst_if`, `tb_util_pkg` | `tb/common/` | Clock and reset, register accesses with a look at their status, the goals of a test | Used by the second design too |
 | [Performance monitor](../GLOSSARY.md#performance-monitor) | `tb/env/` | Measures times and amounts, and compares the statistics registers with its own count | Used by every test |
@@ -137,7 +137,7 @@ Each test builds the same environment and runs one sequence. So the coverage of 
 | Errors | `t_err_read`, `t_err_write`, `t_err_fetch`, `t_err_entry`, `t_err_late`, `t_err_halt`, `t_axi_error`, `t_axi_resp`, `t_err_open`, `t_err_burst`, `t_err_enable`, `t_err_held`, `t_err_recover`, `t_err_restart`, `t_log_full`, `t_log_keep` |
 | Two events in one cycle or close to each other | `t_w1c_race`, `t_read_order`, `t_enable_busy`, `t_err_both`, `t_log_clear`, `t_log_race`, `t_timer_enable`, `t_irq_race` |
 | Delays on the bus | `t_backpressure`, `t_axi_ids`, `t_w_first` |
-| Statistics and performance | `t_stat_cycles`, `t_stat_clear`, `t_perf_nop`, `t_perf_copy`, `t_perf_stream` |
+| Statistics and performance | `t_stat_cycles`, `t_stat_clear`, `t_stat_wrap`, `t_perf_nop`, `t_perf_copy`, `t_perf_stream` |
 
 A test passes only when all of this holds:
 
@@ -172,6 +172,8 @@ The first tests are those of the items with the priority 1. The item PAR-01 list
 | `cmd_dma_port_widths` | The width of each port, once at the start |
 
 `cmd_dma_bind.sv` attaches them to `cmd_dma_top`, so the RTL does not change. The rules of `cmd_dma_access_checker` are written from the specification and not from the register description. An error in the description would otherwise be in the design and in the check. `cmd_dma_state_checker` follows the state of the engine from the ports alone, for the same reason. It also has the covergroups that ask about single cycles, such as which queues were eligible at a choice of the arbiter.
+
+The file also attaches `cmd_dma_stat_setter`, which checks nothing. The test `t_stat_wrap` puts values into the three counters of the statistics with it, because no test can count up to their upper bits. The module leaves the properties of `cmd_dma_stat` out for this one step, which breaks them on purpose. The test gives the same values to the scoreboard and the performance monitor, and the module gives them to `cmd_dma_state_checker`, since each of the three keeps counts of its own.
 
 Each rule has [cover](../GLOSSARY.md#cover-property) statements beside it. They show that the case has happened at all. The runner `regress/runners/evidence.py` judges an item by them, after the simulations.
 
@@ -256,7 +258,7 @@ The [user manual](../manual/USER_MANUAL.md#simulate-the-parts) has the command t
 
 `tests/sims/scoreboard/tb_scoreboard.sv` plays the engine to the scoreboard, without the design. It makes one fault at a time, such as one wrong bit, two entries in the wrong order or a stray write that a later command repairs. Each part has to lead to its message and to no other. Every message of the scoreboard has a part.
 
-The 38 planted bugs of `mutants/` show the same for the whole environment. On 2026-12-20 the functional tests found 36 of them with one seed. `wr_half_rate` only makes the design slow, and a limit finds it ([record](../notes/m5-performance.md#the-regression)). `irq_lost_completion` cannot be told from a correct design at the pins, and a property finds it ([record](../notes/m4-environment.md#the-planted-bugs-against-the-tests-alone)).
+The 40 planted bugs of `mutants/` show the same for the whole environment. On 2026-12-20 there were 38, and the functional tests found 36 of them with one seed. `wr_half_rate` only makes the design slow, and a limit finds it ([record](../notes/m5-performance.md#the-regression)). `irq_lost_completion` cannot be told from a correct design at the pins, and a property finds it ([record](../notes/m4-environment.md#the-planted-bugs-against-the-tests-alone)).
 
 ## What the agents leave out
 

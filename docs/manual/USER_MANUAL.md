@@ -334,7 +334,7 @@ The [item table](../guide/vplan.md) says which tests belong to an item, with the
 | `evidence` | The items of step 3 |
 | `formal` | The items of step 4 |
 
-The current `functional` set has 111 rows. With their seeds they are 215 jobs. A job usually runs one test. The jobs of the item PAR-01 repeat many tests on the other [builds](../guide/environment.md#the-builds). `--jobs` limits parallelism. `--evidence` adds 27 checks. With both checkers installed, `--formal` adds eight formal items. These counts refer to different units.
+The current `functional` set has 112 rows. With their seeds they are 217 jobs. A job usually runs one test. The jobs of the item PAR-01 repeat many tests on the other [builds](../guide/environment.md#the-builds). `--jobs` limits parallelism. `--evidence` adds 27 checks. With both checkers installed, `--formal` adds eight formal items. These counts refer to different units.
 
 For a regression, set the wall time per job with `timeout` in the item table. The example allows 25 minutes. A new project without either a default or a test limit has no wall time limit in a regression. Run alone, `dv.py sim` and `regress/runners/sim.py` default to 600 seconds. An explicit `--timeout` on the runner limits the simulator even in a regression, where the job limit still applies. The limit on simulated time defaults to 50 ms. Set `max_time` in `tb/sim.toml` to change it for a test.
 

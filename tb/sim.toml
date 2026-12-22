@@ -18,7 +18,7 @@ files = [
   "tb/ral/cmd_dma_reg_pkg.sv", "tb/refmodel/cmd_dma_model_pkg.sv",
   "tb/env/cmd_dma_env_pkg.sv", "tb/seq/cmd_dma_seq_pkg.sv", "tb/tests/cmd_dma_test_pkg.sv",
   "tb/sva/cmd_dma_port_checker.sv", "tb/sva/cmd_dma_access_checker.sv", "tb/sva/cmd_dma_state_checker.sv",
-  "tb/sva/cmd_dma_port_widths.sv", "tb/sva/cmd_dma_bind.sv", "tb/tb_top.sv",
+  "tb/sva/cmd_dma_port_widths.sv", "tb/sva/cmd_dma_stat_setter.sv", "tb/sva/cmd_dma_bind.sv", "tb/tb_top.sv",
 ]
 dpi = ["tb/refmodel/cmd_dma_model.cpp", "tb/refmodel/cmd_dma_dpi.cpp"]
 scope = "tb_top.u_dut"          # code coverage is measured here and below
@@ -263,6 +263,11 @@ kind = "dma"
 
 [[test]]
 name = "t_stat_clear"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_stat_wrap"
 build = "cmd_dma"
 kind = "dma"
 

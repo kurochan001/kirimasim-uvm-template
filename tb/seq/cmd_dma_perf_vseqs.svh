@@ -144,6 +144,60 @@ class cmd_dma_stat_cycles_vseq extends cmd_dma_base_vseq;
   endtask
 endclass
 
+// STAT-04: every bit of the counters on its way to PRDATA, and their wrap in the whole design. Counting up to the upper
+// bits takes too long, so cmd_dma_stat_setter puts the values into the counters
+class cmd_dma_stat_wrap_vseq extends cmd_dma_base_vseq;
+  `uvm_object_utils(cmd_dma_stat_wrap_vseq)
+  function new(string name = "cmd_dma_stat_wrap_vseq"); super.new(name); endfunction
+
+  localparam string SETTER = "tb_top.u_dut.u_stat_setter.";
+  localparam bit [31:0] ALL = 32'hffff_ffff;
+  bit go;
+
+  function void deposit(string name, bit [31:0] value);
+    if (!uvm_hdl_deposit({SETTER, name}, uvm_hdl_data_t'(value))) `uvm_fatal("SETTER", {"the test cannot set ", SETTER, name})
+  endfunction
+
+  // While the engine is idle. The registers have to show the three values
+  task set_counters(bit [31:0] cpl, bit [31:0] bytes, bit [31:0] cycles);
+    @(negedge cfg.clk_rst.clk);
+    deposit("cpl", cpl); deposit("bytes", bytes); deposit("cycles", cycles);
+    go = !go;
+    deposit("go", 32'(go));
+    scoreboard.stat_cpl = cpl; scoreboard.stat_bytes = bytes;
+    perf.set_statistics(cpl, bytes, cycles);
+    ops.check(regs.STAT_CPL, cpl); ops.check(regs.STAT_BYTES, bytes); ops.check(regs.STAT_CYCLES, cycles);
+  endtask
+
+  virtual task body();
+    bit [31:0] value, busy;
+    goals.need("each bit alone in each register"); goals.need("a clear of counters with every bit 1");
+    goals.need("STAT_CPL and STAT_BYTES wrap"); goals.need("STAT_CYCLES wraps");
+    host.start(setup);
+    host.wait_idle();
+    // One bit in each register, at another place in each, so that a bit of the wrong register or place shows
+    for (int n = 0; n < 32; n++) set_counters(32'h1 << n, 32'h1 << (n + 11) % 32, 32'h1 << (n + 22) % 32);
+    goals.hit("each bit alone in each register");
+    set_counters(ALL, ALL, ALL);
+    ops.write(regs.STAT_CLEAR, 1);
+    ops.check(regs.STAT_CPL, 0); ops.check(regs.STAT_BYTES, 0); ops.check(regs.STAT_CYCLES, 0);
+    goals.hit("a clear of counters with every bit 1");
+    // One command takes all three over the end
+    repeat (5) begin
+      int len  = $urandom_range(1, 4096);
+      int left = $urandom_range(1, len);                  // the bytes up to the wrap
+      busy = 32'($urandom_range(1, 20));                  // the cycles up to the wrap. Each command needs more
+      set_counters(ALL, -left, -busy);
+      submit(0, COPY, len, host.place(), host.place());
+      run_all(1);
+      ops.check(regs.STAT_CPL, 0); ops.check(regs.STAT_BYTES, len - left);
+      goals.hit("STAT_CPL and STAT_BYTES wrap", scoreboard.stat_cpl == 0 && scoreboard.stat_bytes < len);
+      ops.read(regs.STAT_CYCLES, value);                  // the monitor compares it
+      goals.hit("STAT_CYCLES wraps", value < 32'h8000_0000);
+    end
+  endtask
+endclass
+
 // STAT-03: the clear of the statistics, in each cycle around the end of a COPY
 class cmd_dma_stat_clear_vseq extends cmd_dma_gate_vseq;
   `uvm_object_utils(cmd_dma_stat_clear_vseq)
