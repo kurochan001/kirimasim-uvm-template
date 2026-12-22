@@ -23,7 +23,9 @@
     python3 scripts/dv.py cov-report <directory> ... [--out <directory>]
     python3 scripts/dv.py unr --out <new directory> [--block <name> ...] [--coverage <directory>]
     python3 scripts/dv.py perf <run directory> [--commands <n>]
-    python3 scripts/dv.py regress --out <new directory> [--tag <tag> ...] [--evidence] [--formal]
+    python3 scripts/dv.py regress --out <new directory> [--tag <tag> ...] [--evidence] [--formal] [--master-seed <n>]
+    python3 scripts/dv.py signoff --regression <directory> [--nightly <directory> ...] [--mutants <file>] --out <file.md>
+    python3 scripts/dv.py figures <report> --figures <file.toml> --source <name>=<file> ...
 
 Each command has --help. Run them from the top of the repository: some defaults are paths below the
 current directory. Section 12 of docs/PLAN.md lists the commands. Exit codes: 0 done, 1 the command found a
