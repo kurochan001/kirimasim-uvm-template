@@ -452,10 +452,12 @@ class cmd_dma_order_vseq extends cmd_dma_base_vseq;
       cmd_dma_item list[$];
       int          there = scoreboard.done.size(), from = scoreboard.order.size();
       random_memory();
-      cfg.axi.b_delay_min = 0; cfg.axi.b_delay_max = 100;
+      // In the first round each pair of `kinds` follows one another ten times, and each entry is late
+      cfg.axi.b_delay_min = round == 0 ? 50 : 0; cfg.axi.b_delay_max = 100;
       for (int k = 0; k < 40; k++) begin
         cmd_dma_item t;
-        case ($urandom_range(0, 5))
+        int          pairs[4] = '{4, 0, 4, 1};
+        case (round == 0 ? pairs[k % 4] : $urandom_range(0, 5))
           0:       t = command(k % cfg.num_sq, NOP);
           1:       t = any_ending(k % cfg.num_sq, 8'($urandom_range(INVALID_OPCODE, INVALID_ADDRESS)));
           2:       t = command(k % cfg.num_sq, FILL, $urandom_range(1, 300), 0, host.place(8 * $urandom_range(0, 511)));

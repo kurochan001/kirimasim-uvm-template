@@ -57,16 +57,18 @@ C-03 of the plan workbook asks for three runs in a row on one commit without a f
 
 So 112 of the 117 items pass, 2 fail, and the three reviews have no result. The master seed was 2573931655. In the build with two queues, 705 of 721 bins of the covergroups were hit, 157 of 219 covers, 575 of 576 lines, 434 of 435 branches and 92.9 % of the toggles.
 
-The two failures are goals that a test announces and did not reach with its seed. No check of the design failed. They are not corrected yet:
+The two failures are goals that a test announces and did not reach with its seed. No check of the design failed:
 
-| Test | Build and seed | What did not happen |
-| --- | --- | --- |
-| `t_order` (CMD-10) | Two queues, 570540190 | A COPY that is held behind an invalid command |
-| `t_reset` (PAR-01) | Four queues, 179667390 | A reset of one cycle in the middle of a command |
+| Test | Build and seed | What did not happen | Cause and correction |
+| --- | --- | --- | --- |
+| `t_order` (CMD-10) | Two queues, 570540190 | A COPY that is held behind an invalid command | The test left the order of the commands to chance. The first of its four rounds has a fixed order with late entries now |
+| `t_reset` (PAR-01) | Four queues, 179667390 | A reset of one cycle in the middle of a command | The test took a NOP that an earlier part had left for its COPY of 4096 bytes. It waits for the COPY now |
+
+After the corrections both seeds pass, and so do 62 other runs of the two tests.
 
 ## What is left
 
-- The correction of `t_order` and `t_reset`, and then three nightly runs without a failure on one commit.
+- Three nightly runs in a row without a failure on one commit, now that `t_order` and `t_reset` are corrected.
 - The regression with the seeds of the table, and its snapshot in the sheet `progress`.
 - `scripts/mutate.py` over all 38 mutants. M8 changed the tests, and asks that every mutant is found.
 - The sign-off record of the example.

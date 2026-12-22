@@ -245,6 +245,15 @@ class cmd_dma_reset_vseq extends cmd_dma_base_vseq;
     end
   endtask
 
+  // Until the COPY of 4096 bytes is executed
+  task wait_long_copy();
+    forever begin
+      wait_held(1);
+      if (scoreboard.held[0].opcode == COPY && scoreboard.held[0].len == 4096) return;
+      cfg.clk_rst.wait_cycles(1);
+    end
+  endtask
+
   // ID never changes, a WO register reads 0, and STATUS is 0 while the engine is idle
   function bit can_differ(uvm_reg rg);
     return !(rg.get_name() inside {"ID", "STATUS"}) && !write_only(rg);
@@ -270,7 +279,7 @@ class cmd_dma_reset_vseq extends cmd_dma_base_vseq;
       ops.write(regs.SQ_CTRL[0], 1);
       submit(0, COPY, 4096, host.place(), host.place());
       host.ring(0);
-      wait_held(1);
+      wait_long_copy();                                 // a command that make_dirty() left comes first
       cfg.clk_rst.wait_cycles($urandom_range(0, 200));
       goals.hit($sformatf("a reset of %0d edges in the middle of a command", edges[k]), scoreboard.held.size() > 0);
       cfg.clk_rst.reset(edges[k]);

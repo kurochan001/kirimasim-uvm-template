@@ -129,9 +129,9 @@ M8 has begun. The maintainer gave the go for it on 2026-12-23. It holds so far:
 - a [draft](docs/reviews/rtl-2026-12-23.md) of the reviews for PORT-02, CLK-01 and PAR-02, chapter 12 of the course, step 13 of the guide to building an environment, and the tool gap G23, which is not filed;
 - the [record](docs/notes/m8-regression.md) of the runs so far.
 
-The first nightly run at `1059996` had two failures. `t_order` and `t_reset` did not reach a goal with their seeds, and are not corrected yet.
+The first nightly run at `1059996` had two failures. `t_order` and `t_reset` did not reach a goal with their seeds. They are corrected, and no whole regression has run since.
 
-These are left in M8: this correction, three nightly runs in a row without a failure on one commit (C-03), the regression with the seeds of the table with its snapshot in the sheet `progress`, a run of `scripts/mutate.py` over every mutant, and the sign-off record of the example in `docs/signoff/`.
+These are left in M8: three nightly runs in a row without a failure on one commit (C-03), the regression with the seeds of the table with its snapshot in the sheet `progress`, a run of `scripts/mutate.py` over every mutant, and the sign-off record of the example in `docs/signoff/`.
 
 ## First work
 

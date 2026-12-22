@@ -67,7 +67,7 @@ python3 scripts/dv.py create --name my_block --output ../my_block --git-init --a
 
 ## 現状
 
-kirimasim 0.7.1 で動く[UVM テスト](docs/guide/environment.ja.md)は 90 本です。新しいシードでの最新の夜間回帰では、シミュレーション 321 回のうち 319 回、検証項目 117 のうち 112 が合格しました（[記録](docs/notes/m8-regression.ja.md)）。2 本のテストは、そのシードで目標に届かず、まだ直していません。残る 3 項目は、人による RTL のレビューです。引き続き回避策が必要な書き方は[ツールの制限](docs/notes/tool-gaps.ja.md)で確認できます。
+kirimasim 0.7.1 で動く[UVM テスト](docs/guide/environment.ja.md)は 90 本です。新しいシードでの最新の夜間回帰では、シミュレーション 321 回のうち 319 回、検証項目 117 のうち 112 が合格しました（[記録](docs/notes/m8-regression.ja.md)）。2 本のテストは、そのシードで目標に届きませんでした。どちらも直しましたが、その後に回帰の全体はまだ動かしていません。残る 3 項目は、人による RTL のレビューです。引き続き回避策が必要な書き方は[ツールの制限](docs/notes/tool-gaps.ja.md)で確認できます。
 
 | マイルストーン | 内容 | 状態 |
 | --- | --- | --- |
