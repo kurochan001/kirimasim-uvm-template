@@ -32,7 +32,7 @@ Two whole regressions with the same RTL, one before the new covergroups and test
 
 All 110 runs pass, with the ten items that rest on assertions and covers and the eight that rest on a formal target. These are 62 of the 117 items. The other 55 have no test yet. The simulations took 7 minutes with 8 jobs, and the formal items 4 minutes.
 
-The new covergroups count only after the change, so the shares of the bins do not compare directly. Of the 129 points on the first list, without the toggles, 51 are reached now. The other 78 stay open, and so do 18 bins of the new covergroup `cg_sq`: no test wraps the queues 2 and 3 with each size.
+The new covergroups count only after the change, so the shares of the bins do not compare directly. Of the 129 points on the first list, without the toggles, 51 are reached now. The other 78 stay open, and so do 18 bins of the new covergroup `cg_sq`: no test wraps the queues 2 and 3 with each size. In a trial `t_sq_wrap` reached them all with four queues. It is not in the regression in this form yet.
 
 ## Cases without a bin
 

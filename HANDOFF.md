@@ -148,6 +148,7 @@ M7 is done, and not pushed yet. The maintainer gave the go for it on 2026-12-22,
 - The go for M8, and the go for U2 in kirimasim-vscode.
 - The approval of the rows that M7 changed in both workbooks: 13 items and nine rows of `strategy` with the status `changed`, and the risk R-12.
 - Whether the criteria C-06 and C-09 of the plan workbook should name more: they speak of 8 covergroups and five formal targets, and there are 16 and nine now.
+- Whether to run `t_sq_wrap` with four queues too. It closes 18 bins of `cg_sq`, and needs the whole regression again.
 - The decisions in the [review of the missed points](docs/reviews/unr-2026-12-22.md).
 - Whether to file G18 to G22 as issues of kirimasim-unr and kirimasim-formal.
 - Two sentences of the specification that can be read in two ways ([record](docs/notes/m7-coverage.md#not-confirmed)).
