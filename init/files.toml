@@ -63,6 +63,8 @@ example = [
   "docs/learn/09-performance.md",
   "docs/learn/10-formal.ja.md",
   "docs/learn/10-formal.md",
+  "docs/learn/11-unr.ja.md",
+  "docs/learn/11-unr.md",
   "docs/learn/README.ja.md",
   "docs/learn/README.md",
   "docs/learn/apb_access/tb_apb_access.sv",
