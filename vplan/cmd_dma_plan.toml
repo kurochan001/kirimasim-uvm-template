@@ -1584,6 +1584,17 @@ code_coverage = "line 99.8 %; branch 99.7 %; toggle 92.8 %"
 open_questions = 0
 open_failures = 0
 
+[[progress]]
+date = "2026-12-22"
+run = "m8-1"
+items_planned = 117
+items_with_a_test = 114
+items_passed = 114
+functional_coverage = "97.7 %"
+code_coverage = "line 99.8 %; branch 99.7 %; toggle 92.9 %"
+open_questions = 0
+open_failures = 0
+
 [[drafting]]
 date = "2026-12-20"
 assistant = "Claude"
