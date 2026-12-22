@@ -116,7 +116,8 @@ module cmd_dma_arb (
   assign in_turn       = turn_q != 5'd0 && turn_q < {1'b0, last_weight_q} && last_eligible;
   always_ff @(posedge clk) begin
     if (!rst_n || clear) begin
-      turn_q <= 5'd0;
+      turn_q        <= 5'd0;
+      last_weight_q <= 4'd0;
     end else if (choose && valid) begin
       turn_q        <= in_turn ? turn_q + 5'd1 : 5'd1;
       last_weight_q <= weight;
@@ -214,16 +215,21 @@ module cmd_dma_arb (
   ap_turn_kept: assert property (@(posedge clk) rst_n && choose && wrr && in_turn |-> choice == last_q);
   ap_first: assert property (@(posedge clk) clear |=> !rst_n || !eligible[0] || choice == 2'd0);
 
-  cp_go_on: cover property (@(posedge clk) rst_n && choose && go_on);
-  cp_turn_over_idle: cover property (@(posedge clk) rst_n && !valid && wrr && left_q != 4'd0);
-  cp_turn_lost: cover property (@(posedge clk) rst_n && choose && wrr && left_q != 4'd0 && !order[3]);
-  cp_turn_ended: cover property (@(posedge clk) rst_n && choose && wrr && turn_q != 5'd0 && left_q == 4'd0 && order[3] && choice != last_q);
-  cp_all: cover property (@(posedge clk) rst_n && choose && eligible == 4'hf);
-  cp_round_robin: cover property (@(posedge clk) rst_n && choose && !wrr);
-  cp_after0: cover property (@(posedge clk) rst_n && choose && last_q == 2'd0);
-  cp_after1: cover property (@(posedge clk) rst_n && choose && last_q == 2'd1);
-  cp_after2: cover property (@(posedge clk) rst_n && choose && last_q == 2'd2);
-  cp_after3: cover property (@(posedge clk) rst_n && choose && last_q == 2'd3);
+  // A cover counts only after a reset. A sound state may be one that no reset leads to, and a simulation cannot
+  // begin in it, so kirimasim-unr could not replay the way to the cover.
+  logic from_reset_q = 1'b0;
+  always_ff @(posedge clk) if (!rst_n) from_reset_q <= 1'b1;
+
+  cp_go_on: cover property (@(posedge clk) rst_n && from_reset_q && choose && go_on);
+  cp_turn_over_idle: cover property (@(posedge clk) rst_n && from_reset_q && !valid && wrr && left_q != 4'd0);
+  cp_turn_lost: cover property (@(posedge clk) rst_n && from_reset_q && choose && wrr && left_q != 4'd0 && !order[3]);
+  cp_turn_ended: cover property (@(posedge clk) rst_n && from_reset_q && choose && wrr && turn_q != 5'd0 && left_q == 4'd0 && order[3] && choice != last_q);
+  cp_all: cover property (@(posedge clk) rst_n && from_reset_q && choose && eligible == 4'hf);
+  cp_round_robin: cover property (@(posedge clk) rst_n && from_reset_q && choose && !wrr);
+  cp_after0: cover property (@(posedge clk) rst_n && from_reset_q && choose && last_q == 2'd0);
+  cp_after1: cover property (@(posedge clk) rst_n && from_reset_q && choose && last_q == 2'd1);
+  cp_after2: cover property (@(posedge clk) rst_n && from_reset_q && choose && last_q == 2'd2);
+  cp_after3: cover property (@(posedge clk) rst_n && from_reset_q && choose && last_q == 2'd3);
   // A formal checker starts in reset or in any sound state. The ap_sound properties show that a reset gives a sound
   // state and that each cycle keeps it, so what holds here holds after any number of cycles.
   logic started_q = 1'b0;

@@ -117,7 +117,16 @@ ap_sound: assert property (@(posedge clk) rst_n && started_q |-> sound);
 
 - If `sound` says too much, `ap_sound` fails. An assumption that is too strong does not stay hidden.
 - If `sound` says too little, a property fails from a state that the design never reaches. Read the counterexample, and add to `sound` what is wrong with its first state.
-- A cover may begin in a sound state that no reset leads to. Where a cover has to show that something can be reached, let it begin with an event that sets the whole state, as `cp_1_burst` in [cmd_dma_burst.sv](../../rtl/cmd_dma_burst.sv) does. A cover that needs more samples than the assertions gets them with the key `formal_covers`.
+- A cover may begin in a sound state that no reset leads to, and a simulation cannot begin there. A cover has to show that something can be reached, so let it count only after a reset. The register `from_reset_q` does this in the three blocks below:
+
+  ```systemverilog
+  logic from_reset_q = 1'b0;
+  always_ff @(posedge clk) if (!rst_n) from_reset_q <= 1'b1;
+  cp_both: cover property (@(posedge clk) rst_n && from_reset_q && by_time && cpl);
+  ```
+
+- Give every register of such a block a reset. One without a reset is X in a simulation until something is written to it, and kirimasim-unr then cannot replay the way to a cover.
+- A cover that needs more samples than the assertions gets them with the key `formal_covers`. The covers of `cmd_dma_arb` and `cmd_dma_irq` need three: one for the reset, and one or two more.
 
 `cmd_dma_arb`, `cmd_dma_burst` and `cmd_dma_irq` are written in this way.
 

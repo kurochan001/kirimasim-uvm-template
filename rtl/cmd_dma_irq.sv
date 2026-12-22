@@ -30,8 +30,9 @@ module cmd_dma_irq (
   end
 
   always_ff @(posedge clk) begin
-    if (cpl && (pending_q == 8'd0 || by_time)) timer_q <= timeout;
-    else if (timer_q != 16'd0)                 timer_q <= timer_q - 16'd1;
+    if (!rst_n)                                     timer_q <= 16'd0;
+    else if (cpl && (pending_q == 8'd0 || by_time)) timer_q <= timeout;
+    else if (timer_q != 16'd0)                      timer_q <= timer_q - 16'd1;
   end
 
   // Properties -------------------------------------------------------------------------------------
@@ -41,7 +42,8 @@ module cmd_dma_irq (
   logic [15:0] timeout_q;
   logic [7:0] count_q;
   always_ff @(posedge clk) begin
-    if (cpl && (pending_q == 8'd0 || by_time)) age_q <= 17'd1;
+    if (!rst_n) age_q <= 17'd0;
+    else if (cpl && (pending_q == 8'd0 || by_time)) age_q <= 17'd1;
     else age_q <= age_q + 17'd1;
     timeout_q <= timeout;
     count_q   <= count;
@@ -73,11 +75,16 @@ module cmd_dma_irq (
   ap_no_timeout: assert property (@(posedge clk) rst_n && timeout == 16'd0 && set |-> cpl);
   ap_kept: assert property (@(posedge clk) rst_n && !clear && cpl && by_time |=> !rst_n || pending_q == 8'd1);
 
-  cp_by_count: cover property (@(posedge clk) rst_n && by_count && !by_time);
-  cp_by_time: cover property (@(posedge clk) rst_n && by_time && !cpl);
-  cp_both: cover property (@(posedge clk) rst_n && by_time && cpl);
-  cp_count_before_time: cover property (@(posedge clk) rst_n && by_count && !by_time && pending_q != 8'd0 && timeout != 16'd0 && timer_q == 16'd2);
-  cp_time_at_clear: cover property (@(posedge clk) rst_n && by_time && clear);
+  // A cover counts only after a reset. A sound state may be one that no reset leads to, and a simulation cannot
+  // begin in it, so kirimasim-unr could not replay the way to the cover.
+  logic from_reset_q = 1'b0;
+  always_ff @(posedge clk) if (!rst_n) from_reset_q <= 1'b1;
+
+  cp_by_count: cover property (@(posedge clk) rst_n && from_reset_q && by_count && !by_time);
+  cp_by_time: cover property (@(posedge clk) rst_n && from_reset_q && by_time && !cpl);
+  cp_both: cover property (@(posedge clk) rst_n && from_reset_q && by_time && cpl);
+  cp_count_before_time: cover property (@(posedge clk) rst_n && from_reset_q && by_count && !by_time && pending_q != 8'd0 && timeout != 16'd0 && timer_q == 16'd2);
+  cp_time_at_clear: cover property (@(posedge clk) rst_n && from_reset_q && by_time && clear);
   // A formal checker starts in reset or in any sound state. ap_sound shows that a reset gives a sound state and that
   // each cycle keeps it, so what holds here holds after any number of cycles.
   logic started_q = 1'b0;

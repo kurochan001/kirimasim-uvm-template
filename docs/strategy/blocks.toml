@@ -51,6 +51,7 @@ sources = ["rtl/cmd_dma_arb.sv"]
 clock = "clk"
 reset = "rst_n"
 formal = 2
+formal_covers = 3   # the way from a reset to each cover
 
 [[block]]
 name = "cmd_dma_fetch"
@@ -113,6 +114,7 @@ sources = ["rtl/cmd_dma_irq.sv"]
 clock = "clk"
 reset = "rst_n"
 formal = 2
+formal_covers = 3   # the way from a reset to each cover
 
 [[block]]
 name = "cmd_dma_check"

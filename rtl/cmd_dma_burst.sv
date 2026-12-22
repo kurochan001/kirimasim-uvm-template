@@ -72,9 +72,14 @@ module cmd_dma_burst (
   ap_total: assert property (@(posedge clk) rst_n && valid |-> last == (sent_q + {5'd0, beats} == total_q));
   ap_longest: assert property (@(posedge clk) rst_n && valid && !last |-> beats == 5'd16 || {1'b0, addr[8:0]} + {5'd0, beats} == 10'd512);
 
-  cp_cut: cover property (@(posedge clk) rst_n && valid && !last && beats != 5'd16);
-  cp_one: cover property (@(posedge clk) rst_n && valid && last && beats == 5'd1);
-  cp_stop: cover property (@(posedge clk) rst_n && valid && stop);
+  // A cover counts only after a reset. A sound state may be one that no reset leads to, and a simulation cannot
+  // begin in it, so kirimasim-unr could not replay the way to the cover.
+  logic from_reset_q = 1'b0;
+  always_ff @(posedge clk) if (!rst_n) from_reset_q <= 1'b1;
+
+  cp_cut: cover property (@(posedge clk) rst_n && from_reset_q && valid && !last && beats != 5'd16);
+  cp_one: cover property (@(posedge clk) rst_n && from_reset_q && valid && last && beats == 5'd1);
+  cp_stop: cover property (@(posedge clk) rst_n && from_reset_q && valid && stop);
   // A transfer with each number of bursts. 33 is the most: 4096 bytes that do not begin at a multiple of 128.
   cp_1_burst: cover property (@(posedge clk) rst_n && start && !valid ##1 valid && last);
   generate
