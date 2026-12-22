@@ -4,10 +4,11 @@
 
 A course for people who are new to verification, taught on the environment of this repository. You should be able to read a little Verilog or SystemVerilog. You need no knowledge of [UVM](../GLOSSARY.md#uvm).
 
-Each chapter takes about an hour with its exercise, and ends with questions and their answers. The length is an estimate. Set up the tools with the [user manual](../manual/USER_MANUAL.md#set-up) before an exercise that runs something.
+Start by [running the template from a fresh clone](00-run-template.md). Chapters 1 onward take about an hour each with the exercise and end with questions and answers. See the [user manual](../manual/USER_MANUAL.md#set-up) for additional tools.
 
 | Chapter | Subject | State |
 | --- | --- | --- |
+| [0](00-run-template.md) | Set up and run a UVM test from a fresh clone | Written |
 | [1](01-verification.md) | What verification is | Written |
 | [2](02-first-test.md) | Running the first test and reading its log | Written |
 | [3](03-uvm-blocks.md) | The building blocks of UVM | Written |
@@ -23,6 +24,7 @@ What you do in each chapter, and what you need for it:
 
 | Chapter | You will | Tools for the exercise |
 | --- | --- | --- |
+| 0 | Run one COPY with the supplied testbench and check its completion | Git, curl, tar, Python 3.12 and a C++17 compiler |
 | 1 | Turn one section of a specification into checks, and compare them with a reviewed table | A program that opens `.xlsx` |
 | 2 | Run a test, read its log, and make it fail | kirimasim, UVM, a C++ compiler |
 | 3 | Follow one register access from the sequence to the wires and back | kirimasim, UVM |

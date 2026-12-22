@@ -8,7 +8,7 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 
 | You are | Start with |
 | --- | --- |
-| New to the repository | The [README](../README.md), then the [user manual](manual/USER_MANUAL.md) to set up the tools |
+| New to the repository | [Run the template from a fresh clone](learn/00-run-template.md), then the [user manual](manual/USER_MANUAL.md) |
 | New to verification | The [course for beginners](learn/README.md), with the [glossary](GLOSSARY.md) |
 | New to the example design | [cmd_dma at a glance](dut/overview.md), then the [specification](dut/cmd_dma_spec.docx) |
 | Using or changing the testbench | The [description of the environment](guide/environment.md) |

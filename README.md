@@ -1,6 +1,6 @@
 # kirimasim-uvm-template
 
-[日本語](README.ja.md) · [Documents](docs/README.md) · [Development plan](docs/PLAN.md) · [Handoff](HANDOFF.md) · [User manual](docs/manual/USER_MANUAL.md) · [Course](docs/learn/README.md) · [FAQ](docs/FAQ.md) · [Glossary](docs/GLOSSARY.md)
+[日本語](README.ja.md) · [Run from a clone](docs/learn/00-run-template.md) · [Documents](docs/README.md) · [Development plan](docs/PLAN.md) · [Handoff](HANDOFF.md) · [User manual](docs/manual/USER_MANUAL.md) · [Course](docs/learn/README.md) · [FAQ](docs/FAQ.md) · [Glossary](docs/GLOSSARY.md)
 
 [![Status: M6 formal](https://img.shields.io/badge/status-M6%20formal-875400)](docs/PLAN.md#15-milestones)
 [![kirimasim 0.7.1](https://img.shields.io/badge/kirimasim-0.7.1-1f497d)](docs/notes/kirimasim-0.7.1.md)
@@ -30,7 +30,7 @@ The example design is a small DMA engine with command queues, a kind of block fo
 | You want to | Begin with |
 | --- | --- |
 | See what a UVM environment looks like | The [description of the environment](docs/guide/environment.md) |
-| Run it yourself | The [user manual](docs/manual/USER_MANUAL.md), then `python3 scripts/dv.py sim --test t_smoke` |
+| Run the example as supplied | [From git clone to the first UVM test, a waveform and a smoke regression](docs/learn/00-run-template.md) |
 | Understand what `scripts/dv.py` does with a command | The [guide to dv.py](docs/guide/dv-py.md) |
 | Learn verification from the beginning | The [course for beginners](docs/learn/README.md) |
 | Start your own design | [Start your own project](#start-your-own-project), then the [guide to building an environment](docs/guide/building.md) |

@@ -8,7 +8,7 @@
 
 | 読者 | 最初に読むもの |
 | --- | --- |
-| このリポジトリが初めての人 | [README](../README.ja.md)、次に[ユーザーマニュアル](manual/USER_MANUAL.ja.md)でツールを用意 |
+| このリポジトリが初めての人 | [git clone からテンプレートをそのまま動かす](learn/00-run-template.ja.md)、次に[ユーザーマニュアル](manual/USER_MANUAL.ja.md) |
 | 検証が初めての人 | [初心者向けの講座](learn/README.ja.md)と[用語集](GLOSSARY.ja.md) |
 | 題材の設計が初めての人 | [cmd_dma の概要](dut/overview.ja.md)、次に[仕様書](dut/cmd_dma_spec.ja.docx) |
 | テストベンチを使う人、変える人 | [検証環境の説明](guide/environment.ja.md) |

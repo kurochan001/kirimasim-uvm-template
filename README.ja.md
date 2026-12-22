@@ -1,6 +1,6 @@
 # kirimasim-uvm-template
 
-[English](README.md) · [文書](docs/README.ja.md) · [開発計画](docs/PLAN.ja.md) · [引き継ぎ](HANDOFF.ja.md) · [マニュアル](docs/manual/USER_MANUAL.ja.md) · [初心者向け講座](docs/learn/README.ja.md) · [FAQ](docs/FAQ.ja.md) · [用語集](docs/GLOSSARY.ja.md)
+[English](README.md) · [クローンからの実行](docs/learn/00-run-template.ja.md) · [文書](docs/README.ja.md) · [開発計画](docs/PLAN.ja.md) · [引き継ぎ](HANDOFF.ja.md) · [マニュアル](docs/manual/USER_MANUAL.ja.md) · [初心者向け講座](docs/learn/README.ja.md) · [FAQ](docs/FAQ.ja.md) · [用語集](docs/GLOSSARY.ja.md)
 
 [![Status: M6 formal](https://img.shields.io/badge/status-M6%20formal-875400)](docs/PLAN.ja.md#15-マイルストーン)
 [![kirimasim 0.7.1](https://img.shields.io/badge/kirimasim-0.7.1-1f497d)](docs/notes/kirimasim-0.7.1.ja.md)
@@ -30,7 +30,7 @@ kirimasim-uvm-template は、DMA エンジンの検証例を動かして学べ�
 | やりたいこと | 最初に読むもの |
 | --- | --- |
 | UVM の検証環境がどんなものかを見る | [検証環境の説明](docs/guide/environment.ja.md) |
-| 自分で動かす | [ユーザーマニュアル](docs/manual/USER_MANUAL.ja.md)。次に `python3 scripts/dv.py sim --test t_smoke` |
+| テンプレートのまま動かす | [git clone から最初の UVM テスト、波形、スモーク回帰まで](docs/learn/00-run-template.ja.md) |
 | `scripts/dv.py` がコマンドで何をするかを知る | [dv.py の手引き](docs/guide/dv-py.ja.md) |
 | 検証を最初から学ぶ | [初心者向けの講座](docs/learn/README.ja.md) |
 | 自分の設計で始める | [自分の案件を始める](#自分の案件を始める)。次に[環境構築の手引き](docs/guide/building.ja.md) |

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 648" width="960" height="648" role="img" aria-labelledby="title desc" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" fill="#152e51">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<title id="title">First run of cmd_dma in the template</title>
+<desc id="desc">Clone the template under kirima-lab. Place UVM in the clone and the kirimasim binary in the adjacent tools directory. Run t_smoke in the clone and check work/first. Clone the kirimasim sources for the optional coverage report and kirimasim-regress for regression.</desc>
+<rect width="960" height="648" fill="white"/>
+<path d="M39 56 V228" stroke="#8eaadb" stroke-width="2"/>
+<path d="M39 268 V448" stroke="#c5964d" stroke-width="2" stroke-dasharray="5 6"/>
+<circle cx="39" cy="36" r="20" fill="#1f497d"/>
+<text x="39" y="43" font-size="21" fill="white" text-anchor="middle">1</text>
+<text x="78" y="43" font-size="21" fill="#1f497d">Clone the template and set up the tools in kirima-lab/</text>
+<text x="78" y="80" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">git clone https://github.com/kurochan001/kirimasim-uvm-template.git</text>
+<rect x="78" y="100" width="358" height="108" rx="8" fill="#f1f6fc" stroke="#8eaadb" stroke-width="1.5"/>
+<rect x="452" y="100" width="488" height="108" rx="8" fill="#f1f6fc" stroke="#8eaadb" stroke-width="1.5"/>
+<text x="97" y="129" font-size="18" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">kirimasim-uvm-template/</text>
+<text x="97" y="161" font-size="16" fill="#152e51">UVM from dv.py fetch-uvm</text>
+<text x="97" y="188" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">third_party/uvm/2020.3.2/</text>
+<text x="471" y="129" font-size="18" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">tools/</text>
+<text x="471" y="161" font-size="16" fill="#152e51">Release binary under $KIRIMA_TOOLS</text>
+<text x="471" y="188" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">kirimasim-0.7.1-&lt;platform&gt;/bin/kirimasim</text>
+<circle cx="39" cy="246" r="20" fill="#15685e"/>
+<text x="39" y="253" font-size="21" fill="white" text-anchor="middle">2</text>
+<text x="78" y="253" font-size="21" fill="#15685e">Run cmd_dma in kirimasim-uvm-template/</text>
+<text x="78" y="290" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">python3 scripts/dv.py sim --test t_smoke --seed 1 --cov --out work/first</text>
+<rect x="78" y="309" width="862" height="103" rx="8" fill="#edf8f5" stroke="#15685e" stroke-width="1.5"/>
+<text x="509" y="340" font-size="18" fill="#15685e" text-anchor="middle">The first run is complete when the terminal shows “pass”.</text>
+<path d="M350 355 V400 M625 355 V400" stroke="#9bc8bd" stroke-width="1.5"/>
+<text x="214" y="370" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">work/first/run.log</text>
+<text x="214" y="395" font-size="16" fill="#15685e" text-anchor="middle">Simulation log</text>
+<text x="488" y="370" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">work/first/run.json</text>
+<text x="488" y="395" font-size="16" fill="#15685e" text-anchor="middle">Test, seed and verdict</text>
+<text x="782" y="370" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">work/first/coverage.json</text>
+<text x="782" y="395" font-size="16" fill="#15685e" text-anchor="middle">Coverage counts</text>
+<circle cx="39" cy="451" r="20" fill="#754710"/>
+<text x="39" y="458" font-size="21" fill="white" text-anchor="middle">+</text>
+<text x="78" y="458" font-size="21" fill="#754710">Optional steps after the first run</text>
+<rect x="78" y="483" width="862" height="96" rx="8" fill="#fff8e9" stroke="#c5964d" stroke-width="1.5"/>
+<text x="97" y="510" font-size="17" fill="#754710">Coverage report</text>
+<text x="304" y="510" font-size="16" fill="#754710">Clone into</text>
+<text x="420" y="510" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">$KIRIMA_TOOLS/kirimasim/</text>
+<rect x="78" y="591" width="862" height="41" rx="8" fill="#fff8e9" stroke="#c5964d" stroke-width="1.5"/>
+<text x="97" y="617" font-size="17" fill="#754710">Regression</text>
+<text x="304" y="617" font-size="16" fill="#754710">Clone into</text>
+<text x="420" y="617" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">$KIRIMA_TOOLS/kirimasim-regress/</text>
+<text x="97" y="539" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">python3 scripts/dv.py cov-report work/first --out work/first-report</text>
+<text x="97" y="565" font-size="16" fill="#754710">Open</text>
+<text x="168" y="565" font-size="16" fill="#754710" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">work/first-report/coverage.md</text>
+</svg>

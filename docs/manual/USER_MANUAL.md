@@ -6,6 +6,8 @@ Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 
 This manual covers the commands through M6, including project creation, functional regression, performance measurement and formal checks. See the [0.7.1 results](../notes/kirimasim-0.7.1.md) for the scope of the latest checks.
 
+To try the supplied example first, follow the [tutorial from a fresh clone](../learn/00-run-template.md). It introduces each tool as you need it.
+
 ## The commands at a glance
 
 Run every command from the top of the repository. The column Needs names what the command needs beside Python.
