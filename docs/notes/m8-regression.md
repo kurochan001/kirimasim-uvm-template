@@ -86,7 +86,9 @@ The same commit then ran with the fixed seeds of the item table. It is the snaps
 | Three queues | 32 | 89.2 % (696 of 780) | 134 of 219 | 568 of 576 | 426 of 435 | 93.1 % (12050 of 12936) |
 | No value of NUM_SQ | 32 | 88.0 % (635 of 721) | 133 of 219 | 567 of 576 | 425 of 435 | 92.5 % (11562 of 12498) |
 
-The builds other than the one with two queues run the tests of PAR-01 and those that need more queues. So their coverage is lower, and C-06 is not met. Whether it asks for 100 % in each build or in one is a question to the maintainer.
+The builds other than the one with two queues run the tests of PAR-01 and those that need more queues. So their coverage is lower. The maintainer decided on 2026-12-23 that the criteria C-06 and C-08 ask for 100 % in the build with two queues alone.
+
+In that build 16 bins are missed: nine of `transfers`, two of `endings` and five of `cg_burst`. They are those of three groups in the [review of the missed points](../reviews/unr-2026-12-22.md#points-that-the-specification-speaks-against), whose reasons the maintainer has accepted. So no bin is open for C-06. The report still counts them as missed. For C-08 one line, one branch and 886 toggles are missed, and a person has reviewed the reasons of only a few of them.
 
 ## The planted bugs
 
@@ -94,7 +96,9 @@ The builds other than the one with two queues run the tests of PAR-01 and those 
 
 ## The sign-off record
 
-`dv.py signoff` wrote the [record of the example](../signoff/cmd_dma.md) from these runs. It names three open points: the nine rows of the review of the RTL and three rows of the review of the missed points without a decision, and 53 rows of the workbooks that changed and are not approved. It is not signed off.
+`dv.py signoff` wrote the [record of the example](../signoff/cmd_dma.md) from these runs. The first one named three open points: 12 rows of the two reviews without a decision, and 53 rows of the workbooks without an approval. On 2026-12-23 the maintainer accepted the nine rows of the review of the RTL and approved the 53 rows.
+
+The record was then written again at `677c3e2`, with the workbooks and the reviews of that day. Two points are open: two rows of the review of the missed points, and the new text of C-06 and C-08. It is not signed off.
 
 ## Not confirmed
 
