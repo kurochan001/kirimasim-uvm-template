@@ -168,7 +168,7 @@ The first part of M8 was pushed as `6f8982f` on 2026-12-23. The checks pass in i
 - The approval of the rows that M8 changed: 52 items, and C-06 of the plan workbook, which counts 25 covergroups now.
 - Whether C-06 and C-08 ask for 100 % in the build with two queues, or in each of the five builds.
 - The approval of plan 0.27 and 0.28.
-- The decisions in the [reviews of the RTL](docs/reviews/rtl-2026-12-23.md), and on the three bins of `cg_irq` that it proposes to leave out.
+- The decisions in the [reviews of the RTL](docs/reviews/rtl-2026-12-23.md), and on the two bins of `cg_irq` that it proposes to leave out.
 - Whether the tool gap G23 may be filed as an issue of kirimasim.
 - Which new dependencies to admit, each just before use.
 
