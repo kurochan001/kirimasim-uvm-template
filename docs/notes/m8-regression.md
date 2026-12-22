@@ -98,7 +98,7 @@ In that build 16 bins are missed: nine of `transfers`, two of `endings` and five
 
 `dv.py signoff` wrote the [record of the example](../signoff/cmd_dma.md) from these runs. The first one named three open points: 12 rows of the two reviews without a decision, and 53 rows of the workbooks without an approval. On 2026-12-23 the maintainer accepted the nine rows of the review of the RTL and approved the 53 rows.
 
-The record was then written again at `677c3e2`, with the workbooks and the reviews of that day. Two points are open: two rows of the review of the missed points, and the new text of C-06 and C-08. It is not signed off.
+The record was then written again at `677c3e2`, with the workbooks and the reviews of that day. The maintainer then accepted the last two rows of the review of the missed points and approved the new text of C-06 and C-08, so the scripts find no open point. They do not see that C-08 is not met. The record is not signed off.
 
 ## Not confirmed
 

@@ -128,13 +128,13 @@ M8 is written. The maintainer gave the go for it on 2026-12-23. It holds:
 - `dv.py figures` (`scripts/figures.py`), which compares the figures of a report with their sources, the [prompt](docs/ai/PROMPT_REPORT.md) for a status report, and its [trial](docs/notes/m8-trials.md);
 - a [draft](docs/reviews/rtl-2026-12-23.md) of the reviews for PORT-02, CLK-01 and PAR-02, chapter 12 of the course, step 13 of the guide to building an environment, and the tool gap G23, which is the issue #345 of kirimasim, filed on 2026-12-23 with the maintainer's go;
 - the [record](docs/notes/m8-regression.md): three nightly runs in a row at `677c3e2` without a failure (C-03), then the regression with the seeds of the table, 321 simulations and 114 of the 117 items. It is the snapshot `m8-1` in the sheet `progress`. The other three items are the reviews, whose rows the maintainer accepted on the same day. `scripts/mutate.py` finds all 38 bugs;
-- the [sign-off record](docs/signoff/cmd_dma.md) of the example, which is not signed off. It has two open points: two rows of the review of the missed points, and the new text of C-06 and C-08. For C-08 most missed toggles have no reviewed reason yet.
+- the [sign-off record](docs/signoff/cmd_dma.md) of the example, which is not signed off. The scripts find no open point in it. But C-08 is not met: one line, one branch and 886 toggles are missed, and a person has reviewed the reasons of only a few.
 
 The nightly runs before these found errors in six tests and one in the scoreboard, and none in the design. When a nightly run fails, look at the record first: it says how each of them was found.
 
 The first part of M8 was pushed as `6f8982f` on 2026-12-23. The checks pass in its runs of [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158327) on both systems and of the workflow [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158296). In the [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51133813842) for `c7ac6c6`, which changed this file alone, GitHub had no machine with macOS, and ubuntu-24.04 passed. `nightly.yml` and `kirimasim-main.yml` have not run on GitHub yet.
 
-M8 was pushed as `63202a3` on 2026-12-23. On the same day the maintainer approved the rows that M8 had changed, as committed there: 52 items, and C-06 of the plan workbook. They also decided that C-06 and C-08 ask for 100 % in the build with two queues alone. The two rows say so now, and wait for an approval of the text.
+M8 was pushed as `63202a3` on 2026-12-23. On the same day the maintainer approved the rows that M8 had changed, as committed there: 52 items, and C-06 of the plan workbook. They also decided that C-06 and C-08 ask for 100 % in the build with two queues alone. The two rows say so now. The maintainer approved their text, and accepted the last two rows of the review of the missed points, on the same day.
 
 ## First work
 
@@ -164,10 +164,8 @@ M8 was pushed as `63202a3` on 2026-12-23. On the same day the maintainer approve
 ## Open questions for the maintainer
 
 - The go for U2 in kirimasim-vscode.
-- The two rows without a decision in the [review of the missed points](docs/reviews/unr-2026-12-22.md): the long rows of bursts, and the wraps of the counters. The proposal is to accept both, because a formal property answers for each.
 - A save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
-- The approval of the new text of C-06 and C-08 of the plan workbook.
 - Which new dependencies to admit, each just before use.
 
 ## Not confirmed

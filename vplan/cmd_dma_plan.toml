@@ -370,7 +370,7 @@ criterion = "Every bin of the 25 covergroups is hit in the build with two queues
 measure = "functional coverage"
 target = "100 %"
 source = "dv.py vplan progress: sheet progress, column Functional coverage"
-status = "changed"
+status = "reviewed"
 drafted_by = "Claude, claude-opus-5-5"
 reviewed_by = "maintainer"
 review_date = "2026-12-23"
@@ -392,10 +392,10 @@ criterion = "Line, branch and toggle coverage of the blocks that cmd_dma_top con
 measure = "code coverage"
 target = "100 %"
 source = "dv.py vplan progress: sheet progress, column Code coverage"
-status = "changed"
+status = "reviewed"
 drafted_by = "Claude, claude-opus-5-5"
 reviewed_by = "maintainer"
-review_date = "2026-12-20"
+review_date = "2026-12-23"
 
 [[criteria]]
 id = "C-09"

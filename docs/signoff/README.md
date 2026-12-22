@@ -37,4 +37,4 @@ A record belongs to one commit. After a change of the design, the tests or the s
 
 ## The example
 
-`cmd_dma.md` in this directory is a record of the example design at the end of M8. It is not signed off: it shows what a record looks like while points are open.
+`cmd_dma.md` in this directory is a record of the example design at the end of M8. It is not signed off. Its State names no open point, and yet the criterion C-08 is not met: a script does not compare a figure with its target. So read each row of the criteria.

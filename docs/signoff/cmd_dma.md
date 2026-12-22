@@ -6,10 +6,7 @@
 
 ## State
 
-2 points are open:
-
-- 2 rows of unr-2026-12-22.md have no decision
-- dv.py vplan check --signoff: 2 × is not reviewed (C-06, C-08)
+No script sees an open point. The decision is still open.
 
 ## What is signed off
 
@@ -36,7 +33,7 @@
 | --- | --- |
 | functional coverage | cmd_dma 97.7 % (705 of 721); cmd_dma_4sq 89.1 % (795 of 892); cmd_dma_1sq 85.7 % (590 of 688); cmd_dma_3sq 89.2 % (696 of 780); cmd_dma_default 88.0 % (635 of 721) |
 | code coverage | cmd_dma: line 99.8 % (575 of 576), branch 99.7 % (434 of 435), toggle 92.9 % (11612 of 12498); cmd_dma_4sq: line 98.6 % (568 of 576), branch 97.7 % (425 of 435), toggle 93.7 % (12540 of 13374); cmd_dma_1sq: line 97.7 % (563 of 576), branch 96.7 % (421 of 435), toggle 91.7 % (11064 of 12060); cmd_dma_3sq: line 98.6 % (568 of 576), branch 97.9 % (426 of 435), toggle 93.1 % (12050 of 12936); cmd_dma_default: line 98.4 % (567 of 576), branch 97.7 % (425 of 435), toggle 92.5 % (11562 of 12498) |
-| UNR | unr-2026-12-22.md: 7 of 9 rows decided |
+| UNR | unr-2026-12-22.md: 9 of 9 rows decided |
 | formal | assert: 58 bounded; cover: 70 reached; equivalence: 3 bounded |
 | mutants | 38 of 38 detected |
 | review | rtl-2026-12-23.md: 9 of 9 rows decided |
@@ -60,7 +57,7 @@
 | C-06 | Every bin of the 25 covergroups is hit in the build with two queues, or is excluded with a reason that a person has reviewed | 100 % | cmd_dma 97.7 % (705 of 721); cmd_dma_4sq 89.1 % (795 of 892); cmd_dma_1sq 85.7 % (590 of 688); cmd_dma_3sq 89.2 % (696 of 780); cmd_dma_default 88.0 % (635 of 721) | | | |
 | C-07 | What the column To cover of the item table asks for has happened in at least one passing run of each item with the method simulation or assertion | 98 of 98 items | cmd_dma 97.7 % (705 of 721); cmd_dma_4sq 89.1 % (795 of 892); cmd_dma_1sq 85.7 % (590 of 688); cmd_dma_3sq 89.2 % (696 of 780); cmd_dma_default 88.0 % (635 of 721) | | | |
 | C-08 | Line, branch and toggle coverage of the blocks that cmd_dma_top contains, in the build with two queues, after the exclusions that a person has reviewed | 100 % | cmd_dma: line 99.8 % (575 of 576), branch 99.7 % (434 of 435), toggle 92.9 % (11612 of 12498); cmd_dma_4sq: line 98.6 % (568 of 576), branch 97.7 % (425 of 435), toggle 93.7 % (12540 of 13374); cmd_dma_1sq: line 97.7 % (563 of 576), branch 96.7 % (421 of 435), toggle 91.7 % (11064 of 12060); cmd_dma_3sq: line 98.6 % (568 of 576), branch 97.9 % (426 of 435), toggle 93.1 % (12050 of 12936); cmd_dma_default: line 98.4 % (567 of 576), branch 97.7 % (425 of 435), toggle 92.5 % (11562 of 12498) | | | |
-| C-09 | Each missed cover property of the nine formal targets is hit, shown as not reachable, or accepted by a person with a reason. An answer "not known" of the tool leaves the point open | 0 open points | unr-2026-12-22.md: 7 of 9 rows decided | | | |
+| C-09 | Each missed cover property of the nine formal targets is hit, shown as not reachable, or accepted by a person with a reason. An answer "not known" of the tool leaves the point open | 0 open points | unr-2026-12-22.md: 9 of 9 rows decided | | | |
 | C-10 | No property of ACC-02, ARB-04, CMD-09, DATA-04, INT-08, LOG-06, STAT-04, cmd_dma_cq and sync_fifo fails, and each cover of these targets is reached | 0 failures | ACC-02 pass; ARB-04 pass; CMD-09 pass; DATA-04 pass; INT-08 pass; LOG-06 pass; STAT-04 pass; assert: 58 bounded; cover: 70 reached; equivalence: 3 bounded | | | |
 | C-11 | For each of these properties the report gives the depth of the result and the checkers that gave it, and a person has accepted the reason why the depth is enough. Both checkers give bounded results, which are no proof | 0 open properties | assert: 58 bounded; cover: 70 reached; equivalence: 3 bounded | | | |
 | C-12 | CRC-03, by a checker: the two forms of the CRC are equal for every input at 16 bits of data, the widest of 8, 16, 32 and 64 that both complete, and the step of the design equals the step bit by bit on single bits, for each number of bytes | 2 of 2 checkers | CRC-03 pass; assert: 58 bounded; cover: 70 reached; equivalence: 3 bounded | | | |
