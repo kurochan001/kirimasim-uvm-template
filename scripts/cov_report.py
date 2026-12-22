@@ -96,19 +96,13 @@ def merge(files: list[Path], out: Path) -> dict[str, Any]:
 def summarize(data: dict[str, Any], hierarchy: dict[str, str], design: set[str]) -> dict[str, Any]:
     """The counts of one merged file. `hierarchy` gives the file of each instance, `design` the files of the design."""
     groups: dict[str, dict[str, Any]] = {}
-    names = {}
-    seen: Counter[str] = Counter()
-    for item in data["instances"]:
-        seen[item["type"]] += 1
-        short = item["type"].rpartition("::")[2]
-        names[json.dumps(item["id"])] = short if seen[item["type"]] == 1 else f"{short}#{seen[item['type']]}"
-    for point in data["points"]:
-        group = groups.setdefault(names[json.dumps(point["instance"])], {"hit": 0, "bins": 0, "missed": []})
+    for name, text, hit in _bins(data):
+        group = groups.setdefault(name, {"hit": 0, "bins": 0, "missed": []})
         group["bins"] += 1
-        if point["hits"] >= point["at_least"]:
+        if hit:
             group["hit"] += 1
         else:
-            group["missed"].append(f"{point['label']}[{point['bin']}]")
+            group["missed"].append(text)
     covers = {item["name"]: item["successes"] for item in data["directives"]}
     code: dict[str, dict[str, list[int]]] = {"design": {}, "properties": {}, "checkers": {}}
     missed: dict[str, list[str]] = {}
@@ -120,6 +114,18 @@ def summarize(data: dict[str, Any], hierarchy: dict[str, str], design: set[str])
         if part == "design" and not hit:
             missed.setdefault(point["instance"], []).append(text)
     return {"groups": groups, "covers": covers, "code": code, "missed": missed}
+
+
+def _bins(data: dict[str, Any]) -> Iterator[tuple[str, str, bool]]:
+    """Every bin with the name of its covergroup, and whether it has reached its threshold."""
+    names = {}
+    seen: Counter[str] = Counter()
+    for item in data["instances"]:
+        seen[item["type"]] += 1
+        short = item["type"].rpartition("::")[2]
+        names[json.dumps(item["id"])] = short if seen[item["type"]] == 1 else f"{short}#{seen[item['type']]}"
+    for point in data["points"]:
+        yield names[json.dumps(point["instance"])], f"{point['label']}[{point['bin']}]", point["hits"] >= point["at_least"]
 
 
 def _code(data: dict[str, Any], hierarchy: dict[str, str], design: set[str]) -> Iterator[tuple[str, dict[str, Any], str]]:
@@ -143,6 +149,7 @@ def together(merged: Iterable[tuple[dict[str, Any], dict[str, str], set[str]]]) 
     A point that only some builds have counts for those."""
     covers: dict[str, dict[str, Any]] = {}
     code: dict[tuple[Any, ...], dict[str, Any]] = {}
+    bins: dict[tuple[str, str], bool] = {}
     reached: set[tuple[Any, ...]] = set()
     for data, hierarchy, design in merged:
         files = data.get("sources", [])
@@ -150,6 +157,8 @@ def together(merged: Iterable[tuple[dict[str, Any], dict[str, str], set[str]]]) 
             number, line, column = item.get("source", (len(files), 0, 0))
             cover = covers.setdefault(item["name"], {"name": item["name"], "file": files[number] if number < len(files) else "", "line": line, "column": column, "successes": 0})
             cover["successes"] += item["successes"]
+        for group, text, hit in _bins(data):
+            bins[group, text] = hit or bins.get((group, text), False)
         for part, point, _ in _code(data, hierarchy, design):
             if part == "design":
                 # Two branches may stand on one line, so the place has the column and the number too
@@ -159,8 +168,13 @@ def together(merged: Iterable[tuple[dict[str, Any], dict[str, str], set[str]]]) 
                 code[tuple(place.values())] = place
                 if point["count"]:
                     reached.add(tuple(place.values()))
+    missed: dict[str, list[str]] = {}
+    for (group, text), hit in bins.items():
+        if not hit:
+            missed.setdefault(group, []).append(text)
     return {"covers": list(covers.values()),
-            "never": {"covers": [cover for cover in covers.values() if cover["successes"] == 0], "code": [place for key, place in code.items() if key not in reached]}}
+            "never": {"bins": missed, "covers": [cover for cover in covers.values() if cover["successes"] == 0],
+                      "code": [place for key, place in code.items() if key not in reached]}}
 
 
 def _file_of(instance: str, hierarchy: dict[str, str]) -> str:
@@ -223,8 +237,9 @@ def markdown(result: dict[str, Any]) -> str:
         lines += ["", "### Points of the design that no run reached", "", "summary.json names every toggle.", ""]
         lines += [f"- {instance}: {_missed(points)}" for instance, points in build["missed"].items()] or ["None."]
         lines.append("")
-    if result["never"]["covers"] or result["never"]["code"]:
+    if any(result["never"].values()):
         lines += ["## Points that no run of any build reached", "", "Look at these first: a stimulus is missing, or the point cannot be reached. `dv.py unr` looks for a way to the covers of a formal target.", ""]
+        lines += [f"- {group}: {', '.join(texts)}" for group, texts in result["never"]["bins"].items()]
         lines += [f"- {cover['name']} ({cover['file']}:{cover['line']})" for cover in result["never"]["covers"]]
         code: dict[str, list[str]] = {}
         for place in result["never"]["code"]:

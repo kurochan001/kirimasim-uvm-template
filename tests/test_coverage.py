@@ -74,15 +74,17 @@ class SummaryTest(Base):
         self.assertEqual(found["missed"], {"tb.u_dut": ["toggle rtl/a.sv:1 rise@0"]})
 
     def test_what_no_build_reached(self):
-        def data(covers, branches):
-            return {"sources": ["rtl/a.sv"], "directives": [{"name": name, "source": [0, 7, 3], "successes": count} for name, count in covers.items()],
+        def data(covers, branches, bins=((0, "one", 0), (1, "one", 0))):
+            return {"instances": MERGED["instances"], "points": [{"instance": group, "label": "len", "bin": name, "hits": hits, "at_least": 1} for group, name, hits in bins],
+                    "sources": ["rtl/a.sv"], "directives": [{"name": name, "source": [0, 7, 3], "successes": count} for name, count in covers.items()],
                     "code": {"points": [{"instance": "tb.u_dut", "source": [0, 2, column], "kind": "branch", "ordinal": 0, "arm": "true", "count": count}
                                         for column, count in branches.items()]}}
 
         # The two branches share a line. One is reached by the second build, and the other by none
-        builds = [(data({"tb.a": 0, "tb.b": 0}, {1: 0, 9: 0}), HIERARCHY, {"rtl/a.sv"}), (data({"tb.a": 2, "tb.b": 0, "tb.c": 0}, {1: 5, 9: 0}), HIERARCHY, {"rtl/a.sv"})]
+        builds = [(data({"tb.a": 0, "tb.b": 0}, {1: 0, 9: 0}), HIERARCHY, {"rtl/a.sv"}), (data({"tb.a": 2, "tb.b": 0, "tb.c": 0}, {1: 5, 9: 0}, ((0, "one", 1), (0, "two", 0))), HIERARCHY, {"rtl/a.sv"})]
         found = cov_report.together(builds)
         self.assertEqual([(cover["name"], cover["successes"]) for cover in found["covers"]], [("tb.a", 2), ("tb.b", 0), ("tb.c", 0)])
+        self.assertEqual(found["never"]["bins"], {"cg_len": ["len[two]"], "cg_len#2": ["len[one]"]})
         self.assertEqual(found["never"]["covers"], [{"name": name, "file": "rtl/a.sv", "line": 7, "column": 3, "successes": 0} for name in ("tb.b", "tb.c")])
         self.assertEqual(found["never"]["code"], [{"instance": "tb.u_dut", "kind": "branch", "file": "rtl/a.sv", "line": 2, "column": 9, "ordinal": 0, "arm": "true"}])
 
