@@ -45,6 +45,7 @@ class cmd_dma_scoreboard extends uvm_component;
 
   // Commands on their way
   cmd_dma_item waiting[4][$];          // submitted, not fetched
+  int          announced[4];           // those of them that are behind the doorbell. SQ_SIZE may change before the enable that drops them
   cmd_dma_item held[$];                // fetched, not completed. The first one is executed
   cmd_dma_item done[$];                // completed, in this order
   int          order[$];               // the queue of each fetch
@@ -99,7 +100,7 @@ class cmd_dma_scoreboard extends uvm_component;
     foreach (waiting[n]) begin
       discarded += waiting[n].size();
       waiting[n].delete();
-      sq_base[n] = '0; sq_entries[n] = 2; weight[n] = 1; sq_tail[n] = 0; sq_head[n] = 0;
+      sq_base[n] = '0; sq_entries[n] = 2; weight[n] = 1; sq_tail[n] = 0; sq_head[n] = 0; announced[n] = 0;
     end
     drop_held();
     enabled = 0; weighted = 0; sq_enabled = '0; int_enable = '0; cq_base = '0; cq_entries = 2; cq_head = 0; count = 1; timeout = 0;
@@ -157,7 +158,7 @@ class cmd_dma_scoreboard extends uvm_component;
         end
         5'h0c: weight[n] = t.wdata[3:0];
         5'h10: begin
-          sq_tail[n] = int'(t.wdata[7:0]);
+          sq_tail[n] = int'(t.wdata[7:0]); announced[n] = rung(n);
           if (sq_enabled[n] && rung(n) > waiting[n].size()) fault("SCB_DOORBELL", $sformatf("the doorbell of SQ %0d announces %0d commands, and the test submitted %0d", n, rung(n), waiting[n].size()));
         end
         default: ;
@@ -169,8 +170,8 @@ class cmd_dma_scoreboard extends uvm_component;
   // CTRL.ENABLE goes from 0 to 1 (section 5.1)
   protected function void empty_queues();
     foreach (waiting[n]) begin
-      repeat (rung(n)) begin void'(waiting[n].pop_front()); discarded++; end
-      sq_head[n] = 0; sq_tail[n] = 0;
+      repeat (announced[n]) if (waiting[n].size() > 0) begin void'(waiting[n].pop_front()); discarded++; end
+      sq_head[n] = 0; sq_tail[n] = 0; announced[n] = 0;
     end
     cq_head = 0; cq_tail = 0; phase = 1; pending = 0; stopped = '0; halted = 0; in_a_row = 0;
   endfunction
@@ -243,7 +244,7 @@ class cmd_dma_scoreboard extends uvm_component;
     command = waiting[fetch_sq].pop_front();
     command.pack_words(words);
     foreach (t.data[n]) if (t.data[n] != {words[2*n+1], words[2*n]}) fault("SCB_COMMAND", {"the memory does not hold the command of the test: ", command.convert2string()});
-    sq_head[fetch_sq] = (sq_head[fetch_sq] + 1) % sq_entries[fetch_sq];
+    sq_head[fetch_sq] = (sq_head[fetch_sq] + 1) % sq_entries[fetch_sq]; announced[fetch_sq]--;
     command.sq_head = 8'(sq_head[fetch_sq]);
     command.fetch_cycle = t.end_cycle;
     command.rivals = fetch_rivals; command.weighted = weighted; command.weight = weight[fetch_sq];
