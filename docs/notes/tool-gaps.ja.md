@@ -6,7 +6,7 @@
 
 2026-12-22 に [Linux x86-64 用の 0.7.1](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1)（`e7a1e0c8ec14`）で再確認しました。0.7.0 で失敗した再現例のうち、G8 と G10〜G17 の 9 件が動きました。残る 6 件は、いずれも終了値 2 で、下記の診断が出ます。このうち 5 件は Issue に `main` での修正が報告されています。固定版で再現例が動くまでは回避策を使います。
 
-G2 は macOS 用のアーカイブ、G5 は別の検査器の制約です。表では[固定版](../../tools.lock.json)での結果と、2026-12-22 時点の Issue の状態を分けました。表の後に発見時の症状と回避策を残しています（[計画](../PLAN.ja.md)の原則 6）。ほかのリポジトリへの Issue は保守者の承認後に提出します。
+G2 は macOS 用のアーカイブ、G5 は別の検査器、G18〜G21 は kirimasim-unr の制約です。表では[固定版](../../tools.lock.json)での結果と、2026-12-22 時点の Issue の状態を分けました。表の後に発見時の症状と回避策を残しています（[計画](../PLAN.ja.md)の原則 6）。ほかのリポジトリへの Issue は保守者の承認後に提出します。
 
 | 不足 | 初めて確認した版 | 固定版での結果 | Issue |
 | --- | --- | --- | --- |
@@ -27,8 +27,12 @@ G2 は macOS 用のアーカイブ、G5 は別の検査器の制約です。表�
 | G15 キューの `shuffle()` | kirimasim 0.7.0 | 0.7.1 で動作 | [kirimasim #321](https://github.com/kurochan001/kirimasim/issues/321) 解決済み |
 | G16 クラスの中のアンパック構造体で、メンバーの一部のビットへの代入 | kirimasim 0.7.0 | 0.7.1 で動作 | [kirimasim #324](https://github.com/kurochan001/kirimasim/issues/324) 解決済み |
 | G17 アンパック構造体の mailbox | kirimasim 0.7.0 | 0.7.1 で動作 | [kirimasim #325](https://github.com/kurochan001/kirimasim/issues/325) 解決済み |
+| G18 リセットを通らない状態から始まる、cover への道筋 | kirimasim-unr `c29566a` | その点が `ERROR` | 未提出 |
+| G19 メモリのあるブロックの、cover への道筋 | kirimasim-unr `c29566a` | その点が `ERROR` | 未提出 |
+| G20 最初のリセットより前の、レジスタの立ち下がり | kirimasim-unr `c29566a` | `INCONCLUSIVE` | 未提出 |
+| G21 生成ブロックの中のプロパティ | kirimasim-unr `c29566a`、kirimasim-formal `5cca453` | ブロック全体が `ERROR` | 未提出 |
 
-G1 の Issue は M0 以前、G4 の Issue は M2 以前からありました。G2 の Issue は 2026-12-19 に提出し、同日に解決しました。ほかの Issue は 2026-12-20 に提出しました。
+G1 の Issue は M0 以前、G4 の Issue は M2 以前からありました。G2 の Issue は 2026-12-19 に提出し、同日に解決しました。G3 と G5〜G17 の Issue は 2026-12-20 に提出しました。
 
 G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi_arrays`、G3、G4 と G6〜G17 は `python3 tests/sims/run.py --out work/gaps --only gaps` で再確認できます。新しい出力先を指定してください。G2 の確認には macOS arm64 で最初のコマンドを実行します。以下の追加確認では、再現例を一時的に変え、`--fail-on-error` を付けて実行しました。
 
@@ -196,3 +200,39 @@ G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi
 - 再現例：[mailbox_of_structs.sv](tool-gaps/mailbox_of_structs.sv)。
 - 影響：ここでは、まだありません。UVM を使わないテストベンチは、プロセスの間のデータの受け渡しによく使います。
 - 0.7.0 で回避するには、クラスかパックした構造体の mailbox を使います。アンパック構造体のキューも動きます。
+
+## G18 リセットを通らない状態から始まる、cover への道筋
+
+2026-12-22、`cmd_dma_arb` と `cmd_dma_irq` の点を kirimasim-unr に尋ねて見つけました。
+
+- 起きること：この 2 つのブロックでは、フォーマル検査器が[どの健全な状態からでも始められます](../guide/formal-tools.ja.md#健全な状態から始める)。そのため、検査器は最初のサンプルで cover に届きます。kirimasim-unr がその道筋をシミュレーションで再生すると、その時点のレジスタは X なので、最初のサンプルの仮定が破れます。どの点も `ERROR`、理由は `WITNESS_VIOLATES_ASSUMPTION` になります。
+- 再現例：`4996afd` より前の RTL で `dv.py unr --block cmd_dma_irq`。
+- 影響：2 つのブロックの 15 個の cover は、どれも尋ねられませんでした。どのプログラムも正しく動いているのに、`ERROR` はツールの故障のように読めます。
+- 回避策：cover はリセットの後だけを数え、すべてのレジスタをリセットします。すると 15 個とも `REACHABLE` になります。`cmd_dma_burst` の cover も同じ形にしました。
+
+## G19 メモリのあるブロックの、cover への道筋
+
+2026-12-22、`sync_fifo` の点を kirimasim-unr に尋ねて見つけました。
+
+- 起きること：kirimasim-formal が見つけた道筋には、メモリの各ワードの値が入っています。kirimasim-unr は再生の波形に `mem[0]` を探しますが、kirimasim はアンパック配列を波形に書きません。その点は `ERROR`、理由は `REPLAY_SIGNAL_MISSING` になります。kirimasim-formal-native だけに尋ねると、リセットがメモリの値を決めないので、`INCONCLUSIVE`（`WITNESS_NEEDS_INITIAL_STATE`）です。
+- 再現例：`dv.py unr --block sync_fifo --out work/gap-memory`。
+- 影響：`sync_fifo` の 2 つの cover は尋ねられません。回帰はどちらにも届いています。
+- 回避策：このツールの計画の中にはありません。テストで届かせます。
+
+## G20 最初のリセットより前の、レジスタの立ち下がり
+
+2026-12-22、`cmd_dma_log` のトグルで見つけました。
+
+- 起きること：レジスタは、最初のリセットまで値を持ちません。検査器はそこに 1 を置くことがあり、リセットで 0 に下がる動きを見つけます。シミュレータは X からの変化を数えないので、再生しても点は増えず、答えは `INCONCLUSIVE`（`WITNESS_NEEDS_INITIAL_STATE`）になります。条件から最初のエッジを除くと、今度は `MAPPING_ERROR`（`DECISION_VIOLATED`）になります。条件とレジスタの変化がつねに一致することも、ツールが証明で確かめるためです。
+- 再現例：[toggles.toml](../../unr/cmd_dma_log/toggles.toml) の `sq_q` の項目に `fall = "sq_q[{n}] && (!rst_n || (open && valid_set && !(fetch_error ? fetch_sq[{n}] : sq[{n}])))"` を足す。
+- 影響：このような点が 1 つでもあると、同じ実行で到達不能と証明された点も候補になりません（`FOUR_STATE_GAP`）。
+- 回避策：立ち上がりだけを尋ねます。一度上がったレジスタは、次のリセットで下がります。
+
+## G21 生成ブロックの中のプロパティ
+
+2026-12-22、`cmd_dma_burst` の点を kirimasim-unr に尋ねて見つけました。
+
+- 起きること：`cmd_dma_burst` は、バーストの数ごとの cover をループで持ち、名前は `bursts[2].cp` のようになります。コマンド `kirimasim-formal` は終了値 3 と `unexpected hierarchy` で終わりますが、同じビルドの `informal` はこのブロックを受け付けます。kirimasim-formal-native も受け付けますが、その報告を kirimasim-unr が `REPORT_INVALID` として断ります。そのため、ブロックのほかの cover にも答えが出ません。
+- 再現例：`target/release/` の実行ファイルで `kirimasim-formal cmd_dma_burst 3 rtl/cmd_dma_burst.sv work/gap-generate`。
+- 影響：`cmd_dma_burst` の点は、どれも尋ねられません。回帰が取りこぼした 31 個は複数サイクルの cover なので、いずれにしても kirimasim-unr の対象外です。
+- 回避策：`dv.py unr` は、このようなブロックを外し、その旨を報告します。`dv.py formal` は `informal` を使い、36 個の cover すべてに届くことを示します。

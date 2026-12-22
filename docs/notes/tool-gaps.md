@@ -6,7 +6,7 @@ Checked with: kirimasim 0.7.1.
 
 On 2026-12-22, the [Linux x86-64 release](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1) (`e7a1e0c8ec14`) ran nine examples that failed on 0.7.0 (G8 and G10–G17). Six gaps remain in this release. Each still gives exit code 2 and the diagnostic recorded below. Five of these have fixes on `main` reported in the linked issues. Keep the workarounds until the pinned release runs the examples.
 
-G2 concerns the macOS archive. G5 belongs to a separate checker. The table distinguishes the result with the [pinned tools](../../tools.lock.json) from the state of each issue on 2026-12-22. The original symptoms and workarounds follow the table ([principle 6](../PLAN.md#3-principles)). Filing an issue in another repository requires the maintainer's approval.
+G2 concerns the macOS archive. G5 belongs to a separate checker, and G18 to G21 to kirimasim-unr. The table distinguishes the result with the [pinned tools](../../tools.lock.json) from the state of each issue on 2026-12-22. The original symptoms and workarounds follow the table ([principle 6](../PLAN.md#3-principles)). Filing an issue in another repository requires the maintainer's approval.
 
 | Gap | First seen with | Result with pinned tools | Issue |
 | --- | --- | --- | --- |
@@ -27,8 +27,12 @@ G2 concerns the macOS archive. G5 belongs to a separate checker. The table disti
 | G15 `shuffle()` of a queue | kirimasim 0.7.0 | Runs in 0.7.1 | [kirimasim #321](https://github.com/kurochan001/kirimasim/issues/321) closed |
 | G16 An assignment to some bits of a member of an unpacked structure inside a class | kirimasim 0.7.0 | Runs in 0.7.1 | [kirimasim #324](https://github.com/kurochan001/kirimasim/issues/324) closed |
 | G17 A mailbox of unpacked structures | kirimasim 0.7.0 | Runs in 0.7.1 | [kirimasim #325](https://github.com/kurochan001/kirimasim/issues/325) closed |
+| G18 A way to a cover that begins in a state without a reset | kirimasim-unr `c29566a` | `ERROR` for the point | Not filed |
+| G19 A way to a cover of a block with a memory | kirimasim-unr `c29566a` | `ERROR` for the point | Not filed |
+| G20 The fall of a register before its first reset | kirimasim-unr `c29566a` | `INCONCLUSIVE` | Not filed |
+| G21 A property in a generate block | kirimasim-unr `c29566a`, kirimasim-formal `5cca453` | `ERROR` for the whole block | Not filed |
 
-The issues for G1 and G4 were already open before M0 and M2 respectively. The issue for G2 was filed and closed on 2026-12-19. The others were filed on 2026-12-20.
+The issues for G1 and G4 were already open before M0 and M2 respectively. The issue for G2 was filed and closed on 2026-12-19. G3 and G5 to G17 were filed on 2026-12-20.
 
 Run `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi_arrays` for G1 and G2, and `python3 tests/sims/run.py --out work/gaps --only gaps` for G3, G4 and G6–G17. Use a fresh output directory. For G2 run the first command on macOS arm64. The extra checks below used temporary variants of the examples with `--fail-on-error`.
 
@@ -196,3 +200,39 @@ Found on 2026-12-20, in the same check.
 - Reproduction: [mailbox_of_structs.sv](tool-gaps/mailbox_of_structs.sv).
 - Effect: none here so far. A testbench without UVM often passes its data between processes this way.
 - Workaround for 0.7.0: a mailbox of a class or of a packed structure. A queue of the unpacked structure works too.
+
+## G18 A way to a cover that begins in a state without a reset
+
+Found on 2026-12-22, when kirimasim-unr was asked about `cmd_dma_arb` and `cmd_dma_irq`.
+
+- What happens: the two blocks let a formal checker [begin in any sound state](../guide/formal-tools.md#from-any-sound-state). The checkers then reach a cover in the first sample. kirimasim-unr replays this way in a simulation, where the registers are X at that time. The assumption on the first sample fails, and each point gets `ERROR` with the reason `WITNESS_VIOLATES_ASSUMPTION`.
+- Reproduction: `dv.py unr --block cmd_dma_irq` with the RTL before `4996afd`.
+- Effect: none of the 15 covers of the two blocks could be asked. `ERROR` reads as if a tool were broken, although each program did what it should.
+- Workaround: let each cover count only after a reset, and give each register a reset. All 15 covers are then `REACHABLE`. The covers of `cmd_dma_burst` are written in the same way.
+
+## G19 A way to a cover of a block with a memory
+
+Found on 2026-12-22, when kirimasim-unr was asked about `sync_fifo`.
+
+- What happens: the way that kirimasim-formal finds has a value for each word of the memory. kirimasim-unr looks for `mem[0]` in the waveform of the replay, where kirimasim writes no unpacked arrays. The point gets `ERROR` with the reason `REPLAY_SIGNAL_MISSING`. With kirimasim-formal-native alone the answer is `INCONCLUSIVE` with `WITNESS_NEEDS_INITIAL_STATE`, because no reset sets the memory.
+- Reproduction: `dv.py unr --block sync_fifo --out work/gap-memory`.
+- Effect: neither cover of `sync_fifo` can be asked. The regression reaches both.
+- Workaround: none in the plan of the tool. Reach such a point by a test.
+
+## G20 The fall of a register before its first reset
+
+Found on 2026-12-22, with the toggles of `cmd_dma_log`.
+
+- What happens: a register has no value before its first reset. A checker may give it a 1 there and shows its fall at the reset. The simulator counts no toggle from X, so the replay does not count the point, and the answer is `INCONCLUSIVE` with `WITNESS_NEEDS_INITIAL_STATE`. A condition that leaves out the first edge gives `MAPPING_ERROR` with `DECISION_VIOLATED`, because the tool also proves that the condition and the step of the register are always the same.
+- Reproduction: add `fall = "sq_q[{n}] && (!rst_n || (open && valid_set && !(fetch_error ? fetch_sq[{n}] : sq[{n}])))"` to the entry of `sq_q` in [toggles.toml](../../unr/cmd_dma_log/toggles.toml).
+- Effect: one such point in a run also keeps every proved point of the run from becoming a candidate (`FOUR_STATE_GAP`).
+- Workaround: ask for the rise alone. A register that has risen falls at the next reset.
+
+## G21 A property in a generate block
+
+Found on 2026-12-22, when kirimasim-unr was asked about `cmd_dma_burst`.
+
+- What happens: `cmd_dma_burst` has a cover for each number of bursts in a loop, with names such as `bursts[2].cp`. The command `kirimasim-formal` ends with exit code 3 and `unexpected hierarchy`, although `informal` of the same build takes the block. kirimasim-formal-native takes it too, but kirimasim-unr refuses its report with `REPORT_INVALID`. So the other covers of the block get no answer either.
+- Reproduction: `kirimasim-formal cmd_dma_burst 3 rtl/cmd_dma_burst.sv work/gap-generate`, with the executable in `target/release/`.
+- Effect: no point of `cmd_dma_burst` can be asked. The 31 covers that the regression missed are of several cycles, which kirimasim-unr does not take in any case.
+- Workaround: `dv.py unr` leaves such a block out and says so. `dv.py formal` uses `informal` and shows that all 36 covers are reached.
