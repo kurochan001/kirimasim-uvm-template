@@ -6,7 +6,7 @@
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, plan 0.21 the results of M6, plan 0.22 the command `dv.py create`, and plan 0.23 the table of commands of section 12. Plan 0.24 updates the pinned simulator and the description of CI. Plan 0.25 records the results of M7, and plan 0.26 takes the runner for UNR out of M8. Plan 0.27 adds the commands `signoff` and `figures` and the option `--master-seed`, and plan 0.28 the results of M8. Both wait for the approval of the maintainer.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, plan 0.21 the results of M6, plan 0.22 the command `dv.py create`, and plan 0.23 the table of commands of section 12. Plan 0.24 updates the pinned simulator and the description of CI. Plan 0.25 records the results of M7, and plan 0.26 takes the runner for UNR out of M8. Plan 0.27 adds the commands `signoff` and `figures` and the option `--master-seed`, and plan 0.28 the results of M8. The maintainer approved both on 2026-12-23.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS only the original 0.6.2 archive needed a source build for the open array trial (G2).
 
@@ -127,12 +127,14 @@ M8 is written. The maintainer gave the go for it on 2026-12-23. It holds:
 - `dv.py signoff` (`scripts/signoff.py`), which puts the results, the criteria and the open points into a [record](docs/signoff/README.md) on which a person decides;
 - `dv.py figures` (`scripts/figures.py`), which compares the figures of a report with their sources, the [prompt](docs/ai/PROMPT_REPORT.md) for a status report, and its [trial](docs/notes/m8-trials.md);
 - a [draft](docs/reviews/rtl-2026-12-23.md) of the reviews for PORT-02, CLK-01 and PAR-02, chapter 12 of the course, step 13 of the guide to building an environment, and the tool gap G23, which is not filed;
-- the [record](docs/notes/m8-regression.md): three nightly runs in a row at `677c3e2` without a failure (C-03), then the regression with the seeds of the table, 321 simulations and 114 of the 117 items. It is the snapshot `m8-1` in the sheet `progress`. The other three items are the reviews. `scripts/mutate.py` finds all 38 bugs;
-- the [sign-off record](docs/signoff/cmd_dma.md) of the example, which is not signed off. Its three open points are among the questions below.
+- the [record](docs/notes/m8-regression.md): three nightly runs in a row at `677c3e2` without a failure (C-03), then the regression with the seeds of the table, 321 simulations and 114 of the 117 items. It is the snapshot `m8-1` in the sheet `progress`. The other three items are the reviews, whose rows the maintainer accepted on the same day. `scripts/mutate.py` finds all 38 bugs;
+- the [sign-off record](docs/signoff/cmd_dma.md) of the example, which is not signed off. It has two open points: two rows of the review of the missed points, and the new text of C-06 and C-08. For C-08 most missed toggles have no reviewed reason yet.
 
 The nightly runs before these found errors in six tests and one in the scoreboard, and none in the design. When a nightly run fails, look at the record first: it says how each of them was found.
 
 The first part of M8 was pushed as `6f8982f` on 2026-12-23. The checks pass in its runs of [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158327) on both systems and of the workflow [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158296). In the [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51133813842) for `c7ac6c6`, which changed this file alone, GitHub had no machine with macOS, and ubuntu-24.04 passed. `nightly.yml` and `kirimasim-main.yml` have not run on GitHub yet.
+
+M8 was pushed as `63202a3` on 2026-12-23. On the same day the maintainer approved the rows that M8 had changed, as committed there: 52 items, and C-06 of the plan workbook. They also decided that C-06 and C-08 ask for 100 % in the build with two queues alone. The two rows say so now, and wait for an approval of the text.
 
 ## First work
 
@@ -162,13 +164,10 @@ The first part of M8 was pushed as `6f8982f` on 2026-12-23. The checks pass in i
 ## Open questions for the maintainer
 
 - The go for U2 in kirimasim-vscode.
-- The three groups that stay open in the [review of the missed points](docs/reviews/unr-2026-12-22.md).
+- The two rows without a decision in the [review of the missed points](docs/reviews/unr-2026-12-22.md): the long rows of bursts, and the wraps of the counters. The proposal is to accept both, because a formal property answers for each.
 - A save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
-- The approval of the rows that M8 changed: 52 items, and C-06 of the plan workbook, which counts 25 covergroups now.
-- Whether C-06 and C-08 ask for 100 % in the build with two queues, or in each of the five builds.
-- The approval of plan 0.27 and 0.28.
-- The decisions in the [reviews of the RTL](docs/reviews/rtl-2026-12-23.md), and on the two bins of `cg_irq` that it proposes to leave out.
+- The approval of the new text of C-06 and C-08 of the plan workbook.
 - Whether the tool gap G23 may be filed as an issue of kirimasim.
 - Which new dependencies to admit, each just before use.
 
