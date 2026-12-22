@@ -71,6 +71,11 @@ build = "cmd_dma"
 kind = "dma"
 
 [[test]]
+name = "t_sq_wrap_4sq"
+build = "cmd_dma_4sq"
+kind = "dma"
+
+[[test]]
 name = "t_multi_sq"
 build = "cmd_dma"
 kind = "dma"

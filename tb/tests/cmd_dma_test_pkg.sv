@@ -60,6 +60,7 @@ package cmd_dma_test_pkg;
   `CMD_DMA_TEST(t_strobe, cmd_dma_strobe_vseq)
   `CMD_DMA_TEST(t_crc_check, cmd_dma_crc_vseq)
   `CMD_DMA_TEST(t_sq_wrap, cmd_dma_sq_wrap_vseq)
+  `CMD_DMA_TEST(t_sq_wrap_4sq, cmd_dma_sq_wrap_vseq)  // the same with NUM_SQ 4, see tb/sim.toml
   `CMD_DMA_TEST(t_multi_sq, cmd_dma_entry_vseq)
   `CMD_DMA_TEST(t_cq_wrap, cmd_dma_cq_wrap_vseq)
   `CMD_DMA_TEST(t_cq_full, cmd_dma_cq_full_vseq)

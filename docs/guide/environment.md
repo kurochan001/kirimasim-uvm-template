@@ -22,7 +22,7 @@ The lower part consists of modules: the design and the interfaces with the signa
 | Host | `tb/env/cmd_dma_host.svh` | Does what driver software does: writes commands into memory, rings doorbells, takes completion entries | Used by every test |
 | [Scoreboard](../GLOSSARY.md#scoreboard) | `tb/env/` | Compares what the design did with what the specification asks | Tested |
 | Coverage of the commands | `tb/env/` | Counts which cases have happened | Used by every test |
-| Sequences and tests | `tb/seq/`, `tb/tests/` | Say what the software does, one sequence for each test | 50 tests |
+| Sequences and tests | `tb/seq/`, `tb/tests/` | Say what the software does, one sequence for each test | 51 tests |
 | Checkers | `tb/sva/` | Assertions on the pins of the design, attached with `bind` | Used by every test |
 | `clk_rst_if`, `tb_util_pkg` | `tb/common/` | Clock and reset, register accesses with a look at their status, the goals of a test | Used by the second design too |
 | [Performance monitor](../GLOSSARY.md#performance-monitor) | `tb/env/` | Measures times and amounts, and compares the statistics registers with its own count | Used by every test |
@@ -131,7 +131,7 @@ Each test builds the same environment and runs one sequence. So the coverage of 
 | Subject | Tests |
 | --- | --- |
 | Commands and data | `t_smoke`, `t_commands`, `t_copy_rand`, `t_bad_cmd`, `t_4k_boundary`, `t_strobe`, `t_split_fast`, `t_crc_check` |
-| Queues | `t_sq_wrap`, `t_multi_sq`, `t_cq_wrap`, `t_cq_full`, `t_arb_rr`, `t_arb_wrr`, `t_arb_sets` |
+| Queues | `t_sq_wrap`, `t_sq_wrap_4sq`, `t_multi_sq`, `t_cq_wrap`, `t_cq_full`, `t_arb_rr`, `t_arb_wrr`, `t_arb_sets` |
 | Registers, reset, enable | `t_reg_reset`, `t_reg_access`, `t_reg_refused`, `t_reg_limits`, `t_reset`, `t_reset_hit`, `t_enable`, `t_disable`, `t_stats` |
 | Interrupt | `t_irq_sources`, `t_irq_coalesce`, `t_irq_timeout`, `t_irq_mix` |
 | Errors | `t_err_read`, `t_err_write`, `t_err_fetch`, `t_err_entry`, `t_err_late`, `t_err_halt`, `t_axi_error`, `t_axi_resp` |

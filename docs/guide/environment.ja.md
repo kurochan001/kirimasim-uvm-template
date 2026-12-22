@@ -22,7 +22,7 @@
 | ホスト | `tb/env/cmd_dma_host.svh` | ドライバソフトウェアの役。コマンドをメモリに書き、ドアベルを鳴らし、完了エントリを受け取る | すべてのテストが使う |
 | [スコアボード](../GLOSSARY.ja.md#scoreboard) | `tb/env/` | 設計がしたことを、仕様の求めることと比べる | テスト済み |
 | コマンドのカバレッジ | `tb/env/` | どの場合が起きたかを数える | すべてのテストが使う |
-| シーケンスとテスト | `tb/seq/`、`tb/tests/` | ソフトウェアがすることを決める。テストごとに 1 つのシーケンス | テスト 50 本 |
+| シーケンスとテスト | `tb/seq/`、`tb/tests/` | ソフトウェアがすることを決める。テストごとに 1 つのシーケンス | テスト 51 本 |
 | チェッカー | `tb/sva/` | 設計の端子に対するアサーション。`bind` で取り付ける | すべてのテストが使う |
 | `clk_rst_if`、`tb_util_pkg` | `tb/common/` | クロックとリセット、結果を確かめるレジスタアクセス、テストの目標 | 2 つ目の設計も使う |
 | [性能モニタ](../GLOSSARY.ja.md#performance-monitor) | `tb/env/` | 時間と量を測り、統計レジスタを自分の数と比べる | すべてのテストで使用 |
@@ -131,7 +131,7 @@
 | 対象 | テスト |
 | --- | --- |
 | コマンドとデータ | `t_smoke`、`t_commands`、`t_copy_rand`、`t_bad_cmd`、`t_4k_boundary`、`t_strobe`、`t_split_fast`、`t_crc_check` |
-| キュー | `t_sq_wrap`、`t_multi_sq`、`t_cq_wrap`、`t_cq_full`、`t_arb_rr`、`t_arb_wrr`、`t_arb_sets` |
+| キュー | `t_sq_wrap`、`t_sq_wrap_4sq`、`t_multi_sq`、`t_cq_wrap`、`t_cq_full`、`t_arb_rr`、`t_arb_wrr`、`t_arb_sets` |
 | レジスタ、リセット、有効化 | `t_reg_reset`、`t_reg_access`、`t_reg_refused`、`t_reg_limits`、`t_reset`、`t_reset_hit`、`t_enable`、`t_disable`、`t_stats` |
 | 割り込み | `t_irq_sources`、`t_irq_coalesce`、`t_irq_timeout`、`t_irq_mix` |
 | エラー | `t_err_read`、`t_err_write`、`t_err_fetch`、`t_err_entry`、`t_err_late`、`t_err_halt`、`t_axi_error`、`t_axi_resp` |

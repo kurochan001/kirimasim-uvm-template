@@ -2712,7 +2712,7 @@ method = "simulation"
 scenario = "For each queue, with SQ_SIZE 2, 3, 16 and 256 and SQ_BASE 0x0, 0x20, 0x1FE0 and the last base whose queue ends at 0xFFFF_FFFF, submit 2 × ENTRIES + 1 commands, in doorbells of 1 command and of as many as fit."
 check = "Each fetch reads SQ_BASE[n] + 32 × head, the index after ENTRIES - 1 is 0, SQ_HEAD[n] follows each fetch, and each command is fetched once."
 to_cover = "Each size wrapped at least twice. A doorbell had a tail below the old tail. The last byte of the address space was read."
-status = "reviewed"
+status = "changed"
 drafted_by = "Claude, claude-opus-5-5"
 reviewed_by = "maintainer"
 review_date = "2026-12-20"
@@ -2720,6 +2720,13 @@ test = "t_sq_wrap"
 script = "regress/runners/sim.py"
 args = "--test t_sq_wrap"
 seeds = 2
+tags = "functional"
+
+[[plan]]
+test = "t_sq_wrap_4sq"
+script = "regress/runners/sim.py"
+args = "--test t_sq_wrap_4sq"
+seeds = 1
 tags = "functional"
 
 [[plan]]
