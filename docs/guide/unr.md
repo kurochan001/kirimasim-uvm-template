@@ -83,3 +83,5 @@ An `UNREACHABLE` point becomes a candidate. Nothing is excluded from the coverag
 1. Read the assumptions in the plan of the block, `<out>/<block>/plan.json`. Does the design keep each of them? They are assertions in simulation, so a regression shows it as far as its tests go.
 2. Read in the column Review which of them the proof needs. If it needs none, the block alone rules the point out. If it needs one, the point is as impossible as the assumption is right.
 3. Decide: dead code to remove, a configuration that is not built, a bug, or a point to accept.
+
+The record of the example is [the review of 2026-12-22](../reviews/unr-2026-12-22.md).

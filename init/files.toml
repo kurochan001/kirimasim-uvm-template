@@ -74,6 +74,8 @@ example = [
   "docs/learn/unr/add-nop.patch",
   "docs/learn/unr/plan.json",
   "docs/learn/unr/tb.sv",
+  "docs/reviews/unr-2026-12-22.ja.md",
+  "docs/reviews/unr-2026-12-22.md",
   "docs/notes/m4-trials/cmd_dma_coverage_draft.svh",
   "mutants/arb_long_turn.patch",
   "mutants/arb_restart.patch",
