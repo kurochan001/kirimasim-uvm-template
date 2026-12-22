@@ -361,6 +361,31 @@ kirimasim 0.7.1 は式と FSM のカバレッジにも対応しています。�
 
 `formal.json` と `junit.xml` を書きます。検査器がないときの終了値は 3 です。
 
+## kirimasim-unr の答え
+
+`dv.py unr` は、スキーマ `kirimasim-uvm-template.unr/1` の `unr.json` と、人のための `unr.md` を書きます。答えの意味は[どのテストも届かなかった点の手引き](../guide/unr.ja.md#答えを読む)にあります。
+
+| キー | 内容 |
+| --- | --- |
+| `tools` | kirimasim-unr と 2 つの検査器のコミット |
+| `asked` | `what the regression missed`。`--coverage` がなければ `every cover` |
+| `blocks[].state` | `done`、取りこぼしがなければ `nothing`、外したときは `left out`（理由は `detail`）、`refused`、`error` |
+| `.missed` | どの実行も届かなかった cover のラベル。`--coverage` がなければ null |
+| `.proof` | `tried`、または証明を試さなかった理由 |
+| `.points[]` | `id`、`kind`（`cover` か `toggle`）、`place`（ファイルと行）、`regression`（回帰での点の名前）、`verdict`、`reason`、`said`（kirimasim-unr の日本語の説明） |
+| `.points[].way` | `REACHABLE` のとき、点に届くまでの各サンプルの入力。最後のサンプルの番号は `sample` |
+| `.points[].candidate` | 人がレビューする点なら真。証明された点が候補にならない理由は `withheld` |
+
+`<出力先>/<ブロック>/` に、ソース、テストベンチ、`plan.json` があり、その `analysis/` に、kirimasim-unr が書いたすべてのファイルがあります。
+
+`unr/<ブロック>/toggles.toml` の 1 項目は次のとおりです。
+
+| キー | 内容 |
+| --- | --- |
+| `signal` | クロックの立ち上がりの `always_ff` が書くレジスタ |
+| `bits` | ビットの番号 |
+| `rise`、`fall` | 変化の条件。エッジの直前の値で書く。`{n}` はビットの番号に置き換わる。少なくとも一方を書く |
+
 ## ミュータントの先頭
 
 ファイル `mutants/<名前>.patch` は、キーを 1 つずつ書いた 4 行か 5 行で始まります。その後に、リポジトリの先頭からのパスを使った unified 形式のパッチが続きます。

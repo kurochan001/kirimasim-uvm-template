@@ -36,8 +36,9 @@
 | `vplan sources` | `plan_sources` | `plan.py` | openpyxl | 計画のシート `overview` と `environment` |
 | `vplan assess` | `plan_assess` | `plan.py` | openpyxl | 計画のシート `strategy` の候補 |
 | `vplan progress` | `plan_progress` | `progress.py` | openpyxl、kirimasim-regress | シート `progress` の 1 行 |
-| `assess` | `run_assess` | `assess.py`、`formal.py` | kirimasim。2 つのフォーマル検査器があればそれも | `work/assess/assess.json`、`assess.md` |
+| `assess` | `run_assess` | `assess.py`、`formal.py`、`unr.py` | kirimasim。2 つのフォーマル検査器があればそれも | `work/assess/assess.json`、`assess.md` |
 | `formal` | `run_formal` | `formal.py`、`replay.py` | kirimasim、kirimasim-formal-native、kirimasim-formal | 新しいディレクトリに `formal.json` と検査器のファイル |
+| `unr` | `run_unr` | `unr.py`、`cov_report.py`、`formal.py` | kirimasim、kirimasim-unr、2 つのフォーマル検査器。証明書の検査器があればそれも | 新しいディレクトリに `unr.json`、`unr.md` と kirimasim-unr のファイル |
 | `build` | `run_build` | `sim.py` | kirimasim、UVM、C++ コンパイラ | `work/build/` |
 | `sim` | `run_sim` | `sim.py`、`verdict.py`、`perf.py` | kirimasim、UVM、C++ コンパイラ | `work/sim/<テスト>-<シード>/` |
 | `cov-report` | `run_cov_report` | `cov_report.py` | kirimasim のソース | `work/coverage/` |
@@ -97,6 +98,7 @@ dv.py: not run: the UVM release is not here. Run dv.py fetch-uvm
 | kirimasim | `KIRIMASIM`。なければ `PATH` の `kirimasim` | それが要る各コマンドで `NotRun` |
 | UVM | `UVM_HOME`。なければ `third_party/uvm/2020.3.2/`。どちらも `src/uvm_pkg.sv` があるとき | `NotRun`。`dv.py fetch-uvm` を実行する |
 | kirimasim-regress、kirimasim-unr、フォーマル検査器、kirimasim のソース | `KIRIMA_TOOLS` の下にある、同じ名前のディレクトリ | `NotRun`。`KIRIMA_TOOLS` を設定する |
+| 証明書の検査器 | `PROOF_TOOLS`。なければ `KIRIMA_TOOLS` の下の `proof-tools`。5 つのプログラムがすべてあるとき | `unr` は証明を試さず、その旨を表示する |
 | C++ コンパイラ | `CXX`。なければ `c++` | `ToolError`。DPI-C のライブラリをビルドできない |
 | openpyxl | 初めてブックを開くときの import | `NotRun`。入れるためのコマンドを示す |
 
@@ -150,14 +152,15 @@ dv.py: vplan/ has 0 files *_items.xlsx. Name the item table with --workbook
 
 ### ブロックの事実
 
-- `assess` は、`blocks.toml` の各ブロックを `kirimasim inspect` で読み、事実と手段の候補を書きます。2 つのフォーマル検査器があれば、各ブロックを受け付けるかどうかも尋ねます。なければ、その事実は `not_run` のままで、コマンドは 0 で終わります。ただし `--max-depth` で検査器を求めたときは別です。終了値 1 は、kirimasim がブロックのポートを返さなかったことを意味します。
+- `assess` は、`blocks.toml` の各ブロックを `kirimasim inspect` で読み、事実と手段の候補を書きます。2 つのフォーマル検査器があれば、各ブロックを受け付けるかどうかも尋ねます。なければ、その事実は `not_run` のままで、コマンドは 0 で終わります。ただし `--max-depth` で検査器を求めたときは別です。終了値 1 は、kirimasim がブロックのポートを返さなかったことを意味します。`--unr` を付けると、`dv.py unr --coverage` のディレクトリから、取りこぼした cover と kirimasim-unr の答えを取り込みます。
 - `formal` は、各フォーマルの対象を 2 つの検査器に渡し、答えを比べ、反例をそれぞれ kirimasim で再生します（`replay.py`）。kirimasim-regress が読む `formal.json` を書きます。`--out` には新しいディレクトリを指定します。結果の読み方は[フォーマル検査器の手引き](formal-tools.ja.md)にあります。
+- `unr` は、どの実行も届かなかった各フォーマルの対象の cover と、`unr/<ブロック>/toggles.toml` のトグルについて、kirimasim-unr に尋ねます。ブロックごとに `kirimasim inspect` でポートを読み、何もしないテストベンチを書き（`unr/<ブロック>/tb.sv` があればそれを使い）、ブロックをシミュレーションし、計画 `plan.json` を書いて、クローンから `python -m kirimasim_unr analyze` を起動します。決まらなかった答えはエラーにしません。終了値 1 は、計画が断られたか、使えない答えがあることを意味します。答えの読み方は[どのテストも届かなかった点の手引き](unr.ja.md)にあります。
 
 ### 実行
 
 - `build` は、`tb/sim.toml` の各テストベンチを、DPI-C のライブラリとともに[保存 SIR](../GLOSSARY.ja.md#saved-sir) として一度ビルドします。ソース、オプション、ツールのダイジェストを隣に置くので、入力が変わったビルドは作り直します。
 - `sim` は、1 つのテストを 1 つのシードでそのビルドの上で実行し、判定します。ビルドがないか古ければ、先に作ります。実行のディレクトリには、ログと結果のファイルと、`--cov` と `--waves` を付けたときはカバレッジと波形が入ります（[実行のファイル](../manual/REFERENCE.ja.md#実行のファイル)）。
-- `cov-report` は、渡したディレクトリの下にある、合格した実行のカバレッジを足し合わせます。
+- `cov-report` は、渡したディレクトリの下にある、合格した実行のカバレッジを足し合わせ、どのビルドのどの実行も届かなかった点を並べます。
 - `perf` は、実行の性能モニタが測った値を表示します。
 - `regress` は[回帰](../GLOSSARY.ja.md#regression)を実行します。その図は[ユーザーマニュアル](../manual/USER_MANUAL.ja.md#回帰を実行する)にあります。
   1. すでにある `--out` と、検証項目表の写しになっていない TOML の写し（`plan check`）を断ります。
@@ -179,7 +182,8 @@ dv.py: vplan/ has 0 files *_items.xlsx. Name the item table with --workbook
 | `work/assess/assess.json` | `assess` | `vplan assess` |
 | `work/sim/<テスト>-<シード>/run.json` | `sim` | `cov-report`。`perf` は隣の `perf.json` を読む |
 | `<out>/sim`、`<out>/evidence`、`<out>/formal` | `regress` | `vplan progress` |
-| カバレッジのディレクトリの `summary.json` | `cov-report`、`regress` | `vplan progress --coverage`、`--evidence` のランナー |
+| カバレッジのディレクトリの `summary.json` | `cov-report`、`regress` | `vplan progress --coverage`、`--evidence` のランナー、`unr --coverage` |
+| `<out>/unr.json` | `unr` | `assess --unr` |
 
 そのため、検証項目表を変えたら、次の回帰の前に `vplan export` を実行します。`regress` は古い写しを断ります。作業全体の順序は、[環境構築の手引き](building.ja.md#段階の一覧)にあります。
 

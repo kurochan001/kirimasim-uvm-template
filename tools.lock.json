@@ -60,7 +60,13 @@
       "role": "analysis of missed coverage",
       "needed_from": "M0",
       "repository": "https://github.com/kurochan001/kirimasim-unr",
-      "commit": "c29566a78510920cc439b3a1803522062d56a07e"
+      "commit": "c29566a78510920cc439b3a1803522062d56a07e",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "built_with": {
+        "aiger": "https://github.com/arminbiere/aiger at 039ec1a2cc37d3093ac35c4b6df65336b346f409, MIT; aigsim, aigsplit and aigtocnf",
+        "certifaiger": "10.4.1, https://github.com/Froleyks/certifaiger at b540f0c595f07fc4e66c2f7e12de9ad97ce56888, MIT",
+        "kissat": "4.0.4, https://github.com/arminbiere/kissat at 8af8e56f174b778aef3aa45af9f739b2a5f492c2, MIT"
+      }
     },
     "kirimasim-formal": {
       "role": "formal checker",

@@ -33,6 +33,7 @@ Run every command from the top of the repository. The column Needs names what th
 | [Simulate the parts](#simulate-the-parts) | `tests/sims/run.py` | kirimasim, C++ for DPI-C and UVM for some | The directory of `--out` |
 | [Check with planted bugs](#check-with-planted-bugs) | `mutate.py` | kirimasim, the command `patch`, and for some UVM and kirimasim-regress | The directory of `--out` |
 | [Check the formal targets](#check-the-formal-targets) | `dv.py formal` | kirimasim and both formal checkers | The directory of `--out` |
+| [Ask about the missed points](#ask-about-the-missed-points) | `dv.py unr` | kirimasim, kirimasim-unr and both formal checkers. For proofs also the checkers of certificates | The directory of `--out` |
 | [Run every check](#run-every-check) | `tools/local_ci.py` | All of the above | `work/` |
 
 `dv.py`, `gen_regs.py` and `mutate.py` are in `scripts/`. `dv.py` and `local_ci.py` use these exit codes:
@@ -126,7 +127,7 @@ git -C kirimasim checkout e7a1e0c8ec14e071816d09c5d89eeeda22cd0157
 export KIRIMA_TOOLS="$PWD"
 ```
 
-The two formal checkers have to be built. The [guide to the formal checkers](../guide/formal-tools.md#build-them) has the steps. Only the check `formal` and the items with the tag `formal` need them.
+The two formal checkers have to be built. The [guide to the formal checkers](../guide/formal-tools.md#build-them) has the steps. Only the check `formal`, the items with the tag `formal` and `dv.py unr` need them. `dv.py unr` also uses the [checkers of certificates](../guide/unr.md#what-you-need) when they are there.
 
 ### The variables of the environment
 
@@ -135,6 +136,7 @@ The two formal checkers have to be built. The [guide to the formal checkers](../
 | `KIRIMASIM` | The executable of kirimasim | `kirimasim` on `PATH` |
 | `UVM_HOME` | The directory that holds the `src/` of UVM | `third_party/uvm/2020.3.2/` |
 | `KIRIMA_TOOLS` | The directory with the clones of the other tools | What needs them is not run |
+| `PROOF_TOOLS` | The directory with the checkers of certificates | `proof-tools` below `KIRIMA_TOOLS` |
 | `CXX` | The C++ compiler | `c++` |
 
 ### Check the versions
@@ -471,13 +473,21 @@ python3 scripts/dv.py formal --out work/formal
 
 It gives each block with the key `formal` in [blocks.toml](../strategy/blocks.toml), and each pair of an `[[equivalence]]`, to both checkers, compares their answers and replays each counterexample in kirimasim. The [guide to the formal checkers](../guide/formal-tools.md) says how to build the checkers, read the result and add a target. Run nothing else beside it, because an answer depends on the time that a checker gets.
 
+## Ask about the missed points
+
+```sh
+python3 scripts/dv.py unr --coverage work/regression --out work/unr
+```
+
+It takes the covers that no run of the regression in `work/regression` reached, and asks kirimasim-unr for each formal target whether a stimulus can reach them. `unr.md` in the directory of `--out` has the answers. A point that can be reached comes with the inputs that reach it. A point with a proof that nothing reaches it is a candidate for a person to review. The [guide to missed points](../guide/unr.md) says how to build the checkers of certificates, read the answers and ask about the toggles of a register.
+
 ## Assess the blocks
 
 ```sh
 python3 scripts/dv.py assess
 ```
 
-It reads each block of [blocks.toml](../strategy/blocks.toml) with `kirimasim inspect` and writes `work/assess/assess.json` and `assess.md`: facts, and candidates for the methods. It decides nothing. The [rules](../strategy/assessment-rules.md) say what each state and each rule means. `--block <name>` takes some of the blocks, and `--out <directory>` another place. With both formal checkers under `KIRIMA_TOOLS` it also asks them whether they take each block, and for its bits of state. `--max-depth <n>` measures the depth that each of them finishes.
+It reads each block of [blocks.toml](../strategy/blocks.toml) with `kirimasim inspect` and writes `work/assess/assess.json` and `assess.md`: facts, and candidates for the methods. It decides nothing. The [rules](../strategy/assessment-rules.md) say what each state and each rule means. `--block <name>` takes some of the blocks, and `--out <directory>` another place. With both formal checkers under `KIRIMA_TOOLS` it also asks them whether they take each block, and for its bits of state. `--max-depth <n>` measures the depth that each of them finishes. `--unr <directory>` adds the missed covers and the answers of `dv.py unr --coverage`.
 
 ## Keep the verification item table
 

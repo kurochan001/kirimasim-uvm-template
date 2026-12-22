@@ -36,8 +36,9 @@ Each command is a function of `dv.py`. The function calls the scripts in the sec
 | `vplan sources` | `plan_sources` | `plan.py` | openpyxl | The sheets `overview` and `environment` of the plan |
 | `vplan assess` | `plan_assess` | `plan.py` | openpyxl | The candidates in the sheet `strategy` of the plan |
 | `vplan progress` | `plan_progress` | `progress.py` | openpyxl, kirimasim-regress | One row of the sheet `progress` |
-| `assess` | `run_assess` | `assess.py`, `formal.py` | kirimasim. The two formal checkers when they are there | `work/assess/assess.json`, `assess.md` |
+| `assess` | `run_assess` | `assess.py`, `formal.py`, `unr.py` | kirimasim. The two formal checkers when they are there | `work/assess/assess.json`, `assess.md` |
 | `formal` | `run_formal` | `formal.py`, `replay.py` | kirimasim, kirimasim-formal-native, kirimasim-formal | `formal.json` and the files of the checkers, in a new directory |
+| `unr` | `run_unr` | `unr.py`, `cov_report.py`, `formal.py` | kirimasim, kirimasim-unr, both formal checkers. The checkers of certificates when they are there | `unr.json`, `unr.md` and the files of kirimasim-unr, in a new directory |
 | `build` | `run_build` | `sim.py` | kirimasim, UVM, a C++ compiler | `work/build/` |
 | `sim` | `run_sim` | `sim.py`, `verdict.py`, `perf.py` | kirimasim, UVM, a C++ compiler | `work/sim/<test>-<seed>/` |
 | `cov-report` | `run_cov_report` | `cov_report.py` | The sources of kirimasim | `work/coverage/` |
@@ -97,6 +98,7 @@ dv.py: not run: the UVM release is not here. Run dv.py fetch-uvm
 | kirimasim | `KIRIMASIM`, else `kirimasim` on `PATH` | `NotRun` in each command that needs it |
 | UVM | `UVM_HOME`, else `third_party/uvm/2020.3.2/`, when it holds `src/uvm_pkg.sv` | `NotRun`: run `dv.py fetch-uvm` |
 | kirimasim-regress, kirimasim-unr, the formal checkers, the sources of kirimasim | A directory of that name below `KIRIMA_TOOLS` | `NotRun`: set `KIRIMA_TOOLS` |
+| The checkers of certificates | `PROOF_TOOLS`, else `proof-tools` below `KIRIMA_TOOLS`, when all five programs are there | `unr` tries no proof and says so |
 | A C++ compiler | `CXX`, else `c++` | `ToolError`: the DPI-C library cannot be built |
 | openpyxl | An import, the first time a workbook is opened | `NotRun`, with the command that installs it |
 
@@ -150,14 +152,15 @@ The commands of `dv.py vplan` keep the [verification item table](../GLOSSARY.md#
 
 ### The facts of the blocks
 
-- `assess` reads each block of `blocks.toml` with `kirimasim inspect` and writes facts and candidates for the methods. With both formal checkers it also asks them whether they take each block. Without them those facts stay `not_run`, and the command still ends with 0, unless `--max-depth` asks for the checkers. Exit code 1 means that kirimasim did not give the ports of a block.
+- `assess` reads each block of `blocks.toml` with `kirimasim inspect` and writes facts and candidates for the methods. With both formal checkers it also asks them whether they take each block. Without them those facts stay `not_run`, and the command still ends with 0, unless `--max-depth` asks for the checkers. Exit code 1 means that kirimasim did not give the ports of a block. With `--unr` it takes the missed covers and the answers of kirimasim-unr from the directory of `dv.py unr --coverage`.
 - `formal` gives each formal target to both checkers, compares their answers, and replays each counterexample in kirimasim (`replay.py`). It writes `formal.json`, which kirimasim-regress reads. `--out` must name a new directory. The [guide to the formal checkers](formal-tools.md) explains the results.
+- `unr` asks kirimasim-unr about the covers of each formal target that no run reached, and about the toggles of `unr/<block>/toggles.toml`. For each block it reads the ports with `kirimasim inspect`, writes an idle testbench (or takes `unr/<block>/tb.sv`), simulates the block, writes the plan `plan.json`, and starts `python -m kirimasim_unr analyze` from the clone. An answer that stays open is no error. Exit code 1 means that a plan was refused, or that an answer does not count. The [guide to missed points](unr.md) explains the answers.
 
 ### The runs
 
 - `build` builds each testbench of `tb/sim.toml` once, as a [saved SIR](../GLOSSARY.md#saved-sir) with its DPI-C library. A digest of the sources, the options and the tools is kept beside it, so a build whose inputs changed is made again.
 - `sim` runs one test with one seed on that build, which it makes first when it is missing or old, and judges the run. The run directory gets the log, the result files and, with `--cov` and `--waves`, the coverage and the waveform ([files of a run](../manual/REFERENCE.md#files-of-a-run)).
-- `cov-report` merges the coverage of the passing runs below the directories it gets.
+- `cov-report` merges the coverage of the passing runs below the directories it gets, and lists the points that no run of any build reached.
 - `perf` prints what the performance monitor of a run measured.
 - `regress` runs a [regression](../GLOSSARY.md#regression). The [user manual](../manual/USER_MANUAL.md#run-a-regression) has a figure of it:
   1. It refuses an `--out` that exists, and a TOML copy that is not that of the item table (`plan check`).
@@ -179,7 +182,8 @@ The commands of `dv.py vplan` keep the [verification item table](../GLOSSARY.md#
 | `work/assess/assess.json` | `assess` | `vplan assess` |
 | `work/sim/<test>-<seed>/run.json` | `sim` | `cov-report`, `perf` reads `perf.json` beside it |
 | `<out>/sim`, `<out>/evidence`, `<out>/formal` | `regress` | `vplan progress` |
-| `summary.json` of a coverage directory | `cov-report`, `regress` | `vplan progress --coverage`, the runners of `--evidence` |
+| `summary.json` of a coverage directory | `cov-report`, `regress` | `vplan progress --coverage`, the runners of `--evidence`, `unr --coverage` |
+| `<out>/unr.json` | `unr` | `assess --unr` |
 
 A change of the item table therefore needs `vplan export` before the next regression: `regress` refuses an old copy. The order of the whole work is in the [guide to building an environment](building.md#the-steps-at-a-glance).
 

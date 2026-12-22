@@ -30,10 +30,10 @@ Each fact has a state. Only `measured` has a value.
 | `instances` | The paths of the instances below the block | `kirimasim inspect` | M2 |
 | `state_bits`, `memory_bits` | Bits of registers and of memories | The reports of both checkers, which have to agree ([trial](../notes/m2-formal.md#bits-of-state)). A small property is put into the block for this run, or around it. Not the SIR of kirimasim, which lists registers and other variables alike | M6 |
 | `accepts.native`, `accepts.fork` | True when kirimasim-formal-native or kirimasim-formal takes the block | A run of the checker | M6 |
-| `accepts.unr` | True when kirimasim-unr takes the block. It needs a simulation of the block alone | A run of the tool | M7 |
+| `accepts.unr` | True when kirimasim-unr gives an answer to a missed point of the block, and false when it takes none of them. It is not measured where nothing was missed | `dv.py unr`, with `--unr` | M7 |
 | `depth.native`, `depth.fork` | The greatest of the depths 4, 8, 16 and so on at which the checker has an answer for every assertion within the limit. Only for a formal target, and only with `--max-depth` | Runs of the checker | M6 |
-| `missed_covers` | The cover points that no test hit | Merged coverage | M7 |
-| `unr` | The number of points in each class of kirimasim-unr | kirimasim-unr | M7 |
+| `missed_covers` | The labels of the covers of the block that no run reached. Only for a formal target | The merged coverage, through `dv.py unr --coverage` | M7 |
+| `unr` | The number of points with each answer of kirimasim-unr | `dv.py unr`, with `--unr` | M7 |
 
 ## Rules
 

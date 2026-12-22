@@ -1,0 +1,22 @@
+# The toggles of cmd_dma_log that dv.py unr asks kirimasim-unr about, each with its condition in the values at the
+# rising edge of the clock. A person writes the conditions, and the tool compares them with the counts of the simulator.
+# "{n}" stands for the number of the bit. A rise is the step of the bit from 0 to 1, and a fall the one from 1 to 0.
+#
+# The falls of sq_q and addr_q are not asked. A register has no value before the first reset. A checker gives it a 1 there
+# and shows its fall at that reset, which the simulator does not count. What has risen falls at the next reset anyway.
+
+[[toggle]]
+signal = "sq_q"
+bits = [0, 1]
+rise = "!sq_q[{n}] && rst_n && open && valid_set && (fetch_error ? fetch_sq[{n}] : sq[{n}])"
+
+[[toggle]]
+signal = "addr_q"
+bits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+rise = "!addr_q[{n}] && rst_n && open && valid_set && (fetch_error ? fetch_addr[{n}] : rd_error ? rd_addr[{n}] : wr_error ? wr_addr[{n}] : entry_addr[{n}])"
+
+# started_q serves the properties. Its next value is always 1, so it never falls. It stands here to show a proof.
+[[toggle]]
+signal = "started_q"
+bits = [0]
+fall = "started_q && !1'b1"

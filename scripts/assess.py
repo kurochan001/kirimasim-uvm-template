@@ -31,8 +31,7 @@ FACTS = ("ports", "parameters", "instances", "state_bits", "memory_bits", "accep
 # Why a fact is not there: a tool that is missing, or the milestone that adds it.
 CHECKER = "needs the two formal checkers; docs/guide/formal-tools.md has the steps to build them"
 LATER = {**dict.fromkeys(("state_bits", "memory_bits", "accepts.native", "accepts.fork", "depth.native", "depth.fork"), CHECKER),
-         "accepts.unr": "comes with M7: kirimasim-unr takes a block together with a simulation of the block alone",
-         **dict.fromkeys(("missed_covers", "unr"), "comes with M7")}
+         **dict.fromkeys(("accepts.unr", "missed_covers", "unr"), "needs the option --unr with the results of dv.py unr --coverage")}
 
 Fact = dict[str, Any]
 
@@ -158,7 +157,9 @@ def candidates(block: dict[str, Any], facts: dict[str, Fact], reference: dict[st
         if not lacking and facts["ports"]["value"] == reference["ports"]["value"] and \
                 all(_is(side, "state_bits", lambda value: value == 0) for side in (facts, reference)):
             add("E1", "equivalence", needed)
-    lacking = _open(facts, ["accepts.unr", "missed_covers"])
+    # Whether kirimasim-unr takes the block matters only where a cover was missed
+    nothing_missed = _is(facts, "missed_covers", lambda value: value == [])
+    lacking = [] if nothing_missed else _open(facts, ["accepts.unr", "missed_covers"])
     missing += lacking
     if not lacking and _is(facts, "accepts.unr") and _is(facts, "missed_covers"):
         add("U1", "unr", ["accepts.unr", "missed_covers"])
@@ -195,8 +196,10 @@ def _short(fact: Fact, name: str) -> str:
         return f"{len(value)} ports, {sum(port['width'] for port in value)} bits"
     if name == "parameters":
         return ", ".join(f"{item['name']} = {item['value']}" for item in value) or "none"
-    if name == "instances":
+    if name in ("instances", "missed_covers"):
         return str(len(value))
+    if name == "unr":
+        return ", ".join(f"{count} {verdict}" for verdict, count in value.items()) or "none"
     return str(value)
 
 
@@ -206,11 +209,11 @@ def markdown(data: dict[str, Any]) -> str:
            "A draft for the strategy sheet, written by `dv.py assess`. It decides nothing. A fact that was not measured shows its state.", "",
            "Tools: " + ", ".join(f"{name} {version}" for name, version in data["tools"].items())
            + f". Machine: {data['machine']['system']}, {data['machine']['processor']}.", "",
-           "| Block | Ports | Parameters | Instances | State bits | Memory bits | Depth, native | Depth, fork | Candidates | Open facts |", "|" + " --- |" * 10]
+           "| Block | Ports | Parameters | Instances | State bits | Memory bits | Depth, native | Depth, fork | Missed covers | UNR | Candidates | Open facts |", "|" + " --- |" * 12]
     for block in data["blocks"]:
         facts = block["facts"]
         out.append("| " + " | ".join([
-            f"`{block['name']}`", *(_short(facts[name], name) for name in ("ports", "parameters", "instances", "state_bits", "memory_bits", "depth.native", "depth.fork")),
+            f"`{block['name']}`", *(_short(facts[name], name) for name in ("ports", "parameters", "instances", "state_bits", "memory_bits", "depth.native", "depth.fork", "missed_covers", "unr")),
             ", ".join(f"{item['method']} ({item['rule']})" for item in block["candidates"]), ", ".join(block["open"]) or "none"]) + " |")
     details = [(block["name"], name, fact) for block in data["blocks"] for name, fact in block["facts"].items()
                if fact["state"] in ("refused", "timeout", "error")]

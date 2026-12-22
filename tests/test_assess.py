@@ -71,6 +71,8 @@ class RulesTest(unittest.TestCase):
         block = {"name": "a"}
         self.assertEqual(self.rules(block, facts(accepts__unr=True, missed_covers=["c"])), (["S1", "U1"], []))
         self.assertEqual(self.rules(block, facts(accepts__unr=True, missed_covers=[])), (["S1"], []))
+        self.assertEqual(self.rules(block, facts(accepts__unr={"state": "not_run"}, missed_covers=[])), (["S1"], []))
+        self.assertEqual(self.rules(block, facts(accepts__unr={"state": "not_run"}, missed_covers=["c"])), (["S1"], ["accepts.unr"]))
 
 
 class GatherTest(unittest.TestCase):
@@ -103,7 +105,7 @@ class GatherTest(unittest.TestCase):
         self.assertEqual(data["blocks"][0]["open"], ["accepts.native", "accepts.fork", "accepts.unr", "missed_covers"])
         self.assertEqual(len(data["blocks"][0]["sources"][0]["sha256"]), 64)
         text = assess.markdown(data)
-        self.assertIn("| `toy` | 2 ports, 9 bits | N = 4 | 2 | not_run | not_run | not_run | not_run | simulation (S1) |", text)
+        self.assertIn("| `toy` | 2 ports, 9 bits | N = 4 | 2 | not_run | not_run | not_run | not_run | not_run | not_run | simulation (S1) |", text)
 
     def test_what_the_tool_did_is_kept(self):
         for body, state, detail in (("sys.stderr.write('toy.sv:1:1: error: no\\n'); sys.exit(2)", "refused", "toy.sv:1:1: error: no"),

@@ -16,18 +16,18 @@
     python3 scripts/dv.py vplan sources
     python3 scripts/dv.py vplan assess [--assessment <assess.json>]
     python3 scripts/dv.py vplan progress <regression directory> ... [--coverage <summary.json>] [--week <n>]
-    python3 scripts/dv.py assess [--block <name> ...] [--out <directory>] [--max-depth <n>]
+    python3 scripts/dv.py assess [--block <name> ...] [--out <directory>] [--max-depth <n>] [--unr <directory>]
     python3 scripts/dv.py formal --out <new directory> [--block <name> ...] [--checker native|fork] [--depth <n>]
     python3 scripts/dv.py build [--name <build> ...] [--cov]
     python3 scripts/dv.py sim --test <name> [--seed <n>] [--waves] [--cov] [--out <directory>]
     python3 scripts/dv.py cov-report <directory> ... [--out <directory>]
+    python3 scripts/dv.py unr --out <new directory> [--block <name> ...] [--coverage <directory>]
     python3 scripts/dv.py perf <run directory> [--commands <n>]
     python3 scripts/dv.py regress --out <new directory> [--tag <tag> ...] [--evidence] [--formal]
 
 Each command has --help. Run them from the top of the repository: some defaults are paths below the
-current directory. Section 12 of docs/PLAN.md lists the commands, and M7 adds `unr`. Exit codes: 0 done,
-1 the command found a problem, 2 the command line is wrong, 3 a part was not run, 4 nothing to check
-(dv.py formal alone).
+current directory. Section 12 of docs/PLAN.md lists the commands. Exit codes: 0 done, 1 the command found a
+problem, 2 the command line is wrong, 3 a part was not run, 4 nothing to check (dv.py formal alone).
 """
 
 from __future__ import annotations
@@ -79,6 +79,7 @@ import progress
 import project
 import sim
 import toolchain
+import unr
 import vplan
 from toolchain import NotRun, ToolError
 
@@ -534,9 +535,9 @@ def _load_blocks(path: Path) -> list[dict[str, Any]]:
         raise ToolError(str(error)) from error
 
 
-def run_assess(names: list[str] | None, blocks_file: Path, out: Path, seconds: int, max_depth: int | None = None) -> int:
+def run_assess(names: list[str] | None, blocks_file: Path, out: Path, seconds: int, max_depth: int | None = None, unreached: Path | None = None) -> int:
     """Write assess.json and assess.md. A fact that kirimasim should give and did not is a problem. The facts of the formal
-    checkers are gathered when both are there, and are not_run otherwise."""
+    checkers are gathered when both are there, and are not_run otherwise. `unreached` is the directory of dv.py unr."""
     blocks = _load_blocks(blocks_file)
     known = [block["name"] for block in blocks]
     unknown = [name for name in names or [] if name not in known]
@@ -558,11 +559,13 @@ def run_assess(names: list[str] | None, blocks_file: Path, out: Path, seconds: i
             raise
         executables = {}
         print(f"without the formal checkers: {error}")
+    asked = unr.facts(unreached) if unreached else {}
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="checkers-", dir=out) as place:
         def checked(block: dict[str, Any], gathered: dict[str, assess.Fact]) -> dict[str, assess.Fact]:
-            return formal.facts(block, gathered["ports"], toolchain.ROOT, Path(place).resolve() / block["name"], executables, seconds, max_depth)
-        data = assess.assess(blocks, list(dict.fromkeys(names or known)), toolchain.ROOT, kirimasim, tools, seconds, checked if executables else None, max_depth)
+            found = formal.facts(block, gathered["ports"], toolchain.ROOT, Path(place).resolve() / block["name"], executables, seconds, max_depth) if executables else {}
+            return found | asked.get(block["name"], {})
+        data = assess.assess(blocks, list(dict.fromkeys(names or known)), toolchain.ROOT, kirimasim, tools, seconds, checked, max_depth)
     (out / "assess.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     (out / "assess.md").write_text(assess.markdown(data), encoding="utf-8")
     failed = [(block["name"], fact) for block in data["blocks"] for fact in (block["facts"]["ports"],) if fact["state"] != "measured"]
@@ -589,6 +592,21 @@ def run_formal(options: argparse.Namespace) -> int:
     failed = sum(bool(result.problems) for result in results)
     print(f"{len(results) - failed} of {len(results)} targets pass" + ("" if len(options.checker) == 2 else f", with {formal.REPOSITORIES[options.checker[0]]} alone"))
     return 1 if failed else 0
+
+
+def run_unr(options: argparse.Namespace) -> int:
+    """Ask kirimasim-unr about the missed points. A point that stays undecided is no problem of the command, a wrong answer is."""
+    out = options.out.resolve()
+    if out.exists():
+        raise ToolError(f"{options.out} exists already; name a new directory")
+    tools, summary = unr.find(), unr.read_summary(options.coverage) if options.coverage else None
+    out.mkdir(parents=True)
+    result = unr.run(options.block, summary, tools, out, options.blocks, toolchain.ROOT, unr.Limits(options.seconds, options.proof_seconds), options.jobs)
+    problems = unr.broken(result)
+    print("\n".join([*unr.outline(result), *(f"error: {problem}" for problem in problems), f"{options.out / 'unr.md'} and {options.out / 'unr.json'} written"]))
+    if tools.proof is None:
+        print("no proof was tried: the checkers of certificates are not found; docs/guide/formal-tools.md has the steps")
+    return 1 if problems else 0
 
 
 def run_build(names: list[str] | None, coverage: bool, path: Path = sim.SIM_FILE) -> int:
@@ -742,6 +760,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     facts.add_argument("--out", type=Path, default=Path("work/assess"), help="the directory of assess.json and assess.md (default: work/assess)")
     facts.add_argument("--seconds", type=int, default=60, help="the limit of each run of a tool (default: 60)")
     facts.add_argument("--max-depth", type=int, help="measure the depth that each formal checker finishes, up to this one. Run nothing else meanwhile")
+    facts.add_argument("--unr", type=Path, metavar="DIRECTORY", help="the results of dv.py unr --coverage, for the missed covers and the answers of kirimasim-unr")
     checked = commands.add_parser("formal", help="check the properties of the formal targets with both checkers, and compare the answers")
     checked.add_argument("--block", nargs="+", help="the targets (default: every block with the key formal, and every equivalence)")
     checked.add_argument("--blocks", type=Path, default=toolchain.ROOT / "docs/strategy/blocks.toml", help="the block list (default: docs/strategy/blocks.toml)")
@@ -751,6 +770,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     checked.add_argument("--total", type=int, default=formal.Limits.total, help=f"the limit of one checker on one target (default: {formal.Limits.total})")
     checked.add_argument("--jobs", type=int, default=4, help="the number of checkers at a time (default: 4)")
     checked.add_argument("--out", type=Path, required=True, help="a new directory for formal.json and the files of the checkers")
+    asked = commands.add_parser("unr", help="ask kirimasim-unr whether the points that no test reached can be reached")
+    asked.add_argument("--block", nargs="+", help="the formal targets (default: every block with the key formal)")
+    asked.add_argument("--blocks", type=Path, default=toolchain.ROOT / "docs/strategy/blocks.toml", help="the block list (default: docs/strategy/blocks.toml)")
+    asked.add_argument("--coverage", type=Path, help="the directory of dv.py cov-report or dv.py regress whose missed points are asked (default: every cover)")
+    asked.add_argument("--seconds", type=int, default=unr.Limits.seconds, help=f"the limit of one checker on one block (default: {unr.Limits.seconds})")
+    asked.add_argument("--proof-seconds", type=int, default=unr.Limits.proof, help=f"the limit of one proof (default: {unr.Limits.proof})")
+    asked.add_argument("--jobs", type=int, default=4, help="the number of blocks at a time (default: 4)")
+    asked.add_argument("--out", type=Path, required=True, help="a new directory for unr.json, unr.md and the files of kirimasim-unr")
     built = commands.add_parser("build", help="build the testbenches of tb/sim.toml")
     built.add_argument("--name", nargs="+", help="the builds (default: every build)")
     built.add_argument("--cov", action="store_true", help="for runs with coverage")
@@ -781,6 +808,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return run_perf(options.directory, options.commands)
         if options.command == "formal":
             return run_formal(options)
+        if options.command == "unr":
+            return run_unr(options)
         if options.command == "build":
             return run_build(options.name, options.cov, options.file)
         if options.command == "cov-report":
@@ -792,7 +821,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if options.command == "init":
             return run_init(options)
         if options.command == "assess":
-            return run_assess(options.block, options.blocks, options.out, options.seconds, options.max_depth)
+            return run_assess(options.block, options.blocks, options.out, options.seconds, options.max_depth, options.unr)
         if options.command == "doctor":
             return doctor()
         if options.command == "fetch-uvm":

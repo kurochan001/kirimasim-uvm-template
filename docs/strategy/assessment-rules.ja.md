@@ -30,10 +30,10 @@
 | `instances` | ブロックの下のインスタンスのパス | `kirimasim inspect` | M2 |
 | `state_bits`、`memory_bits` | レジスタとメモリのビット数 | 2 つの検査器の報告。両者は一致しなければならない（[試行](../notes/m2-formal.ja.md#状態のビット数)）。この実行のために、小さなプロパティをブロックの中か外側に置く。kirimasim の SIR では分からない。レジスタとほかの変数を区別せずに並べるためである | M6 |
 | `accepts.native`、`accepts.fork` | kirimasim-formal-native、kirimasim-formal がブロックを受け付ければ真 | 検査器の実行 | M6 |
-| `accepts.unr` | kirimasim-unr がブロックを受け付ければ真。ブロック単独のシミュレーションが要る | ツールの実行 | M7 |
+| `accepts.unr` | 取りこぼした点のどれかに kirimasim-unr が答えれば真、どれも受け付けなければ偽。取りこぼしがないブロックでは測らない | `--unr` を付けたときの `dv.py unr` | M7 |
 | `depth.native`、`depth.fork` | 深さ 4、8、16、… のうち、検査器が制限時間の中ですべてのアサーションに答える最大のもの。フォーマルの対象だけで、`--max-depth` を付けたときだけ | 検査器の実行 | M6 |
-| `missed_covers` | どのテストも届かなかったカバーの点 | 統合したカバレッジ | M7 |
-| `unr` | kirimasim-unr の分類ごとの点の数 | kirimasim-unr | M7 |
+| `missed_covers` | どの実行も届かなかった、ブロックの cover のラベル。フォーマルの対象だけ | 統合したカバレッジ。`dv.py unr --coverage` を通す | M7 |
+| `unr` | kirimasim-unr の答えごとの点の数 | `--unr` を付けたときの `dv.py unr` | M7 |
 
 ## 規則
 

@@ -33,6 +33,7 @@
 | [部品をシミュレーションする](#部品をシミュレーションする) | `tests/sims/run.py` | kirimasim。DPI-C には C++、一部のテストには UVM も | `--out` のディレクトリ |
 | [入れたバグで確かめる](#入れたバグで確かめる) | `mutate.py` | kirimasim、コマンド `patch`。一部は UVM と kirimasim-regress も | `--out` のディレクトリ |
 | [フォーマルの対象を検査する](#フォーマルの対象を検査する) | `dv.py formal` | kirimasim と 2 つのフォーマル検査器 | `--out` のディレクトリ |
+| [取りこぼした点について尋ねる](#取りこぼした点について尋ねる) | `dv.py unr` | kirimasim、kirimasim-unr、2 つのフォーマル検査器。証明には証明書の検査器も | `--out` のディレクトリ |
 | [すべてのチェックを実行する](#すべてのチェックを実行する) | `tools/local_ci.py` | 上のすべて | `work/` |
 
 `dv.py`、`gen_regs.py`、`mutate.py` は `scripts/` にあります。`dv.py` と `local_ci.py` の終了値は次のとおりです。
@@ -126,7 +127,7 @@ git -C kirimasim checkout e7a1e0c8ec14e071816d09c5d89eeeda22cd0157
 export KIRIMA_TOOLS="$PWD"
 ```
 
-2 つのフォーマル検査器は、ビルドが必要です。手順は[フォーマル検査器の手引き](../guide/formal-tools.ja.md#ビルドする)にあります。要るのは、チェック `formal` と、タグ `formal` の項目だけです。
+2 つのフォーマル検査器は、ビルドが必要です。手順は[フォーマル検査器の手引き](../guide/formal-tools.ja.md#ビルドする)にあります。要るのは、チェック `formal`、タグ `formal` の項目、`dv.py unr` だけです。`dv.py unr` は、[証明書の検査器](../guide/unr.ja.md#必要なもの)があればそれも使います。
 
 ### 環境変数
 
@@ -135,6 +136,7 @@ export KIRIMA_TOOLS="$PWD"
 | `KIRIMASIM` | kirimasim の実行ファイル | `PATH` の `kirimasim` |
 | `UVM_HOME` | UVM の `src/` を含むディレクトリ | `third_party/uvm/2020.3.2/` |
 | `KIRIMA_TOOLS` | ほかのツールのクローンを置いたディレクトリ | それが要る部分は実行しない |
+| `PROOF_TOOLS` | 証明書の検査器を置いたディレクトリ | `KIRIMA_TOOLS` の下の `proof-tools` |
 | `CXX` | C++ コンパイラ | `c++` |
 
 ### 版を確かめる
@@ -471,13 +473,21 @@ python3 scripts/dv.py formal --out work/formal
 
 [blocks.toml](../strategy/blocks.toml) でキー `formal` を持つ各ブロックと、`[[equivalence]]` の各組を、2 つの検査器に渡します。答えを比べ、反例はすべて kirimasim で再現します。検査器のビルド、結果の読み方、対象の増やし方は[フォーマル検査器の手引き](../guide/formal-tools.ja.md)にあります。答えは検査器が使えた時間で変わるので、同時にほかのものを走らせないでください。
 
+## 取りこぼした点について尋ねる
+
+```sh
+python3 scripts/dv.py unr --coverage work/regression --out work/unr
+```
+
+`work/regression` の回帰のどの実行も届かなかった cover を取り出し、フォーマルの対象ごとに、刺激で届くことができるかを kirimasim-unr に尋ねます。答えは `--out` のディレクトリの `unr.md` にあります。届くことができる点には、そこに届く入力が付きます。どの入力でも届かないと証明された点は、人がレビューする候補です。証明書の検査器のビルド、答えの読み方、レジスタのトグルの尋ね方は[どのテストも届かなかった点の手引き](../guide/unr.ja.md)にあります。
+
 ## ブロックを評価する
 
 ```sh
 python3 scripts/dv.py assess
 ```
 
-[blocks.toml](../strategy/blocks.toml) の各ブロックを `kirimasim inspect` で読み、`work/assess/assess.json` と `assess.md` に、事実と手段の候補を書きます。何も決めません。状態と規則の意味は[評価の規則](../strategy/assessment-rules.ja.md)にあります。`--block <名前>` で一部のブロックだけを、`--out <ディレクトリ>` で別の場所を指定します。`KIRIMA_TOOLS` に 2 つのフォーマル検査器があれば、各ブロックを受け付けるかどうかと、状態のビット数も調べます。`--max-depth <n>` は、それぞれが終えられる深さを測ります。
+[blocks.toml](../strategy/blocks.toml) の各ブロックを `kirimasim inspect` で読み、`work/assess/assess.json` と `assess.md` に、事実と手段の候補を書きます。何も決めません。状態と規則の意味は[評価の規則](../strategy/assessment-rules.ja.md)にあります。`--block <名前>` で一部のブロックだけを、`--out <ディレクトリ>` で別の場所を指定します。`KIRIMA_TOOLS` に 2 つのフォーマル検査器があれば、各ブロックを受け付けるかどうかと、状態のビット数も調べます。`--max-depth <n>` は、それぞれが終えられる深さを測ります。`--unr <ディレクトリ>` は、`dv.py unr --coverage` の、取りこぼした cover と答えを加えます。
 
 ## 検証項目表を管理する
 

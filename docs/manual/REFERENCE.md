@@ -361,6 +361,31 @@ kirimasim 0.7.1 also supports expression and FSM coverage. The template selects 
 
 It writes `formal.json` and `junit.xml`. The exit code is 3 when a checker is missing.
 
+## Answers of kirimasim-unr
+
+`dv.py unr` writes `unr.json` with the schema `kirimasim-uvm-template.unr/1`, and `unr.md` for people. The [guide to missed points](../guide/unr.md#read-the-answers) explains the answers.
+
+| Key | Content |
+| --- | --- |
+| `tools` | The commits of kirimasim-unr and of both checkers |
+| `asked` | `what the regression missed`, or `every cover` without `--coverage` |
+| `blocks[].state` | `done`, `nothing` when no cover was missed, `left out` with the reason in `detail`, `refused` or `error` |
+| `.missed` | The labels of the covers that no run reached. Null without `--coverage` |
+| `.proof` | `tried`, or why no proof was tried |
+| `.points[]` | `id`, `kind` (`cover` or `toggle`), `place` (file and line), `regression` (the names of the point in the regression), `verdict`, `reason`, and `said` with the words of kirimasim-unr, which are in Japanese |
+| `.points[].way` | For `REACHABLE`: the inputs at each sample up to the point. `sample` has the number of the last one |
+| `.points[].candidate` | True for a point that a person has to review. `withheld` says why a proved point is none |
+
+`<out>/<block>/` has the source, the testbench, `plan.json` and, in `analysis/`, everything that kirimasim-unr wrote.
+
+An entry of `unr/<block>/toggles.toml`:
+
+| Key | Content |
+| --- | --- |
+| `signal` | A register that an `always_ff` at the rising edge of the clock writes |
+| `bits` | The numbers of its bits |
+| `rise`, `fall` | The condition of the step, in the values just before the edge. `{n}` stands for the number of the bit. At least one of the two |
+
 ## Head of a mutant
 
 A file `mutants/<name>.patch` starts with four lines, each with one key, or five, and then has the patch in the unified format, with paths from the top of the repository.

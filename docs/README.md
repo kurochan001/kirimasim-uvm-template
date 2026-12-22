@@ -44,6 +44,7 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Understand why a run failed | [User manual](manual/USER_MANUAL.md#when-a-run-fails), [description of the environment](guide/environment.md#where-an-error-shows), [chapter 5 of the course](learn/05-scoreboard.md) |
 | Measure the performance, or explain a missed limit | [User manual](manual/USER_MANUAL.md#measure-the-performance), [chapter 9 of the course](learn/09-performance.md) |
 | Check a small block formally, or add a formal target | [Guide to the formal checkers](guide/formal-tools.md), [chapter 10 of the course](learn/10-formal.md) |
+| Ask whether a missed point can be reached | [Guide to points that no test reached](guide/unr.md) |
 | Simulate a part, or check with planted bugs | [User manual](manual/USER_MANUAL.md#simulate-the-parts) |
 | Give work to an AI assistant | [Guide to AI assistants](guide/ai.md), the prompts for [items](ai/PROMPT_ITEMS.md), a [plan](ai/PROMPT_PLAN.md), a [reference model](ai/PROMPT_MODEL.md), an [agent](ai/PROMPT_AGENT.md), [tests](ai/PROMPT_TESTS.md), [covergroups](ai/PROMPT_COVERAGE.md), [planted bugs](ai/PROMPT_MUTANTS.md) and [failures](ai/PROMPT_TRIAGE.md), the [trials](ai/TRIALS.md) |
 | Decide whether a run passed | [User manual](manual/USER_MANUAL.md#judge-a-run) |
