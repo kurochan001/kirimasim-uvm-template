@@ -118,7 +118,9 @@ M7 is done. The maintainer gave the go for it on 2026-12-22, and admitted the ch
 - the [review of the missed points](docs/reviews/unr-2026-12-22.md). The maintainer accepted the six groups with a proposal on 2026-12-22, and three stay open;
 - five new [tool gaps](docs/notes/tool-gaps.md), G18 to G22, of kirimasim-unr and kirimasim-formal. They are the issues #2 to #6 of kirimasim-unr and #8 of kirimasim-formal, filed on 2026-12-22 with the maintainer's go.
 
-M7 was pushed as `ae02b45` on 2026-12-22. The commits after it are not pushed yet. They hold what the maintainer chose on the same day from the open questions of M7: version 1.3 of the specification, which says what the design does in two cases that could be read in two ways ([record](docs/notes/m7-coverage.md#questions-on-the-specification)), the test `t_sq_wrap_4sq`, the decisions of the review, the numbers in C-06 and C-09 of the plan workbook, and plan 0.26. Version 1.3 waits for its approval.
+M7 was pushed as `ae02b45` on 2026-12-22, and `16c6d68` on 2026-12-23. The commits between them hold what the maintainer chose on the same day from the open questions of M7: version 1.3 of the specification, which says what the design does in two cases that could be read in two ways ([record](docs/notes/m7-coverage.md#questions-on-the-specification)), the test `t_sq_wrap_4sq`, the decisions of the review, the numbers in C-06 and C-09 of the plan workbook, and plan 0.26. On 2026-12-23 the maintainer approved version 1.3, as committed in `e96c51d`, and every row of the two workbooks that M7 and version 1.3 had changed, as committed in `16c6d68`: 18 items and three requirements, and in the plan workbook nine rows of `strategy`, C-06, C-09 and R-12. The two Word files of version 1.3 have not been saved in Word yet.
+
+M8 has begun. The maintainer gave the go for it on 2026-12-23.
 
 ## First work
 
@@ -133,7 +135,7 @@ M7 was pushed as `ae02b45` on 2026-12-22. The commits after it are not pushed ye
 4. Keep the plan workbook right. A row that changes after the approval needs a new one. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
 5. Close M3b. The maintainer tries the README on a repository made with "Use this template".
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
-6. Start M8 (section 15) when the maintainer gives the go.
+6. Go on with M8 (section 15).
    A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
 7. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U2 is work in kirimasim-vscode. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
 
@@ -147,9 +149,7 @@ M7 was pushed as `ae02b45` on 2026-12-22. The commits after it are not pushed ye
 
 ## Open questions for the maintainer
 
-- The go for M8, and the go for U2 in kirimasim-vscode.
-- The approval of version 1.3 of the specification, in `e96c51d`.
-- The approval of the rows that M7 and version 1.3 changed in both workbooks, all with the status `changed`: 18 items and three requirements, nine rows of `strategy`, the criteria C-06 and C-09, and the risk R-12.
+- The go for U2 in kirimasim-vscode.
 - The three groups that stay open in the [review of the missed points](docs/reviews/unr-2026-12-22.md).
 - A save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
