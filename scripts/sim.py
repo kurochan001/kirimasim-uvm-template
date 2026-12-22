@@ -290,7 +290,7 @@ def _shown(path: Path) -> str:
 # Runs ------------------------------------------------------------------------------------------------------------
 
 
-def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = False, waves: bool = False, timeout: int = 600) -> Outcome:
+def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = False, waves: bool = False, timeout: int | None = 600) -> Outcome:
     """Run one test with one seed and judge it. The directory `out` gets the log, the results and the coverage."""
     kirimasim, _ = tools()
     out = out.resolve()

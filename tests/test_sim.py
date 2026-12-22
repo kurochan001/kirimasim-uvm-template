@@ -5,6 +5,7 @@
 import contextlib
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -184,6 +185,15 @@ class RunnerTest(Base):
             spec.loader.exec_module(runner)
             with contextlib.redirect_stdout(io.StringIO()) as said, contextlib.redirect_stderr(said):
                 return runner.main([*map(str, arguments)]), said.getvalue()
+
+    def test_regression_uses_the_job_limit_unless_given_a_simulator_limit(self):
+        (self.work / "sim.toml").write_text(LIST, encoding="utf-8")
+        common = ("--file", self.work / "sim.toml", "--test", "t_b", "--out", self.work / "out")
+        for job, args, expected in (("", (), 600), ("job1", (), None), ("job1", ("--timeout", 90), 90)):
+            with mock.patch.dict(os.environ, {"KIRIMASIM_REGRESS_JOB": job}):
+                with mock.patch.object(sim, "run", return_value=sim.Outcome(True, [], self.work / "out")) as run:
+                    self.assertEqual(self.run_it(*common, *args)[0], 0)
+                    self.assertEqual(run.call_args.kwargs["timeout"], expected)
 
     def test_exit_codes_and_the_result(self):
         (self.work / "sim.toml").write_text(LIST, encoding="utf-8")

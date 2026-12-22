@@ -320,6 +320,8 @@ The [item table](../guide/vplan.md) says which tests belong to an item, with the
 
 On 2026-12-20 the tag `functional` had 67 runs. They took two and a half minutes with 12 at a time, on a machine with 18 cores. With the tests added later that day it has 94 runs. `--jobs` sets the number of runs at a time.
 
+For a regression, set the wall time per job with `timeout` in the item table. The example allows 25 minutes. A new project without either a default or a test limit has no wall time limit in a regression. Run alone, `dv.py sim` and `regress/runners/sim.py` default to 600 seconds. An explicit `--timeout` on the runner limits the simulator even in a regression, where the job limit still applies. The limit on simulated time defaults to 50 ms. Set `max_time` in `tb/sim.toml` to change it for a test.
+
 The exit code is 1 when a test or an item failed. A change of the workbook needs `dv.py vplan export` first, because the regression reads the TOML copy.
 
 To add the coverage of single runs, name their directories:
