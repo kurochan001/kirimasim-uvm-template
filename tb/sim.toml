@@ -229,3 +229,53 @@ kind = "dma"
 name = "t_stat_clear"
 build = "cmd_dma"
 kind = "dma"
+
+[[test]]
+name = "t_reset_hit"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_reg_limits"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_axi_resp"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_irq_mix"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_irq_race"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_log_race"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_split_fast"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_arb_sets"
+build = "cmd_dma_4sq"
+kind = "dma"
+
+[[test]]
+name = "t_err_late"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_err_halt"
+build = "cmd_dma"
+kind = "dma"

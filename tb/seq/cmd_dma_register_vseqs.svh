@@ -174,8 +174,10 @@ class cmd_dma_reg_refused_vseq extends cmd_dma_base_vseq;
   task refused(bit write, bit [31:0] offset, bit [3:0] strb);
     apb_item t = apb_item::type_id::create("t");
     t.write = write; t.addr = offset; t.strb = strb; t.wdata = $urandom();
+    t.prot = 3'($urandom);                 // the block has no port for it (section 2.1)
     start_item(t, -1, p_sequencer.apb);
     finish_item(t);
+    if (t.completed()) goals.hit($sformatf("an access with PPROT %0d", t.prot));
     if (!t.completed() || !t.slverr || (!write && t.rdata != 0))
       `uvm_error("REFUSED", {"this access should end with PSLVERR, and a read with 0: ", t.convert2string()})
   endtask
@@ -196,6 +198,7 @@ class cmd_dma_reg_refused_vseq extends cmd_dma_base_vseq;
       if (registers[n].get_offset() > last) last = 32'(registers[n].get_offset());
     end
     goals.need("an offset between the registers"); goals.need("an offset after the last register"); goals.need("a register of a queue that is left out");
+    for (int prot = 0; prot < 8; prot++) goals.need($sformatf("an access with PPROT %0d", prot));
     goals.need("the registers keep their values after accesses without a register"); goals.need("the registers keep their values after writes with a strobe at 0");
     // Other values than those of the reset, so that a register that is cleared shows as well
     ops.write(regs.ARB, 1); ops.write(regs.INT_ENABLE, 4'h5); ops.write(regs.INT_COALESCE, 32'h1234_0056);

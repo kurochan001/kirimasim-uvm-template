@@ -148,6 +148,7 @@ example = [
   "tb/seq/cmd_dma_arb_vseqs.svh",
   "tb/seq/cmd_dma_base_vseq.svh",
   "tb/seq/cmd_dma_command_vseqs.svh",
+  "tb/seq/cmd_dma_coverage_vseqs.svh",
   "tb/seq/cmd_dma_error_vseqs.svh",
   "tb/seq/cmd_dma_irq_vseqs.svh",
   "tb/seq/cmd_dma_perf_vseqs.svh",

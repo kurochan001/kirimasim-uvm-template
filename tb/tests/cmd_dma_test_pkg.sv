@@ -85,6 +85,12 @@ package cmd_dma_test_pkg;
   `CMD_DMA_TEST(t_perf_copy, cmd_dma_perf_copy_vseq)
   `CMD_DMA_TEST(t_perf_stream, cmd_dma_perf_stream_vseq)
   `CMD_DMA_TEST(t_stat_cycles, cmd_dma_stat_cycles_vseq)
+  `CMD_DMA_TEST(t_reset_hit, cmd_dma_reset_hit_vseq)
+  `CMD_DMA_TEST(t_reg_limits, cmd_dma_reg_limits_vseq)
+  `CMD_DMA_TEST(t_axi_resp, cmd_dma_resp_vseq)
+  `CMD_DMA_TEST(t_irq_mix, cmd_dma_irq_mix_vseq)
+  `CMD_DMA_TEST(t_arb_sets, cmd_dma_arb_sets_vseq)
+  `CMD_DMA_TEST(t_split_fast, cmd_dma_split_fast_vseq)
 
   // The same with a memory whose answers the sequence can hold back
   `define CMD_DMA_GATE_TEST(NAME, VSEQ) \
@@ -104,4 +110,8 @@ package cmd_dma_test_pkg;
   `CMD_DMA_GATE_TEST(t_log_clear, cmd_dma_log_clear_vseq)
   `CMD_DMA_GATE_TEST(t_timer_enable, cmd_dma_timer_enable_vseq)
   `CMD_DMA_GATE_TEST(t_stat_clear, cmd_dma_stat_clear_vseq)
+  `CMD_DMA_GATE_TEST(t_irq_race, cmd_dma_irq_race_vseq)
+  `CMD_DMA_GATE_TEST(t_log_race, cmd_dma_log_race_vseq)
+  `CMD_DMA_GATE_TEST(t_err_late, cmd_dma_err_late_vseq)
+  `CMD_DMA_GATE_TEST(t_err_halt, cmd_dma_err_halt_vseq)
 endpackage

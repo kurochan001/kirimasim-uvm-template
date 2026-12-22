@@ -415,12 +415,36 @@ class cmd_dma_read_order_vseq extends cmd_dma_gate_vseq;
     check_destination(second);
   endtask
 
+  // Section 2.3: a data read that was asked for first also ends first, although beats of the fetch came before its end
+  task data_read_first();
+    int          n = $urandom_range(0, cfg.num_sq - 1), m = (n + 1) % cfg.num_sq;
+    bit [31:0]   src = host.place();
+    cmd_dma_item t = command(n, COPY, 128, src, host.place());
+    cmd_dma_gate d = bus.gate(1'b0, src), f = bus.gate(1'b0, next_fetch(m));
+    random_memory();
+    cfg.axi.reorder = 1'b1; cfg.axi.interleave = 1'b1;
+    host.submit(t);
+    host.ring(n);
+    wait_closed(d);
+    submit(m, NOP);
+    host.ring(m);
+    wait_closed(f);
+    finish(d);
+    goals.hit("a data read ends before a fetch, with mixed beats", !f.ended && d.t.address_cycle < f.t.address_cycle);
+    finish(f);
+    host.take(2);
+    host.wait_idle();
+    check_destination(t);
+    check_registers();
+  endtask
+
   virtual task body();
     goals.need("RID from 0 to 1 in the middle of a fetch"); goals.need("RID from 1 to 0 in the middle of a data burst");
     goals.need("a fetch in turn with data, beat by beat"); goals.need("a whole fetch in the middle of a data burst");
     goals.need("a fetch ended before a data burst that started earlier"); goals.need("a fetch ended after a data burst that started earlier");
-    goals.need("both directions with the order at random");
+    goals.need("both directions with the order at random"); goals.need("a data read ends before a fetch, with mixed beats");
     host.start(setup);
+    data_read_first();             // before conduct(), which would open the gates
     fork conduct(); join_none
     for (int w = IN_TURN; w <= AT_RANDOM; w++) begin
       int unsigned fetch_before, data_before;

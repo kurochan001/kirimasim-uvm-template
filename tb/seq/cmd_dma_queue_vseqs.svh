@@ -124,8 +124,10 @@ class cmd_dma_cq_full_vseq extends cmd_dma_base_vseq;
   endtask
 
   virtual task body();
-    int sizes[3] = '{2, 3, 256};
+    int sizes[4] = '{2, 3, 256, 0};
+    sizes[3] = $urandom_range(4, 40);                // a larger one only takes longer
     foreach (sizes[k]) goals.need($sformatf("CQ_SIZE %0d full", sizes[k]));
+    goals.need("an entry waited in a queue of 4 to 255 entries");
     goals.need("full with the head at 0"); goals.need("full with the head elsewhere"); goals.need("one entry freed"); goals.need("several entries freed");
     random_memory();
     foreach (setup.sq_entries[n]) setup.sq_entries[n] = 256;
@@ -160,6 +162,7 @@ class cmd_dma_cq_full_vseq extends cmd_dma_base_vseq;
         host.take(total - (host.taken - start), 1'b1);
         host.wait_idle();
         check_registers();                           // CQ_FULL is 0 again
+        for (int n = start; n < scoreboard.done.size(); n++) if (scoreboard.done[n].waited) goals.hit("an entry waited in a queue of 4 to 255 entries", entries inside {[4:255]});
       end
     end
   endtask
