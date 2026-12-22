@@ -41,7 +41,13 @@ cmake --build kirimasim-formal-native/build --target kirimasim-formal-native
 
 実行ファイルは Z3 のライブラリをこのディレクトリ `z3` から読むので、あとで動かさないでください。
 
-kirimasim-formal には、先に CaDiCaL が要ります。
+Tcl 8.6 は Ubuntu では `tcl8.6-dev`、macOS では Homebrew の `tcl-tk@8` から入れます。次の設定は macOS でのみ、`cargo` を実行する前に行います。
+
+```sh
+export INFORMAL_TCL_LIB_DIR="$(brew --prefix tcl-tk@8)/lib"
+```
+
+どちらの OS でも、CaDiCaL、kirimasim-formal の順でビルドします。
 
 ```sh
 export INFORMAL_CADICAL_DIR="$PWD/cadical"
@@ -49,15 +55,11 @@ export INFORMAL_CADICAL_DIR="$PWD/cadical"
 (cd kirimasim-formal && cargo build --locked --release -p informal-cli)
 ```
 
-Tcl 8.6 は、Ubuntu ではパッケージ `tcl8.6-dev` から入れます。macOS では Homebrew の `tcl-tk@8` から入れ、`cargo` の前に場所を知らせます。
-
-```sh
-export INFORMAL_TCL_LIB_DIR="$(brew --prefix tcl-tk@8)/lib"
-```
-
 この手順は macOS arm64 で実行しました。ワークフロー `.github/workflows/formal.yml` に、同じ手順の ubuntu-24.04 版があります。そこでも、最初の[実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728489)で通りました。
 
 ## 検査を走らせる
+
+このリポジトリのルートに戻ります。[準備編の手順 7](../learn/00-run-template.ja.md#7-フォーマル検証)では、割り込み回路の検査から反例の再現までを試せます。
 
 ```sh
 python3 scripts/dv.py formal --out work/formal

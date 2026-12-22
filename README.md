@@ -30,7 +30,7 @@ The example design is a small DMA engine with command queues, a kind of block fo
 | You want to | Begin with |
 | --- | --- |
 | See what a UVM environment looks like | The [description of the environment](docs/guide/environment.md) |
-| Run the example as supplied | [From git clone to the first UVM test, a waveform and a smoke regression](docs/learn/00-run-template.md) |
+| Run the example as supplied | [From git clone to the first UVM test, a waveform and a smoke regression](docs/learn/00-run-template.md) · [Formal checks and counterexample replay](docs/learn/00-run-template.md#7-formal-verification) |
 | Understand what `scripts/dv.py` does with a command | The [guide to dv.py](docs/guide/dv-py.md) |
 | Learn verification from the beginning | The [course for beginners](docs/learn/README.md) |
 | Start your own design | [Start your own project](#start-your-own-project), then the [guide to building an environment](docs/guide/building.md) |

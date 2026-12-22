@@ -23,7 +23,7 @@ A [formal check](../GLOSSARY.md#formal-verification) takes the assertions of [ch
 
 "Within these samples" is the weak point. From a reset, 16 samples never see the end of a timeout of 1000 cycles.
 
-There is a way around it. Describe what is true of the state of the block at all times, an [invariant](../GLOSSARY.md#invariant). For the timer it is one sentence: while completions wait, the time that has passed and the time that is left add up to the timeout. Then show two things:
+There is a way around it. Describe what is true of the state of the block at all times, an [invariant](../GLOSSARY.md#invariant). While completions wait with stable settings and the timeout enabled, `age_q + timer_q == timeout_q + 1`. The wait starts with `age_q` at 1 and `timer_q` at the configured timeout. See the [example in the tutorial](00-run-template.md#7-formal-verification). Two checks establish the invariant.
 
 1. A reset leads to a state that fits the description.
 2. From each state that fits, one cycle leads to another one that fits.

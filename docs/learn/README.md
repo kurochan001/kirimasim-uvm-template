@@ -8,7 +8,7 @@ Start by [running the template from a fresh clone](00-run-template.md). Chapters
 
 | Chapter | Subject | State |
 | --- | --- | --- |
-| [0](00-run-template.md) | Set up and run a UVM test from a fresh clone | Written |
+| [0](00-run-template.md) | Run a UVM test and [formal checks](00-run-template.md#7-formal-verification) from a fresh clone | Written |
 | [1](01-verification.md) | What verification is | Written |
 | [2](02-first-test.md) | Running the first test and reading its log | Written |
 | [3](03-uvm-blocks.md) | The building blocks of UVM | Written |

@@ -50,7 +50,7 @@ In M2 each block began in reset and was followed for 16 samples. Three limits li
 | --- | --- |
 | `cmd_dma_arb` | For each queue, how many choices it has waited at most, given the shares of the others |
 | `cmd_dma_burst` | The beats so far and the beats that are left add up to the transfer, and the place follows from them |
-| `cmd_dma_irq` | The time that has passed and the time that is left add up to the timeout |
+| `cmd_dma_irq` | While completions wait with stable settings and the timeout enabled, `age_q + timer_q == timeout_q + 1` because the wait starts at 1 |
 
 The checkers still call the result bounded, because they do not know of this argument. A cover is another matter: it may begin in a sound state that no reset leads to. So the covers of `cmd_dma_burst` begin with the start of a transfer.
 

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 538" width="960" height="538" role="img" aria-labelledby="title desc" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" fill="#152e51">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<title id="title">cmd_dma_irq で irq_early が割り込みを早める条件</title>
+<desc id="desc">各行はタイムアウトが 256、保留が 1 件、by_count が 0 の独立した初期状態です。通常版は残り 1 で set が 1 になります。irq_early では残り 3 と 2 でも set が 1 になり、経過 254 と 255 の状態で ap_not_early が破れます。</desc>
+<rect width="960" height="538" fill="white"/>
+<text x="22" y="36" font-size="22" fill="#1f497d">cmd_dma_irq   ·   irq_early で set が早まるのはいつか</text>
+<text x="22" y="68" font-size="17" fill="#152e51">各行は sound を満たす独立した初期状態です。1 行ずつ、クロックの立ち上がりで判定します。</text>
+<rect x="20" y="86" width="920" height="81" rx="8" fill="#f1f6fc" stroke="#8eaadb" stroke-width="1.5"/>
+<text x="43" y="118" font-size="16" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">rst_n = settled_q = 1</text>
+<text x="465" y="118" font-size="16" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">timeout = timeout_q = 256</text>
+<text x="43" y="148" font-size="16" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">pending_q = 1, count = count_q = 2</text>
+<text x="465" y="148" font-size="16" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">cpl = 0, by_count = 0, set = by_time</text>
+<rect x="20" y="185" width="920" height="258" rx="8" fill="#fff" stroke="#8eaadb" stroke-width="1.5"/>
+<path d="M21 193 Q21 186 28 186 H932 Q939 186 939 193 V251 H21Z" fill="#f1f6fc"/>
+<path d="M21 299 H939 V395 H21Z" fill="#fff8e9"/>
+<path d="M474 299 H665 V395 H474Z" fill="#ffebc7"/>
+<path d="M665 395 H939 V435 Q939 442 932 442 H665Z" fill="#edf8f5"/>
+<path d="M154 185 V443 M282 185 V443 M474 185 V443 M665 185 V443 M20 251 H940 M20 299 H940 M20 347 H940 M20 395 H940" stroke="#b1c6de" fill="none"/>
+<text x="87" y="211" font-size="18" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">timer_q</text>
+<text x="87" y="237" font-size="16" fill="#1f497d" text-anchor="middle">残り</text>
+<text x="218" y="211" font-size="18" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">age_q</text>
+<text x="218" y="237" font-size="16" fill="#1f497d" text-anchor="middle">経過</text>
+<text x="379" y="211" font-size="18" fill="#1f497d" text-anchor="middle">通常版の by_time</text>
+<text x="379" y="237" font-size="16" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">timer_q &lt;= 1</text>
+<text x="569" y="211" font-size="18" fill="#1f497d" text-anchor="middle">irq_early by_time</text>
+<text x="569" y="237" font-size="16" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">timer_q &lt;= 3</text>
+<text x="802" y="211" font-size="18" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">ap_not_early</text>
+<text x="802" y="237" font-size="16" fill="#1f497d" text-anchor="middle">irq_early での判定</text>
+<text x="87" y="282" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">4</text>
+<text x="218" y="282" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">253</text>
+<text x="379" y="282" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">0</text>
+<text x="569" y="282" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">0</text>
+<text x="802" y="281" font-size="17" fill="#152e51" text-anchor="middle">前件が不成立（set = 0）</text>
+<text x="87" y="330" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">3</text>
+<text x="218" y="330" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">254</text>
+<text x="379" y="330" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">0</text>
+<text x="569" y="330" font-size="20" fill="#754710" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">1</text>
+<text x="802" y="329" font-size="17" fill="#754710" text-anchor="middle">違反  ·  2 サイクル早い</text>
+<text x="87" y="378" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">2</text>
+<text x="218" y="378" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">255</text>
+<text x="379" y="378" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">0</text>
+<text x="569" y="378" font-size="20" fill="#754710" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">1</text>
+<text x="802" y="377" font-size="17" fill="#754710" text-anchor="middle">違反  ·  1 サイクル早い</text>
+<text x="87" y="426" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">1</text>
+<text x="218" y="426" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">256</text>
+<text x="379" y="426" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">1</text>
+<text x="569" y="426" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">1</text>
+<text x="802" y="425" font-size="17" fill="#15685e" text-anchor="middle">成立（age_q = 256）</text>
+<text x="23" y="478" font-size="17" fill="#1f497d">待ち始めを 1 と数えます。この例で sound が成り立つには、age_q + timer_q = 257 が必要です。</text>
+<text x="23" y="510" font-size="17" fill="#754710">set = 1 のとき、ap_not_early は age_q = 256 を要求します。変異版では 254 と 255 でも set = 1 です。</text>
+</svg>

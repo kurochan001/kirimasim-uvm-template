@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 538" width="960" height="538" role="img" aria-labelledby="title desc" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" fill="#152e51">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<title id="title">When does irq_early set the interrupt early in cmd_dma_irq?</title>
+<desc id="desc">Each row is a separate initial state with timeout 256, one pending completion and by_count low. The original raises set when timer_q is 1. With irq_early, set is also high for 3 and 2, violating ap_not_early at ages 254 and 255.</desc>
+<rect width="960" height="538" fill="white"/>
+<text x="22" y="36" font-size="22" fill="#1f497d">cmd_dma_irq   ·   When does irq_early raise set too soon?</text>
+<text x="22" y="68" font-size="17" fill="#152e51">Each row is an independent initial state allowed by sound. Read each one at a rising clock edge.</text>
+<rect x="20" y="86" width="920" height="81" rx="8" fill="#f1f6fc" stroke="#8eaadb" stroke-width="1.5"/>
+<text x="43" y="118" font-size="16" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">rst_n = settled_q = 1</text>
+<text x="465" y="118" font-size="16" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">timeout = timeout_q = 256</text>
+<text x="43" y="148" font-size="16" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">pending_q = 1, count = count_q = 2</text>
+<text x="465" y="148" font-size="16" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">cpl = 0, by_count = 0, set = by_time</text>
+<rect x="20" y="185" width="920" height="258" rx="8" fill="#fff" stroke="#8eaadb" stroke-width="1.5"/>
+<path d="M21 193 Q21 186 28 186 H932 Q939 186 939 193 V251 H21Z" fill="#f1f6fc"/>
+<path d="M21 299 H939 V395 H21Z" fill="#fff8e9"/>
+<path d="M474 299 H665 V395 H474Z" fill="#ffebc7"/>
+<path d="M665 395 H939 V435 Q939 442 932 442 H665Z" fill="#edf8f5"/>
+<path d="M154 185 V443 M282 185 V443 M474 185 V443 M665 185 V443 M20 251 H940 M20 299 H940 M20 347 H940 M20 395 H940" stroke="#b1c6de" fill="none"/>
+<text x="87" y="211" font-size="18" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">timer_q</text>
+<text x="87" y="237" font-size="16" fill="#1f497d" text-anchor="middle">cycles left</text>
+<text x="218" y="211" font-size="18" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">age_q</text>
+<text x="218" y="237" font-size="16" fill="#1f497d" text-anchor="middle">elapsed</text>
+<text x="379" y="211" font-size="18" fill="#1f497d" text-anchor="middle">Original by_time</text>
+<text x="379" y="237" font-size="16" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">timer_q &lt;= 1</text>
+<text x="569" y="211" font-size="18" fill="#1f497d" text-anchor="middle">irq_early by_time</text>
+<text x="569" y="237" font-size="16" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">timer_q &lt;= 3</text>
+<text x="802" y="211" font-size="18" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">ap_not_early</text>
+<text x="802" y="237" font-size="16" fill="#1f497d" text-anchor="middle">with irq_early</text>
+<text x="87" y="282" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">4</text>
+<text x="218" y="282" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">253</text>
+<text x="379" y="282" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">0</text>
+<text x="569" y="282" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">0</text>
+<text x="802" y="281" font-size="17" fill="#152e51" text-anchor="middle">No trigger (set = 0)</text>
+<text x="87" y="330" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">3</text>
+<text x="218" y="330" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">254</text>
+<text x="379" y="330" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">0</text>
+<text x="569" y="330" font-size="20" fill="#754710" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">1</text>
+<text x="802" y="329" font-size="17" fill="#754710" text-anchor="middle">Fails  ·  2 cycles early</text>
+<text x="87" y="378" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">2</text>
+<text x="218" y="378" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">255</text>
+<text x="379" y="378" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">0</text>
+<text x="569" y="378" font-size="20" fill="#754710" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">1</text>
+<text x="802" y="377" font-size="17" fill="#754710" text-anchor="middle">Fails  ·  1 cycle early</text>
+<text x="87" y="426" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">1</text>
+<text x="218" y="426" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">256</text>
+<text x="379" y="426" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">1</text>
+<text x="569" y="426" font-size="20" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">1</text>
+<text x="802" y="425" font-size="17" fill="#15685e" text-anchor="middle">Holds (age_q = 256)</text>
+<text x="23" y="478" font-size="17" fill="#1f497d">For these states, sound requires age_q + timer_q = 257. The first waiting cycle counts as 1.</text>
+<text x="23" y="510" font-size="17" fill="#754710">Here, when set = 1, ap_not_early requires age_q = 256. The mutant raises set at 254 and 255 as well.</text>
+</svg>

@@ -30,7 +30,7 @@ kirimasim-uvm-template は、DMA エンジンの検証例を動かして学べ�
 | やりたいこと | 最初に読むもの |
 | --- | --- |
 | UVM の検証環境がどんなものかを見る | [検証環境の説明](docs/guide/environment.ja.md) |
-| テンプレートのまま動かす | [git clone から最初の UVM テスト、波形、スモーク回帰まで](docs/learn/00-run-template.ja.md) |
+| テンプレートのまま動かす | [git clone から最初の UVM テスト、波形、スモーク回帰まで](docs/learn/00-run-template.ja.md)・[フォーマル検証と反例の再現](docs/learn/00-run-template.ja.md#7-フォーマル検証) |
 | `scripts/dv.py` がコマンドで何をするかを知る | [dv.py の手引き](docs/guide/dv-py.ja.md) |
 | 検証を最初から学ぶ | [初心者向けの講座](docs/learn/README.ja.md) |
 | 自分の設計で始める | [自分の案件を始める](#自分の案件を始める)。次に[環境構築の手引き](docs/guide/building.ja.md) |

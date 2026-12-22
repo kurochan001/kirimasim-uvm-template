@@ -41,7 +41,13 @@ cmake --build kirimasim-formal-native/build --target kirimasim-formal-native
 
 The executable looks for the library of Z3 in this directory `z3`, so do not move it.
 
-kirimasim-formal needs CaDiCaL first:
+Tcl 8.6 comes from the package `tcl8.6-dev` on Ubuntu. On macOS use the Homebrew formula `tcl-tk@8`. Run the following command only on macOS, before invoking `cargo`.
+
+```sh
+export INFORMAL_TCL_LIB_DIR="$(brew --prefix tcl-tk@8)/lib"
+```
+
+On both systems, build CaDiCaL first and then kirimasim-formal.
 
 ```sh
 export INFORMAL_CADICAL_DIR="$PWD/cadical"
@@ -49,15 +55,11 @@ export INFORMAL_CADICAL_DIR="$PWD/cadical"
 (cd kirimasim-formal && cargo build --locked --release -p informal-cli)
 ```
 
-Tcl 8.6 comes from the package `tcl8.6-dev` on Ubuntu. On macOS it comes from the formula `tcl-tk@8` of Homebrew, and the build has to be told where it is, before `cargo`:
-
-```sh
-export INFORMAL_TCL_LIB_DIR="$(brew --prefix tcl-tk@8)/lib"
-```
-
 These steps were run on macOS arm64. The workflow `.github/workflows/formal.yml` has the same steps for ubuntu-24.04. They pass there, in its first [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728489).
 
 ## Run the checks
+
+Return to the root of this repository. [Step 7 of the tutorial](../learn/00-run-template.md#7-formal-verification) walks through checking the interrupt block and replaying a counterexample.
 
 ```sh
 python3 scripts/dv.py formal --out work/formal

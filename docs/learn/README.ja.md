@@ -8,7 +8,7 @@
 
 | 章 | 内容 | 状態 |
 | --- | --- | --- |
-| [0](00-run-template.ja.md) | 準備編。git clone から UVM テストを実行する | 公開 |
+| [0](00-run-template.ja.md) | 準備編。git clone から UVM テストと[フォーマル検証](00-run-template.ja.md#7-フォーマル検証)を試す | 公開 |
 | [1](01-verification.ja.md) | 検証とは何か | 公開 |
 | [2](02-first-test.ja.md) | 最初のテストを動かし、ログを読む | 公開 |
 | [3](03-uvm-blocks.ja.md) | UVM の部品 | 公開 |

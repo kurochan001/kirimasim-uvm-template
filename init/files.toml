@@ -13,6 +13,8 @@ example = [
   "docs/diagrams/burst_split.svg",
   "docs/diagrams/cmd_dma_blocks.ja.svg",
   "docs/diagrams/cmd_dma_blocks.svg",
+  "docs/diagrams/formal_tutorial.ja.svg",
+  "docs/diagrams/formal_tutorial.svg",
   "docs/diagrams/head_timeline.ja.svg",
   "docs/diagrams/head_timeline.svg",
   "docs/diagrams/implication.ja.svg",

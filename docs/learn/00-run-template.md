@@ -1,10 +1,10 @@
-# Tutorial 0. Run the UVM example from a fresh Git clone
+# Tutorial 0. Run UVM and formal checks from a fresh Git clone
 
 [日本語](00-run-template.ja.md) · [Course](README.md) · [User manual](../manual/USER_MANUAL.md)
 
-Checked with: kirimasim 0.7.1, UVM 2020.3.2, kirimasim-regress ee3f6af.
+Checked with: kirimasim 0.7.1, UVM 2020.3.2, kirimasim-regress ee3f6af, kirimasim-formal-native 1cecfc1, kirimasim-formal 5cca453.
 
-Send a single 64-byte COPY command to the [cmd_dma engine](../dut/overview.md) supplied with the template. Steps 1–4 take you from an empty directory to a UVM scoreboard that compares the expected completion with the actual one. Steps 5 and 6 add a coverage report and a short regression.
+Send a single 64-byte COPY command to the [cmd_dma engine](../dut/overview.md) supplied with the template. Steps 1–4 take you from an empty directory to a UVM scoreboard that compares the expected completion with the actual one. Steps 5 and 6 add a coverage report and a short regression. To check the interrupt logic, you can go straight from step 4 to [formal verification in step 7](#7-formal-verification).
 
 Keep the clone in template form. Skip "Use this template" and `dv.py create`. Running `dv.py init --apply` would remove the example RTL and testbench that this tutorial uses.
 
@@ -176,9 +176,110 @@ The warning `the item has no test` identifies a planned item that has no test ye
 
 The name `t_smoke` selects one test. The tag `smoke` selects a group. For all 94 functional runs and the formal checks, see the [0.7.1 results](../notes/kirimasim-0.7.1.md).
 
+## 7. Formal verification
+
+Use the setup from step 4 to check the interrupt logic in [cmd_dma_irq.sv](../../rtl/cmd_dma_irq.sv). When too few completions have arrived to trigger an interrupt by count, can any input or initial state cause an interrupt before the timeout? First check the supplied RTL. Then look for a counterexample in a copy with a deliberate bug. Only step 7.4 needs the extra tools from steps 5 and 6.
+
+### 7.1 Prepare the checkers
+
+For the first build, check [what you need](../guide/formal-tools.md#what-you-need). In the same terminal, change to the tools directory from step 2.
+
+```sh
+template_dir="$PWD"
+cd "$KIRIMA_TOOLS"
+```
+
+Follow just the [build section](../guide/formal-tools.md#build-them) there. kirimasim-formal-native uses Z3 and kirimasim-formal uses CaDiCaL. Return to the template after building both.
+
+```sh
+cd "$template_dir"
+```
+
+If you have already built the checkers, start here. Check that `doctor` reports `ok` for both commits, that both executables start and that the shell prints a path for `patch`, used in step 7.3.
+
+```sh
+python3 scripts/dv.py doctor
+"$KIRIMA_TOOLS/kirimasim-formal-native/build/kirimasim-formal-native" --version
+"$KIRIMA_TOOLS/kirimasim-formal/target/release/informal" --version
+command -v patch
+```
+
+### 7.2 Check interrupt timing on the supplied RTL
+
+Wait for other regressions and builds to finish first. The checkers run with time limits.
+
+```sh
+python3 scripts/dv.py formal --block cmd_dma_irq --out work/irq-good
+grep -A 5 -E '/(ap_not_early|cp_count_before_time)"' work/irq-good/formal.json
+```
+
+With the timings omitted, the result is as follows.
+
+```text
+pass  cmd_dma_irq        2 samples  8 of 8 assertions hold, 5 of 5 covers are reached
+1 of 1 targets pass
+```
+
+| In `formal.json` | What it tells you |
+| --- | --- |
+| `ap_not_early` is `bounded` | Within the two samples checked under the assumptions, the checkers found no early interrupt when the count condition was false. |
+| `cp_count_before_time` is `reached` | At least one example meets the count condition before timeout with 2 left on the timer. |
+| `engine` | Both checker names appear for these two properties. |
+
+Two samples are useful even for a long timeout because the check can start in reset or in any state satisfying `sound`. The assertion `ap_sound` checks that the next state still satisfies this condition. [Chapter 10](10-formal.md) explains the role of this invariant.
+
+### 7.3 Detect an early interrupt and replay the counterexample
+
+[irq_early.patch](../../mutants/irq_early.patch) changes the timeout test from `timer_q <= 1` to `timer_q <= 3`. The command below applies the patch only to a working copy and automatically replays the counterexample in kirimasim.
+
+```sh
+python3 scripts/mutate.py --formal --only irq_early --out work/irq-bug
+```
+
+```text
+detected  irq_early                ap_not_early at sample 0 with kirimasim-formal-native and kirimasim-formal, and in the replay
+1 of 1 mutants give a counterexample that the simulation confirms
+```
+
+Here `detected` means success. The simulation reproduced the assertion failure at the same sample. In this run the names after `with` show that both checkers found the violation. Sample 0 is the first rising clock edge observed. Look for `Assertion failed` in the replay log to confirm the failure.
+
+```sh
+replay=work/irq-bug/irq_early/out/cmd_dma_irq/replay_ap_not_early
+grep -E 'force dut\.(age_q|timer_q|timeout_q)' "$replay/stimulus.sv"
+grep 'Assertion failed' "$replay/sim.log"
+ls "$replay/replay.vcd"
+git status --short
+```
+
+In decimal, our initial values in `stimulus.sv` were 256 for the setting `timeout_q`, 255 for elapsed cycles `age_q` and 2 for remaining cycles `timer_q`. The wait starts at 1, so 255 + 2 = 256 + 1. The count condition is false, but the modified circuit raises `set` with 2 left. The interrupt comes one cycle early. The checkers may choose other values.
+
+The figure simplifies the counts to focus on the timeout. In the actual counterexample and in each row of the figure, `cpl = 0` and `by_count = 0`.
+
+![Four independent initial states. With 3 or 2 left, only the modified circuit raises an early interrupt.](../diagrams/formal_tutorial.svg)
+
+Open `replay.vcd` in a waveform viewer. Compare `age_q`, `timer_q`, `by_count`, `by_time` and `set` just before the first rising edge. The output of `git status --short` should still be empty.
+
+### 7.4 Add formal checks to the smoke regression (optional)
+
+With the tools from steps 5 and 6, add `--formal` to run the formal items from the verification plan one at a time after the smoke tests.
+
+```sh
+python3 scripts/dv.py regress --tag smoke --formal --jobs 2 --out work/smoke-formal
+head -n 11 work/smoke-formal/sim/summary.md work/smoke-formal/formal/summary.md
+git status --short
+```
+
+| File under `work/smoke-formal/` | Result of this run |
+| --- | --- |
+| `sim/summary.md` | 11 of 11 simulation runs passed. |
+| `coverage/coverage.md` | Simulation hit the same 256 of 433 covergroup bins as in step 6. |
+| `formal/summary.md` | 8 of 8 formal items passed. These count entries in the plan. The eight assertions in step 7.2 belong to a single block. |
+
+Also check the `note:` lines in each item's `formal/runs/*/unseeded/attempt-1/output.log`. In this run only kirimasim-formal answered for `cmd_dma_regs`, and only kirimasim-formal-native answered within the time limit for the `crc32c_x16` equivalence check. See the [0.7.1 results](../notes/kirimasim-0.7.1.md) for details.
+
 ## Resume in a new terminal
 
-Return to `kirima-lab/kirimasim-uvm-template` and run this block before repeating step 4. You can reuse the clone and the downloads.
+Return to `kirima-lab/kirimasim-uvm-template` and run this block before returning to step 4 or 7. You can reuse the clone and the downloads.
 
 ```sh
 . .venv/bin/activate
@@ -201,6 +302,6 @@ python3 scripts/dv.py doctor
 | UVM download fails | [Use a local archive](../manual/USER_MANUAL.md#fetch-uvm). |
 | `no C++ compiler` | Check `c++ --version`. For a compiler with another name, set `CXX` to its executable. |
 | `the sources of kirimasim are not found` | Check the clone in step 5 and `KIRIMA_TOOLS`. The archive and the source go in separate directories. |
-| The regression says `exists already` | Keep the old results and choose an unused name such as `--out work/smoke-02`. |
+| A regression or formal check says `exists already` | Choose an unused name for `--out`. Update the paths in subsequent commands, including `grep` and `replay`, to match. |
 
-We ran these steps from a fresh clone on Linux x86-64 on 2026-12-22. The macOS instructions were not run in this check.
+We ran these steps from a fresh clone on Linux x86-64 on 2026-12-22. Step 7 reused both checkers built from the pinned commits. The macOS instructions were not run in this check.
