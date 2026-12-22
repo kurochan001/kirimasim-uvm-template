@@ -24,6 +24,7 @@ How this verification environment is built, step by step, in the order in which 
 | [9](#step-9-the-environment-the-tests-and-the-first-regression) | All of the above | The environment, the tests and the first regression | `dv.py regress`, and the planted bugs |
 | [10](#step-10-the-performance) | Step 9, and limits in the specification | Measured values, judged against the limits | `dv.py regress`, and a bug that is only slow |
 | [11](#step-11-the-formal-checks-of-the-small-blocks) | Steps 3, 6 and 7, and both formal checkers | Results for every order of events, with replayed counterexamples of the planted bugs | `dv.py formal`, `mutate.py --formal` |
+| [12](#step-12-the-missed-coverage) | Steps 9 and 11, and kirimasim-unr | Tests for the cases that nobody had tried, and a decision for each point that stays open | `dv.py regress --evidence`, `dv.py unr`, then a review |
 
 The order is that of the dependencies, and not a timetable. Steps 6, 7 and 8 can go on side by side. A question to the authors of the specification can come out of any step.
 
@@ -398,6 +399,39 @@ A test shows what happened in one order of events. Some small blocks have to be 
 - Three planted bugs of the completion queue broke no property at first. The queue had none for the phase bit, for CQ_TAIL after an error, and for the full queue without a waiting entry. It has them now.
 - In 0.7.0 a property held on both checkers, but a ternary expression stopped the build with branch coverage. The [G14 example](../notes/tool-gaps.md) runs on 0.7.1. After a change to a property, run the regression with coverage too.
 
+## Step 12: the missed coverage
+
+A point that no run reached is a question: did the tests never try the case, can it not happen, or does the environment count it wrongly? Each of the three has happened here. The [guide to missed points](unr.md) has the commands, and [chapter 11 of the course](../learn/11-unr.md) the idea, with an exercise.
+
+### What to do
+
+1. Look for cases that have no bin at all. The list of missed points cannot show them. Let a second person, or a session of an assistant that has not seen your covergroups, list the cases of the specification, and compare.
+2. Run the whole regression with `--evidence`. It adds up the coverage and lists what no build reached.
+3. Write for each missed point what has to happen at the pins, before any test. The [prompt for holes](../ai/PROMPT_HOLES.md) does this from the specification.
+4. Write a test for each case that the specification allows. Give it goals, so that a pass shows that the case came.
+5. Plant a bug that only this case shows, and see that the test finds it. A test that reaches a point and checks nothing raises the number alone.
+6. Ask kirimasim-unr about the points inside the small blocks that are left, with `dv.py unr --coverage`.
+7. Let a person decide on each candidate, and write the decision into a record in `docs/reviews/`.
+8. Link the new tests to the items of the table. Run the whole regression again, and add its snapshot with `dv.py vplan progress`.
+
+### What was decided here
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Does a script exclude a point from the coverage? | Never | The number keeps the hole, and the record has the reason. A wrong exclusion would hide a case for good |
+| Who writes the tests for the holes? | A session that has not opened the RTL | A test written from the RTL shows what the design does, and not what it should do |
+| Random or directed? | Directed, where two events have to share a cycle | The 94 runs of the earlier tests had not brought these cases |
+| What if the block can reach a point and the design cannot? | The point stays open, with the sentence of the specification that speaks against it | kirimasim-unr knows the block alone. It does not know that every address in the log is aligned, for example |
+| What if a proof makes other covers impossible? | It counts for nothing | Then an assumption says more than the design keeps ([guide](unr.md#read-the-answers)) |
+| Which bins count for an item of the table? | A whole covergroup, in one build | An item that asks for "every bin" is judged by `evidence.py --group`, so an open bin shows |
+
+### How it was checked
+
+- The regression passes with 110 runs, ten items that rest on assertions and covers, and eight that rest on a formal target. In the build with two queues the covergroups went from 89.1 % to 96.2 %, with six new ones among them. Of the 129 points on the first list 51 are reached.
+- Two sets of covergroups, written apart from each other, counted the same 38 runs. Each showed a mistake of the other or of its own: ours had taken an interrupt of the timer for one of the count, and had missed some pairs of reads.
+- The new tests find 15 of 17 planted bugs of `mutants/` in their area, and the older tests the other two. They also find nine more bugs that were planted by hand for the new cases.
+- The [record](../notes/m7-coverage.md) has the points that are open, with the reason for each group.
+
 ## Next
 
-Step 12, closing the coverage, comes with M7.
+Step 13, the reports and the sign-off, comes with M8.

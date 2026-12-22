@@ -22,7 +22,7 @@ Questions met while building and using the environment. Each milestone adds its 
 
 ### What can I do with this repository now?
 
-Run the DMA example, compare its [performance](manual/USER_MANUAL.md#measure-the-performance) with the limits, and check small blocks with the [formal tools](guide/formal-tools.md). For your own design, start with a specification and the two workbooks. The [plan](PLAN.md#15-milestones) schedules coverage closure and sign-off for M7 and M8.
+Run the DMA example, compare its [performance](manual/USER_MANUAL.md#measure-the-performance) with the limits, check small blocks with the [formal tools](guide/formal-tools.md), and ask for each [point that no test reached](guide/unr.md) whether an input can reach it. For your own design, start with a specification and the two workbooks. The [plan](PLAN.md#15-milestones) schedules the reports and the sign-off for M8.
 
 ### What do I do first after copying the template?
 
@@ -30,7 +30,7 @@ Run `python3 scripts/dv.py init --name <your block>`. It shows what it would rem
 
 ### Is this ready for a real project?
 
-Parts of it. The specification, the item table, the plan, the agents, the environment and the regression work, and `dv.py init` makes a project out of a copy. The performance monitor and the formal checks of the small blocks work too. You can [try UNR on a block](learn/00-run-template.md#8-use-unr-to-cover-a-missed-condition). Integrating UNR in the regression and sign-off come with M7 and M8, and the first release with M9 ([plan](PLAN.md#15-milestones)). Nobody has tried the steps with "Use this template" on GitHub yet.
+Parts of it. The specification, the item table, the plan, the agents, the environment and the regression work, and `dv.py init` makes a project out of a copy. The performance monitor and the formal checks of the small blocks work too. `dv.py unr` takes the points that a regression missed to kirimasim-unr. The reports and the sign-off come with M8, and the first release with M9 ([plan](PLAN.md#15-milestones)). Nobody has tried the steps with "Use this template" on GitHub yet.
 
 ### Why is the example a DMA engine?
 

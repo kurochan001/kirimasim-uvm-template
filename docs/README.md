@@ -81,5 +81,5 @@ Some questions are answered faster by a figure:
 
 | Document | Milestone |
 | --- | --- |
-| The other chapters of the course for beginners | M7 and M8 |
+| The last chapter of the course for beginners | M8 |
 | How to use the template for a new design, `ADAPTING.md` | M9 |

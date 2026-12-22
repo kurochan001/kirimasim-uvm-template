@@ -36,15 +36,15 @@
 <text x="367.5" y="343" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py regress</text>
 <text x="367.5" y="371" text-anchor="middle" font-size="12" fill="#505050">step 9</text>
 <rect x="510" y="274" width="205" height="112" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
-<text x="612.5" y="301" text-anchor="middle" font-size="14" fill="#1b1b1b">Performance &amp; formal checks</text>
-<text x="612.5" y="322" text-anchor="middle" font-size="12" fill="#505050">Measurements and replay</text>
-<text x="612.5" y="343" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py perf  /  dv.py formal</text>
-<text x="612.5" y="371" text-anchor="middle" font-size="12" fill="#505050">steps 10 and 11</text>
+<text x="612.5" y="301" text-anchor="middle" font-size="14" fill="#1b1b1b">Performance, formal, UNR</text>
+<text x="612.5" y="322" text-anchor="middle" font-size="12" fill="#505050">Replay, missed coverage</text>
+<text x="612.5" y="343" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py perf / formal / unr</text>
+<text x="612.5" y="371" text-anchor="middle" font-size="12" fill="#505050">steps 10 to 12</text>
 <rect x="755" y="274" width="205" height="112" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4" stroke-dasharray="6 4"/>
-<text x="857.5" y="301" text-anchor="middle" font-size="15" fill="#1b1b1b">UNR and sign-off</text>
-<text x="857.5" y="322" text-anchor="middle" font-size="12" fill="#505050">Analyze missed coverage</text>
+<text x="857.5" y="301" text-anchor="middle" font-size="15" fill="#1b1b1b">Sign-off</text>
+<text x="857.5" y="322" text-anchor="middle" font-size="12" fill="#505050">The whole regression</text>
 <text x="857.5" y="343" text-anchor="middle" font-size="12" fill="#505050">Report against the criteria</text>
-<text x="857.5" y="371" text-anchor="middle" font-size="12" fill="#505050">M7 and M8</text>
+<text x="857.5" y="371" text-anchor="middle" font-size="12" fill="#505050">M8</text>
 <polyline points="225,166 265,166" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
 <polyline points="225,330 265,330" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
 <polyline points="470,166 510,166" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
