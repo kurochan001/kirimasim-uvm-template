@@ -20,6 +20,7 @@ Start by [running the template from a fresh clone](00-run-template.md). Chapters
 | [9](09-performance.md) | Measuring performance | Written |
 | [10](10-formal.md) | Formal checks | Written |
 | [11](11-unr.md) | Missed coverage and UNR | Written |
+| [12](12-regression.md) | Regression, reports, progress and sign-off | Written |
 
 What you do in each chapter, and what you need for it:
 
@@ -37,9 +38,8 @@ What you do in each chapter, and what you need for it:
 | 9 | Explain a throughput that misses its limit | As in chapter 6, kirimasim-regress, and a viewer for FST |
 | 10 | Read a counterexample, and see what an invariant that says too little does | kirimasim and both formal checkers |
 | 11 | Decide whether a missed cover can be reached, and see what a wrong assumption does to the answer | As in chapters 6 and 10, kirimasim-unr and the checkers of certificates |
+| 12 | Run a regression, find a bug that only a new seed shows, and add the result to the plan | As in chapter 6, kirimasim-regress and openpyxl |
 
 The chapters build on each other in this order. Chapters 1, 3 and 10 need no knowledge of cmd_dma. For the others, read [cmd_dma at a glance](../dut/overview.md) first. The [glossary](../GLOSSARY.md#words-that-are-easily-mixed-up) has a table of words that are easily mixed up.
-
-The other chapters follow with their milestones ([plan](../PLAN.md#142-documents), section 14.2).
 
 Some exercises change the sources or plant a bug. Do them in a copy of the repository, or undo the change at the end.
