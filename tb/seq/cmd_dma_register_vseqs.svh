@@ -387,10 +387,12 @@ class cmd_dma_disable_vseq extends cmd_dma_base_vseq;
       if (scoreboard.off_waiting) seen[3] = 1'b1;
       // A full completion queue holds BUSY at 1 until software frees an entry
       while (wanted == 3 && (scoreboard.held.size() > 0 || scoreboard.fetching)) begin
-        ops.check(regs.STATUS, 32'h1, 32'h1);
-        goals.hit("CQ_HEAD written with CTRL.ENABLE 0 and STATUS.BUSY 1");
-        host.take(1);
-        cfg.clk_rst.wait_cycles(60);
+        if (scoreboard.cq_full()) begin               // with room the last entry ends the work, and then CQ_HEAD is refused
+          ops.check(regs.STATUS, 32'h1, 32'h1);
+          goals.hit("CQ_HEAD written with CTRL.ENABLE 0 and STATUS.BUSY 1");
+          host.take(1);
+        end
+        cfg.clk_rst.wait_cycles(1);
       end
       host.wait_idle();
       there = scoreboard.done.size(); fetches = scoreboard.fetches;
