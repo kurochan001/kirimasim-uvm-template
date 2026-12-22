@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" fill="#152e51">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<title id="title">COPY の転送元が 4 KiB 境界をまたぐ長さ</title>
+<desc id="desc">転送元の開始オフセットを 4088 に固定し、7、8、9 バイトからランダムに長さを選びます。7 バイトは 4094、8 バイトは 4095 で終わり、いずれも 8 バイトの 1 ビートを読みます。9 バイトは次ページの先頭に届き、読み出しが 2 回に分かれます。このときだけ cp_src_crosses が 1 になります。</desc>
+<defs>
+<pattern id="unused" width="8" height="8" patternUnits="userSpaceOnUse">
+  <rect width="8" height="8" fill="#edf2f9"/>
+  <path d="M-2 2 L2 -2 M0 8 L8 0 M6 10 L10 6" stroke="#92adcb" stroke-width="2"/>
+</pattern>
+</defs>
+<rect width="960" height="500" fill="white"/>
+<text x="480" y="36" font-size="24" fill="#1f497d" text-anchor="middle">COPY の転送元   ·   4 KiB 境界をまたぐのはどの長さか</text>
+<text x="480" y="72" font-size="20" fill="#152e51" text-anchor="middle">SRC のページ内位置を 4088（0xff8）に固定し、長さを 7、8、9 バイトからランダムに選びます。</text>
+<text x="256" y="119" font-size="19" fill="#1f497d" text-anchor="middle">最初のページ   ·   1 ビート = 8 B</text>
+<text x="544" y="119" font-size="19" fill="#1f497d" text-anchor="middle">次のページ   ·   1 ビート = 8 B</text>
+<path d="M112 141 V131 H395 V141 M405 141 V131 H688 V141" fill="none" stroke="#536f92" stroke-width="2"/>
+<text x="59" y="167" font-size="19" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">LEN</text>
+<text x="824" y="164" font-size="18" fill="#1f497d" text-anchor="middle">最終バイト（ページ内位置）</text>
+<text x="130" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+0</text>
+<text x="166" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+1</text>
+<text x="202" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+2</text>
+<text x="238" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+3</text>
+<text x="274" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+4</text>
+<text x="310" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+5</text>
+<text x="346" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+6</text>
+<text x="382" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+7</text>
+<text x="418" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+8</text>
+<text x="454" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+9</text>
+<text x="490" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+10</text>
+<text x="526" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+11</text>
+<text x="562" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+12</text>
+<text x="598" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+13</text>
+<text x="634" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+14</text>
+<text x="670" y="167" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">+15</text>
+<text x="59" y="217" font-size="23" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">7 B</text>
+<rect x="112" y="185" width="36" height="46" fill="#1f497d" stroke="white" stroke-width="1.5"/>
+<rect x="148" y="185" width="36" height="46" fill="#1f497d" stroke="white" stroke-width="1.5"/>
+<rect x="184" y="185" width="36" height="46" fill="#1f497d" stroke="white" stroke-width="1.5"/>
+<rect x="220" y="185" width="36" height="46" fill="#1f497d" stroke="white" stroke-width="1.5"/>
+<rect x="256" y="185" width="36" height="46" fill="#1f497d" stroke="white" stroke-width="1.5"/>
+<rect x="292" y="185" width="36" height="46" fill="#1f497d" stroke="white" stroke-width="1.5"/>
+<rect x="328" y="185" width="36" height="46" fill="#1f497d" stroke="white" stroke-width="1.5"/>
+<rect x="364" y="185" width="36" height="46" fill="url(#unused)" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="400" y="185" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="436" y="185" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="472" y="185" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="508" y="185" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="544" y="185" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="580" y="185" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="616" y="185" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="652" y="185" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<text x="824" y="201" font-size="19" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">4094 (0xffe)</text>
+<text x="824" y="228" font-size="18" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">cp_src_crosses = 0</text>
+<text x="59" y="289" font-size="23" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">8 B</text>
+<rect x="112" y="257" width="36" height="46" fill="#1f497d" stroke="white" stroke-width="1.5"/>
+<rect x="148" y="257" width="36" height="46" fill="#1f497d" stroke="white" stroke-width="1.5"/>
+<rect x="184" y="257" width="36" height="46" fill="#1f497d" stroke="white" stroke-width="1.5"/>
+<rect x="220" y="257" width="36" height="46" fill="#1f497d" stroke="white" stroke-width="1.5"/>
+<rect x="256" y="257" width="36" height="46" fill="#1f497d" stroke="white" stroke-width="1.5"/>
+<rect x="292" y="257" width="36" height="46" fill="#1f497d" stroke="white" stroke-width="1.5"/>
+<rect x="328" y="257" width="36" height="46" fill="#1f497d" stroke="white" stroke-width="1.5"/>
+<rect x="364" y="257" width="36" height="46" fill="#1f497d" stroke="white" stroke-width="1.5"/>
+<rect x="400" y="257" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="436" y="257" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="472" y="257" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="508" y="257" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="544" y="257" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="580" y="257" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="616" y="257" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="652" y="257" width="36" height="46" fill="#fff" stroke="#9eb2ca" stroke-width="1.5"/>
+<text x="824" y="273" font-size="19" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">4095 (0xfff)</text>
+<text x="824" y="300" font-size="18" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">cp_src_crosses = 0</text>
+<text x="59" y="361" font-size="23" fill="#15685e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">9 B</text>
+<rect x="112" y="329" width="36" height="46" fill="#15685e" stroke="white" stroke-width="1.5"/>
+<rect x="148" y="329" width="36" height="46" fill="#15685e" stroke="white" stroke-width="1.5"/>
+<rect x="184" y="329" width="36" height="46" fill="#15685e" stroke="white" stroke-width="1.5"/>
+<rect x="220" y="329" width="36" height="46" fill="#15685e" stroke="white" stroke-width="1.5"/>
+<rect x="256" y="329" width="36" height="46" fill="#15685e" stroke="white" stroke-width="1.5"/>
+<rect x="292" y="329" width="36" height="46" fill="#15685e" stroke="white" stroke-width="1.5"/>
+<rect x="328" y="329" width="36" height="46" fill="#15685e" stroke="white" stroke-width="1.5"/>
+<rect x="364" y="329" width="36" height="46" fill="#15685e" stroke="white" stroke-width="1.5"/>
+<rect x="400" y="329" width="36" height="46" fill="#15685e" stroke="white" stroke-width="1.5"/>
+<rect x="436" y="329" width="36" height="46" fill="url(#unused)" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="472" y="329" width="36" height="46" fill="url(#unused)" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="508" y="329" width="36" height="46" fill="url(#unused)" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="544" y="329" width="36" height="46" fill="url(#unused)" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="580" y="329" width="36" height="46" fill="url(#unused)" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="616" y="329" width="36" height="46" fill="url(#unused)" stroke="#9eb2ca" stroke-width="1.5"/>
+<rect x="652" y="329" width="36" height="46" fill="url(#unused)" stroke="#9eb2ca" stroke-width="1.5"/>
+<text x="824" y="345" font-size="19" fill="#15685e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">4096 (次ページ 0x000)</text>
+<text x="824" y="372" font-size="18" fill="#15685e" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">cp_src_crosses = 1</text>
+<path d="M400 128 V388" stroke="#c37922" stroke-width="3" fill="none"/>
+<text x="400" y="412" font-size="19" fill="#754710" text-anchor="middle">4 KiB 境界</text>
+<rect x="25" y="445" width="30" height="24" rx="2" fill="#1f497d" stroke="#8eaadb"/>
+<rect x="25" y="457" width="30" height="12" fill="#15685e"/>
+<text x="67" y="465" font-size="18" fill="#152e51">COPY の有効バイト</text>
+<rect x="282" y="445" width="30" height="24" rx="2" fill="url(#unused)" stroke="#8eaadb"/>
+<text x="324" y="465" font-size="18" fill="#152e51">読み出すが使わないバイト</text>
+<rect x="588" y="445" width="30" height="24" rx="2" fill="#fff" stroke="#8eaadb"/>
+<text x="630" y="465" font-size="18" fill="#152e51">読み出しなし</text>
+<text x="783" y="465" font-size="18" fill="#1f497d">1 マス = 1 バイト</text>
+</svg>

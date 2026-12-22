@@ -1,0 +1,25 @@
+diff --git a/tb/seq/cmd_dma_command_vseqs.svh b/tb/seq/cmd_dma_command_vseqs.svh
+index 032d607..cc9edfe 100644
+--- a/tb/seq/cmd_dma_command_vseqs.svh
++++ b/tb/seq/cmd_dma_command_vseqs.svh
+@@ -252,5 +252,19 @@ class cmd_dma_backpressure_vseq extends cmd_dma_base_vseq;
+   virtual task body();
+     cmd_dma_item list[$];
+-    for (int n = 0; n < 40; n++) list.push_back(random_command(n % cfg.num_sq));
++    for (int n = 0; n < 40; n++) begin
++      cmd_dma_item t = cmd_dma_item::type_id::create("command");
++      int queue_index = n % cfg.num_sq;
++      must(t.randomize() with {
++        sq == local::queue_index;
++        opcode == COPY;
++        len inside {7, 8, 9};
++        src_line == 511;
++        dst_line inside {[0:510]};
++      });
++      t.src = host.place(8 * t.src_line);
++      t.dst = host.place(8 * t.dst_line);
++      `uvm_info("BOUNDARY", t.convert2string(), UVM_LOW)
++      list.push_back(t);
++    end
+     random_memory();
+     cfg.axi.ar_stall = 80; cfg.axi.aw_stall = 80; cfg.axi.w_stall = $urandom_range(40, 80);

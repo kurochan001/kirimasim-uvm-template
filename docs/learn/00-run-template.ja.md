@@ -4,7 +4,7 @@
 
 確認した版：kirimasim 0.7.1、UVM 2020.3.2、kirimasim-regress ee3f6af、kirimasim-formal-native 1cecfc1、kirimasim-formal 5cca453、kirimasim-unr c29566a。
 
-テンプレートに付属する [DMA エンジン cmd_dma](../dut/overview.ja.md) に、64 バイトの COPY コマンドを 1 つ送ります。手順 1〜4 で、UVM のスコアボードが期待した完了と実際の完了が一致するところまで確認できます。手順 5 と 6 ではカバレッジの集計とスモーク回帰を試せます。割り込み回路を調べる場合は手順 4 から[手順 7 のフォーマル検証](#7-フォーマル検証)に進めます。[手順 8](#8-unr-で未達の原因を調べて検証パターンを追加する) では、未達のカバーを UNR で調べて UVM に検証パターンを追加します。
+テンプレートに付属する [DMA エンジン cmd_dma](../dut/overview.ja.md) に、64 バイトの COPY コマンドを 1 つ送ります。手順 1〜4 で、UVM のスコアボードが期待した完了と実際の完了が一致するところまで確認できます。手順 5 と 6 ではカバレッジの集計とスモーク回帰を試せます。割り込み回路を調べる場合は手順 4 から[手順 7 のフォーマル検証](#7-フォーマル検証)に進めます。[手順 8](#8-unr-で未達の原因を調べて検証パターンを追加する) では、未達のカバーを UNR で調べて UVM に検証パターンを追加します。[手順 9 の制約付きランダム検証](#9-制約付きランダム検証)は手順 4 の直後から試せます。
 
 「Use this template」や `dv.py create` は使いません。`dv.py init --apply` を実行すると、演習で使う RTL とテストベンチが削除されます。クローンはテンプレートのまま残してください。
 
@@ -400,9 +400,127 @@ git status --short
 
 追加したコマンドは 1 件です。[トップの接続](../../rtl/cmd_dma_top.sv)では、コマンドがキューの先頭にある間、`u_check.valid` が有効です。この例では 5 回の立ち上がりでカバー条件が成立しました。判定の目安は、テストが合格し、対象の成立回数が 0 から 1 以上に変わることです。
 
+## 9. 制約付きランダム検証
+
+手順 4 の環境だけで実行できます。COPY の転送元を 4 KiB 境界の 8 バイト手前に置き、長さを 7、8、9 バイトからランダムに選びます。境界をまたぐのはどの長さでしょうか。予想してから、生成したコマンドと完了時のカバレッジを照合します。
+
+![転送元のページ内位置は 4088。7 バイトなら 1 バイト残り、8 バイトならページ末尾、9 バイトなら次ページの先頭まで使う](../diagrams/random_tutorial.ja.svg)
+
+### 9.1 通常のランダムテストを実行する
+
+テンプレートのルートで、AXI に待ち時間を入れながら 40 件のコマンドを処理する `t_backpressure` を実行します。以降は同じシェルで進めてください。やり直すときは `random-01` を未使用の名前に変えます。
+
+```sh
+lab="$PWD/work/random-01"
+mkdir "$lab"
+python3 scripts/dv.py sim --test t_backpressure --seed 1 --cov --out "$lab/base"
+grep -F 'SCOREBOARD:' "$lab/base/run.log"
+```
+
+`expected 40 completed 40` と表示されます。[コマンドのクラス](../../tb/env/cmd_dma_item.svh)には、乱数で決める `rand` 変数と、その値の候補や重みを指定する `constraint` があります。通常のテストは NOP、COPY、FILL、CRC の 4 種類を生成できます。
+
+### 9.2 このテストだけに制約を加える
+
+[演習用パッチ](random/boundary-copy.patch)をローカルクローンに適用します。変更するのは [cmd_dma_backpressure_vseq](../../tb/seq/cmd_dma_command_vseqs.svh) のコマンド生成部分です。AXI の待ち時間の設定や転送結果の照合はそのまま使います。
+
+```sh
+git clone --local . "$lab/uvm"
+git -C "$lab/uvm" apply --check "$PWD/docs/learn/random/boundary-copy.patch"
+git -C "$lab/uvm" apply "$PWD/docs/learn/random/boundary-copy.patch"
+git --no-pager -C "$lab/uvm" diff -- tb/seq/cmd_dma_command_vseqs.svh
+```
+
+パッチの中心は次の部分です。`randomize() with` は、その呼び出しにだけ制約を加えます。
+
+```systemverilog
+cmd_dma_item t = cmd_dma_item::type_id::create("command");
+int queue_index = n % cfg.num_sq;
+must(t.randomize() with {
+  sq == local::queue_index;
+  opcode == COPY;
+  len inside {7, 8, 9};
+  src_line == 511;
+  dst_line inside {[0:510]};
+});
+t.src = host.place(8 * t.src_line);
+t.dst = host.place(8 * t.dst_line);
+`uvm_info("BOUNDARY", t.convert2string(), UVM_LOW)
+```
+
+| 制約 | 固定すること、乱数で選ぶこと |
+| --- | --- |
+| `sq == local::queue_index` | ループ側で選んだ投入キューを使います。標準構成では 0 と 1 を交互に指定します。 |
+| `opcode == COPY` | 40 件すべてを COPY にします。 |
+| `len inside {7, 8, 9}` | 長さの候補を 3 つに絞ります。同じ値も繰り返し選べます。各値が同じ回数出る保証はありません。 |
+| `src_line == 511` | 1 単位は 8 バイトなので、転送元のページ内位置は 4088 です。 |
+| `dst_line inside {[0:510]}` | 転送先の位置は 8 バイト単位でランダムに選びます。最大でも 4080 なので 9 バイト転送してもページ内に収まります。 |
+
+[host.place](../../tb/env/cmd_dma_host.svh) がコマンドごとに別の領域を割り当てます。固定したのは転送元アドレスの下位 12 ビットです。[must](../../tb/seq/cmd_dma_base_vseq.svh) は乱数生成に失敗したときにテストを止めます。
+
+### 9.3 シードを変えて実行し、最初のシードで再現する
+
+```sh
+(
+  set -e
+  export UVM_HOME="$PWD/third_party/uvm/2020.3.2"
+  cd "$lab/uvm"
+  python3 scripts/dv.py sim --test t_backpressure --seed 1 --cov --out "$lab/seed1"
+  python3 scripts/dv.py sim --test t_backpressure --seed 2 --cov --out "$lab/seed2"
+  python3 scripts/dv.py sim --test t_backpressure --seed 1 --cov --out "$lab/repeat"
+)
+```
+
+`[BOUNDARY]` の行で、生成時の長さとアドレスを確認します。[集計スクリプト](random/check.py)は `perf.json` の完了記録と `coverage.json` の[カバーポイント](../../tb/env/cmd_dma_coverage.svh)を照合します。
+
+```sh
+grep -F '[BOUNDARY] SQ' "$lab/seed1/run.log" | head -n 3
+grep -E 'SCOREBOARD:|^UVM_(ERROR|FATAL) *:' "$lab/seed1/run.log"
+python3 docs/learn/random/check.py "$lab"
+git status --short
+```
+
+シード 1 で生成した最初の 3 件の抜粋です。アドレスは 16 進数です。
+
+```text
+LEN 8 SRC 10000ff8 DST 10002588
+LEN 7 SRC 10004ff8 DST 10006838
+LEN 9 SRC 10008ff8 DST 1000ae98
+```
+
+### 9.4 狙った条件が増えたかを読む
+
+長さの列は COPY の件数です。SRC と DST はそれぞれ転送元と転送先が 4 KiB 境界をまたいだ件数です。
+
+| 実行 | COPY | 7 バイト | 8 バイト | 9 バイト | SRC | DST | `cg_cmd` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 通常・シード 1 | 6 | 0 | 2 | 0 | 0 | 0 | 72/127 |
+| 制約追加・シード 1 | 40 | 20 | 7 | 13 | 13 | 0 | 23/127 |
+| 制約追加・シード 2 | 40 | 12 | 12 | 16 | 16 | 0 | 23/127 |
+| シード 1 再実行 | 40 | 20 | 7 | 13 | 13 | 0 | 23/127 |
+
+転送元のページ内位置と長さの合計が 4096 を超えると、`cp_src_crosses[1]` に数えられます。8 バイトなら合計はちょうど 4096 で、最終バイトは位置 4095 です。9 バイトの場合だけ次のページに届くため、制約追加後の 9 バイトの件数と SRC の件数が一致します。
+
+4 回とも 40 件が完了し、`UVM_ERROR` と `UVM_FATAL` は 0 件でした。`Seed 1 repeated` は、シード 1 の 2 回でビルドのダイジェスト、生成した 40 件のコマンドの表示内容、完了記録が一致したことを示します。再現するときはテスト名、シード、ソース、ツールの版とオプションをそろえます。
+
+今回は転送元の境界越えを増やせました。一方、命令の種類と長さを絞ったため、`cg_cmd` 全体の到達ビン数は減りました。広い範囲を試す通常のテストと、境界を集中的に試すテストを併用します。[第 7 章](07-random.ja.md)では長さの重み付けを変えて比較できます。
+
+### 9.5 制約が矛盾した場合を試す（任意）
+
+演習用コピーの `$lab/uvm/tb/seq/cmd_dma_command_vseqs.svh` で、`len inside {7, 8, 9};` の直後に `len == 64;` を 1 行追加して実行します。
+
+```sh
+(
+  export UVM_HOME="$PWD/third_party/uvm/2020.3.2"
+  cd "$lab/uvm" || exit 1
+  python3 scripts/dv.py sim --test t_backpressure --seed 1 --cov --out "$lab/conflict"
+)
+```
+
+ここだけは終了コード 1 の `FAIL` が期待結果です。両方を満たす長さがないので、`randomize()` が 0 を返し、`UVM_FATAL` に `[RANDOMIZE]` が出ます。`$lab/conflict/run.log` を確認してください。追加した 1 行を消すと手順 9.3 の制約に戻ります。
+
 ## 別のターミナルで再開する
 
-`kirima-lab/kirimasim-uvm-template` に移動して次を実行し、手順 4、7、8 のいずれかに戻ります。クローンやダウンロードを繰り返す必要はありません。
+`kirima-lab/kirimasim-uvm-template` に移動して次を実行し、手順 4、7、8、9 のいずれかに戻ります。クローンやダウンロードを繰り返す必要はありません。
 
 ```sh
 . .venv/bin/activate

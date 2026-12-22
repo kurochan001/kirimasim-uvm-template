@@ -8,7 +8,7 @@ Start by [running the template from a fresh clone](00-run-template.md). Chapters
 
 | Chapter | Subject | State |
 | --- | --- | --- |
-| [0](00-run-template.md) | Run UVM and [formal checks](00-run-template.md#7-formal-verification) from a fresh clone, then [use UNR to add a test case](00-run-template.md#8-use-unr-to-cover-a-missed-condition) | Written |
+| [0](00-run-template.md) | Run UVM, [constrained random tests](00-run-template.md#9-constrained-random-verification) and [formal checks](00-run-template.md#7-formal-verification) from a fresh clone, then [use UNR to add a test case](00-run-template.md#8-use-unr-to-cover-a-missed-condition) | Written |
 | [1](01-verification.md) | What verification is | Written |
 | [2](02-first-test.md) | Running the first test and reading its log | Written |
 | [3](03-uvm-blocks.md) | The building blocks of UVM | Written |

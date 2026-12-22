@@ -31,6 +31,7 @@ kirimasim-uvm-template は、DMA エンジンの検証例を動かして学べ�
 | --- | --- |
 | UVM の検証環境がどんなものかを見る | [検証環境の説明](docs/guide/environment.ja.md) |
 | テンプレートのまま動かす | [git clone から最初の UVM テスト、波形、スモーク回帰まで](docs/learn/00-run-template.ja.md)・[フォーマル検証と反例の再現](docs/learn/00-run-template.ja.md#7-フォーマル検証) |
+| 制約付きランダム検証を試す | [4 KiB 境界の手前で COPY の長さをランダムに選び、カバレッジとシードの再現性を確認する](docs/learn/00-run-template.ja.md#9-制約付きランダム検証) |
 | 未達のカバーを調べる | [kirimasim-unr の到達例から UVM に 1 ケース追加し、カバーを確認する](docs/learn/00-run-template.ja.md#8-unr-で未達の原因を調べて検証パターンを追加する) |
 | `scripts/dv.py` がコマンドで何をするかを知る | [dv.py の手引き](docs/guide/dv-py.ja.md) |
 | 検証を最初から学ぶ | [初心者向けの講座](docs/learn/README.ja.md) |

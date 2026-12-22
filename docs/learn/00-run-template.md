@@ -4,7 +4,7 @@
 
 Checked with: kirimasim 0.7.1, UVM 2020.3.2, kirimasim-regress ee3f6af, kirimasim-formal-native 1cecfc1, kirimasim-formal 5cca453, kirimasim-unr c29566a.
 
-Send a single 64-byte COPY command to the [cmd_dma engine](../dut/overview.md) supplied with the template. Steps 1–4 take you from an empty directory to a UVM scoreboard that compares the expected completion with the actual one. Steps 5 and 6 add a coverage report and a short regression. To check the interrupt logic, you can go straight from step 4 to [formal verification in step 7](#7-formal-verification). [Step 8](#8-use-unr-to-cover-a-missed-condition) uses UNR to find a missed case and add it to a UVM test.
+Send a single 64-byte COPY command to the [cmd_dma engine](../dut/overview.md) supplied with the template. Steps 1–4 take you from an empty directory to a UVM scoreboard that compares the expected completion with the actual one. Steps 5 and 6 add a coverage report and a short regression. To check the interrupt logic, you can go straight from step 4 to [formal verification in step 7](#7-formal-verification). [Step 8](#8-use-unr-to-cover-a-missed-condition) uses UNR to find a missed case and add it to a UVM test. You can try [constrained random verification in step 9](#9-constrained-random-verification) immediately after step 4.
 
 Keep the clone in template form. Skip "Use this template" and `dv.py create`. Running `dv.py init --apply` would remove the example RTL and testbench that this tutorial uses.
 
@@ -400,9 +400,127 @@ git status --short
 
 You added one command. The [top module](../../rtl/cmd_dma_top.sv) keeps `u_check.valid` high while a command is at the head of the queue. In this run the condition held on five rising edges. Check that the test passed and that the target count went from zero to at least one.
 
+## 9. Constrained random verification
+
+You can start with just the setup from step 4. Start each COPY eight bytes before a 4 KiB boundary and choose the length at random from 7, 8 and 9 bytes. Which lengths cross the boundary? Make a prediction, then compare the commands you generated with the coverage sampled at completion.
+
+![Source offset 4088. Seven bytes leave one byte in the page, eight end at its last byte and nine use the first byte of the next page.](../diagrams/random_tutorial.svg)
+
+### 9.1 Run the usual random test
+
+At the template root, run `t_backpressure`. It processes 40 commands while the AXI agent inserts stalls. Stay in the same shell throughout. For another run, change `random-01` to an unused name.
+
+```sh
+lab="$PWD/work/random-01"
+mkdir "$lab"
+python3 scripts/dv.py sim --test t_backpressure --seed 1 --cov --out "$lab/base"
+grep -F 'SCOREBOARD:' "$lab/base/run.log"
+```
+
+Look for `expected 40 completed 40`. The [command class](../../tb/env/cmd_dma_item.svh) declares random fields with `rand` and gives their allowed values and weights in `constraint` blocks. The usual test can generate NOP, COPY, FILL and CRC.
+
+### 9.2 Add constraints for this test alone
+
+Apply the [exercise patch](random/boundary-copy.patch) to a local clone. It changes command generation in [cmd_dma_backpressure_vseq](../../tb/seq/cmd_dma_command_vseqs.svh). It keeps the AXI stall settings and the checks on the data transferred.
+
+```sh
+git clone --local . "$lab/uvm"
+git -C "$lab/uvm" apply --check "$PWD/docs/learn/random/boundary-copy.patch"
+git -C "$lab/uvm" apply "$PWD/docs/learn/random/boundary-copy.patch"
+git --no-pager -C "$lab/uvm" diff -- tb/seq/cmd_dma_command_vseqs.svh
+```
+
+Here is the key part of the patch. The constraints in `randomize() with` apply to this call alone.
+
+```systemverilog
+cmd_dma_item t = cmd_dma_item::type_id::create("command");
+int queue_index = n % cfg.num_sq;
+must(t.randomize() with {
+  sq == local::queue_index;
+  opcode == COPY;
+  len inside {7, 8, 9};
+  src_line == 511;
+  dst_line inside {[0:510]};
+});
+t.src = host.place(8 * t.src_line);
+t.dst = host.place(8 * t.dst_line);
+`uvm_info("BOUNDARY", t.convert2string(), UVM_LOW)
+```
+
+| Constraint | What stays fixed and what varies |
+| --- | --- |
+| `sq == local::queue_index` | Use the submission queue selected by the loop. In the default configuration it alternates between 0 and 1. |
+| `opcode == COPY` | Issue 40 copies. |
+| `len inside {7, 8, 9}` | Choose one of three lengths. Values can repeat. The counts need not be equal. |
+| `src_line == 511` | Each unit is eight bytes, placing the source at byte 4088 of the page. |
+| `dst_line inside {[0:510]}` | Choose a random destination offset in units of eight bytes. Even at the largest offset, 4080, nine bytes fit in the page. |
+
+[host.place](../../tb/env/cmd_dma_host.svh) allocates separate regions for each command. Only the low 12 bits of the source address are fixed. [must](../../tb/seq/cmd_dma_base_vseq.svh) stops the test if randomization fails.
+
+### 9.3 Change the seed and then repeat the first run
+
+```sh
+(
+  set -e
+  export UVM_HOME="$PWD/third_party/uvm/2020.3.2"
+  cd "$lab/uvm"
+  python3 scripts/dv.py sim --test t_backpressure --seed 1 --cov --out "$lab/seed1"
+  python3 scripts/dv.py sim --test t_backpressure --seed 2 --cov --out "$lab/seed2"
+  python3 scripts/dv.py sim --test t_backpressure --seed 1 --cov --out "$lab/repeat"
+)
+```
+
+Inspect the lengths and addresses in the `[BOUNDARY]` lines. The [comparison script](random/check.py) checks completion records in `perf.json` against the [coverpoints](../../tb/env/cmd_dma_coverage.svh) in `coverage.json`.
+
+```sh
+grep -F '[BOUNDARY] SQ' "$lab/seed1/run.log" | head -n 3
+grep -E 'SCOREBOARD:|^UVM_(ERROR|FATAL) *:' "$lab/seed1/run.log"
+python3 docs/learn/random/check.py "$lab"
+git status --short
+```
+
+Here are excerpts from the first three commands generated with seed 1. Addresses are in hexadecimal.
+
+```text
+LEN 8 SRC 10000ff8 DST 10002588
+LEN 7 SRC 10004ff8 DST 10006838
+LEN 9 SRC 10008ff8 DST 1000ae98
+```
+
+### 9.4 Check how often you reached the target
+
+The length columns count copies. SRC and DST count copies that cross a 4 KiB boundary at the source and destination respectively.
+
+| Run | COPY | 7 bytes | 8 bytes | 9 bytes | SRC | DST | `cg_cmd` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original, seed 1 | 6 | 0 | 2 | 0 | 0 | 0 | 72/127 |
+| Focused, seed 1 | 40 | 20 | 7 | 13 | 13 | 0 | 23/127 |
+| Focused, seed 2 | 40 | 12 | 12 | 16 | 16 | 0 | 23/127 |
+| Repeat seed 1 | 40 | 20 | 7 | 13 | 13 | 0 | 23/127 |
+
+A copy hits `cp_src_crosses[1]` when the source offset plus the length exceeds 4096. Eight bytes bring the sum to exactly 4096, with the last byte at offset 4095. Only nine bytes reach the next page, so the 9-byte and SRC columns agree in the constrained runs.
+
+All four runs completed 40 commands with zero `UVM_ERROR` and `UVM_FATAL` messages. The line `Seed 1 repeated` confirms that the build digest, the displayed fields of all 40 generated commands and the completion records matched across the two runs with seed 1. To reproduce a run, keep the test name, seed, sources, tool versions and options the same.
+
+The focused test exercised source boundary crossings more often. Restricting the opcodes and lengths reduced the number of bins hit across `cg_cmd`. Keep the broad test alongside the focused one. [Chapter 7](07-random.md) explores what changes when you adjust the weights on lengths.
+
+### 9.5 Try conflicting constraints (optional)
+
+In the exercise copy, open `$lab/uvm/tb/seq/cmd_dma_command_vseqs.svh`. Add `len == 64;` immediately after `len inside {7, 8, 9};` and rerun the test.
+
+```sh
+(
+  export UVM_HOME="$PWD/third_party/uvm/2020.3.2"
+  cd "$lab/uvm" || exit 1
+  python3 scripts/dv.py sim --test t_backpressure --seed 1 --cov --out "$lab/conflict"
+)
+```
+
+This step alone should report `FAIL` with exit code 1. No length satisfies both constraints, so `randomize()` returns 0 and the log shows a `UVM_FATAL` with ID `[RANDOMIZE]`. Inspect `$lab/conflict/run.log`. Remove the added line to restore the constraints from step 9.3.
+
 ## Resume in a new terminal
 
-Return to `kirima-lab/kirimasim-uvm-template` and run this block before returning to step 4, 7 or 8. You can reuse the clone and the downloads.
+Return to `kirima-lab/kirimasim-uvm-template` and run this block before returning to step 4, 7, 8 or 9. You can reuse the clone and the downloads.
 
 ```sh
 . .venv/bin/activate

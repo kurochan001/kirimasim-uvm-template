@@ -35,6 +35,8 @@ Random does not mean without a plan:
 
 The seed is the start of the generator. The same seed, with the same sources and the same tools, gives the same run. A change of the test can change every value that comes after it.
 
+[Step 9 of the tutorial](00-run-template.md#9-constrained-random-verification) uses `randomize() with` to generate copies near a 4 KiB boundary and repeats a run with the same seed. The exercise below changes the weights on lengths.
+
 ## Exercise
 
 `t_backpressure` gives 40 random commands. You change the constraint of their length, and see what the coverage loses. Use a copy of the repository, or undo the change at the end.
@@ -75,7 +77,7 @@ After the change the missed bins of three runs include `cp_len[0]`, `cp_len[2]`,
 
 ## What this shows
 
-- With equal chances, the length 1 comes once in 4096 commands. 120 commands do not hit it. At the edges of a range something changes in the design, so they are the values that matter.
+- With equal chances, length 1 occurs once in 4096 commands on average. The 120 commands in this experiment missed that bin. At the edges of a range something changes in the design, so they are the values that matter.
 - More seeds help where the chance of a case is fair. They do not help where it is almost zero.
 - Some bins stay empty in both columns, such as `cp_status[1]`, the status for an invalid opcode. The constraint `c_opcode` allows only valid ones. Another test, `t_bad_cmd`, is there for this.
 
