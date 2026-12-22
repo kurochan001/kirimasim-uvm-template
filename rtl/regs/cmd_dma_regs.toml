@@ -44,7 +44,7 @@ offset = 0x000
 field = [
   { name = "DEVICE", bits = "31:16", access = "RO", constant = true, reset = 0xCDA0, text = "Identifies the block.", text_ja = "このブロックを表す値。" },
   { name = "MAJOR", bits = "15:8", access = "RO", constant = true, reset = 1, text = "Major version of the specification.", text_ja = "仕様のメジャー版。" },
-  { name = "MINOR", bits = "7:0", access = "RO", constant = true, reset = 2, text = "Minor version of the specification.", text_ja = "仕様のマイナー版。" },
+  { name = "MINOR", bits = "7:0", access = "RO", constant = true, reset = 3, text = "Minor version of the specification.", text_ja = "仕様のマイナー版。" },
 ]
 
 [[register]]

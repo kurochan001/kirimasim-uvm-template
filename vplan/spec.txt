@@ -1,8 +1,8 @@
 Extracted from docs/dut/cmd_dma_spec.docx by dv.py vplan extract. Do not edit.
-SHA-256 df0573103ba2ff5e793c289d3f48ddfa69446d18a341c4a9635b24a186daa24a
+SHA-256 e19dd71cd914b4668b270b08253b5949d8bd5654110873692c7af350485ccdad
 Left out: 1 figures
   [0#1] (title) cmd_dma specification
-  [0#2] Version 1.2, 2026-12-20
+  [0#2] Version 1.3, 2026-12-22
   [0#3] This document defines the block cmd_dma completely. The English version is the main one. Where the Japanese version differs from it, the English text holds.
 
 1 Overview
@@ -92,7 +92,7 @@ Left out: 1 figures
 2.2 APB4
   [2.2#1] PREADY is always 1. Each access therefore takes two cycles, the setup phase and the access phase.
   [2.2#2] A read returns the value that the register has during the access phase.
-  [2.2#3] A write takes effect at the rising edge of clk that ends the access phase.
+  [2.2#3] A write takes effect at the rising edge of clk that ends the access phase. If rst_n is 0 at that edge, the block is reset (section 3) and the write has no effect.
   [2.2#4] PSLVERR is 1 in the access phase of a refused access and 0 at every other time. Section 4.1 says which accesses are refused.
   [2.2#5] PRDATA is 0 except in the access phase of a read that is not refused.
 
@@ -114,7 +114,7 @@ Left out: 1 figures
   [2.3#15] At most 2 write bursts are outstanding. A write burst is outstanding from the cycle in which AWVALID becomes 1 to the cycle of the handshake of its response, both included.
   [2.3#16] The read data of the two IDs may arrive in any order, also interleaved beat by beat. The engine takes each beat by its RID.
   [2.3#17] RREADY and BREADY may be 0 in any cycle. The limits of section 7.2 hold all the same.
-  [2.3#18] The responses OKAY and EXOKAY are success. SLVERR and DECERR are errors.
+  [2.3#18] The responses OKAY and EXOKAY are success. SLVERR and DECERR are errors. The block never asks for an exclusive access. It takes EXOKAY as success all the same, and an EXOKAY breaks no assumption of section 9.1.
   [2.3#19] Chapter 5 says which bursts the engine starts, and chapter 6 what it does after an error.
 
 3 Clocks and reset
@@ -156,7 +156,7 @@ Left out: 1 figures
   [4.2#2] (header) Offset | Register | Field | Bits | Access | Reset | Description
   [4.2#3] (row) 0x000 | ID | DEVICE | 31:16 | RO | 0xCDA0 | Identifies the block.
   [4.2#4] (row) 0x000 | ID | MAJOR | 15:8 | RO | 0x1 | Major version of the specification.
-  [4.2#5] (row) 0x000 | ID | MINOR | 7:0 | RO | 0x2 | Minor version of the specification.
+  [4.2#5] (row) 0x000 | ID | MINOR | 7:0 | RO | 0x3 | Minor version of the specification.
   [4.2#6] (row) 0x004 | CTRL | ENABLE | 0 | RW | 0x0 | 1 lets the engine fetch commands. A change from 0 to 1 empties every queue.
   [4.2#7] (row) 0x008 | STATUS | BUSY | 0 | RO | 0x0 | 1 while the engine has work, as section 5.1 defines.
   [4.2#8] (row) 0x008 | STATUS | CQ_FULL | 1 | RO | 0x0 | 1 while a completion waits for room in the completion queue.
@@ -459,3 +459,4 @@ Left out: 1 figures
   [10.2#2] (row) 1.0 | 2026-12-19 | First version
   [10.2#3] (row) 1.1 | 2026-12-19 | Answers to 21 points that version 1.0 left open or unclear, and the value of ID.MINOR: sections 2.3, 3, 4.1 to 4.3, 5.1 to 5.3, 5.7, 5.8, 6.2 to 6.5, 7.2 and 8
   [10.2#4] (row) 1.2 | 2026-12-20 | Two answers on events in the same cycle, and the value of ID.MINOR: sections 4.1, 4.2 and 6.5
+  [10.2#5] (row) 1.3 | 2026-12-22 | Two answers, on a write that ends at an edge of a reset and on EXOKAY, and the value of ID.MINOR: sections 2.2, 2.3 and 4.2

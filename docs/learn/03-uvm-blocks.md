@@ -37,7 +37,7 @@ An item is one transaction: here one read or one write. It is an object that com
 A sequence makes items, one after the other. It says what shall happen, and not how the signals move. This is why a test is short:
 
 ```systemverilog
-read_word(32'h000, 32'hcda0_0102);   // ID
+read_word(32'h000, 32'hcda0_0103);   // ID
 write_word(32'h014, 32'h0000_0005);  // INT_ENABLE
 read_word(32'h014, 32'h0000_0005);
 ```
@@ -85,10 +85,10 @@ You follow three accesses to the registers of cmd_dma through the agent. The tes
         0  [SEQUENCE]  asks for a read of address 00000000
     45000  [APB_DRIVE] read  addr=00000000 ... cycles=0..0
     55000  wires: psel 1 penable 0 pwrite 0 paddr 00000000 ... | pready 1 prdata 00000000 pslverr 0
-    65000  wires: psel 1 penable 1 pwrite 0 paddr 00000000 ... | pready 1 prdata cda00102 pslverr 0
-    65000  [APB_SEEN]  read  addr=00000000 ... rdata=cda00102 slverr=0 waits=0 idle=1 cycles=5..6
+    65000  wires: psel 1 penable 1 pwrite 0 paddr 00000000 ... | pready 1 prdata cda00103 pslverr 0
+    65000  [APB_SEEN]  read  addr=00000000 ... rdata=cda00103 slverr=0 waits=0 idle=1 cycles=5..6
     65000  [LISTENER]  transfer 1 came: address 00000000, error 0
-    65000  [SEQUENCE]  has its answer: cda00102
+    65000  [SEQUENCE]  has its answer: cda00103
    ```
 
 4. Find the six steps of the figure in these lines. One of them has no line of its own. Which?

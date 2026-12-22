@@ -1,7 +1,7 @@
 {
  "schema": "kirimasim-uvm-template.spec/1",
  "source": "docs/dut/cmd_dma_spec.docx",
- "source_sha256": "df0573103ba2ff5e793c289d3f48ddfa69446d18a341c4a9635b24a186daa24a",
+ "source_sha256": "e19dd71cd914b4668b270b08253b5949d8bd5654110873692c7af350485ccdad",
  "sections": [
   {
    "number": "1",
@@ -406,8 +406,8 @@
    "id": "0#2",
    "kind": "paragraph",
    "section": "",
-   "text": "Version 1.2, 2026-12-20",
-   "sha256": "3aabe90ea46f8eb27fd53eba3c83e3fd4c7edf189618afd4348898a09f915798"
+   "text": "Version 1.3, 2026-12-22",
+   "sha256": "43ae9faf129cbd18c87d7aa43d68a8e2b2363fc0ed2f014464096daf8a2a8df8"
   },
   {
    "id": "0#3",
@@ -1684,8 +1684,8 @@
    "id": "2.2#3",
    "kind": "paragraph",
    "section": "2.2",
-   "text": "A write takes effect at the rising edge of clk that ends the access phase.",
-   "sha256": "4ffa1d072ceff6f5699d95244f3326c931febd38e337e2e7dfc483a5b290aa75"
+   "text": "A write takes effect at the rising edge of clk that ends the access phase. If rst_n is 0 at that edge, the block is reset (section 3) and the write has no effect.",
+   "sha256": "3e30afa641c86935d758e369acdfdf2b706decc65e3170bf0633b0159f18a826"
   },
   {
    "id": "2.2#4",
@@ -1918,8 +1918,8 @@
    "id": "2.3#18",
    "kind": "paragraph",
    "section": "2.3",
-   "text": "The responses OKAY and EXOKAY are success. SLVERR and DECERR are errors.",
-   "sha256": "4fd279679fd4f205c94119bbb4e54e3f4c27767fb69389396d07a6d07106f3bc"
+   "text": "The responses OKAY and EXOKAY are success. SLVERR and DECERR are errors. The block never asks for an exclusive access. It takes EXOKAY as success all the same, and an EXOKAY breaks no assumption of section 9.1.",
+   "sha256": "a9ce7c00979692e54626e1ec6b4ac800b763a8146647390ff437a84bd4f5f1d1"
   },
   {
    "id": "2.3#19",
@@ -2322,8 +2322,8 @@
    "id": "4.2#5",
    "kind": "row",
    "section": "4.2",
-   "text": "0x000 | ID | MINOR | 7:0 | RO | 0x2 | Minor version of the specification.",
-   "sha256": "711b215033912f338775426b8e48ec59e940a352f224684dc063a6e7ad506185",
+   "text": "0x000 | ID | MINOR | 7:0 | RO | 0x3 | Minor version of the specification.",
+   "sha256": "3be9e7feffc88a08657557c66e7690160cc43c104d1c7225c72cf88b34801e2c",
    "table": 6,
    "cells": [
     "0x000",
@@ -2331,7 +2331,7 @@
     "MINOR",
     "7:0",
     "RO",
-    "0x2",
+    "0x3",
     "Minor version of the specification."
    ],
    "header": [
@@ -5690,6 +5690,24 @@
     "1.2",
     "2026-12-20",
     "Two answers on events in the same cycle, and the value of ID.MINOR: sections 4.1, 4.2 and 6.5"
+   ],
+   "header": [
+    "Version",
+    "Date",
+    "Change"
+   ]
+  },
+  {
+   "id": "10.2#5",
+   "kind": "row",
+   "section": "10.2",
+   "text": "1.3 | 2026-12-22 | Two answers, on a write that ends at an edge of a reset and on EXOKAY, and the value of ID.MINOR: sections 2.2, 2.3 and 4.2",
+   "sha256": "62c3211d67a7575d69a156d27066161535fdecd20b3d047312949f38de44907e",
+   "table": 20,
+   "cells": [
+    "1.3",
+    "2026-12-22",
+    "Two answers, on a write that ends at an edge of a reset and on EXOKAY, and the value of ID.MINOR: sections 2.2, 2.3 and 4.2"
    ],
    "header": [
     "Version",

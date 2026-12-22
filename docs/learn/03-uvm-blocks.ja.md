@@ -37,7 +37,7 @@ run フェーズは、異議（objection）を唱えるものがなくなると�
 シーケンスは、アイテムを 1 つずつ作ります。何を起こすかを書き、信号の動き方は書きません。だからテストは短くなります。
 
 ```systemverilog
-read_word(32'h000, 32'hcda0_0102);   // ID
+read_word(32'h000, 32'hcda0_0103);   // ID
 write_word(32'h014, 32'h0000_0005);  // INT_ENABLE
 read_word(32'h014, 32'h0000_0005);
 ```
@@ -85,10 +85,10 @@ cmd_dma のレジスタへの 3 回のアクセスを、エージェントの中
         0  [SEQUENCE]  asks for a read of address 00000000
     45000  [APB_DRIVE] read  addr=00000000 ... cycles=0..0
     55000  wires: psel 1 penable 0 pwrite 0 paddr 00000000 ... | pready 1 prdata 00000000 pslverr 0
-    65000  wires: psel 1 penable 1 pwrite 0 paddr 00000000 ... | pready 1 prdata cda00102 pslverr 0
-    65000  [APB_SEEN]  read  addr=00000000 ... rdata=cda00102 slverr=0 waits=0 idle=1 cycles=5..6
+    65000  wires: psel 1 penable 1 pwrite 0 paddr 00000000 ... | pready 1 prdata cda00103 pslverr 0
+    65000  [APB_SEEN]  read  addr=00000000 ... rdata=cda00103 slverr=0 waits=0 idle=1 cycles=5..6
     65000  [LISTENER]  transfer 1 came: address 00000000, error 0
-    65000  [SEQUENCE]  has its answer: cda00102
+    65000  [SEQUENCE]  has its answer: cda00103
    ```
 
 4. 図の 6 つの段階を、この行の中に見つけます。1 つだけ、自分の行がありません。どれでしょうか。

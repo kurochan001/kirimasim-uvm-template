@@ -114,6 +114,15 @@ Three things about the tool were not known before:
 
 The [review](../reviews/unr-2026-12-22.md) has a field for the decision on each group of points. It is empty.
 
+## Questions on the specification
+
+The maintainer chose on 2026-12-22 that the specification says what the design does. The answers are in version 1.3 of the specification, and in the sheet `questions` of the item table as Q-28 and Q-29. `t_reset_hit` and `t_axi_resp` had checked both before.
+
+| Section | Question | What the design does |
+| --- | --- | --- |
+| 2.2 and 3 | A register write ends at an edge at which `rst_n` is 0. Both take effect at this edge | The reset wins, and the write has no effect |
+| 2.3 and 9.1 | The block never asks for an exclusive access. Is EXOKAY a legal answer, or a broken assumption? | It is a success, and it breaks no assumption |
+
 ## The other tools
 
 - kirimasim-regress `ee3f6af` does not read coverage of kirimasim yet, so `scripts/cov_report.py` goes on adding it up.
@@ -123,4 +132,3 @@ The [review](../reviews/unr-2026-12-22.md) has a field for the decision on each 
 
 - The new steps of the workflow `formal`, which build the checkers of certificates on ubuntu-24.04, have not run yet.
 - Whether two completions can be closer than the 5 cycles that were measured. If they can, `x_cause[5]` may be reachable.
-- Two sentences of the specification can be read in two ways: whether EXOKAY is a legal answer to a normal access (sections 2.3 and 9.1), and what a register write does that ends at an edge of the reset (sections 2.2 and 3). The tests take the reading that the design has.
