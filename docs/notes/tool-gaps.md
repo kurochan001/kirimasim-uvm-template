@@ -6,7 +6,7 @@ Checked with: kirimasim 0.7.1.
 
 On 2026-12-22, the [Linux x86-64 release](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1) (`e7a1e0c8ec14`) ran nine examples that failed on 0.7.0 (G8 and G10–G17). Six gaps remain in this release. Each still gives exit code 2 and the diagnostic recorded below. Five of these have fixes on `main` reported in the linked issues. Keep the workarounds until the pinned release runs the examples.
 
-G2 concerns the macOS archive. G5 belongs to a separate checker, and G18 to G21 to kirimasim-unr. The table distinguishes the result with the [pinned tools](../../tools.lock.json) from the state of each issue on 2026-12-22. The original symptoms and workarounds follow the table ([principle 6](../PLAN.md#3-principles)). Filing an issue in another repository requires the maintainer's approval.
+G2 concerns the macOS archive. G5 belongs to a separate checker, and G18 to G22 to kirimasim-unr. The table distinguishes the result with the [pinned tools](../../tools.lock.json) from the state of each issue on 2026-12-22. The original symptoms and workarounds follow the table ([principle 6](../PLAN.md#3-principles)). Filing an issue in another repository requires the maintainer's approval.
 
 | Gap | First seen with | Result with pinned tools | Issue |
 | --- | --- | --- | --- |
@@ -31,6 +31,7 @@ G2 concerns the macOS archive. G5 belongs to a separate checker, and G18 to G21 
 | G19 A way to a cover of a block with a memory | kirimasim-unr `c29566a` | `ERROR` for the point | Not filed |
 | G20 The fall of a register before its first reset | kirimasim-unr `c29566a` | `INCONCLUSIVE` | Not filed |
 | G21 A property in a generate block | kirimasim-unr `c29566a`, kirimasim-formal `5cca453` | `ERROR` for the whole block | Not filed |
+| G22 An assertion of several cycles in the block of a proved point | kirimasim-unr `c29566a` | `UNREACHABLE`, but no candidate | Not filed |
 
 The issues for G1 and G4 were already open before M0 and M2 respectively. The issue for G2 was filed and closed on 2026-12-19. G3 and G5 to G17 were filed on 2026-12-20.
 
@@ -236,3 +237,12 @@ Found on 2026-12-22, when kirimasim-unr was asked about `cmd_dma_burst`.
 - Reproduction: `kirimasim-formal cmd_dma_burst 3 rtl/cmd_dma_burst.sv work/gap-generate`, with the executable in `target/release/`.
 - Effect: no point of `cmd_dma_burst` can be asked. The 31 covers that the regression missed are of several cycles, which kirimasim-unr does not take in any case.
 - Workaround: `dv.py unr` leaves such a block out and says so. `dv.py formal` uses `informal` and shows that all 36 covers are reached.
+
+## G22 An assertion of several cycles in the block of a proved point
+
+Found on 2026-12-22, with covers added to `cmd_dma_irq` for an exercise.
+
+- What happens: for an assertion with `|=>`, kirimasim-formal makes registers of its own, such as `informal_past_0`. They are in no waveform of the block, so kirimasim-unr cannot see whether a reset sets them. It gives `UNREACHABLE` with a checked certificate, but withholds the point from the candidates with `UNINITIALIZED_STATE`.
+- Reproduction: add `cp_alone: cover property (@(posedge clk) rst_n && from_reset_q && set && pending_q == 8'd0 && !cpl);` to `cmd_dma_irq` and run `dv.py unr` with the coverage of one test. Without `ap_cleared` and `ap_kept`, the two assertions with `|=>`, the same point is a candidate.
+- Effect: a proved point of `cmd_dma_arb`, `cmd_dma_cq`, `cmd_dma_irq` or `cmd_dma_stat` never becomes a candidate.
+- Workaround: `unr.md` says `no candidate: UNINITIALIZED_STATE`. Ask again on a copy of the block without these assertions. A proof needs the assumptions, and no assertion.

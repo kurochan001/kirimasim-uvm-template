@@ -6,7 +6,7 @@
 
 2026-12-22 に [Linux x86-64 用の 0.7.1](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1)（`e7a1e0c8ec14`）で再確認しました。0.7.0 で失敗した再現例のうち、G8 と G10〜G17 の 9 件が動きました。残る 6 件は、いずれも終了値 2 で、下記の診断が出ます。このうち 5 件は Issue に `main` での修正が報告されています。固定版で再現例が動くまでは回避策を使います。
 
-G2 は macOS 用のアーカイブ、G5 は別の検査器、G18〜G21 は kirimasim-unr の制約です。表では[固定版](../../tools.lock.json)での結果と、2026-12-22 時点の Issue の状態を分けました。表の後に発見時の症状と回避策を残しています（[計画](../PLAN.ja.md)の原則 6）。ほかのリポジトリへの Issue は保守者の承認後に提出します。
+G2 は macOS 用のアーカイブ、G5 は別の検査器、G18〜G22 は kirimasim-unr の制約です。表では[固定版](../../tools.lock.json)での結果と、2026-12-22 時点の Issue の状態を分けました。表の後に発見時の症状と回避策を残しています（[計画](../PLAN.ja.md)の原則 6）。ほかのリポジトリへの Issue は保守者の承認後に提出します。
 
 | 不足 | 初めて確認した版 | 固定版での結果 | Issue |
 | --- | --- | --- | --- |
@@ -31,6 +31,7 @@ G2 は macOS 用のアーカイブ、G5 は別の検査器、G18〜G21 は kirim
 | G19 メモリのあるブロックの、cover への道筋 | kirimasim-unr `c29566a` | その点が `ERROR` | 未提出 |
 | G20 最初のリセットより前の、レジスタの立ち下がり | kirimasim-unr `c29566a` | `INCONCLUSIVE` | 未提出 |
 | G21 生成ブロックの中のプロパティ | kirimasim-unr `c29566a`、kirimasim-formal `5cca453` | ブロック全体が `ERROR` | 未提出 |
+| G22 証明された点のブロックにある、複数サイクルのアサーション | kirimasim-unr `c29566a` | `UNREACHABLE` だが、候補にならない | 未提出 |
 
 G1 の Issue は M0 以前、G4 の Issue は M2 以前からありました。G2 の Issue は 2026-12-19 に提出し、同日に解決しました。G3 と G5〜G17 の Issue は 2026-12-20 に提出しました。
 
@@ -236,3 +237,12 @@ G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi
 - 再現例：`target/release/` の実行ファイルで `kirimasim-formal cmd_dma_burst 3 rtl/cmd_dma_burst.sv work/gap-generate`。
 - 影響：`cmd_dma_burst` の点は、どれも尋ねられません。回帰が取りこぼした 31 個は複数サイクルの cover なので、いずれにしても kirimasim-unr の対象外です。
 - 回避策：`dv.py unr` は、このようなブロックを外し、その旨を報告します。`dv.py formal` は `informal` を使い、36 個の cover すべてに届くことを示します。
+
+## G22 証明された点のブロックにある、複数サイクルのアサーション
+
+2026-12-22、演習のために `cmd_dma_irq` へ足した cover で見つけました。
+
+- 起きること：`|=>` を使うアサーションのために、kirimasim-formal は `informal_past_0` などのレジスタを自分で作ります。ブロックの波形にはないので、リセットで値が決まるかを kirimasim-unr は確かめられません。答えは、証明書を確かめた `UNREACHABLE` ですが、`UNINITIALIZED_STATE` を理由に候補から外します。
+- 再現例：`cmd_dma_irq` に `cp_alone: cover property (@(posedge clk) rst_n && from_reset_q && set && pending_q == 8'd0 && !cpl);` を足し、テスト 1 本のカバレッジで `dv.py unr` を実行する。`|=>` を使う 2 つのアサーション `ap_cleared` と `ap_kept` を外すと、同じ点が候補になる。
+- 影響：`cmd_dma_arb`、`cmd_dma_cq`、`cmd_dma_irq`、`cmd_dma_stat` では、到達不能と証明された点が候補になりません。
+- 回避策：`unr.md` には `no candidate: UNINITIALIZED_STATE` と出ます。これらのアサーションを外したブロックの写しで、もう一度尋ねます。証明に要るのは仮定だけで、アサーションは要りません。

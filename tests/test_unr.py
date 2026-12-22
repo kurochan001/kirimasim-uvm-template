@@ -63,6 +63,11 @@ if "refuse" in answers:
 (out / "check/check.json").write_text(json.dumps({"witness": {"samples": [{"rst_n": "0", "a": "00"}, {"rst_n": "1", "a": "10"}]}}))
 results = [{"id": item["id"], "verdict": answers.get(item["id"], "REACHABLE"), "reason": "WHY",
             "backends": {"native": {"witness": "REPLAYED", "sample": 1, "check": "check/"}}} for item in plan["targets"]]
+# As in kirimasim-unr: no proof counts when a required cover cannot be reached
+if any(item["verdict"] == "UNREACHABLE" and item["id"] in plan["formal"]["required"] for item in results):
+    for item in results:
+        if item["verdict"] == "UNREACHABLE":
+            item |= {"verdict": "INCONSISTENT", "reason": "OVERCONSTRAINED"}
 (out / "report.json").write_text(json.dumps({"results": results}))
 (out / "review-candidates.json").write_text(json.dumps({"candidates": [{"id": item["id"]} for item in results if item["verdict"] == "UNREACHABLE"]}))
 """
@@ -163,11 +168,40 @@ class AskTest(unittest.TestCase):
         result, plan, _ = self.run_it(summary([], ["cp_hit"]))
         self.assertEqual((result["blocks"][0]["state"], plan), ("nothing", None))
 
+    def test_a_summary_without_the_block_is_no_sign_that_it_was_reached(self):
+        result, plan, _ = self.run_it(summary([]))
+        self.assertEqual((unr.broken(result), plan), (["toy: error: the coverage names no cover of toy.sv: no run passed, or the block is not in the design"], None))
+
     def test_without_a_summary_every_cover_is_asked(self):
         result, plan, _ = self.run_it(None)
         self.assertEqual([item["id"] for item in plan["targets"]], ["cp_hit", "cp_missed", "cp_later"])
         self.assertEqual(plan["formal"]["required"], ["cp_hit", "cp_missed"])
         self.assertIsNone(result["blocks"][0]["missed"])
+
+    def test_a_cover_that_nothing_reaches_without_a_summary(self):
+        result, plan, text = self.run_it(None, {"cp_missed": "UNREACHABLE"})
+        self.assertEqual(plan["formal"]["required"], ["cp_hit", "cp_missed"])
+        self.assertEqual(json.loads((self.root / "out0/toy/plan2.json").read_text())["formal"]["required"], ["cp_hit"])
+        point = next(point for point in result["blocks"][0]["points"] if point["id"] == "cp_missed")
+        self.assertEqual((point["verdict"], point["candidate"], unr.broken(result)), ("UNREACHABLE", False, []))
+        self.assertIn("Ask again with --coverage before a review", text)
+        # With a summary the first answer stands: the regression reached the cover, or it is not required
+        result, _, _ = self.run_it(summary(["cp_missed"], ["cp_hit"]), {"cp_missed": "UNREACHABLE"})
+        self.assertTrue(result["blocks"][0]["points"][0]["candidate"])
+        self.assertFalse((self.root / "out1/toy/plan2.json").exists())
+
+    def test_what_the_reviewer_is_told(self):
+        for more, said in (({"candidate": True}, "to be reviewed"), ({"candidate": True, "needs": ["am_a"]}, "to be reviewed; the proof needs am_a"),
+                           ({"candidate": False, "withheld": ["UNINITIALIZED_STATE"]}, "no candidate: UNINITIALIZED_STATE"), ({"candidate": False}, "no candidate")):
+            self.assertEqual(unr._review({"verdict": "UNREACHABLE", **more}), said)
+        self.assertEqual(unr._review({"verdict": "REACHABLE", "candidate": False}), "")
+        proof = {"status": "unreachable", "without_each": {"leans_on": ["am_a"]}}
+        answer = unr._answer({"verdict": "UNREACHABLE", "reason": "WHY", "proof": proof, "withheld": [{"code": "B"}, {"code": "A"}, {"code": "B"}]}, self.root, [])
+        self.assertEqual((answer["withheld"], answer["needs"]), (["A", "B"], ["am_a"]))
+
+    def test_a_way_that_is_longer_than_the_depth(self):
+        result = {"verdict": "INCONCLUSIVE", "reason": "SHELL_COVERED", "proof": {"status": "covered", "depth": 255}}
+        self.assertEqual(unr._answer(result, self.root, [])["reason"], "SHELL_COVERED, 256 samples")
 
     def test_a_proof_needs_the_checkers_and_a_reached_cover(self):
         for found, tools, said in ((summary(["cp_missed"]), self.tools, "no cover that a test reached"),
@@ -189,7 +223,7 @@ class AskTest(unittest.TestCase):
 
     def test_a_toggle_that_the_simulator_does_not_count(self):
         self.table('[[toggle]]\nsignal = "r_q"\nbits = [2]\nrise = "a[{n}]"\n')
-        result, _, _ = self.run_it(summary([], [], [(2, 15, "rise@1")]))
+        result, _, _ = self.run_it(summary([], ["cp_hit"], [(2, 15, "rise@1")]))
         self.assertEqual(unr.broken(result), ["toy: error: toggles.toml: the simulator counts no rise@2 of r_q"])
 
     def test_answers_that_do_not_count(self):

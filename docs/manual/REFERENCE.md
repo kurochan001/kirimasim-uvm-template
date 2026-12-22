@@ -374,9 +374,9 @@ It writes `formal.json` and `junit.xml`. The exit code is 3 when a checker is mi
 | `.proof` | `tried`, or why no proof was tried |
 | `.points[]` | `id`, `kind` (`cover` or `toggle`), `place` (file and line), `regression` (the names of the point in the regression), `verdict`, `reason`, and `said` with the words of kirimasim-unr, which are in Japanese |
 | `.points[].way` | For `REACHABLE`: the inputs at each sample up to the point. `sample` has the number of the last one |
-| `.points[].candidate` | True for a point that a person has to review. `withheld` says why a proved point is none |
+| `.points[].candidate` | True for a point that a person has to review. `withheld` says why a proved point is none, and `needs` names the assumptions without which the proof fails |
 
-`<out>/<block>/` has the source, the testbench, `plan.json` and, in `analysis/`, everything that kirimasim-unr wrote.
+`<out>/<block>/` has the source, the testbench, `plan.json` and, in `analysis/`, everything that kirimasim-unr wrote. `plan2.json` and `analysis2/` are there when it was asked a second time: without `--coverage`, a cover that nothing reaches would otherwise void every proof of the block.
 
 An entry of `unr/<block>/toggles.toml`:
 

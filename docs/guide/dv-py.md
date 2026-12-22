@@ -18,7 +18,7 @@ Checked with: kirimasim 0.7.1, kirimasim-regress ee3f6afd4d00.
 
 ![dv.py: its commands, the scripts that do the work, and the tools they start](../diagrams/dv_py_parts.svg)
 
-Each command is a function of `dv.py`. The function calls the scripts in the second column, and they start the tools in the third. Every command has `--help`, and `dv.py --help` lists the commands that exist now. Section 12 of the [plan](../PLAN.md#12-entry-point-and-layout) also names `dv.py unr`, which comes with M7.
+Each command is a function of `dv.py`. The function calls the scripts in the second column, and they start the tools in the third. Every command has `--help`, and `dv.py --help` lists the commands that exist now.
 
 | Command | Function in `dv.py` | Main scripts | Tools | Writes |
 | --- | --- | --- | --- | --- |
@@ -154,7 +154,7 @@ The commands of `dv.py vplan` keep the [verification item table](../GLOSSARY.md#
 
 - `assess` reads each block of `blocks.toml` with `kirimasim inspect` and writes facts and candidates for the methods. With both formal checkers it also asks them whether they take each block. Without them those facts stay `not_run`, and the command still ends with 0, unless `--max-depth` asks for the checkers. Exit code 1 means that kirimasim did not give the ports of a block. With `--unr` it takes the missed covers and the answers of kirimasim-unr from the directory of `dv.py unr --coverage`.
 - `formal` gives each formal target to both checkers, compares their answers, and replays each counterexample in kirimasim (`replay.py`). It writes `formal.json`, which kirimasim-regress reads. `--out` must name a new directory. The [guide to the formal checkers](formal-tools.md) explains the results.
-- `unr` asks kirimasim-unr about the covers of each formal target that no run reached, and about the toggles of `unr/<block>/toggles.toml`. For each block it reads the ports with `kirimasim inspect`, writes an idle testbench (or takes `unr/<block>/tb.sv`), simulates the block, writes the plan `plan.json`, and starts `python -m kirimasim_unr analyze` from the clone. An answer that stays open is no error. Exit code 1 means that a plan was refused, or that an answer does not count. The [guide to missed points](unr.md) explains the answers.
+- `unr` asks kirimasim-unr about the covers of each formal target that no run reached, and about the toggles of `unr/<block>/toggles.toml`. For each block it reads the ports with `kirimasim inspect`, writes an idle testbench (or takes `unr/<block>/tb.sv`), simulates the block, writes the plan `plan.json`, and starts `python -m kirimasim_unr analyze` from the clone. An answer that stays open is no error. Exit code 1 means that a plan was refused, that the coverage does not know the block, or that an answer does not count. The [guide to missed points](unr.md) explains the answers.
 
 ### The runs
 

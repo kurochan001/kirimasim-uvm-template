@@ -374,9 +374,9 @@ kirimasim 0.7.1 は式と FSM のカバレッジにも対応しています。�
 | `.proof` | `tried`、または証明を試さなかった理由 |
 | `.points[]` | `id`、`kind`（`cover` か `toggle`）、`place`（ファイルと行）、`regression`（回帰での点の名前）、`verdict`、`reason`、`said`（kirimasim-unr の日本語の説明） |
 | `.points[].way` | `REACHABLE` のとき、点に届くまでの各サンプルの入力。最後のサンプルの番号は `sample` |
-| `.points[].candidate` | 人がレビューする点なら真。証明された点が候補にならない理由は `withheld` |
+| `.points[].candidate` | 人がレビューする点なら真。証明された点が候補にならない理由は `withheld`、外すと証明が成り立たなくなる仮定は `needs` |
 
-`<出力先>/<ブロック>/` に、ソース、テストベンチ、`plan.json` があり、その `analysis/` に、kirimasim-unr が書いたすべてのファイルがあります。
+`<出力先>/<ブロック>/` に、ソース、テストベンチ、`plan.json` があり、その `analysis/` に、kirimasim-unr が書いたすべてのファイルがあります。2 回尋ねたときは `plan2.json` と `analysis2/` もあります。`--coverage` なしでは、どこからも届かない cover が 1 つあるだけで、ブロックの証明がすべて使えなくなるためです。
 
 `unr/<ブロック>/toggles.toml` の 1 項目は次のとおりです。
 

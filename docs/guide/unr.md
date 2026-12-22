@@ -47,13 +47,16 @@ for a person to review: cmd_dma_log.started_q_0_fall
 | --- | --- | --- |
 | `REACHABLE` | A checker found a way, and kirimasim reached the point on it, on the unchanged block | Write a test. The inputs in `unr.md` are the idea for it |
 | `UNREACHABLE` | There is no way under the assumptions of the block. Other programs have checked the proof | A person reviews it. Nothing is excluded before that |
-| `INCONCLUSIVE` | No way within the depth, and no proof | It stays a hole. Try a greater depth, or a test |
+| `INCONCLUSIVE` | No way within the depth, and no proof. With `SHELL_COVERED` there is a way, but a longer one: the reason has its number of samples | It stays a hole. Try a greater depth (`formal_covers` in [blocks.toml](../strategy/blocks.toml), at most 256), or a test |
 | `UNSUPPORTED`, `NOT_GIVEN` | The tool does not take this kind of point: a cover of several cycles, or a block with a property in a generate block | It stays a hole for UNR. `dv.py formal` can still show that the cover is reached |
 | `ERROR`, `DISAGREEMENT`, `INCONSISTENT`, `MAPPING_ERROR` | Two programs contradict each other, or something is wrong with the plan | The answer does not count. Repair it first. The command ends with 1 |
 
-Two traps:
+The column Review of `unr.md` says for each `UNREACHABLE` point whether it is a candidate, and which assumptions the proof needs. A point that is none has a reason, such as `UNINITIALIZED_STATE` ([G22](../notes/tool-gaps.md)).
+
+Three traps:
 
 - The answer is about the block alone. A way inside the block may need inputs that the rest of the design never gives. `addr_q[0]` of `cmd_dma_log` is `REACHABLE`, but every address that reaches it is aligned. In that case the hole belongs to the design, and a person has to say why.
+- A proof is worth as much as the assumptions of the block. With `--coverage`, the covers that the regression reached have to stay possible under them, or no proof counts. Without it nothing says what the design needs, and a point that fails this comparison is no candidate.
 - No answer is a reason to change the RTL or an assumption so that a point disappears. If the design should reach the point and cannot, that is a bug.
 
 ## Ask about a register
@@ -78,5 +81,5 @@ Only registers that an `always_ff` at the rising edge of the clock writes can be
 An `UNREACHABLE` point becomes a candidate. Nothing is excluded from the coverage: a person writes the decision into the record in `docs/reviews/`, with the reason and the condition under which it holds. A change of the RTL or of an assumption makes the decision void.
 
 1. Read the assumptions in the plan of the block, `<out>/<block>/plan.json`. Does the design keep each of them? They are assertions in simulation, so a regression shows it as far as its tests go.
-2. Read whether the proof needs them. `analysis/report.json` has the answers without each assumption.
+2. Read in the column Review which of them the proof needs. If it needs none, the block alone rules the point out. If it needs one, the point is as impossible as the assumption is right.
 3. Decide: dead code to remove, a configuration that is not built, a bug, or a point to accept.

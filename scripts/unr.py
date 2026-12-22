@@ -11,7 +11,8 @@ same when the file, the line and the label are the same.
   testbench of its own, unr/<block>/tb.sv. With +events it drives the block, and kirimasim-unr compares the
   conditions with what the simulator counts in both runs.
 * The covers that the regression did reach are the behaviour that the assumptions must allow. Without a summary, every
-  cover of a single cycle is.
+  cover of a single cycle is. When a proof fails only because one of these cannot be reached, a second run asks with
+  those that a replay reached. Nothing but the replays then speaks for the assumptions, so its proofs are no candidates.
 
 kirimasim-unr says REACHABLE only after a replay on the unchanged block, and UNREACHABLE only with a proof that other
 programs have checked. This script adds no judgement and excludes nothing. People decide (docs/reviews/).
@@ -222,6 +223,9 @@ def ask(block: dict[str, Any], summary: dict[str, Any] | None, tools: Tools, out
         return entry | {"state": "left out", "detail": "kirimasim-unr reads one file, and the block has more"}
     missed, reached = missed_covers(summary, block["sources"][0]) if summary else ({}, set())
     entry["missed"] = list(missed) if summary else None
+    if summary and not missed and not reached and any(kind == "cover" for kind, _ in statements.values()):
+        # Only runs that passed count, so this is no sign that everything was reached
+        raise ToolError(f"the coverage names no cover of {block['sources'][0]}: no run passed, or the block is not in the design")
     table = root / "unr" / block["name"] / "toggles.toml"
     if summary and not missed and not table.is_file():
         return entry | {"state": "nothing", "detail": "the regression reached every cover of the block"}
@@ -271,22 +275,37 @@ def ask(block: dict[str, Any], summary: dict[str, Any] | None, tools: Tools, out
         "not tried: the checkers of certificates are not found" if not tools.proof else "not tried: no cover that a test reached shows what the assumptions must allow"
     plan = make_plan(block, path.name, ports, assumptions, asked, required, backends, limits, entry["proof"] == "tried")
     (out / "plan.json").write_text(json.dumps(plan | more, indent=1) + "\n", encoding="utf-8")
-    command = [sys.executable, "-m", "kirimasim_unr", "analyze", "plan.json", "--out", "analysis", "--rerun-baseline", "--kirimasim", str(tools.kirimasim),
-               "--informal", str(tools.fork), "--native", str(tools.native), *(["--proof-tools", str(tools.proof)] if entry["proof"] == "tried" else [])]
-    done = subprocess.run(command, cwd=out, capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(tools.unr)})
-    (out / "analysis.log").write_text(done.stdout + done.stderr, encoding="utf-8")
-    report = out / "analysis" / "report.json"
-    if not report.is_file():
+    analysis, done = analyze(tools, out, "plan.json", "analysis", entry["proof"] == "tried")
+    results = _results(analysis)
+    if results and not summary and any(item["reason"] == "OVERCONSTRAINED" for item in results.values()):
+        plan["formal"]["required"] = [label for label in required if results[label]["verdict"] == "REACHABLE"]
+        entry["proof"] = "tried, but no regression says what the assumptions must allow. Ask again with --coverage before a review"
+        (out / "plan2.json").write_text(json.dumps(plan | more, indent=1) + "\n", encoding="utf-8")
+        analysis, done = analyze(tools, out, "plan2.json", "analysis2", True)
+        results = _results(analysis)
+    if results is None:
         # 2 is the exit code for a plan or an input that kirimasim-unr does not take
         return entry | {"state": "refused" if done.returncode == 2 else "error", "detail": (done.stderr or done.stdout).strip()[-300:]}
-    results = {item["id"]: item for item in json.loads(report.read_text(encoding="utf-8"))["results"]}
-    review = json.loads((out / "analysis/review-candidates.json").read_text(encoding="utf-8"))
-    candidates = {item["id"] for item in review["candidates"]}
+    review = json.loads((analysis / "review-candidates.json").read_text(encoding="utf-8"))
+    candidates = {item["id"] for item in review["candidates"]} if entry["proof"] == "tried" else set()
     inputs = [item["name"] for item in plan["formal"]["inputs"]]
     for point in entry["points"]:
         if point["id"] in results:
-            point |= _answer(results[point["id"]], out / "analysis", inputs) | {"candidate": point["id"] in candidates}
+            point |= _answer(results[point["id"]], analysis, inputs) | {"candidate": point["id"] in candidates}
     return entry
+
+
+def analyze(tools: Tools, out: Path, plan: str, name: str, proof: bool) -> tuple[Path, subprocess.CompletedProcess[str]]:
+    command = [sys.executable, "-m", "kirimasim_unr", "analyze", plan, "--out", name, "--rerun-baseline", "--kirimasim", str(tools.kirimasim),
+               "--informal", str(tools.fork), "--native", str(tools.native), *(["--proof-tools", str(tools.proof)] if proof else [])]
+    done = subprocess.run(command, cwd=out, capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(tools.unr)})
+    (out / f"{name}.log").write_text(done.stdout + done.stderr, encoding="utf-8")
+    return out / name, done
+
+
+def _results(analysis: Path) -> dict[str, dict[str, Any]] | None:
+    report = analysis / "report.json"
+    return {item["id"]: item for item in json.loads(report.read_text(encoding="utf-8"))["results"]} if report.is_file() else None
 
 
 def _answer(result: dict[str, Any], analysis: Path, inputs: list[str]) -> dict[str, Any]:
@@ -295,8 +314,11 @@ def _answer(result: dict[str, Any], analysis: Path, inputs: list[str]) -> dict[s
         backend = next(item for item in result["backends"].values() if item.get("witness") == "REPLAYED")
         witness = json.loads((analysis / backend["check"] / "check.json").read_text(encoding="utf-8"))["witness"]
         answer |= {"sample": backend["sample"], "way": [{name: sample[name] for name in inputs} for sample in witness["samples"]]}
+    if result["reason"] == "SHELL_COVERED":
+        answer["reason"] += f", {result['proof']['depth'] + 1} samples"        # a way that was not replayed, longer than the depth
     if result.get("proof", {}).get("status") == "unreachable" or result["verdict"] == "UNREACHABLE":
-        answer["withheld"] = result.get("withheld", [])
+        answer["withheld"] = sorted({item["code"] for item in result.get("withheld") or []})
+        answer["needs"] = result.get("proof", {}).get("without_each", {}).get("leans_on", [])
     return answer
 
 
@@ -363,6 +385,14 @@ def outline(result: dict[str, Any]) -> list[str]:
     return lines + ([f"for a person to review: {', '.join(candidates)}"] if candidates else [])
 
 
+def _review(point: dict[str, Any]) -> str:
+    """What a person has to know about a point that nothing reaches: whether it is a candidate, and which assumptions the proof needs."""
+    if point.get("verdict") != "UNREACHABLE":
+        return ""
+    said = "to be reviewed" if point.get("candidate") else "no candidate" + (f": {', '.join(point['withheld'])}" if point.get("withheld") else "")
+    return said + (f"; the proof needs {', '.join(point['needs'])}" if point.get("needs") else "")
+
+
 def _steps(way: list[dict[str, Any]]) -> str:
     """Only what changes from one sample to the next, so that people see the stimulus."""
     steps, before = [], {}
@@ -384,7 +414,7 @@ def markdown(result: dict[str, Any]) -> str:
         lines += [f"Proof: {entry['proof']}.", ""] if entry["proof"] else []
         if entry["points"]:
             lines += ["| Point | Place | Answer | Reason | Review |", "| --- | --- | --- | --- | --- |"]
-            lines += [f"| {point['id']} | {point['place']} | {point.get('verdict', 'no answer')} | {point.get('reason', '')} | {'to be reviewed' if point.get('candidate') else ''} |"
+            lines += [f"| {point['id']} | {point['place']} | {point.get('verdict', 'no answer')} | {point.get('reason', '')} | {_review(point)} |"
                       for point in entry["points"]]
             ways = [point for point in entry["points"] if "way" in point]
             lines += ["", "The inputs at each sample, where they change:", ""] if ways else []
