@@ -51,6 +51,7 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Look up a term, or tell two terms apart | [Glossary](GLOSSARY.md), with its [table of words that are easily mixed up](GLOSSARY.md#words-that-are-easily-mixed-up) |
 | Find out why something does not run | [FAQ](FAQ.md), with a [table of constructs to avoid](FAQ.md#kirimasim-stops-with-unsupported-or-internal-error-what-now), then the [tool gaps](notes/tool-gaps.md) |
 | Follow or test the integration with kirimasim-vscode | [Plan](integration/PLAN.md), [acceptance tests](integration/acceptance.md) |
+| Check a simulator upgrade and reproduce the results | [kirimasim 0.7.1](notes/kirimasim-0.7.1.md), [tool gaps](notes/tool-gaps.md) |
 | See what was tried, with the results | [Trials of M0](notes/m0-probes.md), of the formal checkers in [M2](notes/m2-formal.md) and [M6](notes/m6-formal.md), [of AI assistants](ai/TRIALS.md), [trials before the plan](notes/probes-2026-12-19/README.md) |
 | See why the plan is as it is | [Review of plan 0.2](notes/review-2026-12-19.md), [review of plan 0.4](notes/review-2026-12-19-plan-0.4.md) |
 
@@ -68,6 +69,7 @@ Some questions are answered faster by a figure:
 | One register access through an agent | [Description of the environment](guide/environment.md#an-agent) |
 | The commands of `dv.py`, their scripts and tools | [Guide to dv.py](guide/dv-py.md#the-parts) |
 | The way of one command, and its exit code | [Guide to dv.py](guide/dv-py.md#the-way-of-a-command) |
+| Which checks run on each system | [User manual](manual/USER_MANUAL.md#run-every-check) |
 | Where to look first when a run has failed | [User manual](manual/USER_MANUAL.md#when-a-run-fails) |
 | What a regression reads, runs and writes | [User manual](manual/USER_MANUAL.md#run-a-regression) |
 | The way of a draft of an assistant | [Guide to AI assistants](guide/ai.md#steps-for-each-draft) |

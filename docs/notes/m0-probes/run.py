@@ -226,7 +226,7 @@ def perform(name: str, work: Path) -> Trial:
     trial = Trial(name, work)
     try:
         TRIALS[name](trial)
-    except NotRun as missing:
+    except (NotRun, toolchain.NotRun) as missing:
         trial.not_run = str(missing)
     except (toolchain.ToolError, subprocess.TimeoutExpired, OSError, ValueError, KeyError) as error:
         trial.check("the trial runs to its end", False, f"{type(error).__name__}: {error}")

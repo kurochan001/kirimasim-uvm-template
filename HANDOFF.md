@@ -2,13 +2,13 @@
 
 [日本語](HANDOFF.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-20 · For Claude Code and Codex
+2026-12-22 · For Claude Code and Codex
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, plan 0.21 the results of M6, plan 0.22 the command `dv.py create`, and plan 0.23 the table of commands of section 12.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, plan 0.21 the results of M6, plan 0.22 the command `dv.py create`, and plan 0.23 the table of commands of section 12. Plan 0.24 updates the pinned simulator and the description of CI.
 
-M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS the trial of open arrays needs kirimasim built from source (G2).
+M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS only the original 0.6.2 archive needed a source build for the open array trial (G2).
 
 M1a is written. On 2026-12-19 the maintainer opened the four Word files in Word, saved them, and approved the specification of cmd_dma, version 1.0, as committed in `26113b8`. The limits of its chapter 7 were estimates, and the RTL of M2 meets them in simulation. The checks pass with the files of M1a on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50445431901) on ubuntu-24.04. M1a holds:
 
@@ -79,7 +79,7 @@ M5 is done. The maintainer gave the go for it on 2026-12-20. It holds:
 
 M5 was pushed as `1954ebd` on 2026-12-20. Its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50598533563) failed on both systems, in the check `mutants` alone: the three mutants that an item of the table judges run UVM tests in a copy of the design, and the copy did not find the UVM release. A machine with `UVM_HOME` set does not show this. `ecff2e7` corrects it. It was pushed with `9c20c05`, and the checks pass in its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50601595404) on both systems. That run does not print the three measured values.
 
-M6 is written. The maintainer had approved its start for the time when that run has passed. It holds:
+M6 is done. The maintainer had approved its start for the time when that run has passed. It holds:
 
 - `dv.py formal` (`scripts/formal.py`, `scripts/replay.py`): both checkers on the 12 formal targets of [blocks.toml](docs/strategy/blocks.toml), the comparison of their answers, and the replay of each counterexample in kirimasim. The [guide](docs/guide/formal-tools.md) says how to build the checkers;
 - an invariant in `cmd_dma_arb`, `cmd_dma_burst` and `cmd_dma_irq`, so that their results hold after any number of cycles, and more properties in `cmd_dma_cq` and the register block;
@@ -92,7 +92,7 @@ M6 is written. The maintainer had approved its start for the time when that run 
 
 Plan 0.21 changes two rules, which the maintainer approved on 2026-12-20: a formal target may assume an invariant that it shows itself (section 8.1), and the step of the CRC has a module of its own for the sake of the check (section 8.2). On the same day the maintainer approved the rows of the two workbooks that M6 changed, as committed in `c2036e2`: eight items, and in the plan workbook 11 rows of `strategy`, C-12, R-03, R-05 and T-19.
 
-M6 was pushed with `c2036e2` on 2026-12-20. The [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728452) says `PART` for the check `tests` on ubuntu-24.04, which `--strict` takes as a failure: a new test of `dv.py create` was left out, because no Python before 3.11 is there. The test needs none any more. Every other check passes on ubuntu-24.04, and every check on macOS (`macos-26`).
+M6 was pushed with `c2036e2` on 2026-12-20. The [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728452) says `PART` for the check `tests` on ubuntu-24.04, which `--strict` takes as a failure: a new test of `dv.py create` was left out, because no Python before 3.11 is there. The test needs none any more. Every other check passes on ubuntu-24.04, and every check on macOS (`macos-26`). The [later run at 1518a13](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50753837671) passed on both systems with 0.7.0. This closed M6.
 
 The integration with kirimasim-vscode has a [plan](docs/integration/PLAN.md) of its own, with the steps U0 to U9. The maintainer asked for it on 2026-12-20. It changes none of the milestones. U0, U1 and the part of U3 in this repository are done. The maintainer approved the contract, the steps U0 to U3 and the [other points](docs/integration/PLAN.md#approvals) on 2026-12-20:
 
@@ -102,9 +102,11 @@ The integration with kirimasim-vscode has a [plan](docs/integration/PLAN.md) of 
 
 On 2026-12-20 the maintainer approved every row of the two workbooks that had changed since its last approval: 48 items and 3 requirements of the item table, and five rows of `strategy`, the risk R-17 and four tasks of the plan workbook, as committed in `9c20c05`.
 
-Two more [tool gaps](docs/notes/tool-gaps.md), G16 and G17, end kirimasim without a message. They are the issues #324 and #325 of kirimasim, filed on 2026-12-20 with the maintainer's go. Nothing here uses the two constructs.
+Two more [tool gaps](docs/notes/tool-gaps.md), G16 and G17, caused kirimasim 0.7.0 to crash without a message. Both examples give the expected results in 0.7.1. They are the issues #324 and #325 of kirimasim, filed on 2026-12-20 with the maintainer's go. Nothing here uses the two constructs.
 
 The [guide to dv.py](docs/guide/dv-py.md), with two figures, says what each command does inside: the scripts it calls, the tools it starts, the files it reads and writes, and where each exit code comes from. It was written at the maintainer's request on 2026-12-21. When a command of `dv.py` changes, change the guide in the same commit.
+
+On 2026-12-22 the simulator moved to [0.7.1](docs/notes/kirimasim-0.7.1.md). The `gaps` check now runs nine former failures as positive tests. The sixth progress snapshot, `full-071`, records 53 passing items from 94 functional runs, seven evidence items and eight formal items. The regression runner now respects the job limit in the item table. Check [the remaining gaps](docs/notes/tool-gaps.md) against a release before removing workarounds.
 
 ## First work
 
@@ -119,13 +121,13 @@ The [guide to dv.py](docs/guide/dv-py.md), with two figures, says what each comm
 4. Keep the plan workbook right. A row that changes after the approval needs a new one. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
 5. Close M3b. The maintainer tries the README on a repository made with "Use this template".
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
-6. Close M6: after the next push, see that CI passes on both systems. Then set M6 to done here and in the README, and start M7 (section 15) when the maintainer gives the go.
+6. Start M7 (section 15) when the maintainer gives the go.
    A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
 7. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U2 is work in kirimasim-vscode. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
 
 ## Where the tools are
 
-- kirimasim: the release archives of 0.7.0 for Linux x86-64 (glibc 2.38 or later) and macOS arm64. See kirimasim's USER_MANUAL, "Build and version" and "Use a release in CI". `--tier=native` needs a C++20 compiler.
+- kirimasim: the release archives of 0.7.1 for Linux x86-64 (glibc 2.38 or later) and macOS arm64. See kirimasim's USER_MANUAL, "Build and version" and "Use a release in CI". `--tier=native` needs a C++20 compiler.
 - UVM 2020.3.2: Accellera's official download. Its SHA-256 is recorded in kirimasim-uvm-tests's `third_party/uvm.lock`; check the archive against it and record where the value came from.
 - kirimasim-regress, kirimasim-unr, kirimasim-formal and kirimasim-formal-native: clone them outside this repository at the commits of `tools.lock.json`, and follow each README. kirimasim-unr is needed at M0 (`scan` on a toy block), kirimasim-regress from M1b (`plan validate` and `plan export`), and the two checkers from the experiments of M2. The [record](docs/notes/m2-formal.md#what-kirimasim-formal-needs) lists what kirimasim-formal needs.
 - For M1: Word or LibreOffice to edit the specification by hand, and an AI assistant for the trials of M1b and M1c (sections 6.5 and 5.2 of the plan), each in a new session that sees only its inputs, an empty workbook and the prompt. Later milestones try the other work of section 2.1 in the same way and record it in `docs/ai/TRIALS.md`. Nothing in the repository calls an AI service.

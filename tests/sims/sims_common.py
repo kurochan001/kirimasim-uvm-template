@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Callable, Sequence
@@ -65,27 +66,56 @@ def axi4_rules(work: Path) -> list[str]:
 
 
 def gaps(work: Path) -> list[str]:
-    """Each gap is still there. One that is gone has to leave the record, and its workaround the code."""
+    """Check the diagnostics of the remaining gaps and the results of the fixed examples."""
+    kirimasim = toolchain.find_kirimasim()
+    if kirimasim is None:
+        raise NotRun("kirimasim is not found")
     reasons = []
-    branches = ["--code-coverage=branch", f"--coverage={work / 'gap.coverage.json'}"]
-    for name, wanted, message, options in (
-            ("array_of_queues", 2, "unsupported: type 'struct{", []), ("sampled_index", 2, "unsupported: runtime selection in a sampled operand", []),
-            ("function_in_property", 2, "unsupported: sampled operand of this form", []), ("not_of_past", 2, "unsupported: effectful sampled operand", []),
-            ("past_with_gate", 2, "unsupported: $past with a gating expression", []),
-            ("last_of_queue", 2, "unsupported: '$' in a select of a container of unpacked structures", []),
-            ("member_hides_method", 3, "concrete class leaves a virtual method abstract", []),
-            ("member_array_to_dpi", 2, "unsupported: DPI-C open array actual without fixed unpacked storage", []),
-            ("member_array_assigned", 2, "unsupported: aggregate assignment target", []),
-            ("foreach_two_indexes", 2, "unsupported: foreach of this fixed array representation", []),
-            ("queue_shuffle", 2, "unsupported: dynamic container method 'shuffle'", []),
-            ("conditional_in_property", 3, "concurrent property guard must be a pure integral expression", branches)):
-        code, log, _ = simulate(work, f"gap_{name}", [*options, f"docs/notes/tool-gaps/{name}.sv"])
-        if code != wanted or message not in log:
-            reasons.append(f"{name}: exit code {code}, and not the recorded message; correct docs/notes/tool-gaps.md")
-    for name, right in (("part_of_member", "flags 59"), ("mailbox_of_structs", "got 55 3")):  # a crash has no message of its own
+    for name, message in (
+            ("array_of_queues", "unsupported: type 'struct{"),
+            ("sampled_index", "unsupported: runtime selection in a sampled operand"),
+            ("function_in_property", "unsupported: sampled operand of this form"),
+            ("not_of_past", "unsupported: effectful sampled operand"),
+            ("last_of_queue", "unsupported: '$' in a select of a container of unpacked structures")):
         code, log, _ = simulate(work, f"gap_{name}", [f"docs/notes/tool-gaps/{name}.sv"])
-        if code == 0 and right in log or "unsupported: " in log:
-            reasons.append(f"{name}: exit code {code}, with the right value or a message; correct docs/notes/tool-gaps.md")
+        if code != 2 or message not in log:
+            reasons.append(f"{name}: expected exit code 2 and {message!r}, got exit code {code}")
+
+    # G11 needs an actual DPI function now that the member array reaches the call.
+    library = work / "libgap"
+    toolchain.build_dpi_library(kirimasim, [ROOT / "docs/notes/m0-probes/dpi_arrays/ref.cpp"], library)
+    gate = work / "gap_gate.coverage.json"
+    branches = work / "gap_branch.coverage.json"
+    for path in (gate, branches):
+        path.unlink(missing_ok=True)
+    for name, expected, options in (
+            ("past_with_gate", "done", [f"--coverage={gate}"]),
+            ("member_hides_method", "done 3", []),
+            ("member_array_to_dpi", "done 47", ["-sv_lib", str(library)]),
+            ("member_array_assigned", "done 3", []),
+            ("foreach_two_indexes", "done 3", []),
+            ("conditional_in_property", "done", ["--code-coverage=branch", f"--coverage={branches}"]),
+            ("queue_shuffle", "done 4", ["--seed=1"]),
+            ("part_of_member", "flags 59", []),
+            ("mailbox_of_structs", "got 55 3", [])):
+        code, log, result = simulate(work, f"gap_{name}", [*options, f"docs/notes/tool-gaps/{name}.sv"])
+        if code != 0 or finished(code, result) or log.splitlines().count(expected) != 1:
+            reasons.append(f"{name}: expected a normal finish and one line {expected!r}, got exit code {code}")
+    # The assertion would pass vacuously if the third edge never arrived.
+    if gate.is_file():
+        data = json.loads(gate.read_text(encoding="utf-8"))
+        if [p["successes"] for p in data.get("directives", []) if p["name"] == "tb.cp_check"] != [1]:
+            reasons.append("past_with_gate: the antecedent must occur once")
+    else:
+        reasons.append("past_with_gate: missing coverage")
+    # G14 runs ten clocks. The counter wraps once, independently of the assertion.
+    if branches.is_file():
+        data = json.loads(branches.read_text(encoding="utf-8"))
+        counts = sorted((p["arm"], p["count"]) for p in data.get("code", {}).get("points", []) if p["kind"] == "branch")
+        if counts != [("false", 9), ("true", 1)]:
+            reasons.append(f"conditional_in_property: unexpected branch counts {counts}")
+    else:
+        reasons.append("conditional_in_property: missing branch coverage")
     return reasons
 
 

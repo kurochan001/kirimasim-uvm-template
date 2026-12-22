@@ -2,9 +2,9 @@
 
 [English](USER_MANUAL.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-確認した版：kirimasim 0.7.0、UVM 2020.3.2。
+確認した版：kirimasim 0.7.1、UVM 2020.3.2。
 
-最初の部分として、ツールの導入、実行の判定、すべてのチェックの実行（M0）、仕様書の文章の取り出しとレジスタのファイルの生成（M1a）、検証項目表の管理（M1b）と検証計画の管理（M1c）、部品のシミュレーションとバグを入れる確認（M2 と M3）、複製から案件を作ること（M3b）、テストと回帰の実行（M4）を書きました。後のマイルストーンがそれぞれのコマンドを加え、M8 で完成します。コマンドは macOS arm64 で実行しました。Linux x86-64 では CI のワークフローが実行します。Linux だけのコマンドには、ここでは実行していないと書きます。
+このマニュアルは、案件の作成、機能回帰、性能測定、フォーマル検査を含めて M6 までのコマンドを扱います。今回確認した範囲は [0.7.1 の検証結果](../notes/kirimasim-0.7.1.ja.md)にまとめています。
 
 ## コマンドの一覧
 
@@ -28,7 +28,7 @@
 | [実行のカバレッジを足し合わせる](#回帰を実行する) | `dv.py cov-report <ディレクトリ>` | kirimasim、UVM、kirimasim のソース | `work/coverage/` |
 | [実行が測った値を見る](#性能を測る) | `dv.py perf <ディレクトリ>` | - | 何も書かない |
 | [回帰を計画に足す](#回帰の結果を足す) | `dv.py vplan progress <ディレクトリ>` | openpyxl、kirimasim-regress | シート `progress` の 1 行 |
-| [部品をシミュレーションする](#部品をシミュレーションする) | `tests/sims/run.py` | kirimasim。一部は UVM も | `--out` のディレクトリ |
+| [部品をシミュレーションする](#部品をシミュレーションする) | `tests/sims/run.py` | kirimasim。DPI-C には C++、一部のテストには UVM も | `--out` のディレクトリ |
 | [入れたバグで確かめる](#入れたバグで確かめる) | `mutate.py` | kirimasim、コマンド `patch`。一部は UVM と kirimasim-regress も | `--out` のディレクトリ |
 | [フォーマルの対象を検査する](#フォーマルの対象を検査する) | `dv.py formal` | kirimasim と 2 つのフォーマル検査器 | `--out` のディレクトリ |
 | [すべてのチェックを実行する](#すべてのチェックを実行する) | `tools/local_ci.py` | 上のすべて | `work/` |
@@ -49,7 +49,7 @@
 
 ### 必要なもの
 
-- glibc 2.38 以降の Linux x86-64、または Apple シリコンの macOS。
+- Linux x86-64（glibc 2.38 以降）、または Apple シリコンの macOS 14 以降。
 - Python 3.12。スクリプトは 3.11 でも動きますが、kirimasim-unr に 3.12 が必要です。
 - Git と、ダウンロードに使う `gh` コマンドまたはブラウザ。
 - `c++` という名前の C++ コンパイラ、または環境変数 `CXX` で指定したもの。[DPI-C](../GLOSSARY.ja.md#dpi-c) のライブラリのビルドに使います。
@@ -58,22 +58,29 @@
 
 ### kirimasim を入れる
 
-このリポジトリの外の新しいディレクトリにリリースをダウンロードし、アーカイブをリリースの SHA256SUMS と照合します。Apple シリコンでは次のとおりです。
+リポジトリの外に新しいディレクトリを作り、使う OS の手順を実行します。展開する前にアーカイブを[リリースのチェックサム](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1)と照合します。
+
+Linux x86-64
 
 ```sh
-gh release download v0.7.0 --repo kurochan001/kirimasim \
+gh release download v0.7.1 --repo kurochan001/kirimasim \
+  --pattern '*linux-x86_64.tar.gz' --pattern '*SHA256SUMS'
+sha256sum -c --ignore-missing kirimasim-0.7.1-SHA256SUMS
+tar -xzf kirimasim-0.7.1-linux-x86_64.tar.gz
+export KIRIMASIM="$PWD/kirimasim-0.7.1-linux-x86_64/bin/kirimasim"
+```
+
+macOS arm64
+
+```sh
+gh release download v0.7.1 --repo kurochan001/kirimasim \
   --pattern '*macos-arm64.tar.gz' --pattern '*SHA256SUMS'
-shasum -a 256 -c --ignore-missing kirimasim-0.7.0-SHA256SUMS
-tar -xzf kirimasim-0.7.0-macos-arm64.tar.gz
+shasum -a 256 -c --ignore-missing kirimasim-0.7.1-SHA256SUMS
+tar -xzf kirimasim-0.7.1-macos-arm64.tar.gz
+export KIRIMASIM="$PWD/kirimasim-0.7.1-macos-arm64/bin/kirimasim"
 ```
 
-Linux では、アーカイブは `kirimasim-0.7.0-linux-x86_64.tar.gz`、照合のコマンドは `sha256sum -c --ignore-missing` です（ここでは実行していません。CI は kirimasim のアクションでアーカイブを入れます）。
-
-次に、実行ファイルを指定します。スクリプトは `KIRIMASIM` を読み、なければ `PATH` から `kirimasim` を探します。
-
-```sh
-export KIRIMASIM="$PWD/kirimasim-0.7.0-macos-arm64/bin/kirimasim"
-```
+`"$KIRIMASIM" --version` で `0.7.1` と `e7a1e0c8ec14` を確認します。カバレッジの統合には[ソースの更新](#シリーズのほかのツール)も必要です。シミュレータの版が変わると次の実行時に保存済み SIR が再生成されます。旧版の結果と混ざらないよう、出力先には新しいディレクトリを指定します。
 
 ### Python のパッケージを入れる
 
@@ -113,7 +120,7 @@ git -C kirimasim-unr checkout c29566a78510920cc439b3a1803522062d56a07e
 git clone https://github.com/kurochan001/kirimasim-regress.git
 git -C kirimasim-regress checkout ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13
 git clone https://github.com/kurochan001/kirimasim.git
-git -C kirimasim checkout 2171f3d256e4306b1ca9483a030ffec7d1b45700
+git -C kirimasim checkout e7a1e0c8ec14e071816d09c5d89eeeda22cd0157
 export KIRIMA_TOOLS="$PWD"
 ```
 
@@ -135,18 +142,18 @@ export KIRIMA_TOOLS="$PWD"
 python3 scripts/dv.py doctor
 ```
 
-macOS で、`KIRIMA_TOOLS` にこの 2 つを置いたときの出力です。
+Linux x86-64 での出力例です。フォーマル検査器の 2 行で照合するのはソースのコミットです。検査を実行するには、実行ファイルのビルドも必要です。
 
 ```text
-Darwin arm64; pinned versions from tools.lock.json
-ok         python                   pinned 3.12 (3.11 or later); found 3.13
-ok         kirimasim                pinned 0.7.0 (2171f3d256e4); found 0.7.0 (2171f3d256e4)
+Linux x86_64; pinned versions from tools.lock.json
+ok         python                   pinned 3.12 (3.11 or later); found 3.12
+ok         kirimasim                pinned 0.7.1 (e7a1e0c8ec14); found 0.7.1 (e7a1e0c8ec14)
 ok         uvm                      pinned 2020.3.2; found 2020.3.2
 ok         openpyxl                 pinned 3.1.5; found 3.1.5
 ok         et-xmlfile               pinned 2.0.0; found 2.0.0
 ok         kirimasim-unr            pinned c29566a78510; found c29566a78510
-not found  kirimasim-formal         pinned 5cca4536bf33; needed from M2; set KIRIMA_TOOLS
-not found  kirimasim-formal-native  pinned 1cecfc1441c5; needed from M2; set KIRIMA_TOOLS
+ok         kirimasim-formal         pinned 5cca4536bf33; found 5cca4536bf33
+ok         kirimasim-formal-native  pinned 1cecfc1441c5; found 1cecfc1441c5
 ok         kirimasim-regress        pinned ee3f6afd4d00; found ee3f6afd4d00
 not found  kirimasim-vscode         pinned 19292db81765; needed from M7; set KIRIMA_TOOLS
 0 problem(s)
@@ -312,13 +319,13 @@ python3 scripts/dv.py regress --tag functional --evidence --out work/regress/<�
 
 | タグ | テスト |
 | --- | --- |
-| `smoke` | 短いテスト 7 本。チェック `smoke` と CI が実行する |
+| `smoke` | 短いテスト 7 本をシード別に計 11 回実行。チェック `smoke` と CI が実行する |
 | `functional` | すべての機能テスト |
 | `perf` | 仕様書の 7.2 節に上限があるテスト |
 | `evidence` | 段階 3 の項目 |
 | `formal` | 段階 4 の項目 |
 
-2026-12-20 のタグ `functional` は 67 回の実行でした。18 コアのマシンで 12 並列のとき、2 分半かかりました。同じ日に足したテストを合わせると、いまは 94 回です。並列数は `--jobs` で決めます。
+現在の `functional` は 40 本のテストを指定のシードで計 94 回実行します。並列数は `--jobs` で指定します。`--evidence` は 7 項目を判定します。両方の検査器を用意して `--formal` を付けると、さらに 8 項目を判定します。実行回数と検証項目数は別々に数えます。
 
 実時間の上限は、回帰では項目表の `timeout` で指定します。題材の既定は 1 ジョブ 25 分です。新しい案件で既定値も個別の値も省くと、回帰には実時間の上限がありません。`dv.py sim` と `regress/runners/sim.py` を単独で動かすときは既定で 600 秒です。ランナーに `--timeout` を明示すると、回帰でもその秒数がシミュレータに適用され、ジョブ全体の上限も引き続き有効です。シミュレーション内の時刻の上限は既定で 50 ms です。`tb/sim.toml` の `max_time` でテストごとに変更できます。
 
@@ -405,7 +412,7 @@ python3 tests/sims/run.py --out work/sims
 | `learn_mirror` | [講座の第 4 章](../learn/04-register-model.ja.md)の演習 |
 | `scoreboard` | エンジンの役が誤りを 1 つずつ入れ、[スコアボード](../guide/environment.ja.md#スコアボードのテスト)がそれを報告しなければならない |
 | `reuse` | 2 つ目の設計 `tests/reuse/` のレジスタテスト。共有の部品だけを使う |
-| `gaps` | [ツールの不足](../notes/tool-gaps.ja.md)に書いたことを、kirimasim がまだ拒否する |
+| `gaps` | [未対応の例](../notes/tool-gaps.ja.md)の診断と、修正済み 9 例の実行結果を照合する。DPI-C の例は C++ でライブラリをビルドする |
 
 `regs_access`、`regs_model`、`blocks`、3 つの `dma`、`scoreboard`、`learn_apb`、`learn_mirror` は題材の設計のもので、案件にはありません。
 
@@ -576,6 +583,9 @@ python3 scripts/dv.py vplan progress work/regress/<名前>/sim work/regress/<名
 ```sh
 python3 tools/local_ci.py
 ```
+![OS ごとの検査範囲](../diagrams/ci_checks.ja.svg)
+
+2 つのワークフローは、このコマンドの検査を分担し、`--strict` を付けて実行します。CI で動く回帰は `smoke` です。機能テストの全シードを実行するには[回帰のコマンド](#回帰を実行する)を使います。手元での `commits` の検査には追跡先ブランチが必要です。
 
 | チェック | 内容 |
 | --- | --- |

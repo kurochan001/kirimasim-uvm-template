@@ -22,7 +22,7 @@ Questions met while building and using the environment. Each milestone adds its 
 
 ### What can I do with this repository now?
 
-Read the specification and the RTL of the example design, [run its tests](manual/USER_MANUAL.md#run-a-test) in a UVM environment, run a [regression](manual/USER_MANUAL.md#run-a-regression) with its coverage, plant bugs in the design, and draft a verification item table for a design of your own. The [plan](PLAN.md#15-milestones) lists what comes later, such as the limits of the performance and the sign-off.
+Run the DMA example, compare its [performance](manual/USER_MANUAL.md#measure-the-performance) with the limits, and check small blocks with the [formal tools](guide/formal-tools.md). For your own design, start with a specification and the two workbooks. The [plan](PLAN.md#15-milestones) schedules coverage closure and sign-off for M7 and M8.
 
 ### What do I do first after copying the template?
 
@@ -38,7 +38,7 @@ Many SoCs have blocks that take commands through queues in memory, move data and
 
 ### Which simulators and tools do I need?
 
-Only open-source ones: kirimasim, Python and a C++ compiler now, and the other tools of the series later. The [user manual](manual/USER_MANUAL.md#set-up) lists them. No commercial tool runs or judges anything here.
+A single DMA test uses Python, kirimasim, UVM and a C++ compiler. A regression adds kirimasim-regress and a source checkout of kirimasim. See the [user manual](manual/USER_MANUAL.md#set-up) for the full list and the [formal guide](guide/formal-tools.md) for the two checkers.
 
 ### Can my design have several clocks or an asynchronous reset?
 
@@ -72,7 +72,7 @@ No. `not found` in small letters is a tool of a later milestone, or of a part of
 
 ### Can I use another version of kirimasim or UVM?
 
-The scripts run with it, and `dv.py doctor` reports `DIFFERS`. The results in the documents hold for the [pinned versions](GLOSSARY.md#pinned-version) alone. To move a pin for good, run every check with the new version first, and then change `tools.lock.json` and the workflow of CI together.
+Yes. `dv.py doctor` reports `DIFFERS` for a different release. Coverage merging also checks the source commit under `KIRIMA_TOOLS`. When updating the template, follow the [release checklist](notes/kirimasim-0.7.1.md) to keep both workflows and the plan workbook in sync.
 
 ### Does it run on Windows?
 
@@ -296,32 +296,23 @@ Read why. The simulation passed, the patch does not fit the design any more, or 
 
 ### kirimasim stops with `unsupported` or `internal error`. What now?
 
-It met a construct that it does not take yet. Exit code 2 goes with `unsupported`, and 3 with `internal error`. A few constructs end it without a message, with exit code 139 in a shell and -11 in the log of `dv.py`. Look for the construct in this table. If it is not there, make a small example, and add it to the [tool gaps](notes/tool-gaps.md).
+Exit code 2 indicates an unsupported construct and 3 an internal error. These examples still fail on the 0.7.1 Linux release. Check the [reproductions](notes/tool-gaps.md) against your installed version. A fix on the development branch may be newer than the release.
 
 | Instead of | Write | Gap |
 | --- | --- | --- |
 | A dynamic array or a queue as an argument of DPI-C | An array of fixed size, and its length | G1 |
-| An array that is a member of a class, as an argument of DPI-C | A variable of the function | G11 |
 | An array of queues of unpacked structures | Packed structures | G3 |
 | `value[index]` or a function call in an assertion | An `assign` outside, and its signal in the assertion | G4, G6 |
 | `!$past(b)`, `!$rose(b)`, `!$stable(b)` | `$past(b) == 1'b0` and so on | G7 |
-| `$past(b, 1, enable)` | A register that keeps the value | G8 |
 | `log[$].number` with unpacked structures | `log[log.size()-1].number` | G9 |
-| A variable of a class with the name of a virtual method of UVM | Another name | G10 |
-| `data = from;` for arrays that are members of a class | A loop over the elements | G12 |
-| `foreach (waiting[n, k])` over a member that is an array of queues | Two loops | G13 |
-| `?:` in an assertion, with branch coverage | An `assign` outside | G14 |
-| `list.shuffle()` | Exchange each element with one at a random place | G15 |
-| `h.info.flags[3:0] = value;` for an unpacked structure inside a class | An assignment to the whole member, or a packed structure | G16 |
-| A mailbox of unpacked structures | A mailbox of a class or of packed structures, or a queue | G17 |
 
 ### Can I pass a dynamic array or a queue to DPI-C?
 
-Not with kirimasim 0.7.0: it ends with exit code 2 and `DPI-C open array actual without fixed unpacked storage`. An array of fixed size works. This is gap G1 in the [tool gaps](notes/tool-gaps.md).
+Not with kirimasim 0.7.1: it ends with exit code 2 and `DPI-C open array actual without fixed unpacked storage`. An array of fixed size works. This is gap G1 in the [tool gaps](notes/tool-gaps.md).
 
 ### My DPI-C library does not load on macOS. Why?
 
-If the message names a symbol such as `_svGetArrElemPtr1`, the library uses functions of `svdpi.h`, which the macOS archive of kirimasim 0.6.2 does not export. The archive of 0.7.0 exports them. This was gap G2 in the [tool gaps](notes/tool-gaps.md).
+The macOS archive of 0.6.2 lacked exports such as `_svGetArrElemPtr1`. They are present from 0.7.0, including in the 0.7.1 archive. Check the binary named by `KIRIMASIM` and run the [DPI-C trials](notes/m0-probes.md). See [G2](notes/tool-gaps.md).
 
 ### kirimasim-unr refuses my simulation. What does it accept?
 

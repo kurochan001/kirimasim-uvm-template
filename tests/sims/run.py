@@ -9,7 +9,7 @@ The simulations stand in the files sims_*.py beside this one, so a design adds a
 sims_common.py: `sync_fifo` gives the FIFO random inputs and compares it with a queue. `apb`,
 `axi4_mem` and `irq` are the self-tests of the agents, without a design. `apb_rules` and `axi4_rules`
 break each rule of an interface, and see that the assertion of that rule reports it, and no other.
-`gaps` sees that kirimasim still refuses what docs/notes/tool-gaps.md says. `reuse` runs the register
+`gaps` checks both fixed examples and remaining diagnostics in docs/notes/tool-gaps.md. `reuse` runs the register
 test of a second design, tests/reuse, with the shared parts alone.
 
 Exit codes: 0 each one passed, 1 one failed, 3 a tool is missing, so something was not run.
@@ -49,7 +49,7 @@ def perform(name: str, work: Path) -> tuple[int, list[str]]:
     """The exit code of one simulation, and the reasons for it."""
     try:
         reasons = SIMS[name](work)
-    except NotRun as error:
+    except (NotRun, toolchain.NotRun) as error:
         return 3, [str(error)]
     except (toolchain.ToolError, subprocess.TimeoutExpired, OSError) as error:
         return 1, [f"{type(error).__name__}: {error}"]

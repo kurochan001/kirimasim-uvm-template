@@ -2,7 +2,7 @@
 
 [日本語](08-coverage.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.7.0, UVM 2020.3.2.
+Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 After this chapter you can read a coverage report, add a [coverpoint](../GLOSSARY.md#covergroup), and close a hole.
 
 ## Three kinds
@@ -66,7 +66,14 @@ randcase
 endcase
 ```
 
-On 2026-12-20, with seed 1, `cp_cid[0]` and `cp_cid[2]` were missed before this change. After it, all three bins were hit. Other bins changed too, because every random value after the first `randcase` is another one.
+The following run used 0.7.1 and seed 1 on 2026-12-22. The three new `cp_cid` bins increase the total for `cg_cmd` from 127 in chapter 7 to 130.
+
+| Choice of CID | Bins hit in `cp_cid` | All of `cg_cmd` |
+| --- | --- | ---: |
+| Before | Only `others`. Neither 0 nor 65535 occurred | 73 / 130 |
+| Weight the endpoints with `randcase` | All three bins, `zero`, `others` and `largest` | 85 / 130 |
+
+The two empty bins before the change were `cp_cid[0]` and `cp_cid[2]`. The first `randcase` changes how the sequence consumes random numbers, so the counts for other coverpoints can change too.
 
 ## Questions
 

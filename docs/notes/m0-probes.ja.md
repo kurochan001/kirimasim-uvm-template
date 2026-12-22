@@ -2,7 +2,7 @@
 
 [English](m0-probes.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-確認した版：kirimasim 0.7.0、UVM 2020.3.2。
+確認した版：kirimasim 0.7.1、UVM 2020.3.2。
 
 [計画前の試行](probes-2026-12-19/README.ja.md)を、UVM 2020.3.2 と[レビュー](review-2026-12-19.ja.md)の直しを入れてやり直しました。テストの選択、DPI-C のオープン配列、kirimasim-unr の入力形式の 3 つを新しく加えています。ソースは [m0-probes/](m0-probes/run.py) にあります。
 
@@ -15,6 +15,7 @@
 - `c29566a` の kirimasim-unr。
 - Linux x86-64：ubuntu-24.04 での [CI の最初の実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326)。kirimasim 0.6.2 の Linux 用アーカイブと Python 3.12 を使用。`tools/local_ci.py --strict` が通ったので、すべての試行が動いて合格した。下の数値は macOS のもの。
 - 2026-12-19 に、macOS で、kirimasim 0.7.0（コミット `2171f3d256e4`）でも実行。SHA256SUMS と一致したリリースのアーカイブと、ソースからビルドした実行ファイルを使用。どちらでもすべての試行が合格し、検査の表示は 0.6.2 と同じだった。CI は、固定した版の Linux 用アーカイブで試行を動かす。
+- 2026-12-22 に 0.7.1 の Linux x86-64 版、Python 3.12、UVM 2020.3.2 で 6 つの試行がすべて合格しました。[更新時の確認結果](kirimasim-0.7.1.ja.md)を参照してください。以下の所要時間は当初の実測値です。
 
 [ユーザーマニュアル](../manual/USER_MANUAL.ja.md#導入)のとおりにツールを用意すると、次のコマンドで、すべての試行を動かして結果を確かめられます。
 

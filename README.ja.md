@@ -1,13 +1,14 @@
 # kirimasim-uvm-template
 
-[English](README.md) · [文書](docs/README.ja.md) · [開発計画](docs/PLAN.ja.md) · [引き継ぎ](HANDOFF.ja.md)
+[English](README.md) · [文書](docs/README.ja.md) · [開発計画](docs/PLAN.ja.md) · [引き継ぎ](HANDOFF.ja.md) · [マニュアル](docs/manual/USER_MANUAL.ja.md) · [初心者向け講座](docs/learn/README.ja.md) · [FAQ](docs/FAQ.ja.md) · [用語集](docs/GLOSSARY.ja.md)
 
-[![Status: M5 performance](https://img.shields.io/badge/status-M5%20performance-875400)](docs/PLAN.ja.md#15-マイルストーン)
+[![Status: M6 formal](https://img.shields.io/badge/status-M6%20formal-875400)](docs/PLAN.ja.md#15-マイルストーン)
+[![kirimasim 0.7.1](https://img.shields.io/badge/kirimasim-0.7.1-1f497d)](docs/notes/kirimasim-0.7.1.ja.md)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
-kirimasim-uvm-template は、[kirimasim](https://github.com/kurochan001/kirimasim) シリーズのオープンソースのツールで動く UVM 検証環境のテンプレートになる予定です。新しい設計の検証を始めるときに、「Use this template」で複製し、最初に `dv.py init` を実行します（[手順](#自分の案件を始める)）。題材の設計の UVM 環境が、機能テストと回帰とともに動きます。性能モニタ、CI でのフォーマルの検査、カバレッジを仕上げる作業、サインオフはこれからです。
+kirimasim-uvm-template は、DMA エンジンの検証例を動かして学べる UVM 検証環境のテンプレートです。機能テストと性能の判定に加え、小さなブロックの[フォーマル検査](docs/guide/formal-tools.ja.md)と反例の再生もできます。新しい設計には `dv.py init` または `dv.py create` で[自分の案件を作ります](#自分の案件を始める)。
 
-SoC のブロック検証の作業を、最初から最後まで扱います。
+以下は[開発計画](docs/PLAN.ja.md)の範囲です。カバレッジの収束、UNR 解析、サインオフは M7 と M8 で取り組む予定です。
 
 - Excel の検証計画書。シミュレーション、フォーマルの性質の検査、等価性の検査をどこに使うかを決める戦略、完了の基準、リスク、スケジュールを持ち、AI アシスタントで下書きして検査する
 - Word の仕様書のテンプレートと、Excel の検証計画書（スケジュールを含む）と検証項目表のテンプレート（それぞれ記入例付き）
@@ -64,7 +65,7 @@ python3 scripts/dv.py create --name my_block --output ../my_block --git-init --a
 
 ## 現状
 
-土台の部分（[開発計画](docs/PLAN.ja.md#15-マイルストーン)の M0）は終わりました。題材の設計の仕様書（M1a）を書き、保守者が承認しました。M1b の検証項目表は、保守者が承認しました。M2 の RTL と参照モデルがあり、直接のテストに通ります。フォーマルの検査器は、2 つとも[小さなブロックを調べ終えました](docs/notes/m2-formal.ja.md)。M3 の[エージェント](docs/guide/environment.ja.md)は、APB4、AXI4、割り込みの 3 つがあり、単独のテストに通ります。M3b で、複製を自分の案件に変えられるようになりました。M4 の[検証環境](docs/guide/environment.ja.md)が、これらの部品を設計とつなぎます。スコアボード、端子のチェッカー、カバレッジ、検証項目ごとに合否を出す回帰があります。M5 では、[性能モニタ](docs/guide/environment.ja.md#性能モニタ)がエンジンを測り、回帰がその値を検証項目表の上限と比べます。M6 では、小さなブロックを 2 つの検査器が[フォーマルに調べ](docs/guide/formal-tools.ja.md)、反例はすべてシミュレーションで再現します。テストは 40 になりました。この後のマイルストーンも、Claude Code と Codex が実装します。
+[kirimasim 0.7.1 での確認](docs/notes/kirimasim-0.7.1.ja.md)では、[UVM テスト](docs/guide/environment.ja.md) 40 本を計 94 回実行し、すべて合格しました。検証項目は、アサーションと cover 文で判定する 7 項目、フォーマルで判定する 8 項目を含め、テストのある 53 項目すべてが合格しました。全 117 項目のうち、残り 64 項目はテスト未割り当てです。引き続き回避策が必要な書き方は[ツールの制限](docs/notes/tool-gaps.ja.md)で確認できます。
 
 | マイルストーン | 内容 | 状態 |
 | --- | --- | --- |
@@ -74,14 +75,14 @@ python3 scripts/dv.py create --name my_block --output ../my_block --git-init --a
 | M3、M3b | エージェントと、複製から案件を作ること | M3 は終わり。M3b は書き終え、GitHub での手順はまだ試していない |
 | M4 | 検証環境、テスト、最初の回帰 | 終わり |
 | M5 | 性能モニタ | 終わり |
-| M6 | フォーマルの検査と等価性 | 書き終えた |
+| M6 | フォーマル検査と等価性検査 | 完了 |
 | M7 | 届かないカバレッジと UNR | まだ |
 | M8 | 回帰の全体、報告書、サインオフ | まだ |
 | M9 | 別の設計での試行、最初のリリース | まだ |
 
 [ユーザーマニュアル](docs/manual/USER_MANUAL.ja.md)のとおりに準備すると、いまは次のものが動きます。
 
-- `scripts/dv.py init` は、テンプレートの複製を自分の案件に変える
+- `scripts/dv.py init` は複製を自分の案件に変える。`scripts/dv.py create` は別のディレクトリに案件を作る
 - `scripts/dv.py doctor` は、手元のツールを固定した版と比べる。`scripts/dv.py fetch-uvm` は、UVM を取得して確かめる
 - `scripts/dv.py vplan extract` は、[Word の仕様書](docs/dut/cmd_dma_spec.ja.docx)の文章を取り出す。`scripts/gen_regs.py` は、1 つの記述から、レジスタブロック、レジスタモデル、[レジスタの表](docs/dut/registers.ja.md)を生成する
 - `scripts/dv.py vplan` は、仕様書を引用する Excel のブックである[検証項目表](docs/guide/vplan.ja.md)を作り、検査する。仕様書の新しい版が影響する行も挙げる
@@ -89,7 +90,7 @@ python3 scripts/dv.py create --name my_block --output ../my_block --git-init --a
 - `tests/sims/run.py` は、[題材の設計](rtl/cmd_dma_top.sv)を C++ の[参照モデル](tb/refmodel/cmd_dma_model.h)と比べながらシミュレーションする。`scripts/mutate.py` は、入れたバグが見つかることを示す
 - `scripts/dv.py sim` は、UVM 環境の[テスト](docs/manual/USER_MANUAL.ja.md#テストを実行する)を 1 つ動かす。`scripts/dv.py regress` は、検証項目表から[回帰](docs/manual/USER_MANUAL.ja.md#回帰を実行する)を動かし、そのカバレッジをまとめる
 - `tests/sims/run.py` は、[エージェント](docs/guide/environment.ja.md#エージェントのテスト)の自己テストも動かし、両方のバスの規則を 1 つずつ破る
-- [初心者向けの講座](docs/learn/README.ja.md)の最初の 8 つの章。題材の設計を使う演習がある
+- [初心者向けの講座](docs/learn/README.ja.md)の第 1～10 章。性能測定やフォーマル検証の演習もある
 - `scripts/dv.py assess` は、手段を選ぶために、各ブロックの事実を集める
 - `scripts/verdict.py` は、UVM の実行の合否を決める
 - [M0 の試行](docs/notes/m0-probes.ja.md)は、最小の UVM 環境を kirimasim で動かし、故障のある 3 つの設計が不合格になることを示す
@@ -116,7 +117,7 @@ python3 scripts/dv.py create --name my_block --output ../my_block --git-init --a
 
 | ツール | 役割 |
 | --- | --- |
-| [kirimasim](https://github.com/kurochan001/kirimasim) | SystemVerilog シミュレータ。UVM、DPI-C、アサーション、カバレッジ |
+| [kirimasim 0.7.1](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1) | SystemVerilog シミュレータ。UVM、DPI-C、アサーション、カバレッジ |
 | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | 検証計画からの回帰と Excel の報告書 |
 | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal)、[kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native) | アサーションとカバーの有界モデル検査 |
 | [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | 未達のカバーの到達例と、検査した到達不能の証明 |

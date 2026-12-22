@@ -2,7 +2,7 @@
 
 [日本語](07-random.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.7.0, UVM 2020.3.2.
+Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 After this chapter you can say what a constraint decides, and why a run needs its [seed](../GLOSSARY.md#seed).
 
 ## Why random
@@ -64,7 +64,7 @@ The seed is the start of the generator. The same seed, with the same sources and
 
 4. Repeat steps 1 and 2 with `after` in place of `before`, and compare.
 
-On 2026-12-20 this gave:
+The run on 2026-12-22 with 0.7.1 reproduced the counts of 2026-12-20.
 
 | Runs | `cg_cmd` before | `cg_cmd` after |
 | --- | --- | --- |

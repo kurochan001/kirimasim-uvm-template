@@ -2,7 +2,7 @@
 
 [日本語](vplan.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.7.0.
+Checked with: kirimasim 0.7.1.
 
 How to go from a specification in Word to a table of verification items that somebody has approved, and how to keep the two together when the specification changes. It is written for a reader who does this for the first time. The [user manual](../manual/USER_MANUAL.md#keep-the-verification-item-table) has the commands with their options, and the [reference](../manual/REFERENCE.md#verification-item-table) every column.
 

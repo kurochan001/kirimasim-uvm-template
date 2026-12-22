@@ -2,7 +2,7 @@
 
 [日本語](dv-py.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.7.0, kirimasim-regress ee3f6afd4d00.
+Checked with: kirimasim 0.7.1, kirimasim-regress ee3f6afd4d00.
 
 [`scripts/dv.py`](../../scripts/dv.py) is the one [entry point](../GLOSSARY.md#entry-point) of the repository: every task starts with `python3 scripts/dv.py <command>`. This guide shows what happens behind a command: which script does the work, which tools it starts, which files it reads and writes, and what its [exit code](../GLOSSARY.md#exit-code) means. Read it to understand a message, or before you change a command or add one. To do a task, the [user manual](../manual/USER_MANUAL.md#the-commands-at-a-glance) is shorter, and the [reference](../manual/REFERENCE.md) has the formats of the files.
 
@@ -162,7 +162,7 @@ The commands of `dv.py vplan` keep the [verification item table](../GLOSSARY.md#
 - `regress` runs a [regression](../GLOSSARY.md#regression). The [user manual](../manual/USER_MANUAL.md#run-a-regression) has a figure of it:
   1. It refuses an `--out` that exists, and a TOML copy that is not that of the item table (`plan check`).
   2. It builds every testbench with coverage.
-  3. kirimasim-regress runs the tests with the tags of `--tag` into `<out>/sim`. For each run it starts a [runner](../GLOSSARY.md#runner) of `regress/runners/`, which calls `sim.py`.
+  3. kirimasim-regress runs the tests with the tags of `--tag` into `<out>/sim`. For each run it starts a [runner](../GLOSSARY.md#runner) of `regress/runners/`, which calls `sim.py`. When kirimasim-regress marks a job with `KIRIMASIM_REGRESS_JOB`, the item table's `timeout` limits the job. The runner sets a separate simulator limit only for an explicit `--timeout`.
   4. `cov-report` merges their coverage into `<out>/coverage`.
   5. With `--evidence`, kirimasim-regress judges the items that rest on assertions and covers into `<out>/evidence`, and the runners read the merged coverage.
   6. With `--formal`, it judges the items that rest on a formal target into `<out>/formal`, last and one at a time, because the answer of a checker depends on the time that it gets.
@@ -205,4 +205,4 @@ On Linux x86-64 with Python 3.13, kirimasim 0.7.0 and kirimasim-regress at its p
 - `sim`, `regress` and `formal`, each with exit code 3 and the message of what was missing;
 - a wrong command line, with exit code 2, and `vplan check` from another directory, with exit code 1.
 
-The runs with UVM and the formal checkers were not run here. They are in the records of [M4](../notes/m4-environment.md), [M5](../notes/m5-performance.md) and [M6](../notes/m6-formal.md), and CI runs them on both systems. The structure above is read from the source of `dv.py` at the commit that adds this guide; when `dv.py` changes, compare it with `dv.py --help`.
+The [0.7.1 check](../notes/kirimasim-0.7.1.md) includes UVM. The CI workflow runs simulation on Ubuntu and macOS. A separate Formal workflow runs the two checkers on Ubuntu. For the original results see [M4](../notes/m4-environment.md), [M5](../notes/m5-performance.md) and [M6](../notes/m6-formal.md).

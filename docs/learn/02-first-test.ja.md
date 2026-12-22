@@ -2,12 +2,12 @@
 
 [English](02-first-test.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-確認した版：kirimasim 0.7.0、UVM 2020.3.2。
+確認した版：kirimasim 0.7.1、UVM 2020.3.2。
 この章を終えると、テストを動かし、ログを読み、その実行がなぜ合格なのかを言えます。
 
 ## テスト
 
-`t_smoke` は、何かを変えるたびに最初に動かすテストです。エンジンを有効にし、コマンドを 1 つ渡し、完了を待ちます。コマンドは 64 バイトの COPY です。1 秒ほどで終わり、レジスタ、メモリ、エンジン、検査のすべてを通ります。
+`t_smoke` は、何かを変えるたびに最初に動かすテストです。エンジンを有効にし、コマンドを 1 つ渡し、完了を待ちます。コマンドは 64 バイトの COPY です。レジスタ、メモリ、エンジン、検査のすべてを通ります。
 
 ## 演習
 
@@ -27,9 +27,9 @@
 
    ```text
    UVM_INFO @ 0: reporter [RNTST] Running test t_smoke...
-   UVM_INFO ... @ 1055000: uvm_test_top.env.scoreboard [SCOREBOARD] SCOREBOARD: expected 1 completed 1 extra 0 missing 0 duplicate 0
-   UVM_INFO ... @ 1055000: reporter [REGISTERS] REGISTERS: operations 28 failed 0
-   UVM_INFO ... @ 1055000: reporter [GOALS] GOALS: named 0 reached 0
+   UVM_INFO ... @ 1115000: uvm_test_top.env.scoreboard [SCOREBOARD] SCOREBOARD: expected 1 completed 1 extra 0 missing 0 duplicate 0
+   UVM_INFO ... @ 1115000: reporter [REGISTERS] REGISTERS: operations 31 failed 0
+   UVM_INFO ... @ 1115000: reporter [GOALS] GOALS: named 0 reached 0
    ```
 
 3. その下にある、UVM のまとめを探します。重さごとのメッセージの数があります。
@@ -45,7 +45,7 @@ UVM の行は、どれも同じ部分でできています。
 | --- | --- |
 | 重さ | `UVM_INFO`。ほかに `UVM_WARNING`、`UVM_ERROR`、`UVM_FATAL` がある |
 | ファイルと行 | そのメッセージがソースのどこにあるか |
-| 時刻 | `@ 1055000`。単位はピコ秒で、1055 ns。クロックの周期は 10 ns なので、105 サイクル目 |
+| 時刻 | `@ 1115000`。単位はピコ秒で、1115 ns。クロックの周期は 10 ns なので、立ち上がりを 0 から数えて 111 サイクル目 |
 | コンポーネント | `uvm_test_top.env.scoreboard`。コンポーネントの木の中のパス |
 | ID | `[SCOREBOARD]`。ソースの中でこれを検索すると、そのメッセージが見つかる |
 
@@ -74,11 +74,20 @@ UVM の行は、どれも同じ部分でできています。
 1. `kirimasim` の終了値が 0 で、ログに `UVM_ERROR` が 1 つあります。こういうことは起きますか。この実行は合格ですか。
 2. 行が `expected 0 completed 0 extra 0 missing 0 duplicate 0` でした。なぜ不合格なのですか。
 3. ログが UVM のまとめなしで終わっています。最初にどこを見ますか。
-4. `REGISTERS: operations 28` とあります。テストが渡したコマンドは 1 つです。28 回のアクセスはどこから来ますか。
+4. `REGISTERS: operations 31` とあります。テストが渡したコマンドは 1 つです。31 回のアクセスはどこから来ますか。
 
 ## 答え
 
 1. 起きます。特別なオプションがなければ、UVM はエラーのあるテストも普通に終わらせます。この実行は不合格です。だから、ログ、結果ファイル、終了値を合わせて、スクリプトが決めます。
 2. 何も確かめていないからです。つながっていないスコアボードや、コマンドを渡さないテストが、こう見えます。
 3. 最後の数行と、時間の上限です。外から止められたか、途中で落ちたか、`UVM_FATAL` で終わっています。
-4. エンジンの設定、コマンドのドアベル、そしてテストの最後に、レジスタをあるべき値と比べるところからです。`cmd_dma_host.svh` と `check_registers` の呼び出しを数えてみてください。
+4. この例では、コマンドを 1 つ処理するために 31 回のレジスタアクセスがありました。最後の 3 回は性能モニタが統計レジスタを照合するための読み出しです。
+
+| 処理 | 回数 | 内容 |
+| --- | ---: | --- |
+| `host.start` | 14 | 共通設定 5 回、2 キューの設定各 4 回、エンジンの有効化 1 回 |
+| `run_all` | 3 | SQ_TAIL と CQ_HEAD への書き込み、STATUS の読み出し各 1 回 |
+| `check_registers` | 11 | 状態、キュー、統計、エラー、割り込みを照合 |
+| `read_statistics` | 3 | STAT_CPL、STAT_BYTES、STAT_CYCLES を読み出し |
+
+これは `t_smoke` のシード 1 での内訳です。`wait_idle` が STATUS を再度読めば、アクセスも増えます。

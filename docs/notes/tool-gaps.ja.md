@@ -2,34 +2,42 @@
 
 [English](tool-gaps.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-テンプレートに必要で、kirimasim シリーズのツールがまだできないことの記録です（[計画](../PLAN.ja.md)の原則 6）。それぞれに、小さな再現例、影響、回避策を書きます。ほかのリポジトリへの Issue は、保守者が言ったときだけ出します。
+確認した版：kirimasim 0.7.1。
 
-| 不足 | ツール | 状態 | Issue |
+2026-12-22 に [Linux x86-64 用の 0.7.1](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1)（`e7a1e0c8ec14`）で再確認しました。0.7.0 で失敗した再現例のうち、G8 と G10〜G17 の 9 件が動きました。残る 6 件は、いずれも終了値 2 で、下記の診断が出ます。このうち 5 件は Issue に `main` での修正が報告されています。固定版で再現例が動くまでは回避策を使います。
+
+G2 は macOS 用のアーカイブ、G5 は別の検査器の制約です。表では[固定版](../../tools.lock.json)での結果と、2026-12-22 時点の Issue の状態を分けました。表の後に発見時の症状と回避策を残しています（[計画](../PLAN.ja.md)の原則 6）。ほかのリポジトリへの Issue は保守者の承認後に提出します。
+
+| 不足 | 初めて確認した版 | 固定版での結果 | Issue |
 | --- | --- | --- | --- |
-| G1 DPI-C のオープン配列に渡す動的配列とキュー | kirimasim 0.6.2 と 0.7.0 | 未解決 | [kirimasim #242](https://github.com/kurochan001/kirimasim/issues/242)。M0 の前から open |
-| G2 macOS 用アーカイブが `svdpi.h` の関数を公開していない | kirimasim 0.6.2 の macOS arm64 用アーカイブ | 0.7.0 のアーカイブで解消 | [kirimasim #289](https://github.com/kurochan001/kirimasim/issues/289)。2026-12-19 に提出し、同じ日にクローズ |
-| G3 アンパック構造体のキューの配列 | kirimasim 0.7.0 | 未解決 | [kirimasim #299](https://github.com/kurochan001/kirimasim/issues/299)。2026-12-20 に提出 |
-| G4 並行アサーションの中の、変数による添字 | kirimasim 0.7.0 | 未解決 | [kirimasim #228](https://github.com/kurochan001/kirimasim/issues/228)。M2 の前から open |
-| G5 コマンドの制限時間を変えられない | kirimasim-formal `5cca453` | 未解決 | [kirimasim-formal #6](https://github.com/kurochan001/kirimasim-formal/issues/6)。2026-12-20 に提出 |
-| G6 並行アサーションの中の関数呼び出し | kirimasim 0.7.0 | 未解決 | [kirimasim #308](https://github.com/kurochan001/kirimasim/issues/308)。2026-12-20 に提出 |
-| G7 並行アサーションの中の、`$past`、`$rose`、`$stable` の否定 | kirimasim 0.7.0 | 未解決 | [kirimasim #309](https://github.com/kurochan001/kirimasim/issues/309)。2026-12-20 に提出 |
-| G8 条件つきの `$past` | kirimasim 0.7.0 | 未解決 | [kirimasim #310](https://github.com/kurochan001/kirimasim/issues/310)。2026-12-20 に提出 |
-| G9 アンパック構造体のキューの添字に使う `$` | kirimasim 0.7.0 | 未解決 | [kirimasim #311](https://github.com/kurochan001/kirimasim/issues/311)。2026-12-20 に提出 |
-| G10 継承した仮想メソッドと同じ名前の、クラスのメンバー | kirimasim 0.7.0 | 未解決 | [kirimasim #316](https://github.com/kurochan001/kirimasim/issues/316)。2026-12-20 に提出 |
-| G11 DPI-C のオープン配列に渡す、クラスのメンバーの配列 | kirimasim 0.7.0 | 未解決 | [kirimasim #317](https://github.com/kurochan001/kirimasim/issues/317)。2026-12-20 に提出 |
-| G12 クラスのメンバーへの、配列全体の代入 | kirimasim 0.7.0 | 未解決 | [kirimasim #318](https://github.com/kurochan001/kirimasim/issues/318)。2026-12-20 に提出 |
-| G13 キューの配列であるメンバーを、2 つの添字で回る `foreach` | kirimasim 0.7.0 | 未解決 | [kirimasim #319](https://github.com/kurochan001/kirimasim/issues/319)。2026-12-20 に提出 |
-| G14 分岐カバレッジを測るときの、並行アサーションの中の `?:` | kirimasim 0.7.0 | 未解決 | [kirimasim #320](https://github.com/kurochan001/kirimasim/issues/320)。2026-12-20 に提出 |
-| G15 キューの `shuffle()` | kirimasim 0.7.0 | 未解決 | [kirimasim #321](https://github.com/kurochan001/kirimasim/issues/321)。2026-12-20 に提出 |
-| G16 クラスの中のアンパック構造体で、メンバーの一部のビットへの代入 | kirimasim 0.7.0 | 未解決 | [kirimasim #324](https://github.com/kurochan001/kirimasim/issues/324)。2026-12-20 に提出 |
-| G17 アンパック構造体の mailbox | kirimasim 0.7.0 | 未解決 | [kirimasim #325](https://github.com/kurochan001/kirimasim/issues/325)。2026-12-20 に提出 |
+| G1 DPI-C のオープン配列に渡す動的配列とキュー | kirimasim 0.6.2 | 未対応 | [kirimasim #242](https://github.com/kurochan001/kirimasim/issues/242#issuecomment-7936312701) `main` で修正 |
+| G2 macOS 用アーカイブが `svdpi.h` の関数を公開していない | kirimasim 0.6.2 の macOS arm64 用アーカイブ | 0.7.0 で解消 | [kirimasim #289](https://github.com/kurochan001/kirimasim/issues/289) 解決済み |
+| G3 アンパック構造体のキューの配列 | kirimasim 0.7.0 | 未対応 | [kirimasim #299](https://github.com/kurochan001/kirimasim/issues/299) 未解決 |
+| G4 並行アサーションの中の、変数による添字 | kirimasim 0.7.0 | 未対応 | [kirimasim #228](https://github.com/kurochan001/kirimasim/issues/228#issuecomment-7934592324) `main` で修正 |
+| G5 コマンドの制限時間を変えられない | kirimasim-formal `5cca453` | 3 秒と 25 秒で固定 | [kirimasim-formal #6](https://github.com/kurochan001/kirimasim-formal/issues/6) 未解決 |
+| G6 並行アサーションの中の関数呼び出し | kirimasim 0.7.0 | 未対応 | [kirimasim #308](https://github.com/kurochan001/kirimasim/issues/308#issuecomment-7934593811) `main` で修正 |
+| G7 並行アサーションの中の、`$past`、`$rose`、`$stable` の否定 | kirimasim 0.7.0 | 未対応 | [kirimasim #309](https://github.com/kurochan001/kirimasim/issues/309#issuecomment-7934595682) `main` で修正 |
+| G8 条件つきの `$past` | kirimasim 0.7.0 | 0.7.1 で動作 | [kirimasim #310](https://github.com/kurochan001/kirimasim/issues/310) 解決済み |
+| G9 アンパック構造体のキューの添字に使う `$` | kirimasim 0.7.0 | 未対応 | [kirimasim #311](https://github.com/kurochan001/kirimasim/issues/311#issuecomment-7930342249) `main` で修正 |
+| G10 継承した仮想メソッドと同じ名前の、クラスのメンバー | kirimasim 0.7.0 | 0.7.1 で動作 | [kirimasim #316](https://github.com/kurochan001/kirimasim/issues/316) 解決済み |
+| G11 DPI-C のオープン配列に渡す、クラスのメンバーの配列 | kirimasim 0.7.0 | 0.7.1 で動作 | [kirimasim #317](https://github.com/kurochan001/kirimasim/issues/317) 解決済み |
+| G12 クラスのメンバーへの、配列全体の代入 | kirimasim 0.7.0 | 0.7.1 で動作 | [kirimasim #318](https://github.com/kurochan001/kirimasim/issues/318) 解決済み |
+| G13 キューの配列であるメンバーを、2 つの添字で回る `foreach` | kirimasim 0.7.0 | 0.7.1 で動作 | [kirimasim #319](https://github.com/kurochan001/kirimasim/issues/319) 解決済み |
+| G14 分岐カバレッジを測るときの、並行アサーションの中の `?:` | kirimasim 0.7.0 | 0.7.1 で動作 | [kirimasim #320](https://github.com/kurochan001/kirimasim/issues/320) 解決済み |
+| G15 キューの `shuffle()` | kirimasim 0.7.0 | 0.7.1 で動作 | [kirimasim #321](https://github.com/kurochan001/kirimasim/issues/321) 解決済み |
+| G16 クラスの中のアンパック構造体で、メンバーの一部のビットへの代入 | kirimasim 0.7.0 | 0.7.1 で動作 | [kirimasim #324](https://github.com/kurochan001/kirimasim/issues/324) 解決済み |
+| G17 アンパック構造体の mailbox | kirimasim 0.7.0 | 0.7.1 で動作 | [kirimasim #325](https://github.com/kurochan001/kirimasim/issues/325) 解決済み |
+
+G1 の Issue は M0 以前、G4 の Issue は M2 以前からありました。G2 の Issue は 2026-12-19 に提出し、同日に解決しました。ほかの Issue は 2026-12-20 に提出しました。
+
+G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi_arrays`、G3、G4 と G6〜G17 は `python3 tests/sims/run.py --out work/gaps --only gaps` で再確認できます。新しい出力先を指定してください。G2 の確認には macOS arm64 で最初のコマンドを実行します。以下の追加確認では、再現例を一時的に変え、`--fail-on-error` を付けて実行しました。
 
 ## G1 DPI-C のオープン配列に渡す動的配列とキュー
 
 2026-12-19 に [M0 の試行](m0-probes.ja.md#dpi-c-のオープン配列)で見つけました。
 
 - 起きること：動的配列やキューを[オープン配列](../GLOSSARY.ja.md#open-array)に渡すと、シミュレーションの前に終了値 2 で終わり、`unsupported: DPI-C open array actual without fixed unpacked storage (not implemented yet)` と表示します。固定長の配列の一部を切り出して渡したときも、同じメッセージになります。kirimasim のリファレンスマニュアルが対応しているとするのは、固定長の配列だけです。
-- 再現例：[gap_dynamic.sv](m0-probes/dpi_arrays/gap_dynamic.sv) と [gap_queue.sv](m0-probes/dpi_arrays/gap_queue.sv)。試行 `dpi_arrays` は、どちらもまだ拒否されることを確かめます。受け付けるリリースが出ると試行が不合格になるので、そのときこの記録を直します。
+- 再現例：[gap_dynamic.sv](m0-probes/dpi_arrays/gap_dynamic.sv) と [gap_queue.sv](m0-probes/dpi_arrays/gap_queue.sv)。試行 `dpi_arrays` では、0.6.2、0.7.0 と同様に 0.7.1 でも、どちらの例にも同じ診断が出ることを確認しました。追加確認では、4 バイトの配列を `data[0:2]` と切り出しても拒否されました。
 - 影響：参照モデル（計画の 7.4 節）は、1 から 4096 バイトのデータを受け取ります。
 - 回避策：最大の大きさの固定長の配列を渡し、長さを別の引数で渡します。固定長の配列は入力も出力も動きます。cmd_dma の参照モデルは、M2 からこの方法で、4096 バイトの配列を使ってデータを受け取ります。
 
@@ -37,8 +45,9 @@
 
 2026-12-19 に [M0 の試行](m0-probes.ja.md#dpi-c-のオープン配列)で見つけました。
 
-- 起きること：`svdpi.h` の関数を呼ぶ DPI-C のライブラリを読み込めません。メッセージは `cannot load DPI library` と `symbol not found in flat namespace '_svGetArrElemPtr1'` で、終了値は 2 です。引数がスカラーだけのライブラリは動きます。
-- 再現例：macOS で `KIRIMASIM` にアーカイブの実行ファイルを設定し、`python3 docs/notes/m0-probes/run.py --out work/g2 --only dpi_arrays` を実行します。`nm -gU bin/kirimasim` には、`_sv` で始まる名前が 1 つも出ません。
+- 0.7.1 の macOS arm64 用アーカイブの Mach-O エクスポート表には、`_svGetArrElemPtr1` を含む `_sv` で始まる名前が 99 個ありました。今回、macOS 上でのライブラリの読み込みは未確認です。
+- 0.6.2 では、`svdpi.h` の関数を呼ぶ DPI-C のライブラリを読み込めません。メッセージは `cannot load DPI library` と `symbol not found in flat namespace '_svGetArrElemPtr1'` で、終了値は 2 です。引数がスカラーだけのライブラリは動きます。
+- 再現例：macOS で 0.6.2 を使い、 `KIRIMASIM` にアーカイブの実行ファイルを設定し、`python3 docs/notes/m0-probes/run.py --out work/g2 --only dpi_arrays` を実行します。`nm -gU bin/kirimasim` には、`_sv` で始まる名前が 1 つも出ません。
 - 原因：kirimasim のリリースのワークフロー（`v0.6.2` の `.github/workflows/release.yml`）にある `strip` コマンドです。ここで `v0.6.2` のソースからビルドした実行ファイルは、この名前を 55 個公開します。`strip` の後は 0 個、`strip -x` の後は 55 個のままでした。Linux 用アーカイブにこの問題はありません。CI では、試行 `dpi_arrays` がそれで通っています。
 - Issue での提案：macOS では `strip -x` を使う。こう処理して署名し直した実行ファイルで、オープン配列の小さな例が動きました。
 - 解消：0.7.0 のアーカイブは、macOS では `strip -x` を使って作られました。macOS 用アーカイブは関数を公開しており、試行 `dpi_arrays` が通ります（2026-12-19）。
@@ -61,8 +70,6 @@
 - 再現例：[sampled_index.sv](tool-gaps/sampled_index.sv)。
 - 影響：いくつかの要求から選んだ 1 つについて述べるプロパティ。
 - 回避策：プロパティの外の `assign` でビットを選び、その信号を使います。入力とともに変わる信号なので、サンプルされる値は同じです。`rtl/cmd_dma_arb.sv` ではこうしています。
-
-`tests/sims/run.py` の `gaps` が、G3、G4 と、G6 から G15 がまだ拒否されることを確かめます。受け付けるリリースが出るとこの確認が失敗するので、そのときにこの記録を直します。G16 と G17 では、正しい値もメッセージも出ないことを確かめます。
 
 ## G5 kirimasim-formal の制限時間を変えられない
 
@@ -95,10 +102,11 @@
 
 2026-12-20、[APB エージェントの試行](m3-trials.ja.md)で見つけました。
 
-- 起きること：プロパティの中の `$past(b, 1, enable)` は、シミュレーションの前に、終了値 2 と `unsupported: $past with a gating expression (not implemented yet)` で止まります。`enable` の代わりに定数を書いても同じです。`$past(b, 2)` と、クロックを渡す引数は動きます。
+- 0.7.1 での追加確認では、`(enable, b)` を順に `(1, 1)`、`(0, 0)` とサンプルし、3 回目のエッジで `$past(b, 1, enable) == 1` が成立しました。前件のカバーは 1 回です。条件を外すと、同じアサーションが 25 ns で失敗しました（終了値 1）。
+- 0.7.0 では、プロパティの中の `$past(b, 1, enable)` は、シミュレーションの前に、終了値 2 と `unsupported: $past with a gating expression (not implemented yet)` で止まります。`enable` の代わりに定数を書いても同じです。`$past(b, 2)` と、クロックを渡す引数は動きます。
 - 再現例：[past_with_gate.sv](tool-gaps/past_with_gate.sv)。
 - 影響：何かが有効だった最後のサイクルについてのプロパティ。
-- 回避策：有効だった最後のサイクルの値を保つレジスタを、プロパティの外に置きます。
+- 0.7.0 で回避するには、有効だった最後のサイクルの値を保つレジスタを、プロパティの外に置きます。
 
 ## G9 アンパック構造体のキューの添字に使う $
 
@@ -113,70 +121,78 @@
 
 2026-12-20、cmd_dma のスコアボードを書いているときに見つけました。
 
-- 起きること：基底クラスの仮想メソッドと同じ名前の変数を宣言したクラスがあると、シミュレーションの前に、終了値 3 と `internal error: SIR verifier: class !c0: concrete class leaves a virtual method abstract` で止まります。メッセージには、クラスの名前もメソッドの名前も出ません。仮想でないメソッドなら、同じように隠しても動きます。
+- 0.7.1 では、派生クラスの `dropped` に 3 を書き、`done 3` と表示しました。
+- 0.7.0 では、基底クラスの仮想メソッドと同じ名前の変数を宣言したクラスがあると、シミュレーションの前に、終了値 3 と `internal error: SIR verifier: class !c0: concrete class leaves a virtual method abstract` で止まります。メッセージには、クラスの名前もメソッドの名前も出ません。仮想でないメソッドなら、同じように隠しても動きます。
 - 再現例：[member_hides_method.sv](tool-gaps/member_hides_method.sv)。
 - 影響：UVM のコンポーネントには、ありふれた名前の仮想メソッドがあります。コンポーネントに `dropped` や `raised` という名前のカウンターを置くだけで起きます。
-- 回避策：変数を別の名前にします。`tb/env/cmd_dma_scoreboard.svh` では `discarded` です。
+- 0.7.0 で回避するには、変数を別の名前にします。`tb/env/cmd_dma_scoreboard.svh` では `discarded` です。
 
 ## G11 DPI-C のオープン配列に渡す、クラスのメンバーの配列
 
 2026-12-20、cmd_dma のスコアボードを書いているときに見つけました。
 
-- 起きること：クラスのメンバーである固定長の配列を[オープン配列](../GLOSSARY.ja.md#open-array)に渡すと、シミュレーションの前に、終了値 2 と G1 のメッセージ `unsupported: DPI-C open array actual without fixed unpacked storage (not implemented yet)` で止まります。同じ配列でも、関数の変数なら動きます。
+- `gaps` は [M0 のライブラリ](m0-probes/dpi_arrays/ref.cpp)をビルドし、`-sv_lib` で読み込みます。クラスから固定長のメンバー配列を `probe_fill` に渡すと、8 バイトすべてが `47 + 3*i`（47～68）に一致しました。動的配列とキューには G1 の制約が残ります。
+- 0.7.0 では、クラスのメンバーである固定長の配列を[オープン配列](../GLOSSARY.ja.md#open-array)に渡すと、シミュレーションの前に、終了値 2 と G1 のメッセージ `unsupported: DPI-C open array actual without fixed unpacked storage (not implemented yet)` で止まります。同じ配列でも、関数の変数なら動きます。
 - 再現例：[member_array_to_dpi.sv](tool-gaps/member_array_to_dpi.sv)。
 - 影響：リファレンスモデルに渡すデータを持つスコアボード。
-- 回避策：モデルを呼ぶ関数の変数にします。`tb/env/cmd_dma_scoreboard.svh` がそうしています。
+- 0.7.0 で回避するには、モデルを呼ぶ関数の変数にします。`tb/env/cmd_dma_scoreboard.svh` がそうしています。
 
 ## G12 クラスのメンバーへの、配列全体の代入
 
 2026-12-20、cmd_dma のスコアボードを書いているときに見つけました。
 
-- 起きること：`data` がクラスのメンバーで、両辺が固定長のアンパック配列のとき、`data = from;` は、シミュレーションの前に、終了値 2 と `unsupported: aggregate assignment target (not implemented yet)` で止まります。逆向きの `from = data;` のメッセージは `unsupported: assignment of this unpacked array value (not implemented yet)` で、比較の `data == from` も断られます。`static` のメンバー、モジュールの配列、パック配列、キューでは動きます。
+- 0.7.1 では 3～10 の 8 個の値がすべてコピーされます。テストは 1 バイトずつ照合し、先頭の値を `done 3` と表示します。
+- 0.7.0 では、`data` がクラスのメンバーで、両辺が固定長のアンパック配列のとき、`data = from;` は、シミュレーションの前に、終了値 2 と `unsupported: aggregate assignment target (not implemented yet)` で止まります。逆向きの `from = data;` のメッセージは `unsupported: assignment of this unpacked array value (not implemented yet)` で、比較の `data == from` も断られます。`static` のメンバー、モジュールの配列、パック配列、キューでは動きます。
 - 再現例：[member_array_assigned.sv](tool-gaps/member_array_assigned.sv)。
 - 影響：配列の写しを持つクラス。
-- 回避策：要素ごとのループにします。
+- 0.7.0 で回避するには、要素ごとのループにします。
 
 ## G13 キューの配列であるメンバーを、2 つの添字で回る foreach
 
 2026-12-20、cmd_dma のスコアボードを書いているときに見つけました。
 
-- 起きること：`waiting` がクラスのメンバーで、キューの固定長の配列のとき、`foreach (waiting[n, k])` は、シミュレーションの前に、終了値 2 と `unsupported: foreach of this fixed array representation (not implemented yet)` で止まります。同じ配列でもモジュールの変数なら動き、2 次元とも固定長のメンバーも動きます。
+- 0.7.1 では、ループはキューの唯一の要素を読み、`done 3` と表示しました。
+- 0.7.0 では、`waiting` がクラスのメンバーで、キューの固定長の配列のとき、`foreach (waiting[n, k])` は、シミュレーションの前に、終了値 2 と `unsupported: foreach of this fixed array representation (not implemented yet)` で止まります。同じ配列でもモジュールの変数なら動き、2 次元とも固定長のメンバーも動きます。
 - 再現例：[foreach_two_indexes.sv](tool-gaps/foreach_two_indexes.sv)。
 - 影響：チャネルごとの、終わっていないトランザクションを回るループ。
-- 回避策：`foreach (waiting[n]) foreach (waiting[n][k])` のように、ループを 2 つにします。
+- 0.7.0 で回避するには、`foreach (waiting[n]) foreach (waiting[n][k])` のように、ループを 2 つにします。
 
 ## G14 分岐カバレッジを測るときの、並行アサーションの中の ?:
 
 2026-12-20、cmd_dma をコードカバレッジつきで初めて動かしたときに見つけました。
 
-- 起きること：`--code-coverage=branch` を付けると、`?:` のあるプロパティは、シミュレーションの前に、終了値 3 と `internal error: SIR verifier: process @3 tb.ap_limit bb0: syscall: concurrent property guard must be a pure integral expression` で止まります。分岐カバレッジなし、または行とトグルだけなら動きます。プロパティの中の `&&` は、分岐カバレッジつきでも動きます。
+- 0.7.1 では、分岐カバレッジを有効にして実行できました。カウンターを更新する式の真側は 1 回、偽側は 9 回でした。[変更履歴](https://github.com/kurochan001/kirimasim/blob/v0.7.1/CHANGELOG.ja.md)にあるとおり、プロパティ内の条件演算子自体には分岐の計測点が付きません。
+- 0.7.0 では、`--code-coverage=branch` を付けると、`?:` のあるプロパティは、シミュレーションの前に、終了値 3 と `internal error: SIR verifier: process @3 tb.ap_limit bb0: syscall: concurrent property guard must be a pure integral expression` で止まります。分岐カバレッジなし、または行とトグルだけなら動きます。プロパティの中の `&&` は、分岐カバレッジつきでも動きます。
 - 再現例：[conditional_in_property.sv](tool-gaps/conditional_in_property.sv)。`--code-coverage=branch --coverage=<ファイル>` を付けて動かします。
 - 影響：上限が設定で変わる、設計の中のプロパティ。
-- 回避策：プロパティの外の `assign` で値を選び、その信号を使います。`rtl/cmd_dma_arb.sv` がそうしています。
+- 0.7.0 で回避するには、プロパティの外の `assign` で値を選び、その信号を使います。`rtl/cmd_dma_arb.sv` がそうしています。
 
 ## G15 キューの shuffle()
 
 2026-12-20、cmd_dma のシーケンスを書いているときに見つけました。
 
-- 起きること：kirimasim は終了値 2 と `error: unsupported: dynamic container method 'shuffle' (not implemented yet)` で止まります。
-- 再現例：[queue_shuffle.sv](tool-gaps/queue_shuffle.sv)。
+- 0.7.1 での追加確認では、シード 0〜7 で、毎回 `0, 1, 2, 3` のキューを 1 回並べ替えて中身を読みました。毎回すべての値が 1 個ずつ残り、8 回で 6 通りの並びになりました。別の例で、クラスハンドルのキューをメソッドに `ref` で渡して並べ替えました。シード 0 での値の並びは `1, 3, 2, 0` でした。
+- 0.7.0 の kirimasim は終了値 2 と `error: unsupported: dynamic container method 'shuffle' (not implemented yet)` で止まります。
+- 再現例：[queue_shuffle.sv](tool-gaps/queue_shuffle.sv)。自動検査ではシード 1 で 8 回試し、毎回 4 個の値が 1 個ずつ残ることと、少なくとも 1 回は順番が変わることを確かめます。
 - 影響：コマンドの並びを乱数で入れ替えるシーケンス。
-- 回避策：各要素を、乱数で選んだ場所の要素と入れ替えます。`tb/seq/cmd_dma_base_vseq.svh` がそうしています。
+- 0.7.0 で回避するには、各要素を、乱数で選んだ場所の要素と入れ替えます。`tb/seq/cmd_dma_base_vseq.svh` がそうしています。
 
 ## G16 クラスの中のアンパック構造体の、メンバーの一部
 
 2026-12-20、テストベンチで使いそうな書き方を確かめているときに見つけました。
 
-- 起きること：クラスがアンパック構造体のプロパティを持ち、`h.info.flags[3:0] = 4'h9` のように、メンバーの一部のビットに代入すると、kirimasim はシミュレーションの前にセグメンテーション違反で終わります。シェルでは終了値 139 と見えます。メッセージはありません。1 ビットへの代入でも同じです。
+- 0.7.1 では、下位 4 ビットへの代入で `flags 59`、さらにビット 7 に 1 を書くと `flags d9` になりました。
+- 0.7.0 では、クラスがアンパック構造体のプロパティを持ち、`h.info.flags[3:0] = 4'h9` のように、メンバーの一部のビットに代入すると、kirimasim はシミュレーションの前にセグメンテーション違反で終わります。シェルでは終了値 139 と見えます。メッセージはありません。1 ビットへの代入でも同じです。
 - 再現例：[part_of_member.sv](tool-gaps/part_of_member.sv)。
 - 影響：ここでは、まだありません。トランザクションや設定は、フィールドを構造体にまとめることがよくあります。
-- 回避策：`h.info.flags = {h.info.flags[7:4], 4'h9}` のように、メンバーの全体に代入します。パックした構造体でも動きます。構造体を変数に写し、変えてから書き戻しても動きます。
+- 0.7.0 で回避するには、`h.info.flags = {h.info.flags[7:4], 4'h9}` のように、メンバーの全体に代入します。パックした構造体でも動きます。構造体を変数に写し、変えてから書き戻しても動きます。
 
 ## G17 アンパック構造体の mailbox
 
 2026-12-20、同じ確認で見つけました。
 
-- 起きること：アンパック構造体 `beat_t` の `mailbox #(beat_t)` で `put` と `get`、または `try_put` と `try_get` を使うと、シミュレーションの前にセグメンテーション違反で終わります。メッセージはありません。
+- 0.7.1 では、元の `put` と `get`、追加で試した `try_put` と `try_get` のどちらも、表示は `got 55 3` でした。
+- 0.7.0 では、アンパック構造体 `beat_t` の `mailbox #(beat_t)` で `put` と `get`、または `try_put` と `try_get` を使うと、シミュレーションの前にセグメンテーション違反で終わります。メッセージはありません。
 - 再現例：[mailbox_of_structs.sv](tool-gaps/mailbox_of_structs.sv)。
 - 影響：ここでは、まだありません。UVM を使わないテストベンチは、プロセスの間のデータの受け渡しによく使います。
-- 回避策：クラスかパックした構造体の mailbox を使います。アンパック構造体のキューも動きます。
+- 0.7.0 で回避するには、クラスかパックした構造体の mailbox を使います。アンパック構造体のキューも動きます。

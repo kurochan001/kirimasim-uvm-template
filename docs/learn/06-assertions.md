@@ -2,7 +2,7 @@
 
 [日本語](06-assertions.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.7.0, UVM 2020.3.2.
+Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 After this chapter you can write an assertion with its cover, and attach it to the design without changing the design.
 
 ## Rules that hold in every cycle
@@ -25,7 +25,7 @@ The two arrows differ by one cycle, and this cycle is the most common mistake. T
 
 ![The two forms of the implication, on the same signals](../diagrams/implication.svg)
 
-At an edge the assertion sees the value that the signal had just before it. At edge 2 both signals are 1, so `a |-> b` holds. `a |=> b` looks at edge 3, where `b` is 0 again, and fails. At edges 5 and 6 it is the other way round. A simulation with kirimasim 0.7.0 gave these four results.
+At an edge the assertion sees the value that the signal had just before it. At edge 2 both signals are 1, so `a |-> b` holds. `a |=> b` looks at edge 3, where `b` is 0 again, and fails. At edges 5 and 6 it is the other way round. A simulation with kirimasim 0.7.1 gave these four results.
 
 When `a` never holds, the assertion passes without having checked anything. So each assertion needs a [cover](../GLOSSARY.md#cover-property) beside it. It counts how often the case happened.
 
@@ -46,23 +46,25 @@ Section 6.4 of the specification says: when the write of a completion entry ends
 1. Which signals tell that the write of a completion entry ends with an error? The AXI ID of an entry is 0, and `BRESP[1]` is 1 for SLVERR and DECERR.
 2. Write a checker `tb/sva/my_tail_checker.sv` with the ports that you need, one assertion `ap_tail_stays`, and one cover `cp_refused`. Bind it to `cmd_dma_top`. The register is the signal `cq_tail`.
 3. Add the file to `files` in `tb/sim.toml`, before `tb/tb_top.sv`.
-4. Run a test that has such errors, and look at the cover:
+4. Run a test with write errors and one without. Keep the two sets of coverage separate.
 
    ```sh
    python3 scripts/dv.py sim --test t_err_entry --cov --out work/learn/t_err_entry
    python3 scripts/dv.py cov-report work/learn --out work/learn_coverage
+   python3 scripts/dv.py sim --test t_smoke --cov --out work/learn_smoke/t_smoke
+   python3 scripts/dv.py cov-report work/learn_smoke --out work/learn_smoke_coverage
    ```
 
-   `work/learn_coverage/summary.json` has the number behind `cp_refused`.
+   In each `summary.json`, look under `builds` → `cmd_dma` → `covers` for `tb_top.u_dut.u_my_tail_checker.cp_refused`.
 
-5. Plant a bug, and see what your assertion says:
+5. Plant a bug and check `work/sim/t_err_entry-1/run.log` for `ap_tail_stays`.
 
    ```sh
    git apply mutants/cq_tail_after_error.patch
    python3 scripts/dv.py sim --test t_err_entry
    ```
 
-6. Undo the bug with `git apply -R`.
+6. Undo the bug with `git apply -R mutants/cq_tail_after_error.patch`. When you finish the exercise, also remove the checker you added and its entry in `tb/sim.toml`.
 
 ## A solution
 
@@ -83,7 +85,14 @@ endmodule
 bind cmd_dma_top my_tail_checker u_my_tail_checker (.*);
 ```
 
-With `t_err_entry` and seed 1, `cp_refused` is 6. With `t_smoke` it is 0: the assertion passes there too, and says nothing. With the bug, the assertion fails six times in `t_err_entry`, the first time at 10535 ns. The first error of the test itself comes at 10645 ns.
+With seed 1, both tests pass before the patch. Only one exercises the rule.
+
+| Test | `cp_refused` | What the checker saw |
+| --- | ---: | --- |
+| `t_err_entry` | 6 | CQ_TAIL stayed unchanged after all six write errors |
+| `t_smoke` | 0 | No write error triggered the check |
+
+With the patch, `ap_tail_stays` fails six times in `t_err_entry`. Its first failure is at 10535 ns. The RTL assertion `ap_tail_kept` in `rtl/cmd_dma_cq.sv` fails at the same time. Count only the lines that name `ap_tail_stays` to check your own assertion. The test reports its first `UVM_ERROR` at 10645 ns, 110 ns later, when it reads CQ_TAIL.
 
 ## Questions
 

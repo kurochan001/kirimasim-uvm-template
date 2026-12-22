@@ -48,9 +48,9 @@ jobs:
         run: |
           python3 -m pip install --require-hashes --only-binary :all: -r requirements.txt
 
-      - uses: kurochan001/kirimasim/setup@v0.7.0
+      - uses: kurochan001/kirimasim/setup@v0.7.1
         with:
-          version: 0.7.0
+          version: 0.7.1
 
       # tests/test_tools.py compares these commits with tools.lock.json.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

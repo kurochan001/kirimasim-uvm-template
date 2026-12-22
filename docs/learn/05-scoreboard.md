@@ -2,7 +2,7 @@
 
 [日本語](05-scoreboard.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.7.0, UVM 2020.3.2.
+Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 After this chapter you can go from an error in the log to the line of the design that causes it.
 
 ## Who knows the right answer
@@ -25,29 +25,37 @@ You plant a bug and look for its cause, as if you did not know it. Use a copy of
    git apply mutants/entry_current_head.patch
    ```
 
-2. Run `t_smoke`. It passes. Keep this in mind for question 1.
-3. Run another test, with waveforms:
+2. Run `t_smoke` with the default seed of 1. It passes even with the bug. Keep this in mind for question 1.
+
+   ```sh
+   python3 scripts/dv.py sim --test t_smoke
+   ```
+
+3. Run `t_reset` with waveforms.
 
    ```sh
    python3 scripts/dv.py sim --test t_reset --waves
    ```
 
-   It fails. The first error is this one, with the file left out:
+   The test fails. Look in `work/sim/t_reset-1/run.log` for the first of three `SCB_ENTRY` errors. The timestamp is in picoseconds, so 575000 means 575 ns.
 
    ```text
-   UVM_ERROR ... @ 575000: uvm_test_top.env.scoreboard [SCB_ENTRY] word 2 of the completion entry is 00000002 instead of 00000001: SQ 0 CID 7043 opcode 1 LEN 24 SRC 30000000 DST 10002000 (cycle 58)
+   UVM_ERROR tb/env/cmd_dma_scoreboard.svh(91) @ 575000: uvm_test_top.env.scoreboard [SCB_ENTRY] word 2 of the completion entry is 00000002 instead of 00000001: SQ 0 CID 7043 opcode 1 LEN 24 SRC 30000000 DST 10002000 (cycle 58)
    ```
 
 4. Find out what word 2 of a completion entry holds: section 5.7 of the [specification](../dut/cmd_dma_spec.docx), or `vplan/spec.txt`. Which field is wrong? What does its description say?
 5. Open `work/sim/t_reset-1/waves.fst` in a viewer that reads FST. Go to 575 ns, and look at these signals below `tb_top.u_dut`: `sq_head`, `sq_head_after`, `state_q`, `m_axi_awvalid`, `m_axi_awid`, `m_axi_wvalid` and `m_axi_wdata`. Go back in time from the error. At which time does `sq_head` of queue 0 become 2, and what has happened on the bus before?
 6. Say in one sentence what the design does wrong. Then find the line in `rtl/cmd_dma_top.sv`.
-7. Undo the bug, and run the test again:
+7. Undo the patch and rerun `t_reset` with the same seed. Write the result to a different directory to keep the failing log and waveform.
 
    ```sh
    git apply -R mutants/entry_current_head.patch
+   python3 scripts/dv.py sim --test t_reset --out work/clean_reset
    ```
 
-What you should have found:
+   The test passes. Both logs show `expected 18 completed 18`. The number of completions was right even when the contents were wrong. Only the first run has `SCB_ENTRY` errors.
+
+Compare the log and the waveform with the specification.
 
 - Byte 0 of word 2 is SQ_HEAD: "The index after the entry of this command in its submission queue". The first command stands at index 0, so 1 is right.
 - At 405 ns the first fetch ends, and `sq_head` becomes 1. The engine fetches ahead: at 465 ns the second fetch ends, and `sq_head` becomes 2. The entry of the first command is written at 555 ns, with the 2.

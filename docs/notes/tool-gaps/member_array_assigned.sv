@@ -10,8 +10,10 @@ module tb;
   endclass
   initial begin
     static holder h = new;
-    static byte unsigned from[8] = '{default: 8'd3};
+    static byte unsigned from[8];
+    foreach (from[i]) from[i] = 8'(3 + i);
     h.take(from);
+    foreach (from[i]) if (h.data[i] !== from[i]) $error("wrong byte %0d", i);
     $display("done %0d", h.data[0]);
     $finish;
   end

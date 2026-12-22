@@ -2,7 +2,7 @@
 
 [English](05-scoreboard.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-確認した版：kirimasim 0.7.0、UVM 2020.3.2。
+確認した版：kirimasim 0.7.1、UVM 2020.3.2。
 この章を終えると、ログのエラーから、その原因になった設計の行までたどれます。
 
 ## 正しい答えを知っているのは誰か
@@ -25,29 +25,37 @@
    git apply mutants/entry_current_head.patch
    ```
 
-2. `t_smoke` を動かします。合格します。問い 1 のために覚えておきます。
-3. 別のテストを、波形付きで動かします。
+2. 既定のシード 1 で `t_smoke` を動かします。バグがあっても合格します。理由は問い 1 で考えます。
+
+   ```sh
+   python3 scripts/dv.py sim --test t_smoke
+   ```
+
+3. 波形を記録しながら `t_reset` を動かします。
 
    ```sh
    python3 scripts/dv.py sim --test t_reset --waves
    ```
 
-   不合格です。最初のエラーは次のものです。ファイルの名前は省いています。
+   このテストは不合格です。`work/sim/t_reset-1/run.log` で、3 件の `SCB_ENTRY` エラーのうち最初の 1 件を探します。時刻の単位はピコ秒なので、575000 は 575 ns です。
 
    ```text
-   UVM_ERROR ... @ 575000: uvm_test_top.env.scoreboard [SCB_ENTRY] word 2 of the completion entry is 00000002 instead of 00000001: SQ 0 CID 7043 opcode 1 LEN 24 SRC 30000000 DST 10002000 (cycle 58)
+   UVM_ERROR tb/env/cmd_dma_scoreboard.svh(91) @ 575000: uvm_test_top.env.scoreboard [SCB_ENTRY] word 2 of the completion entry is 00000002 instead of 00000001: SQ 0 CID 7043 opcode 1 LEN 24 SRC 30000000 DST 10002000 (cycle 58)
    ```
 
 4. 完了エントリのワード 2 に何が入るかを調べます。[仕様書](../dut/cmd_dma_spec.ja.docx)の 5.7 節か、`vplan/spec.txt` にあります。間違っているのはどのフィールドですか。その説明は何と言っていますか。
 5. FST を読めるビューアで `work/sim/t_reset-1/waves.fst` を開きます。575 ns へ行き、`tb_top.u_dut` の下の信号 `sq_head`、`sq_head_after`、`state_q`、`m_axi_awvalid`、`m_axi_awid`、`m_axi_wvalid`、`m_axi_wdata` を見ます。エラーから時間をさかのぼります。キュー 0 の `sq_head` が 2 になるのはいつですか。その前にバスで何が起きましたか。
 6. 設計が何を間違えているかを 1 文で言います。それから `rtl/cmd_dma_top.sv` の行を探します。
-7. バグを戻し、もう一度テストを動かします。
+7. パッチを戻し、同じシードで `t_reset` をもう一度動かします。失敗時のログと波形を残すため、出力先を変えます。
 
    ```sh
    git apply -R mutants/entry_current_head.patch
+   python3 scripts/dv.py sim --test t_reset --out work/clean_reset
    ```
 
-見つかるはずのことは次のとおりです。
+   今度は合格します。どちらのログにも `expected 18 completed 18` と出ます。バグがあっても完了件数は正しく、エントリの内容に誤りがありました。`SCB_ENTRY` エラーは、パッチを戻す前のログだけに出ます。
+
+ログと波形を仕様書に照らすと、次のことが分かります。
 
 - ワード 2 のバイト 0 は SQ_HEAD で、サブミッションキューの中の、このコマンドのエントリの次のインデックスです。最初のコマンドはインデックス 0 にあるので、正しい値は 1 です。
 - 405 ns に最初の取り出しが終わり、`sq_head` が 1 になります。エンジンは先に取り出しを進めます。465 ns に 2 回目の取り出しが終わり、`sq_head` が 2 になります。最初のコマンドのエントリは 555 ns に、この 2 で書かれます。

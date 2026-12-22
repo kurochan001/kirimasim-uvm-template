@@ -11,7 +11,7 @@
 <polyline points="110,92 110,180" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
 <text x="122" y="140" text-anchor="start" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">vplan export</text>
 <rect x="230" y="16" width="730" height="290" rx="8" fill="#f3f6fc" stroke="#8eaadb" stroke-width="1.6"/>
-<text x="244" y="39" text-anchor="start" font-size="15" fill="#1f3864">dv.py regress --tag functional --evidence</text>
+<text x="244" y="39" text-anchor="start" font-size="15" fill="#1f3864">python3 scripts/dv.py regress --tag functional --evidence --out work/functional</text>
 <rect x="250" y="60" width="210" height="84" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
 <text x="355" y="89" text-anchor="middle" font-size="14" fill="#1b1b1b">1 テストを動かす</text>
 <text x="355" y="107" text-anchor="middle" font-size="12" fill="#505050">kirimasim-regress、sim.py</text>

@@ -2,9 +2,9 @@
 
 [日本語](building.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.7.0, UVM 2020.3.2.
+Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 
-How this verification environment is built, step by step, in the order in which you would build one for your own design. Each step says what to do, what was decided here and why, and how it was checked. Each milestone of the [plan](../PLAN.md#15-milestones) adds its steps. The parts written so far go from the specification to the first regression.
+How this verification environment is built, step by step, in the order in which you would build one for your own design. Each step says what to do, what was decided here and why, and how it was checked. Each milestone of the [plan](../PLAN.md#15-milestones) adds its steps. The parts written so far go from the specification through performance measurement and formal checks.
 
 ## The steps at a glance
 
@@ -145,7 +145,7 @@ The blocks come from section 4.4 of the [plan](../PLAN.md#44-blocks-and-size). T
 
 ### How it was checked
 
-The list is checked by a unit test, and `dv.py assess` reads each block with `kirimasim inspect`. It gathers the ports, the parameters and the instances. The facts of the formal tools come later, so today the draft names simulation alone. A [trial](../notes/m2-formal.md) has shown that both formal tools read the five small blocks.
+A unit test checks the list. `dv.py assess` uses `kirimasim inspect` to gather ports, parameters and instances. With [both checkers](formal-tools.md) built, it also records their results for the formal targets. Otherwise those results are marked `not_run`.
 
 ## Step 4: the verification item table
 
@@ -396,7 +396,7 @@ A test shows what happened in one order of events. Some small blocks have to be 
 - The 12 targets of the example pass. The [record](../notes/m6-formal.md) has the checker behind each answer.
 - 24 of the planted bugs name a property. Each gives a counterexample, and the simulation repeats each of them.
 - Three planted bugs of the completion queue broke no property at first. The queue had none for the phase bit, for CQ_TAIL after an error, and for the full queue without a waiting entry. It has them now.
-- One new property held on both checkers and stopped the build with coverage, because of a construct that kirimasim does not take there ([G14](../notes/tool-gaps.md)). Only the whole regression showed it. So run the regression after a change of a property too.
+- In 0.7.0 a property held on both checkers, but a ternary expression stopped the build with branch coverage. The [G14 example](../notes/tool-gaps.md) runs on 0.7.1. After a change to a property, run the regression with coverage too.
 
 ## Next
 

@@ -155,6 +155,27 @@ class WorkflowTest(unittest.TestCase):
         for path in workflows:
             self.assertEqual(self.faults(path.read_text(encoding="utf-8")), [], path.name)
 
+    def test_kirimasim_release_in_both_workflows(self):
+        pin = json.loads((ROOT / "tools.lock.json").read_text(encoding="utf-8"))["tools"]["kirimasim"]
+        self.assertEqual(pin["tag"], "v" + pin["version"])
+        self.assertEqual(set(pin["archives"]), {"linux-x86_64", "macos-arm64"})
+        self.assertRegex(pin["commit"], r"^[0-9a-f]{40}$")
+        for platform, archive in pin["archives"].items():
+            self.assertEqual(archive["file"], f"kirimasim-{pin['version']}-{platform}.tar.gz")
+            self.assertRegex(archive["sha256"], r"^[0-9a-f]{64}$")
+        for name in ("ci.yml", "formal.yml"):
+            with self.subTest(workflow=name):
+                path = ROOT / ".github/workflows" / name
+                if not project.load().is_template and not path.is_file():
+                    continue
+                text = path.read_text(encoding="utf-8")
+                setup = re.findall(r"uses: kurochan001/kirimasim/setup@(\S+)\s+with:\s+version: (\S+)", text)
+                self.assertEqual(setup, [(pin["tag"], pin["version"])])
+                if name == "ci.yml":
+                    # The coverage merger comes from the source checkout, not the archive.
+                    source = re.findall(r"repository: kurochan001/kirimasim\s+ref: (\S+)", text)
+                    self.assertEqual(source, [pin["commit"]])
+
     def test_the_commits_of_the_formal_checkers(self):
         path = ROOT / ".github/workflows/formal.yml"
         if not path.is_file():

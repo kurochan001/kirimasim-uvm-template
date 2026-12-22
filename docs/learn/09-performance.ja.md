@@ -2,7 +2,7 @@
 
 [English](09-performance.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-確認した版：kirimasim 0.7.0、UVM 2020.3.2。
+確認した版：kirimasim 0.7.1、UVM 2020.3.2。
 この章を終えると、[性能モニタ](../GLOSSARY.ja.md#performance-monitor)が測った値を読み、スループットが上限を外れた理由を説明できます。
 
 ## 正しいのに遅い

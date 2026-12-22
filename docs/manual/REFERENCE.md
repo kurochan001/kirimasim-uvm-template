@@ -2,7 +2,7 @@
 
 [日本語](REFERENCE.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.7.0.
+Checked with: kirimasim 0.7.1.
 
 The formats of the files that people and scripts share. Later milestones add theirs. The [user manual](USER_MANUAL.md) shows the commands at work.
 
@@ -333,7 +333,7 @@ A file that does not have this form fails the run. From the values `dv.py sim` a
 | `.code.properties`, `.code.checkers` | The same for property statements inside the design, and for modules attached with `bind`. They do not count for the design |
 | `.missed` | The points of the design that no run reached, for each instance |
 
-Not confirmed: kirimasim 0.7.0 gives 0 for the line points of property statements, also for properties that were evaluated. This is another reason to keep them apart.
+kirimasim 0.7.1 also supports expression and FSM coverage. The template selects `--code-coverage=line,branch,toggle` in `scripts/sim.py`. The summary has no expression or FSM totals. In the 0.7.1 smoke regression, all 257 property line counts were zero while 53 of the 165 cover statements matched. To check an assertion, use its own results and covers. A line count alone cannot tell whether the antecedent occurred.
 
 ## Evidence for an item
 

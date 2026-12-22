@@ -2,7 +2,7 @@
 
 [日本語](environment.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.7.0, UVM 2020.3.2.
+Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 
 What the verification environment is made of, and how a check works from one end to the other. M7 completes this text.
 
@@ -91,11 +91,11 @@ The dashed arrows are the signals that the monitors watch. A monitor knows nothi
 | Port | Carries | Who listens |
 | --- | --- | --- |
 | `host.submitted` | Each command, before its doorbell | The scoreboard |
-| `apb.ap` | Each register access on the bus | The scoreboard, and the [predictor](../GLOSSARY.md#predictor) of the register model |
-| `axi.monitor.request_ap` | The address of a burst, at its handshake | The scoreboard |
-| `axi.monitor.ap` | A whole burst, at its end | The scoreboard and the coverage |
+| `apb.ap` | Each register access on the bus | The scoreboard, the [predictor](../GLOSSARY.md#predictor) of the register model and the performance monitor |
+| `axi.monitor.request_ap` | The address of a burst, at its handshake | The scoreboard and the performance monitor |
+| `axi.monitor.ap` | A whole burst, at its end | The scoreboard, coverage and the performance monitor |
 | `irq.monitor.ap` | Each edge of the interrupt | The coverage |
-| `scoreboard.completed` | Each completed command | The coverage |
+| `scoreboard.completed` | Each completed command | Coverage and the performance monitor |
 
 The scoreboard never looks into the memory. A wrong write of the design would be in there, and would become an expectation. For the same reason it follows the bursts and not the memory at the end: a stray write that a later command repairs would leave no trace there.
 

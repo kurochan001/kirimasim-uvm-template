@@ -269,7 +269,7 @@ SystemVerilog と C・C++ の関数が互いに呼び出すためのインタフ
 
 ## Open array
 
-オープン配列。`input byte data[]` のように、大きさを決めない [DPI-C](#dpi-c) 関数の引数。C の側は範囲を問い合わせる。kirimasim 0.7.0 が受け付けるのは固定長の配列だけ（[ツールの不足](notes/tool-gaps.ja.md)）。IEEE 1800-2023 の 35.5.6.1 節。
+オープン配列。`input byte data[]` のように、大きさを決めない [DPI-C](#dpi-c) 関数の引数。C の側は範囲を問い合わせる。kirimasim 0.7.1 が受け付けるのは固定長の配列だけ（[ツールの不足](notes/tool-gaps.ja.md)）。IEEE 1800-2023 の 35.5.6.1 節。
 
 ## Outstanding
 

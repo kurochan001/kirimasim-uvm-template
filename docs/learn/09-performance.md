@@ -2,7 +2,7 @@
 
 [日本語](09-performance.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.7.0, UVM 2020.3.2.
+Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 After this chapter you can read what the [performance monitor](../GLOSSARY.md#performance-monitor) measured, and explain a throughput that misses its limit.
 
 ## Right, and too slow

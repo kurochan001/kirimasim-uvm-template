@@ -2,7 +2,7 @@
 
 [English](06-assertions.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-確認した版：kirimasim 0.7.0、UVM 2020.3.2。
+確認した版：kirimasim 0.7.1、UVM 2020.3.2。
 この章を終えると、アサーションとその cover を書き、設計を変えずに取り付けられます。
 
 ## 毎サイクル成り立つ規則
@@ -25,7 +25,7 @@ ap_ar_fixed: assert property (@(posedge clk) disable iff (!rst_n) m_axi_arvalid 
 
 ![2 つの含意を、同じ信号で比べる](../diagrams/implication.ja.svg)
 
-アサーションがエッジで見るのは、その直前の信号の値です。エッジ 2 では両方が 1 なので、`a |-> b` は成立します。`a |=> b` はエッジ 3 を見ますが、`b` はもう 0 なので不成立です。エッジ 5 と 6 では逆になります。4 つの結果は、kirimasim 0.7.0 のシミュレーションで得たものです。
+アサーションがエッジで見るのは、その直前の信号の値です。エッジ 2 では両方が 1 なので、`a |-> b` は成立します。`a |=> b` はエッジ 3 を見ますが、`b` はもう 0 なので不成立です。エッジ 5 と 6 では逆になります。4 つの結果は、kirimasim 0.7.1 のシミュレーションで得たものです。
 
 `a` が一度も成り立たなければ、アサーションは何も確かめずに通ります。そこで、どのアサーションにも [cover](../GLOSSARY.ja.md#cover-property) を添えます。その場合が何回起きたかを数えます。
 
@@ -46,23 +46,25 @@ ap_ar_fixed: assert property (@(posedge clk) disable iff (!rst_n) m_axi_arvalid 
 1. 完了エントリの書き込みがエラーで終わったことは、どの信号で分かりますか。エントリの AXI の ID は 0 です。`BRESP[1]` は、SLVERR と DECERR のとき 1 です。
 2. チェッカー `tb/sva/my_tail_checker.sv` を書きます。必要なポート、アサーション `ap_tail_stays`、cover `cp_refused` を 1 つずつ入れ、`cmd_dma_top` に bind します。レジスタの信号の名前は `cq_tail` です。
 3. `tb/sim.toml` の `files` の、`tb/tb_top.sv` の前に、このファイルを足します。
-4. このエラーが起きるテストを動かし、cover を見ます。
+4. 書き込みエラーが起きるテストと、起きないテストを動かします。テストごとにカバレッジを集計します。
 
    ```sh
    python3 scripts/dv.py sim --test t_err_entry --cov --out work/learn/t_err_entry
    python3 scripts/dv.py cov-report work/learn --out work/learn_coverage
+   python3 scripts/dv.py sim --test t_smoke --cov --out work/learn_smoke/t_smoke
+   python3 scripts/dv.py cov-report work/learn_smoke --out work/learn_smoke_coverage
    ```
 
-   `work/learn_coverage/summary.json` の `cp_refused` に回数があります。
+   それぞれの `summary.json` で、`builds` → `cmd_dma` → `covers` の中にある `tb_top.u_dut.u_my_tail_checker.cp_refused` の値を調べます。
 
-5. バグを入れ、アサーションが何と言うかを見ます。
+5. バグを入れてテストを動かし、`work/sim/t_err_entry-1/run.log` で `ap_tail_stays` を探します。
 
    ```sh
    git apply mutants/cq_tail_after_error.patch
    python3 scripts/dv.py sim --test t_err_entry
    ```
 
-6. `git apply -R` でバグを戻します。
+6. `git apply -R mutants/cq_tail_after_error.patch` でバグを戻します。演習を終えたら、追加したチェッカーと `tb/sim.toml` の追記も取り除きます。
 
 ## 解答例
 
@@ -83,7 +85,14 @@ endmodule
 bind cmd_dma_top my_tail_checker u_my_tail_checker (.*);
 ```
 
-シード 1 の `t_err_entry` では `cp_refused` が 6 です。`t_smoke` では 0 です。そこでもアサーションは通りますが、何も言っていません。バグを入れると、`t_err_entry` でアサーションが 6 回失敗します。最初は 10535 ns です。テスト自身の最初のエラーは 10645 ns に出ます。
+シード 1 で、パッチを当てる前は両方のテストが合格します。実際に規則を確かめたのは片方だけです。
+
+| テスト | `cp_refused` | チェッカーが観測したこと |
+| --- | ---: | --- |
+| `t_err_entry` | 6 | 6 回の書き込みエラーのいずれでも、次のサイクルで CQ_TAIL は変わらなかった |
+| `t_smoke` | 0 | 書き込みエラーがなく、検査の条件が一度も成立しなかった |
+
+パッチを当てると、`t_err_entry` で `ap_tail_stays` が 6 回失敗します。最初の失敗は 10535 ns です。同じ時刻に `rtl/cmd_dma_cq.sv` 内のアサーション `ap_tail_kept` も失敗します。自分で追加したアサーションの失敗回数を調べるには、`ap_tail_stays` を含む行だけを数えます。テスト自身が最初の `UVM_ERROR` を出すのは、110 ns 後の 10645 ns に CQ_TAIL を読み出したときです。
 
 ## 問い
 

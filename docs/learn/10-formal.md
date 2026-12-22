@@ -2,7 +2,8 @@
 
 [日本語](10-formal.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.7.0, kirimasim-formal-native 1cecfc1, kirimasim-formal 5cca453.
+The [original exercise](../notes/m6-formal.md) used kirimasim 0.7.0, kirimasim-formal-native `1cecfc1` and kirimasim-formal `5cca453`. The [0.7.1 check](../notes/kirimasim-0.7.1.md) records which checks ran again.
+
 After this chapter you can run a formal check of a small block, read its counterexample, and say what its result covers.
 
 ## Every order of events
@@ -31,7 +32,7 @@ It is like a staircase. If you can reach the first step, and from each step the 
 
 ## Two checkers
 
-Two programs look at each block, and they use different solvers. When one says "holds" and the other shows a counterexample, one of them is wrong, and the block does not pass. Each counterexample is also repeated in the simulator, which knows nothing of the checkers.
+Two programs use different solvers. Check the notes in the report to see whether both gave an answer. For example, only kirimasim-formal checks the 18 assertions of `cmd_dma_regs`. The pinned native checker rejects the two packed dimensions of its ports. When one says "holds" and the other shows a counterexample, one of them is wrong, and the block does not pass. Each counterexample is also repeated in the simulator, which knows nothing of the checkers.
 
 ## Exercise
 

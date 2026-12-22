@@ -2,7 +2,7 @@
 
 [日本語](03-uvm-blocks.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.7.0, UVM 2020.3.2.
+Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 
 After this chapter you can name the parts of a UVM testbench, and follow one register access from the test to the wires and back.
 

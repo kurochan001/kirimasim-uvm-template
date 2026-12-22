@@ -38,9 +38,9 @@ jobs:
           python3 -m pip install --require-hashes --only-binary :all: -r requirements.txt
 
       # Pinned twice: the tag names the action, and the version names the release that it installs.
-      - uses: kurochan001/kirimasim/setup@v0.7.0
+      - uses: kurochan001/kirimasim/setup@v0.7.1
         with:
-          version: 0.7.0
+          version: 0.7.1
 
       # dv.py doctor fails when this commit is not the one of tools.lock.json.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: kurochan001/kirimasim
-          ref: 2171f3d256e4306b1ca9483a030ffec7d1b45700
+          ref: e7a1e0c8ec14e071816d09c5d89eeeda22cd0157
           path: work/tools/kirimasim
 
       # The key is the SHA-256 of the archive, which dv.py checks again after each restore.

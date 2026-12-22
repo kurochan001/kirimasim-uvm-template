@@ -2,12 +2,12 @@
 
 [日本語](02-first-test.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.7.0, UVM 2020.3.2.
+Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 After this chapter you can run a test, read its log, and say why a run passed.
 
 ## The test
 
-`t_smoke` is the first test to run after each change. It switches the engine on, gives it one command, and waits for the completion. The command is a COPY of 64 bytes. The test takes a second, and it touches every part: the registers, the memory, the engine and the checks.
+`t_smoke` is the first test to run after each change. It switches the engine on, gives it one command, and waits for the completion. The command is a COPY of 64 bytes. The test touches every part: the registers, the memory, the engine and the checks.
 
 ## Exercise
 
@@ -27,9 +27,9 @@ After this chapter you can run a test, read its log, and say why a run passed.
 
    ```text
    UVM_INFO @ 0: reporter [RNTST] Running test t_smoke...
-   UVM_INFO ... @ 1055000: uvm_test_top.env.scoreboard [SCOREBOARD] SCOREBOARD: expected 1 completed 1 extra 0 missing 0 duplicate 0
-   UVM_INFO ... @ 1055000: reporter [REGISTERS] REGISTERS: operations 28 failed 0
-   UVM_INFO ... @ 1055000: reporter [GOALS] GOALS: named 0 reached 0
+   UVM_INFO ... @ 1115000: uvm_test_top.env.scoreboard [SCOREBOARD] SCOREBOARD: expected 1 completed 1 extra 0 missing 0 duplicate 0
+   UVM_INFO ... @ 1115000: reporter [REGISTERS] REGISTERS: operations 31 failed 0
+   UVM_INFO ... @ 1115000: reporter [GOALS] GOALS: named 0 reached 0
    ```
 
 3. Find the summary of UVM below them, with the number of messages for each severity.
@@ -45,7 +45,7 @@ Each line of UVM has the same parts:
 | --- | --- |
 | Severity | `UVM_INFO`. The others are `UVM_WARNING`, `UVM_ERROR` and `UVM_FATAL` |
 | File and line | Where the message stands in the source |
-| Time | `@ 1055000`, in picoseconds: 1055 ns. The clock has a period of 10 ns, so this is cycle 105 |
+| Time | `@ 1115000`, in picoseconds: 1115 ns. The clock has a period of 10 ns, so this is cycle 111 when the first rising edge counts as 0 |
 | Component | `uvm_test_top.env.scoreboard`, the path in the tree of the components |
 | ID | `[SCOREBOARD]`. Search for it in the source to find the message |
 
@@ -74,11 +74,20 @@ The [user manual](../manual/USER_MANUAL.md#judge-a-run) has the whole list, and 
 1. `kirimasim` ends with exit code 0, and the log has one `UVM_ERROR`. Can this happen, and has the run passed?
 2. The line says `expected 0 completed 0 extra 0 missing 0 duplicate 0`. Why is this a failure?
 3. Where do you look first when the log ends without a summary of UVM?
-4. `REGISTERS: operations 28`. The test gave one command. Where do 28 accesses come from?
+4. `REGISTERS: operations 31`. The test gave one command. Where do 31 accesses come from?
 
 ## Answers
 
 1. It can: UVM ends a test with errors in the normal way, when no option asks for something else. The run has failed. This is why a script decides from the log, the result file and the exit code together.
 2. Nothing was checked. A scoreboard that is not connected, or a test that gives no command, would look like this.
 3. At the last lines, and at the limit of time. The simulation was stopped from outside, crashed, or a `UVM_FATAL` ended it.
-4. From the set-up of the engine, the doorbell of the command, and the end of the test, which compares the registers with what they should hold. Count the calls in `cmd_dma_host.svh` and `check_registers`.
+4. A single COPY led to 31 register accesses. The last three reads let the performance monitor compare the statistics with its own counts.
+
+| Stage | Accesses | What happens |
+| --- | ---: | --- |
+| `host.start` | 14 | Five setup writes, four per queue for two queues, then enable the engine |
+| `run_all` | 3 | Write SQ_TAIL and CQ_HEAD, then read STATUS once |
+| `check_registers` | 11 | Check status, queues, statistics, errors and interrupts |
+| `read_statistics` | 3 | Read STAT_CPL, STAT_BYTES and STAT_CYCLES |
+
+This is the breakdown for `t_smoke` at seed 1. If `wait_idle` polls STATUS again, the count increases.

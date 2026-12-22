@@ -217,6 +217,8 @@ replaced = [
 shared = [
   ".github/",
   "docs/ai/",
+  "docs/diagrams/ci_checks.ja.svg",
+  "docs/diagrams/ci_checks.svg",
   "docs/diagrams/command_check.ja.svg",
   "docs/diagrams/command_check.svg",
   "docs/diagrams/draft_loop.ja.svg",

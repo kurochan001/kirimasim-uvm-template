@@ -37,7 +37,7 @@ The machine is an Apple M5 Max with 18 cores. Other work of its user went on bes
 | `cmd_dma_crc_bytes` | Has no state | 2 | Equal | | 5.6 s | 0.3 s |
 
 - Every assertion holds and every cover is reached. Both checkers gave each answer, but for `cmd_dma_regs`.
-- kirimasim-formal-native refuses `cmd_dma_regs`, because its ports have two packed dimensions. So nothing confirms the 18 assertions of this block.
+- kirimasim-formal-native refuses `cmd_dma_regs`, because its ports have two packed dimensions. Only kirimasim-formal checked the 18 assertions of this block.
 - An answer depends on the time that a checker gets. In earlier runs beside other work, `crc32c_x16` and some assertions of `cmd_dma_cq` and `sync_fifo` had the answer of one checker alone. The report says so in a note.
 
 ## From any sound state

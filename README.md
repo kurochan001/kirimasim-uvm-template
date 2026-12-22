@@ -1,13 +1,14 @@
 # kirimasim-uvm-template
 
-[日本語](README.ja.md) · [Documents](docs/README.md) · [Development plan](docs/PLAN.md) · [Handoff](HANDOFF.md)
+[日本語](README.ja.md) · [Documents](docs/README.md) · [Development plan](docs/PLAN.md) · [Handoff](HANDOFF.md) · [User manual](docs/manual/USER_MANUAL.md) · [Course](docs/learn/README.md) · [FAQ](docs/FAQ.md) · [Glossary](docs/GLOSSARY.md)
 
-[![Status: M5 performance](https://img.shields.io/badge/status-M5%20performance-875400)](docs/PLAN.md#15-milestones)
+[![Status: M6 formal](https://img.shields.io/badge/status-M6%20formal-875400)](docs/PLAN.md#15-milestones)
+[![kirimasim 0.7.1](https://img.shields.io/badge/kirimasim-0.7.1-1f497d)](docs/notes/kirimasim-0.7.1.md)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
-kirimasim-uvm-template will be a template of a UVM verification environment that runs on the open-source tools of the [kirimasim](https://github.com/kurochan001/kirimasim) series. Copy it with "Use this template" when the verification of a new design starts, and then run `dv.py init` first ([how](#start-your-own-project)). The UVM environment of the example design runs, with its functional tests and a regression. The performance monitor, the formal checks in CI, the closure of the coverage and the sign-off are still to come.
+kirimasim-uvm-template is a UVM verification environment that you can run on the example DMA engine or adapt to a new design. The example includes functional tests, performance limits and [formal checks](docs/guide/formal-tools.md) with counterexample replay. For a new design, [start a project](#start-your-own-project) with `dv.py init` or `dv.py create`.
 
-It covers the work of block verification on an SoC from start to finish:
+The [development plan](docs/PLAN.md) covers the following work. Coverage closure, UNR and sign-off are planned for M7 and M8.
 
 - a verification plan in Excel, with the strategy that decides where to use simulation, formal property checks and equivalence checks, the completion criteria, the risks and the schedule, drafted with an AI assistant and checked,
 - templates of a specification in Word, and of a verification plan with its schedule and a verification item table in Excel, each with the example filled in,
@@ -64,7 +65,7 @@ The [guide to building an environment](docs/guide/building.md) goes on from ther
 
 ## Status
 
-The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are done. The specification of the example design (M1a) is written and approved. The maintainer has approved the item table of M1b. The RTL and the reference model of M2 exist and pass a directed test, and both formal checkers have [read the small blocks](docs/notes/m2-formal.md). The [agents](docs/guide/environment.md) of M3 for APB4, AXI4 and the interrupt exist and are tested by themselves. With M3b, a copy can become a project of its own. With M4 the [environment](docs/guide/environment.md) joins these parts to the design: a scoreboard, checkers of the ports, coverage, and a regression that judges each verification item. With M5 a [performance monitor](docs/guide/environment.md#the-performance-monitor) measures the engine, and the regression compares its values with the limits of the item table. With M6 the small blocks are [checked formally](docs/guide/formal-tools.md) by two checkers, and each counterexample is repeated in the simulation. There are 40 tests now. Claude Code and Codex implement the next milestones.
+On [kirimasim 0.7.1](docs/notes/kirimasim-0.7.1.md), all 94 runs of the 40 [UVM tests](docs/guide/environment.md) passed. The regression passed all 53 items with tests, including seven judged from assertions and covers and eight from formal checks. The other 64 of 117 items have no assigned test yet. See [tool gaps](docs/notes/tool-gaps.md) for the workarounds that still apply.
 
 | Milestone | Content | State |
 | --- | --- | --- |
@@ -74,14 +75,14 @@ The foundations (M0 of the [development plan](docs/PLAN.md#15-milestones)) are d
 | M3, M3b | The agents, and a project from a copy | M3 is done. M3b is written, and its steps on GitHub have not been tried yet |
 | M4 | The environment, the tests, the first regression | Done |
 | M5 | The performance monitor | Done |
-| M6 | Formal checks and equivalence | Written |
+| M6 | Formal checks and equivalence | Done |
 | M7 | Missed coverage and UNR | Not started |
 | M8 | The whole regression, reports, the sign-off | Not started |
 | M9 | A trial on another design, the first release | Not started |
 
 What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md):
 
-- `scripts/dv.py init` makes a project out of a copy of the template,
+- `scripts/dv.py init` converts a copy into a project, and `scripts/dv.py create` makes a project in a new directory,
 - `scripts/dv.py doctor` compares your tools with the pinned versions, and `scripts/dv.py fetch-uvm` fetches UVM and checks it,
 - `scripts/dv.py vplan extract` extracts the text of a [specification in Word](docs/dut/cmd_dma_spec.docx), and `scripts/gen_regs.py` generates the register block, the register model and the [register table](docs/dut/registers.md) from one description,
 - `scripts/dv.py vplan` also starts and checks the [verification item table](docs/guide/vplan.md), an Excel workbook whose rows quote the specification, and lists what a new version of the specification touches,
@@ -89,7 +90,7 @@ What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md)
 - `tests/sims/run.py` simulates the [example design](rtl/cmd_dma_top.sv) against a [reference model](tb/refmodel/cmd_dma_model.h) in C++, and `scripts/mutate.py` shows that planted bugs are found,
 - `scripts/dv.py sim` runs one [test](docs/manual/USER_MANUAL.md#run-a-test) of the UVM environment, and `scripts/dv.py regress` runs a [regression](docs/manual/USER_MANUAL.md#run-a-regression) from the item table, with the coverage of its runs,
 - `tests/sims/run.py` also runs the self-tests of the [agents](docs/guide/environment.md#how-the-agents-are-tested), and breaks each rule of both buses,
-- the first eight chapters of a [course for beginners](docs/learn/README.md), with exercises on the example design,
+- the first ten chapters of a [course for beginners](docs/learn/README.md), including performance and formal verification,
 - `scripts/dv.py assess` gathers facts about each block for the choice of methods,
 - `scripts/verdict.py` decides whether a UVM run passed,
 - the [trials of M0](docs/notes/m0-probes.md) run a minimal UVM environment on kirimasim, and show that three faulty designs fail,
@@ -116,7 +117,7 @@ What the tools cannot do yet is in the [tool gaps](docs/notes/tool-gaps.md).
 
 | Tool | Role |
 | --- | --- |
-| [kirimasim](https://github.com/kurochan001/kirimasim) | SystemVerilog simulator: UVM, DPI-C, assertions, coverage |
+| [kirimasim 0.7.1](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1) | SystemVerilog simulator: UVM, DPI-C, assertions, coverage |
 | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | Regressions from a verification plan, with Excel reports |
 | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal) and [kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native) | Bounded model checking of assertions and covers |
 | [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | Witnesses for missed covers, and checked proofs of unreachability |

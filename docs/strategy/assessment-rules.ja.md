@@ -77,7 +77,7 @@
 ```json
 {
   "schema": "kirimasim-assess/1",
-  "tools": {"kirimasim": "0.7.0", "kirimasim-formal-native": "1cecfc1441c5"},
+  "tools": {"kirimasim": "0.7.1", "kirimasim-formal-native": "1cecfc1441c5"},
   "machine": {"system": "Linux", "processor": "x86_64"},
   "limits": {"seconds": 60, "max_depth": 100},
   "blocks": [

@@ -1,6 +1,6 @@
 {
   "schema": "kirimasim-uvm-template.tools/1",
-  "checked": "2026-12-19",
+  "checked": "2026-12-22",
   "tools": {
     "python": {
       "role": "runs the scripts",
@@ -11,19 +11,19 @@
     "kirimasim": {
       "role": "simulator",
       "needed_from": "M0",
-      "version": "0.7.0",
-      "tag": "v0.7.0",
+      "version": "0.7.1",
+      "tag": "v0.7.1",
       "repository": "https://github.com/kurochan001/kirimasim",
-      "commit": "2171f3d256e4306b1ca9483a030ffec7d1b45700",
+      "commit": "e7a1e0c8ec14e071816d09c5d89eeeda22cd0157",
       "license": "Apache-2.0 WITH LLVM-exception",
       "archives": {
         "linux-x86_64": {
-          "file": "kirimasim-0.7.0-linux-x86_64.tar.gz",
-          "sha256": "80cb8346f49148c1b74f2af30416b88fac4199c295b40f74a16d34bf5ee66727"
+          "file": "kirimasim-0.7.1-linux-x86_64.tar.gz",
+          "sha256": "519766c8ed36c442f60888ff780b67a783336b5c8b47191a53305f7ecc62266b"
         },
         "macos-arm64": {
-          "file": "kirimasim-0.7.0-macos-arm64.tar.gz",
-          "sha256": "3b7c5470fd97dc2563407f00ab24a7e21cded4f7cbaaef37f587382aab72adf4"
+          "file": "kirimasim-0.7.1-macos-arm64.tar.gz",
+          "sha256": "c24d41842d17dd37e31e8648b81b1d945b7067ec92673bae42bf89ad82633c4f"
         }
       },
       "source_of_values": "SHA256SUMS of the release, computed again from both downloaded archives"

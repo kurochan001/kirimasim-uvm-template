@@ -2,7 +2,7 @@
 
 [English](dv-py.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-確認した版：kirimasim 0.7.0、kirimasim-regress ee3f6afd4d00。
+確認した版：kirimasim 0.7.1、kirimasim-regress ee3f6afd4d00。
 
 [`scripts/dv.py`](../../scripts/dv.py) は、このリポジトリのただ 1 つの[実行の入口](../GLOSSARY.ja.md#entry-point)です。どの作業も `python3 scripts/dv.py <コマンド>` で始めます。この手引きは、コマンドの裏で何が起きるかを示します。どのスクリプトが仕事をし、どのツールを起動し、どのファイルを読み書きし、[終了値](../GLOSSARY.ja.md#exit-code)が何を意味するかです。メッセージの意味を知りたいとき、コマンドを変えたり足したりする前に読んでください。作業をするだけなら[ユーザーマニュアル](../manual/USER_MANUAL.ja.md#コマンドの一覧)のほうが短く、ファイルの形式は[リファレンス](../manual/REFERENCE.ja.md)にあります。
 
@@ -162,7 +162,7 @@ dv.py: vplan/ has 0 files *_items.xlsx. Name the item table with --workbook
 - `regress` は[回帰](../GLOSSARY.ja.md#regression)を実行します。その図は[ユーザーマニュアル](../manual/USER_MANUAL.ja.md#回帰を実行する)にあります。
   1. すでにある `--out` と、検証項目表の写しになっていない TOML の写し（`plan check`）を断ります。
   2. すべてのテストベンチを、カバレッジ付きでビルドします。
-  3. kirimasim-regress が、`--tag` のタグを持つテストを `<out>/sim` に実行します。実行ごとに `regress/runners/` の[ランナー](../GLOSSARY.ja.md#runner)を起動し、ランナーが `sim.py` を呼びます。
+  3. kirimasim-regress が、`--tag` のタグを持つテストを `<out>/sim` に実行します。実行ごとに `regress/runners/` の[ランナー](../GLOSSARY.ja.md#runner)を起動し、ランナーが `sim.py` を呼びます。 回帰ツールが環境変数 `KIRIMASIM_REGRESS_JOB` を付けたジョブでは、項目表の `timeout` が実時間の上限です。ランナーに `--timeout` を明示した場合だけ、シミュレータにも別の上限を設けます。
   4. `cov-report` が、それらのカバレッジを `<out>/coverage` に足し合わせます。
   5. `--evidence` を付けると、kirimasim-regress が、アサーションとカバーに基づく項目を `<out>/evidence` に判定します。ランナーは足し合わせたカバレッジを読みます。
   6. `--formal` を付けると、フォーマルの対象に基づく項目を `<out>/formal` に判定します。検査器の答えは与えられた時間で変わるので、これは最後に、1 つずつ実行します。
@@ -205,4 +205,4 @@ dv.py: vplan/ has 0 files *_items.xlsx. Name the item table with --workbook
 - `sim`、`regress`、`formal`。どれも終了値 3 で、ないものを示すメッセージが出ました。
 - 間違ったコマンド行は終了値 2、ほかのディレクトリからの `vplan check` は終了値 1 でした。
 
-UVM とフォーマル検査器を使う実行は、ここでは実行していません。それらは [M4](../notes/m4-environment.ja.md)、[M5](../notes/m5-performance.ja.md)、[M6](../notes/m6-formal.ja.md) の記録にあり、CI が両方のシステムで実行しています。上の構成は、この手引きを足したコミットの `dv.py` のソースから読み取りました。`dv.py` が変わったら、`dv.py --help` と見比べてください。
+[0.7.1 の確認](../notes/kirimasim-0.7.1.ja.md)では UVM を使いました。CI は Ubuntu と macOS でシミュレーションを行います。別のワークフロー Formal が Ubuntu で 2 つの検査器を実行します。導入時の結果は [M4](../notes/m4-environment.ja.md)、[M5](../notes/m5-performance.ja.md)、[M6](../notes/m6-formal.ja.md) にあります。

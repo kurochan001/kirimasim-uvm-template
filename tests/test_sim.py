@@ -158,6 +158,14 @@ class BuildTest(Base):
         self.ready(coverage=True)
         self.assertEqual(self.made, ["x", "x", "x-cov"])
 
+    def test_a_new_simulator_rebuilds_the_saved_sir(self):
+        old, _ = self.ready()
+        with mock.patch.object(sim.toolchain, "kirimasim_version", return_value=("0.7.1", "def")):
+            new, made = self.ready()
+            self.assertTrue(made)
+            self.assertNotEqual(new, old)
+            self.assertEqual(self.ready(), (new, False))
+
     def test_a_build_that_was_cut_off_is_made_again(self):
         self.ready()
         (self.work / "builds/x/build.json").write_text("{", encoding="utf-8")

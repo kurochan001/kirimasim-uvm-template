@@ -117,7 +117,7 @@ def build_dpi_library(kirimasim: Path, sources: list[Path], stem: Path) -> list[
     """
     compiler = shutil.which(os.environ.get("CXX", "c++"))
     if not compiler:
-        raise ToolError("no C++ compiler: set CXX, or install one named c++")
+        raise NotRun("no C++ compiler: set CXX, or install one named c++")
     include = kirimasim.parent.parent / "include"
     if not (include / "svdpi.h").is_file():
         raise ToolError("svdpi.h is not beside the kirimasim executable (include/ of the release archive)")

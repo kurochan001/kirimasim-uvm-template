@@ -22,7 +22,7 @@
 
 ### いま、このリポジトリで何ができますか
 
-題材の設計の仕様書と RTL を読み、UVM の環境で[テストを動かし](manual/USER_MANUAL.ja.md#テストを実行する)、[回帰](manual/USER_MANUAL.ja.md#回帰を実行する)とそのカバレッジを見て、設計にバグを入れて確かめられます。自分の設計の検証項目表を下書きすることもできます。性能の上限やサインオフなど、この後に加わるものは[計画](PLAN.ja.md#15-マイルストーン)にあります。
+DMA の例で UVM 回帰を実行し、[性能](manual/USER_MANUAL.ja.md#性能を測る)を上限と比較し、小さなブロックを[フォーマル検査](guide/formal-tools.ja.md)できます。自分の設計では仕様書と 2 つのブックから始めます。カバレッジの収束とサインオフは[計画](PLAN.ja.md#15-マイルストーン)の M7 と M8 で扱います。
 
 ### テンプレートを複製したら、最初に何をしますか
 
@@ -38,7 +38,7 @@
 
 ### どのシミュレータとツールが必要ですか
 
-オープンソースのものだけです。いまは kirimasim、Python、C++ コンパイラを使い、後でシリーズのほかのツールが加わります。一覧は[ユーザーマニュアル](manual/USER_MANUAL.ja.md#導入)にあります。実行や判定に商用ツールは使いません。
+DMA の単体テストには Python、kirimasim、UVM、C++ コンパイラを使います。回帰には kirimasim-regress と kirimasim のソースも必要です。[導入手順](manual/USER_MANUAL.ja.md#導入)と[フォーマル検査器の手引き](guide/formal-tools.ja.md)に必要なツールをまとめています。
 
 ### クロックが複数ある設計や、非同期リセットの設計に使えますか
 
@@ -72,7 +72,7 @@
 
 ### kirimasim や UVM の別の版を使えますか
 
-スクリプトは動き、`dv.py doctor` が `DIFFERS` と報告します。文書にある結果は、[固定した版](GLOSSARY.ja.md#pinned-version)だけのものです。固定する版を上げるときは、先に新しい版ですべての検査を実行し、`tools.lock.json` と CI のワークフローを一緒に変えます。
+使えます。固定した版と異なると `dv.py doctor` が `DIFFERS` を表示します。カバレッジの統合時には `KIRIMA_TOOLS` の下のソースのコミットも照合します。版を更新するときは[更新手順](notes/kirimasim-0.7.1.ja.md)に沿って 2 つのワークフローと計画のブックもそろえます。
 
 ### Windows で動きますか
 
@@ -296,32 +296,23 @@ Excel のファイルでは何が変わったかを git が示せませんが、
 
 ### kirimasim が `unsupported` や `internal error` で止まります。どうしますか
 
-まだ受け付けない書き方に当たっています。終了値は、`unsupported` なら 2、`internal error` なら 3 です。メッセージなしで終わる書き方も少しあり、終了値はシェルで 139、`dv.py` の表示で -11 です。次の表で探します。なければ小さな例を作り、[ツールの不足](notes/tool-gaps.ja.md)に加えます。
+終了値 2 は未対応の書き方、3 は内部エラーです。次の表には 0.7.1 の Linux 版で引き続きエラーになる例を載せました。開発ブランチで直った修正がリリースに入るまでには時間差があります。使用中の版を[再現例と確認結果](notes/tool-gaps.ja.md)で確かめてください。
 
 | これの代わりに | こう書く | 不足 |
 | --- | --- | --- |
 | DPI-C の引数に、動的配列やキュー | 固定長の配列と、その長さ | G1 |
-| DPI-C の引数に、クラスのメンバーの配列 | 関数の中の変数 | G11 |
 | アンパック構造体のキューの配列 | パックした構造体 | G3 |
 | アサーションの中の `value[index]` や関数呼び出し | 外に `assign` を置き、その信号をアサーションで使う | G4、G6 |
 | `!$past(b)`、`!$rose(b)`、`!$stable(b)` | `$past(b) == 1'b0` など | G7 |
-| `$past(b, 1, enable)` | 値を持つレジスタ | G8 |
 | アンパック構造体での `log[$].number` | `log[log.size()-1].number` | G9 |
-| UVM の仮想メソッドと同じ名前の、クラスの変数 | 別の名前 | G10 |
-| クラスのメンバーの配列への `data = from;` | 要素ごとのループ | G12 |
-| キューの配列であるメンバーを回る `foreach (waiting[n, k])` | 2 つのループ | G13 |
-| 分岐カバレッジを測るときの、アサーションの中の `?:` | 外に `assign` を置く | G14 |
-| `list.shuffle()` | 要素ごとに、ランダムな場所の要素と入れ替える | G15 |
-| クラスの中のアンパック構造体への `h.info.flags[3:0] = value;` | メンバーの全体への代入、またはパックした構造体 | G16 |
-| アンパック構造体の mailbox | クラスかパックした構造体の mailbox、またはキュー | G17 |
 
 ### 動的配列やキューを DPI-C に渡せますか
 
-kirimasim 0.7.0 では渡せません。`DPI-C open array actual without fixed unpacked storage` と表示し、終了値2で終わります。固定長の配列は渡せます。[ツールの不足](notes/tool-gaps.ja.md)の G1 です。
+kirimasim 0.7.1 では渡せません。`DPI-C open array actual without fixed unpacked storage` と表示し、終了値2で終わります。固定長の配列は渡せます。[ツールの不足](notes/tool-gaps.ja.md)の G1 です。
 
 ### macOS で DPI-C のライブラリを読み込めません。なぜですか
 
-メッセージに `_svGetArrElemPtr1` のようなシンボルが出ていれば、ライブラリが `svdpi.h` の関数を使っています。kirimasim 0.6.2 の macOS 用アーカイブは、この関数を公開していません。0.7.0 のアーカイブは公開しています。[ツールの不足](notes/tool-gaps.ja.md)の G2 にあたります。
+macOS 版 0.6.2 のアーカイブでは `_svGetArrElemPtr1` などが公開されていませんでした。0.7.0 で修正され、0.7.1 のアーカイブでも公開されています。`KIRIMASIM` が指す実行ファイルを確認し、[DPI-C の試行](notes/m0-probes.ja.md)を実行してください。詳しくは [G2](notes/tool-gaps.ja.md) を参照してください。
 
 ### kirimasim-unr がシミュレーションを受け付けません。何なら受け付けますか
 

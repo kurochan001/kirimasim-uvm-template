@@ -2,9 +2,9 @@
 
 [日本語](USER_MANUAL.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.7.0, UVM 2020.3.2.
+Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 
-The first parts are written: setting up the tools, judging a run and running every check (M0), extracting a specification and generating the register files (M1a), keeping the verification item table (M1b) and the plan (M1c), simulating the parts and planting bugs (M2 and M3), making a project from a copy (M3b), and running a test and a regression (M4). Later milestones add their commands, and M8 completes the manual. The commands were run on macOS arm64. On Linux x86-64 the workflow of CI runs them; a command for Linux alone is marked as not run here.
+This manual covers the commands through M6, including project creation, functional regression, performance measurement and formal checks. See the [0.7.1 results](../notes/kirimasim-0.7.1.md) for the scope of the latest checks.
 
 ## The commands at a glance
 
@@ -28,7 +28,7 @@ Run every command from the top of the repository. The column Needs names what th
 | [Add the coverage of runs](#run-a-regression) | `dv.py cov-report <directory>` | kirimasim, UVM and the sources of kirimasim | `work/coverage/` |
 | [See what a run measured](#measure-the-performance) | `dv.py perf <directory>` | - | Nothing |
 | [Add a regression to the plan](#add-the-results-of-a-regression) | `dv.py vplan progress <directory>` | openpyxl, kirimasim-regress | A row of the sheet `progress` |
-| [Simulate the parts](#simulate-the-parts) | `tests/sims/run.py` | kirimasim, and UVM for some | The directory of `--out` |
+| [Simulate the parts](#simulate-the-parts) | `tests/sims/run.py` | kirimasim, C++ for DPI-C and UVM for some | The directory of `--out` |
 | [Check with planted bugs](#check-with-planted-bugs) | `mutate.py` | kirimasim, the command `patch`, and for some UVM and kirimasim-regress | The directory of `--out` |
 | [Check the formal targets](#check-the-formal-targets) | `dv.py formal` | kirimasim and both formal checkers | The directory of `--out` |
 | [Run every check](#run-every-check) | `tools/local_ci.py` | All of the above | `work/` |
@@ -49,7 +49,7 @@ The [guide to dv.py](../guide/dv-py.md) shows what each command does inside: the
 
 ### What you need
 
-- Linux x86-64 with glibc 2.38 or later, or macOS on Apple silicon.
+- Linux x86-64 with glibc 2.38 or later, or macOS 14 or later on Apple silicon.
 - Python 3.12. The scripts accept 3.11, but kirimasim-unr needs 3.12.
 - Git, and the `gh` command or a browser for the downloads.
 - A C++ compiler named `c++`, or one named by the environment variable `CXX`. It builds the [DPI-C](../GLOSSARY.md#dpi-c) libraries.
@@ -58,22 +58,29 @@ The [guide to dv.py](../guide/dv-py.md) shows what each command does inside: the
 
 ### Install kirimasim
 
-Download the release outside this repository, in a new directory, and compare the archive with the sums of the release. On Apple silicon:
+In a new directory outside this repository, use the commands for your platform. Check the downloaded archive against the [release checksums](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1) before extracting it.
+
+Linux x86-64
 
 ```sh
-gh release download v0.7.0 --repo kurochan001/kirimasim \
+gh release download v0.7.1 --repo kurochan001/kirimasim \
+  --pattern '*linux-x86_64.tar.gz' --pattern '*SHA256SUMS'
+sha256sum -c --ignore-missing kirimasim-0.7.1-SHA256SUMS
+tar -xzf kirimasim-0.7.1-linux-x86_64.tar.gz
+export KIRIMASIM="$PWD/kirimasim-0.7.1-linux-x86_64/bin/kirimasim"
+```
+
+macOS arm64
+
+```sh
+gh release download v0.7.1 --repo kurochan001/kirimasim \
   --pattern '*macos-arm64.tar.gz' --pattern '*SHA256SUMS'
-shasum -a 256 -c --ignore-missing kirimasim-0.7.0-SHA256SUMS
-tar -xzf kirimasim-0.7.0-macos-arm64.tar.gz
+shasum -a 256 -c --ignore-missing kirimasim-0.7.1-SHA256SUMS
+tar -xzf kirimasim-0.7.1-macos-arm64.tar.gz
+export KIRIMASIM="$PWD/kirimasim-0.7.1-macos-arm64/bin/kirimasim"
 ```
 
-On Linux the archive is `kirimasim-0.7.0-linux-x86_64.tar.gz`, and the command for the sums is `sha256sum -c --ignore-missing` (not run here; CI installs the archive with kirimasim's own action).
-
-Then name the executable. The scripts read `KIRIMASIM`, and without it they look for `kirimasim` on `PATH`:
-
-```sh
-export KIRIMASIM="$PWD/kirimasim-0.7.0-macos-arm64/bin/kirimasim"
-```
+Run `"$KIRIMASIM" --version`. Expect `0.7.1` and `e7a1e0c8ec14`. For coverage merging, also update the [source checkout](#the-other-tools-of-the-series). A simulator change rebuilds the saved SIR on the next run. Use a fresh output directory to keep old results separate.
 
 ### Install the Python packages
 
@@ -113,7 +120,7 @@ git -C kirimasim-unr checkout c29566a78510920cc439b3a1803522062d56a07e
 git clone https://github.com/kurochan001/kirimasim-regress.git
 git -C kirimasim-regress checkout ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13
 git clone https://github.com/kurochan001/kirimasim.git
-git -C kirimasim checkout 2171f3d256e4306b1ca9483a030ffec7d1b45700
+git -C kirimasim checkout e7a1e0c8ec14e071816d09c5d89eeeda22cd0157
 export KIRIMA_TOOLS="$PWD"
 ```
 
@@ -135,18 +142,18 @@ The two formal checkers have to be built. The [guide to the formal checkers](../
 python3 scripts/dv.py doctor
 ```
 
-Output on macOS, with these two under `KIRIMA_TOOLS`:
+Linux x86-64 example. The checks of the two formal repositories compare their commits. To run formal checks, build the executables too.
 
 ```text
-Darwin arm64; pinned versions from tools.lock.json
-ok         python                   pinned 3.12 (3.11 or later); found 3.13
-ok         kirimasim                pinned 0.7.0 (2171f3d256e4); found 0.7.0 (2171f3d256e4)
+Linux x86_64; pinned versions from tools.lock.json
+ok         python                   pinned 3.12 (3.11 or later); found 3.12
+ok         kirimasim                pinned 0.7.1 (e7a1e0c8ec14); found 0.7.1 (e7a1e0c8ec14)
 ok         uvm                      pinned 2020.3.2; found 2020.3.2
 ok         openpyxl                 pinned 3.1.5; found 3.1.5
 ok         et-xmlfile               pinned 2.0.0; found 2.0.0
 ok         kirimasim-unr            pinned c29566a78510; found c29566a78510
-not found  kirimasim-formal         pinned 5cca4536bf33; needed from M2; set KIRIMA_TOOLS
-not found  kirimasim-formal-native  pinned 1cecfc1441c5; needed from M2; set KIRIMA_TOOLS
+ok         kirimasim-formal         pinned 5cca4536bf33; found 5cca4536bf33
+ok         kirimasim-formal-native  pinned 1cecfc1441c5; found 1cecfc1441c5
 ok         kirimasim-regress        pinned ee3f6afd4d00; found ee3f6afd4d00
 not found  kirimasim-vscode         pinned 19292db81765; needed from M7; set KIRIMA_TOOLS
 0 problem(s)
@@ -312,13 +319,13 @@ The [item table](../guide/vplan.md) says which tests belong to an item, with the
 
 | Tag | Tests |
 | --- | --- |
-| `smoke` | Seven short tests. The check `smoke` and CI run them |
+| `smoke` | Seven short tests, 11 runs with their seeds. The check `smoke` and CI run them |
 | `functional` | Every functional test |
 | `perf` | The tests with a limit of section 7.2 of the specification |
 | `evidence` | The items of step 3 |
 | `formal` | The items of step 4 |
 
-On 2026-12-20 the tag `functional` had 67 runs. They took two and a half minutes with 12 at a time, on a machine with 18 cores. With the tests added later that day it has 94 runs. `--jobs` sets the number of runs at a time.
+The current `functional` set runs 40 tests with their assigned seeds, for 94 runs. `--jobs` limits parallelism. `--evidence` adds seven item checks. With both checkers installed, `--formal` adds eight formal items. These counts refer to different units.
 
 For a regression, set the wall time per job with `timeout` in the item table. The example allows 25 minutes. A new project without either a default or a test limit has no wall time limit in a regression. Run alone, `dv.py sim` and `regress/runners/sim.py` default to 600 seconds. An explicit `--timeout` on the runner limits the simulator even in a regression, where the job limit still applies. The limit on simulated time defaults to 50 ms. Set `max_time` in `tb/sim.toml` to change it for a test.
 
@@ -405,7 +412,7 @@ It simulates the parts of the template, each by itself. `--only <name>` runs som
 | `learn_mirror` | The exercise of [chapter 4 of the course](../learn/04-register-model.md) |
 | `scoreboard` | A played engine makes one fault at a time, and the [scoreboard](../guide/environment.md#how-the-scoreboard-is-tested) has to report it |
 | `reuse` | The register test of a second design, `tests/reuse/`, with the shared parts alone |
-| `gaps` | kirimasim still refuses what the [tool gaps](../notes/tool-gaps.md) say |
+| `gaps` | Check the remaining [diagnostics](../notes/tool-gaps.md) and the results of nine fixed examples, including a DPI-C call built with C++ |
 
 `regs_access`, `regs_model`, `blocks`, the three `dma` simulations, `scoreboard`, `learn_apb` and `learn_mirror` belong to the example design, and a project does not have them.
 
@@ -576,6 +583,9 @@ The directories are outputs of `kirimasim-regress run`, which judges each item. 
 ```sh
 python3 tools/local_ci.py
 ```
+![Which checks run on each system](../diagrams/ci_checks.svg)
+
+The two workflows run different parts of this command with `--strict`. The CI workflow runs the smoke set. To run all functional seeds, use the [regression command](#run-a-regression). The local `commits` check needs an upstream branch.
 
 | Check | What it does |
 | --- | --- |

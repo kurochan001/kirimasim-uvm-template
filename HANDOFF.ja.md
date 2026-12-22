@@ -2,13 +2,13 @@
 
 [English](HANDOFF.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-2026-12-20 · Claude Code と Codex 向け
+2026-12-22 · Claude Code と Codex 向け
 
 ## 現在地
 
-保守者は 2026-12-19 に計画 0.9 を承認し、[計画](docs/PLAN.ja.md)の 16 節のすべての行でおすすめを選びました。計画 0.10 にこれを、計画 0.11 に検証項目表のレイアウトを、計画 0.12 に計画のブックのレイアウトを、計画 0.13 に 2 つの検査器の実験を、計画 0.14 に 2 つのブックの TOML の写しを、計画 0.15 に記入例の 24 週を、計画 0.16 にどのエージェントがドライバとシーケンサを持つかを、計画 0.17 にマイルストーン M3b を、計画 0.18 に M4 の結果を、計画 0.19 に M5 の結果を、計画 0.20 に新しい 3 つのフォーマルの対象を、計画 0.21 に M6 の結果を、計画 0.22 にコマンド `dv.py create` を、計画 0.23 に 12 節のコマンドの表を記録しています。
+保守者は 2026-12-19 に計画 0.9 を承認し、[計画](docs/PLAN.ja.md)の 16 節のすべての行でおすすめを選びました。計画 0.10 にこれを、計画 0.11 に検証項目表のレイアウトを、計画 0.12 に計画のブックのレイアウトを、計画 0.13 に 2 つの検査器の実験を、計画 0.14 に 2 つのブックの TOML の写しを、計画 0.15 に記入例の 24 週を、計画 0.16 にどのエージェントがドライバとシーケンサを持つかを、計画 0.17 にマイルストーン M3b を、計画 0.18 に M4 の結果を、計画 0.19 に M5 の結果を、計画 0.20 に新しい 3 つのフォーマルの対象を、計画 0.21 に M6 の結果を、計画 0.22 にコマンド `dv.py create` を、計画 0.23 に 12 節のコマンドの表を記録しています。計画 0.24 ではシミュレータの版と CI の説明を更新しました。
 
-M0 は終わりました。決まり（[CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)）、[tools.lock.json](tools.lock.json)、`scripts/dv.py`（`doctor` と `fetch-uvm`）、`scripts/verdict.py`、`scripts/toolchain.py`、`tools/check_docs.py`、`tools/local_ci.py`、CI のワークフロー、単体試験、最初の文書（[案内](docs/README.ja.md)）、[M0 の試行](docs/notes/m0-probes.ja.md)があります。検査と試行は、UVM 2020.3.2 を使って、macOS arm64 と ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) で通ります。macOS では、オープン配列の試行に、ソースからビルドした kirimasim が要ります（G2）。
+M0 は終わりました。決まり（[CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)）、[tools.lock.json](tools.lock.json)、`scripts/dv.py`（`doctor` と `fetch-uvm`）、`scripts/verdict.py`、`scripts/toolchain.py`、`tools/check_docs.py`、`tools/local_ci.py`、CI のワークフロー、単体試験、最初の文書（[案内](docs/README.ja.md)）、[M0 の試行](docs/notes/m0-probes.ja.md)があります。検査と試行は、UVM 2020.3.2 を使って、macOS arm64 と ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) で通ります。macOS でオープン配列の試行にソースビルドが必要だったのは 0.6.2 のときです（G2）。
 
 M1a を書きました。保守者は 2026-12-19 に、4 つの Word ファイルを Word で開いて保存し、cmd_dma の仕様の 1.0 版（コミット `26113b8`）を承認しました。7 章の限度は見積もりでしたが、M2 の RTL がシミュレーションで満たします。検査は、M1a のファイルを含めて、macOS arm64 と ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50445431901) で通ります。できているものは次のとおりです。
 
@@ -79,7 +79,7 @@ M5 は終わりました。保守者は 2026-12-20 に、始めることを認�
 
 M5 は 2026-12-20 に `1954ebd` としてプッシュしました。その [CI の実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50598533563)は、両方のシステムで、検査 `mutants` だけが失敗しました。表の項目で判定する 3 つのミュータントは、設計の写しの中で UVM のテストを動かします。その写しから UVM のリリースが見つかりませんでした。`UVM_HOME` を設定したマシンでは、この失敗は現れません。`ecff2e7` で直しました。`9c20c05` と一緒にプッシュし、その [CI の実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50601595404)では、両方のシステムで検査が合格しました。この実行は、3 つの測定値を表示しません。
 
-M6 を書きました。この実行が通ったら始めることを、保守者が先に承認していました。できているものは次のとおりです。
+M6 は終わりました。この実行が通ったら始めることを、保守者が先に承認していました。できているものは次のとおりです。
 
 - `dv.py formal`（`scripts/formal.py`、`scripts/replay.py`）。[blocks.toml](docs/strategy/blocks.toml) の 12 のフォーマルの対象を 2 つの検査器に渡し、答えを比べ、反例をすべて kirimasim で再生する。検査器のビルドは[手引き](docs/guide/formal-tools.ja.md)にある。
 - `cmd_dma_arb`、`cmd_dma_burst`、`cmd_dma_irq` の不変条件。これで、結果は何サイクル後でも成り立つ。`cmd_dma_cq` とレジスタブロックにもプロパティを足した。
@@ -92,7 +92,7 @@ M6 を書きました。この実行が通ったら始めることを、保守�
 
 計画 0.21 は決まりを 2 つ変えます。保守者が 2026-12-20 に承認しました。フォーマルの対象が、自分で示す不変条件を仮定してよいこと（8.1 節）と、CRC の 1 段を、検査のために独立したモジュールにしたこと（8.2 節）です。同じ日に保守者は、M6 で変えた 2 つのブックの行も、コミット `c2036e2` の内容で承認しました。8 つの項目と、計画のブックの `strategy` の 11 行、C-12、R-03、R-05、T-19 です。
 
-M6 は 2026-12-20 に `c2036e2` とともにプッシュしました。[CI の実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728452)では、ubuntu-24.04 で検査 `tests` が `PART` になり、`--strict` はこれを不合格とします。3.11 より古い Python がそこになく、`dv.py create` の新しい試験が 1 件飛ばされたためです。今の試験は、古い Python がなくても動きます。ubuntu-24.04 のほかの検査と、macOS（`macos-26`）のすべての検査は合格しています。
+M6 は 2026-12-20 に `c2036e2` とともにプッシュしました。[CI の実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728452)では、ubuntu-24.04 で検査 `tests` が `PART` になり、`--strict` はこれを不合格とします。3.11 より古い Python がそこになく、`dv.py create` の新しい試験が 1 件飛ばされたためです。今の試験は、古い Python がなくても動きます。ubuntu-24.04 のほかの検査と、macOS（`macos-26`）のすべての検査は合格しています。その後の [1518a13 の CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50753837671) は 0.7.0 で両方の OS とも合格し、M6 は完了しました。
 
 kirimasim-vscode との連携には、U0 から U9 の段階を持つ独立した[計画](docs/integration/PLAN.ja.md)があります。2026-12-20 に保守者が依頼したもので、マイルストーンは変えません。U0、U1 と、U3 のうちこのリポジトリの担当分は完了です。取り決め、U0 から U3 の段階、[ほかの点](docs/integration/PLAN.ja.md#承認)を、保守者が 2026-12-20 に承認しました。
 
@@ -102,9 +102,11 @@ kirimasim-vscode との連携には、U0 から U9 の段階を持つ独立し�
 
 保守者は 2026-12-20 に、前の承認の後で変わった 2 つのブックの行をすべて、コミット `9c20c05` の内容で承認しました。検証項目表の項目 48 と要求 3、計画のブックの `strategy` の 5 行、リスク R-17、作業 4 つです。
 
-さらに 2 つの[ツールの不足](docs/notes/tool-gaps.ja.md)、G16 と G17 では、kirimasim がメッセージなしで終わります。2026-12-20 に、保守者の承認を得て、kirimasim の Issue #324 と #325 として出しました。この 2 つの書き方は、ここでは使っていません。
+さらに 2 つの[ツールの不足](docs/notes/tool-gaps.ja.md)、G16 と G17 では、kirimasim 0.7.0 がメッセージなしで異常終了しました。0.7.1 ではどちらも期待値を確認しました。2026-12-20 に、保守者の承認を得て、kirimasim の Issue #324 と #325 として出しました。この 2 つの書き方は、ここでは使っていません。
 
 [dv.py の手引き](docs/guide/dv-py.ja.md)は、2 つの図とともに、各コマンドの中で起きることを説明します。呼ぶスクリプト、起動するツール、読み書きするファイル、各終了値の出どころです。2026-12-21 に保守者の求めで書きました。`dv.py` のコマンドを変えたら、同じコミットで手引きも変えます。
+
+2026-12-22 にシミュレータを [0.7.1](docs/notes/kirimasim-0.7.1.ja.md) に更新しました。`gaps` では従来失敗した 9 例が正常に動くことを検査します。進捗の 6 回目の記録 `full-071` には、機能回帰 94 回、証跡 7 項目、フォーマル 8 項目から得られた 53 項目の合格を記録しました。回帰のランナーは項目表の実時間の上限に従います。回避策を外す前に、使用するリリースで[残る制限](docs/notes/tool-gaps.ja.md)を確認してください。
 
 ## 最初の作業
 
@@ -119,13 +121,13 @@ kirimasim-vscode との連携には、U0 から U9 の段階を持つ独立し�
 4. 計画のブックを正しく保ちます。承認の後に変わった行には、新しい承認が要ります。計画のブックを変えるたびに `dv.py vplan check` と `dv.py vplan export` を動かし、TOML の写しと一緒にコミットします。検証項目表や仕様書を変えた後は、先に `dv.py vplan sources` を動かします。RTL を変えた後は、`mutants/` のパッチがまだ当たることを確かめます。当たらないものは `scripts/mutate.py` が拒否します。
 5. M3b を閉じます。保守者は、「Use this template」で作ったリポジトリで README の手順を試します。
    新しいファイルには、`init/files.toml` の行が要ります。題材のファイルは分類 `example` に入れます。共通のファイルがそれを必要としてはいけません。
-6. M6 を閉じます。次のプッシュの後、CI が両方のシステムで通ることを確かめます。その後、ここと README で M6 を完了にし、保守者が認めたら、M7（15 節）を始めます。
+6. 保守者が開始を認めたら、M7（15 節）に進みます。
    テストか環境か RTL を変えたら、回帰の全体をもう一度動かします。`dv.py regress --tag functional --evidence --formal` の後に `dv.py vplan progress` です。フォーマルの検査と同時に、ほかのものを動かしてはいけません。
 7. 連携は、その[計画](docs/integration/PLAN.ja.md)のとおりに進めます。U2 は kirimasim-vscode での作業です。オプション、コード、JSON の項目を変えるときは、コマンド、スキーマ、サンプル、試験、`docs/integration/` の日英の文書を一緒に変えます。意味を変えるなら、取り決めの第 2 版が要ります。
 
 ## ツールの入手先
 
-- kirimasim：0.7.0 のリリースアーカイブ（Linux x86-64 は glibc 2.38 以降、macOS arm64）。kirimasim の USER_MANUAL の「Build and version」と「Use a release in CI」を見ます。`--tier=native` には C++20 のコンパイラが要ります。
+- kirimasim：0.7.1 のリリースアーカイブ（Linux x86-64 は glibc 2.38 以降、macOS arm64）。kirimasim の USER_MANUAL の「Build and version」と「Use a release in CI」を見ます。`--tier=native` には C++20 のコンパイラが要ります。
 - UVM 2020.3.2：Accellera の公式の配布元。SHA-256 は kirimasim-uvm-tests の `third_party/uvm.lock` に記録されています。アーカイブをその値と比べ、値の出どころを記録します。
 - kirimasim-regress、kirimasim-unr、kirimasim-formal、kirimasim-formal-native：このリポジトリの外に、`tools.lock.json` のコミットで clone し、各 README に従います。kirimasim-unr は M0（小さな試しのブロックでの `scan`）、kirimasim-regress は M1b（`plan validate` と `plan export`）、2 つの検査器は M2 の実験から使います。kirimasim-formal に要るものは、[記録](docs/notes/m2-formal.ja.md#kirimasim-formal-に要るもの)にあります。
 - M1 では、仕様書を手で編集するための Word か LibreOffice と、M1b と M1c の試行（計画の 6.5 節と 5.2 節）のための AI アシスタントを使います。どちらも、その材料、空のブック、プロンプトだけを見せた新しいセッションで行います。後のマイルストーンでも、2.1 節のほかの作業を同じように試し、`docs/ai/TRIALS.md` に記録します。リポジトリのどこからも AI のサービスは呼びません。
