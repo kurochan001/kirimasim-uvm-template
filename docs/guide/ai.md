@@ -19,10 +19,11 @@ A real specification or design is confidential. Give it only to an assistant tha
 | An [agent](../GLOSSARY.md#agent) for a bus | [PROMPT_AGENT](../ai/PROMPT_AGENT.md) | Its self-test and its rule test, planted faults, and a second session that breaks the rules without having seen them |
 | Sequences and tests for rows of the item table | [PROMPT_TESTS](../ai/PROMPT_TESTS.md) | The tests run on the good design with several seeds, and find [mutants](../GLOSSARY.md#mutant) that the session does not know |
 | [Covergroups](../GLOSSARY.md#covergroup) | [PROMPT_COVERAGE](../ai/PROMPT_COVERAGE.md) | Each goal is in the coverage summary. A person compares each excluded bin with the specification |
+| Tests for the points that no test reached | [PROMPT_HOLES](../ai/PROMPT_HOLES.md) | A new run reaches the points. Only [kirimasim-unr](unr.md) or a formal check may say that nothing reaches a point |
 | Sorting the failures of a regression, and bug reports | [PROMPT_TRIAGE](../ai/PROMPT_TRIAGE.md) | The steps of a report reproduce the failure, and the fix makes the same test pass with the same seed |
 | The register description from the register table | None yet | The unit tests compare it with the tables of the specification |
 
-The plan has its own [prompt](../ai/PROMPT_PLAN.md). Later milestones add the coverage holes, the counterexamples and the reports ([plan](../PLAN.md#21-work-given-to-ai-assistants), section 2.1).
+The plan has its own [prompt](../ai/PROMPT_PLAN.md). Later milestones add the counterexamples and the reports ([plan](../PLAN.md#21-work-given-to-ai-assistants), section 2.1).
 
 ## What not to give
 

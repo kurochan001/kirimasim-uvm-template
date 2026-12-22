@@ -46,7 +46,7 @@
 | 小さなブロックをフォーマルで検査する、フォーマルの対象を増やす | [フォーマル検査器の手引き](guide/formal-tools.ja.md)、[講座の第 10 章](learn/10-formal.ja.md) |
 | 取りこぼした点に届くことができるかを尋ねる | [どのテストも届かなかった点の手引き](guide/unr.ja.md) |
 | 部品をシミュレーションする、入れたバグで確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#部品をシミュレーションする) |
-| AI アシスタントに作業を頼む | [AI アシスタントの手引き](guide/ai.ja.md)、[検証項目](ai/PROMPT_ITEMS.ja.md)・[計画](ai/PROMPT_PLAN.ja.md)・[参照モデル](ai/PROMPT_MODEL.ja.md)・[エージェント](ai/PROMPT_AGENT.ja.md)・[テスト](ai/PROMPT_TESTS.ja.md)・[カバーグループ](ai/PROMPT_COVERAGE.ja.md)・[入れるバグ](ai/PROMPT_MUTANTS.ja.md)・[失敗の切り分け](ai/PROMPT_TRIAGE.ja.md)のプロンプト、[試行](ai/TRIALS.ja.md) |
+| AI アシスタントに作業を頼む | [AI アシスタントの手引き](guide/ai.ja.md)、[検証項目](ai/PROMPT_ITEMS.ja.md)・[計画](ai/PROMPT_PLAN.ja.md)・[参照モデル](ai/PROMPT_MODEL.ja.md)・[エージェント](ai/PROMPT_AGENT.ja.md)・[テスト](ai/PROMPT_TESTS.ja.md)・[カバーグループ](ai/PROMPT_COVERAGE.ja.md)・[カバレッジの穴](ai/PROMPT_HOLES.ja.md)・[入れるバグ](ai/PROMPT_MUTANTS.ja.md)・[失敗の切り分け](ai/PROMPT_TRIAGE.ja.md)のプロンプト、[試行](ai/TRIALS.ja.md) |
 | 実行の合否を決める | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行を判定する) |
 | プッシュの前にすべてのチェックを実行する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#すべてのチェックを実行する) |
 | 用語を調べる、似た言葉を区別する | [用語集](GLOSSARY.ja.md)と、その中の[混同しやすい言葉の表](GLOSSARY.ja.md#混同しやすい言葉) |

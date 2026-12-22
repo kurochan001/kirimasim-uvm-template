@@ -19,10 +19,11 @@ AI アシスタントは、検証の作業の多くを下書きできます。�
 | バスの[エージェント](../GLOSSARY.ja.md#agent) | [PROMPT_AGENT](../ai/PROMPT_AGENT.ja.md) | 自己テストと規則のテスト、埋めた故障、規則を見ずにそれを破る別のセッション |
 | 検証項目表の行のためのシーケンスとテスト | [PROMPT_TESTS](../ai/PROMPT_TESTS.ja.md) | テストが、正しい設計で、いくつかのシードで合格する。セッションの知らない[ミュータント](../GLOSSARY.ja.md#mutant)を見つける |
 | [カバーグループ](../GLOSSARY.ja.md#covergroup) | [PROMPT_COVERAGE](../ai/PROMPT_COVERAGE.ja.md) | どの目標もカバレッジのまとめに出る。除いたビンを、人が 1 つずつ仕様書と比べる |
+| どのテストも届いていない点のためのテスト | [PROMPT_HOLES](../ai/PROMPT_HOLES.ja.md) | 新しい実行が、その点に届く。届かないと言ってよいのは、[kirimasim-unr](unr.ja.md) かフォーマル検査だけ |
 | 回帰の失敗の切り分けと、バグの報告 | [PROMPT_TRIAGE](../ai/PROMPT_TRIAGE.ja.md) | 報告の手順で失敗を再現できる。直すと、同じテストが同じシードで合格する |
 | レジスタの表からのレジスタ記述 | まだない | 単体試験が、仕様書の表と比べる |
 
-計画には専用の[プロンプト](../ai/PROMPT_PLAN.ja.md)があります。カバレッジの穴、反例、報告書は、後のマイルストーンで加えます（[計画](../PLAN.ja.md)の 2.1 節）。
+計画には専用の[プロンプト](../ai/PROMPT_PLAN.ja.md)があります。反例と報告書は、後のマイルストーンで加えます（[計画](../PLAN.ja.md)の 2.1 節）。
 
 ## 頼まない作業
 
