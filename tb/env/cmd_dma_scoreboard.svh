@@ -32,6 +32,7 @@ class cmd_dma_scoreboard extends uvm_component;
   int unsigned stat_cpl, stat_bytes, pending;   // pending: completions below INT_COALESCE.COUNT
   int unsigned stat_cleared;                    // the edge of the last clear of the statistics
   bit [3:0]    int_status;                      // without the timer: see settle_timer
+  bit          cpl_by_timer;                    // what has set INT_STATUS.CPL last: the timer, or the count
   bit          log_valid, log_overflow;
   bit [1:0]    log_place, log_resp, log_sq;
   bit [31:0]   log_address;
@@ -51,6 +52,7 @@ class cmd_dma_scoreboard extends uvm_component;
   int          reads_open, writes_open;   // data bursts
   int          fetch_sq, fetch_rivals;
   int unsigned counted, discarded, extra, duplicate, last_done, fetches, timer_start;
+  int unsigned in_a_row;               // the completions since the last enable or reset
 
   protected axi4_memory   known;                // the bytes that software wrote and that commands have to write
   protected piece_t       reads[$], writes[$];  // of the command that is executed, in their order
@@ -101,7 +103,7 @@ class cmd_dma_scoreboard extends uvm_component;
     enabled = 0; weighted = 0; sq_enabled = '0; int_enable = '0; cq_base = '0; cq_entries = 2; cq_head = 0; count = 1; timeout = 0;
     halted = 0; stopped = '0; cq_tail = 0; phase = 1; stat_cpl = 0; stat_bytes = 0; pending = 0; int_status = '0;
     log_valid = 0; log_overflow = 0; log_place = 0; log_resp = 0; log_sq = 0; log_address = 0;
-    fetching = 0; reads_open = 0; writes_open = 0;
+    fetching = 0; reads_open = 0; writes_open = 0; in_a_row = 0;
   endfunction
 
   protected function void drop_held();
@@ -167,7 +169,7 @@ class cmd_dma_scoreboard extends uvm_component;
       repeat (rung(n)) begin void'(waiting[n].pop_front()); discarded++; end
       sq_head[n] = 0; sq_tail[n] = 0;
     end
-    cq_head = 0; cq_tail = 0; phase = 1; pending = 0; stopped = '0; halted = 0;
+    cq_head = 0; cq_tail = 0; phase = 1; pending = 0; stopped = '0; halted = 0; in_a_row = 0;
   endfunction
 
   function bit cq_full();
@@ -354,10 +356,11 @@ class cmd_dma_scoreboard extends uvm_component;
     if (command.status != OK) int_status[1] = 1'b1;
     if (pending == 0) timer_start = t.end_cycle;
     pending++;
-    if (pending >= count) begin int_status[0] = 1'b1; pending = 0; end
+    if (pending >= count) begin int_status[0] = 1'b1; pending = 0; cpl_by_timer = 1'b0; end
     reads.delete(); writes.delete();
     void'(held.pop_front());
     done.push_back(command);
+    in_a_row++;
     completed.write(command);
     if (held.size() > 0) execute(held[0]);
   endfunction
@@ -397,7 +400,7 @@ class cmd_dma_scoreboard extends uvm_component;
   // Section 5.8 leaves 2 cycles for the timer. Ask for INT_STATUS.CPL only when no completion and no change of
   // CTRL.ENABLE is so close to its end: the pins do not show the cycle in which the timer sets the count to 0
   function void settle_timer(int unsigned now);
-    if (timeout != 0 && pending > 0 && now > timer_start + timeout) begin int_status[0] = 1'b1; pending = 0; end
+    if (timeout != 0 && pending > 0 && now > timer_start + timeout) begin int_status[0] = 1'b1; pending = 0; cpl_by_timer = 1'b1; end
   endfunction
 
   virtual function void check_phase(uvm_phase phase);

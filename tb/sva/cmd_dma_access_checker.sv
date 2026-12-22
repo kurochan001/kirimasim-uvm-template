@@ -59,6 +59,18 @@ module cmd_dma_access_checker #(
   ap_refusal: assert property (psel && penable |-> pslverr == refused)
     else $error("ap_refusal: PSLVERR does not follow the rules of section 4.1");
 
+  // The reason of a refusal, each without the others. The last two are a value outside its range, and a register that
+  // cannot be written at this time
+  logic access, bad_value;
+  assign access    = psel && penable;
+  assign bad_value = access && pwrite && listed && pstrb == 4'hf && !in_limits;
+  cp_no_register: cover property (access && paddr[1:0] == 2'd0 && !listed);
+  cp_not_aligned: cover property (access && paddr[1:0] != 2'd0);
+  cp_strobe: cover property (access && pwrite && listed && pstrb != 4'hf && in_limits);
+  cp_while_idle: cover property (bad_value && idle);
+  cp_while_enabled: cover property (bad_value && enable);
+  cp_while_busy: cover property (bad_value && !enable && busy);
+
   // LOG-01: the log changes at the last beat of the read burst, and at the response of the write --------------------
 
   logic [1:0] bad_before;                                // an earlier beat of the burst with this ID had an error
