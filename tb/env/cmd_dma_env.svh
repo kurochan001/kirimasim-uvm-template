@@ -83,6 +83,7 @@ class cmd_dma_env extends uvm_env;
     axi.monitor.ap.connect(scoreboard.burst);
     scoreboard.completed.connect(coverage.analysis_export);
     axi.monitor.ap.connect(coverage.burst);
+    apb.ap.connect(coverage.apb);
     irq.monitor.ap.connect(coverage.irq);
     apb.ap.connect(perf.apb);
     axi.monitor.request_ap.connect(perf.request);

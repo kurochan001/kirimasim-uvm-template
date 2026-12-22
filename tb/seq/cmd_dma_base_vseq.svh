@@ -107,6 +107,19 @@ class cmd_dma_base_vseq extends uvm_sequence #(uvm_sequence_item);
     cfg.clk_rst.wait_cycles(3);
   endtask
 
+  // Three commands of queue n: the fetch of the second one fails and stops the queue. Then the completion entry of the
+  // first one fails and halts the engine
+  task stop_and_halt(int n);
+    bit [31:0] second = setup.sq_base[n] + 32'(32 * ((host.tail[n] + 1) % setup.sq_entries[n]));
+    cfg.axi.answer(second, second + 31, SLVERR, 1'b1, 1'b0);
+    cfg.axi.answer(next_entry(), next_entry() + 15, DECERR, 1'b0, 1'b1);
+    cfg.axi.b_delay_min = 50; cfg.axi.b_delay_max = 50;            // so that the fetch ends first
+    repeat (3) submit(n, NOP);
+    host.ring(n);
+    wait_bits(4'b1100);
+    host.wait_idle();
+  endtask
+
   task wait_done(int count);
     int unsigned since = cfg.clk_rst.cycle;
     while (scoreboard.done.size() < count) begin

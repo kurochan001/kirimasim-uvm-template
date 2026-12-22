@@ -22,7 +22,7 @@ The lower part consists of modules: the design and the interfaces with the signa
 | Host | `tb/env/cmd_dma_host.svh` | Does what driver software does: writes commands into memory, rings doorbells, takes completion entries | Used by every test |
 | [Scoreboard](../GLOSSARY.md#scoreboard) | `tb/env/` | Compares what the design did with what the specification asks | Tested |
 | Coverage of the commands | `tb/env/` | Counts which cases have happened | Used by every test |
-| Sequences and tests | `tb/seq/`, `tb/tests/` | Say what the software does, one sequence for each test | 51 tests |
+| Sequences and tests | `tb/seq/`, `tb/tests/` | Say what the software does, one sequence for each test | 90 tests |
 | Checkers | `tb/sva/` | Assertions on the pins of the design, attached with `bind` | Used by every test |
 | `clk_rst_if`, `tb_util_pkg` | `tb/common/` | Clock and reset, register accesses with a look at their status, the goals of a test | Used by the second design too |
 | [Performance monitor](../GLOSSARY.md#performance-monitor) | `tb/env/` | Measures times and amounts, and compares the statistics registers with its own count | Used by every test |
@@ -91,7 +91,7 @@ The dashed arrows are the signals that the monitors watch. A monitor knows nothi
 | Port | Carries | Who listens |
 | --- | --- | --- |
 | `host.submitted` | Each command, before its doorbell | The scoreboard |
-| `apb.ap` | Each register access on the bus | The scoreboard, the [predictor](../GLOSSARY.md#predictor) of the register model and the performance monitor |
+| `apb.ap` | Each register access on the bus | The scoreboard, the [predictor](../GLOSSARY.md#predictor) of the register model, the coverage and the performance monitor |
 | `axi.monitor.request_ap` | The address of a burst, at its handshake | The scoreboard and the performance monitor |
 | `axi.monitor.ap` | A whole burst, at its end | The scoreboard, coverage and the performance monitor |
 | `irq.monitor.ap` | Each edge of the interrupt | The coverage |
@@ -130,13 +130,13 @@ Each test builds the same environment and runs one sequence. So the coverage of 
 
 | Subject | Tests |
 | --- | --- |
-| Commands and data | `t_smoke`, `t_commands`, `t_copy_rand`, `t_bad_cmd`, `t_4k_boundary`, `t_strobe`, `t_split_fast`, `t_crc_check` |
-| Queues | `t_sq_wrap`, `t_sq_wrap_4sq`, `t_multi_sq`, `t_cq_wrap`, `t_cq_full`, `t_arb_rr`, `t_arb_wrr`, `t_arb_sets` |
-| Registers, reset, enable | `t_reg_reset`, `t_reg_access`, `t_reg_refused`, `t_reg_limits`, `t_reset`, `t_reset_hit`, `t_enable`, `t_disable`, `t_stats` |
-| Interrupt | `t_irq_sources`, `t_irq_coalesce`, `t_irq_timeout`, `t_irq_mix` |
-| Errors | `t_err_read`, `t_err_write`, `t_err_fetch`, `t_err_entry`, `t_err_late`, `t_err_halt`, `t_axi_error`, `t_axi_resp` |
+| Commands and data | `t_smoke`, `t_commands`, `t_copy_rand`, `t_bad_cmd`, `t_4k_boundary`, `t_strobe`, `t_split_fast`, `t_crc_check`, `t_byte_order`, `t_unused_fields`, `t_cid`, `t_fill`, `t_check_order`, `t_order`, `t_chain`, `t_overlap`, `t_crc_rand` |
+| Queues | `t_sq_wrap`, `t_sq_wrap_4sq`, `t_multi_sq`, `t_cq_wrap`, `t_cq_full`, `t_arb_rr`, `t_arb_wrr`, `t_arb_sets`, `t_sq_full`, `t_sq_reuse`, `t_sq_off`, `t_queues`, `t_cq_delay`, `t_cq_edge`, `t_fetch_form`, `t_fetch_waits`, `t_arb_turns`, `t_turn_ends`, `t_arb_race` |
+| Registers, reset, enable | `t_reg_reset`, `t_reg_access`, `t_reg_refused`, `t_reg_limits`, `t_reset`, `t_reset_hit`, `t_enable`, `t_disable`, `t_stats`, `t_reserved`, `t_refused_actions`, `t_whole_write`, `t_apb_timing`, `t_reset_work`, `t_enable_pending`, `t_enable_keeps` |
+| Interrupt | `t_irq_sources`, `t_irq_coalesce`, `t_irq_timeout`, `t_irq_mix`, `t_irq_stopped`, `t_irq_set` |
+| Errors | `t_err_read`, `t_err_write`, `t_err_fetch`, `t_err_entry`, `t_err_late`, `t_err_halt`, `t_axi_error`, `t_axi_resp`, `t_err_open`, `t_err_burst`, `t_err_enable`, `t_err_held`, `t_err_recover`, `t_err_restart`, `t_log_full`, `t_log_keep` |
 | Two events in one cycle or close to each other | `t_w1c_race`, `t_read_order`, `t_enable_busy`, `t_err_both`, `t_log_clear`, `t_log_race`, `t_timer_enable`, `t_irq_race` |
-| Delays on the bus | `t_backpressure` |
+| Delays on the bus | `t_backpressure`, `t_axi_ids`, `t_w_first` |
 | Statistics and performance | `t_stat_cycles`, `t_stat_clear`, `t_perf_nop`, `t_perf_copy`, `t_perf_stream` |
 
 A test passes only when all of this holds:
@@ -148,14 +148,30 @@ A test passes only when all of this holds:
 
 `scripts/verdict.py` reads this from the log and from the result file. The [reference](../manual/REFERENCE.md#lines-of-a-log) has the lines.
 
+## The builds
+
+A build is the testbench with one value of NUM_SQ. The first one, `cmd_dma`, runs nearly every test. The others show that the design works with the other values:
+
+| Build | NUM_SQ | What runs there |
+| --- | --- | --- |
+| `cmd_dma` | 2 | Every test, unless `tb/sim.toml` names another build for it |
+| `cmd_dma_4sq` | 4 | The tests that need more than two queues, and the first tests |
+| `cmd_dma_1sq`, `cmd_dma_3sq` | 1, 3 | The first tests |
+| `cmd_dma_default` | None given | The first tests. The design takes its default, 2 |
+| `cmd_dma_0sq`, `cmd_dma_5sq` | 0, 5 | Nothing: the build has to stop with the message that `fails` names |
+
+The first tests are those of the items with the priority 1. The item PAR-01 lists them. A sequence therefore asks `cfg.num_sq` for the number of queues, and does not take a second queue for granted.
+
 ## The checkers on the pins
 
 | Module | Checks |
 | --- | --- |
 | `cmd_dma_port_checker` | The form and the number of the bursts, stable signals, outputs in reset, `irq` against the registers |
 | `cmd_dma_access_checker` | Which register accesses are refused, and when the error log changes |
+| `cmd_dma_state_checker` | STATUS.BUSY, the start of a fetch and of an entry, the end of a command after an error, and the edge at which a register changes |
+| `cmd_dma_port_widths` | The width of each port, once at the start |
 
-`cmd_dma_bind.sv` attaches both to `cmd_dma_top`, so the RTL does not change. The rules of `cmd_dma_access_checker` are written from the specification and not from the register description. An error in the description would otherwise be in the design and in the check.
+`cmd_dma_bind.sv` attaches them to `cmd_dma_top`, so the RTL does not change. The rules of `cmd_dma_access_checker` are written from the specification and not from the register description. An error in the description would otherwise be in the design and in the check. `cmd_dma_state_checker` follows the state of the engine from the ports alone, for the same reason. It also has the covergroups that ask about single cycles, such as which queues were eligible at a choice of the arbiter.
 
 Each rule has [cover](../GLOSSARY.md#cover-property) statements beside it. They show that the case has happened at all. The runner `regress/runners/evidence.py` judges an item by them, after the simulations.
 
@@ -186,7 +202,7 @@ A check finds a bug only in a case that happens. This table says who shows which
 
 | Question | Who answers | Where |
 | --- | --- | --- |
-| Which cases of the specification have the tests produced? | The covergroups of `cmd_dma_coverage` and of the agents. Each is sampled when the scoreboard or a monitor has seen the event end, so a case without a check does not count | `tb/env/cmd_dma_coverage.svh`, `tb/agents/` |
+| Which cases of the specification have the tests produced? | The covergroups of `cmd_dma_coverage`, of `cmd_dma_state_checker` and of the agents. Each is sampled when the scoreboard or a monitor has seen the event end, so a case without a check does not count | `tb/env/cmd_dma_coverage.svh`, `tb/sva/`, `tb/agents/` |
 | Which rare situations inside a block have occurred? | The `cover property` statements next to the assertions | `rtl/`, `tb/sva/`, the interfaces of the agents |
 | Which lines, branches and signals of the design have been used? | The simulator, with `--cov` | `rtl/` |
 | Does an assertion of a small block hold in every order of events? | Both formal checkers, with `dv.py formal` | The properties in `rtl/`, the list in `docs/strategy/blocks.toml` |

@@ -17,7 +17,8 @@ files = [
   "tb/agents/irq/irq_if.sv", "tb/agents/irq/irq_agent_pkg.sv",
   "tb/ral/cmd_dma_reg_pkg.sv", "tb/refmodel/cmd_dma_model_pkg.sv",
   "tb/env/cmd_dma_env_pkg.sv", "tb/seq/cmd_dma_seq_pkg.sv", "tb/tests/cmd_dma_test_pkg.sv",
-  "tb/sva/cmd_dma_port_checker.sv", "tb/sva/cmd_dma_access_checker.sv", "tb/sva/cmd_dma_bind.sv", "tb/tb_top.sv",
+  "tb/sva/cmd_dma_port_checker.sv", "tb/sva/cmd_dma_access_checker.sv", "tb/sva/cmd_dma_state_checker.sv",
+  "tb/sva/cmd_dma_port_widths.sv", "tb/sva/cmd_dma_bind.sv", "tb/tb_top.sv",
 ]
 dpi = ["tb/refmodel/cmd_dma_model.cpp", "tb/refmodel/cmd_dma_dpi.cpp"]
 scope = "tb_top.u_dut"          # code coverage is measured here and below
@@ -27,6 +28,36 @@ scope = "tb_top.u_dut"          # code coverage is measured here and below
 name = "cmd_dma_4sq"
 base = "cmd_dma"
 defines = ["CMD_DMA_NUM_SQ=4"]
+
+# The other values of NUM_SQ, and the design without a value for it. The item PAR-01 repeats tests on them
+[[build]]
+name = "cmd_dma_1sq"
+base = "cmd_dma"
+defines = ["CMD_DMA_NUM_SQ=1"]
+
+[[build]]
+name = "cmd_dma_3sq"
+base = "cmd_dma"
+defines = ["CMD_DMA_NUM_SQ=3"]
+
+[[build]]
+name = "cmd_dma_default"
+base = "cmd_dma"
+defines = ["CMD_DMA_DEFAULT_SQ"]
+
+# The values outside the range. These builds have to stop with this error
+[[build]]
+name = "cmd_dma_0sq"
+top = "num_sq_top"
+design = "cmd_dma_top"
+files = ["tb/num_sq_top.sv"]
+defines = ["CMD_DMA_NUM_SQ=0"]
+fails = "cmd_dma_top: NUM_SQ is outside its range, 1 to 4"
+
+[[build]]
+name = "cmd_dma_5sq"
+base = "cmd_dma_0sq"
+defines = ["CMD_DMA_NUM_SQ=5"]
 
 # kind says which lines the log must have: scripts/verdict.py
 
@@ -282,5 +313,200 @@ kind = "dma"
 
 [[test]]
 name = "t_err_halt"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_reserved"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_refused_actions"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_reset_work"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_enable_pending"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_enable_keeps"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_axi_ids"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_sq_full"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_sq_reuse"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_fetch_form"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_queues"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_arb_turns"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_byte_order"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_unused_fields"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_cid"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_fill"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_check_order"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_order"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_chain"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_overlap"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_crc_rand"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_irq_stopped"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_err_recover"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_err_restart"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_apb_timing"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_whole_write"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_sq_off"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_arb_race"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_cq_delay"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_cq_edge"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_w_first"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_err_open"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_err_enable"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_err_held"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_log_full"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_log_keep"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_err_burst"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_fetch_waits"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_turn_ends"
+build = "cmd_dma"
+kind = "dma"
+
+[[test]]
+name = "t_irq_set"
 build = "cmd_dma"
 kind = "dma"

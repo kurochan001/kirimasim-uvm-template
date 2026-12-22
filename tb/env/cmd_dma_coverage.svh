@@ -6,12 +6,15 @@ class cmd_dma_coverage extends uvm_subscriber #(cmd_dma_item);
   `uvm_component_utils(cmd_dma_coverage)
 
   typedef enum {FETCH, READ, WRITE, ENTRY} burst_kind_e;
+  typedef enum {NO_REGISTER, RO, RW, W1C, WO} access_e;               // the type of a register, as chapter 4 names it
+  typedef enum {ACCEPTED, NOT_LISTED, NOT_ALIGNED, LEFT_OUT, STROBE, BELOW, ABOVE, WRONG_TIME} reason_e;     // of a refusal
   typedef enum {FIRST, MIDDLE, LAST, SEVERAL, ONLY} place_e;         // of an entry in its queue, or of a wrong beat in its burst
 
   cmd_dma_env_cfg    cfg;
   cmd_dma_scoreboard scoreboard;
   uvm_analysis_imp_burst #(axi4_mem_item, cmd_dma_coverage) burst;
   uvm_analysis_imp_irq   #(irq_item, cmd_dma_coverage)      irq;
+  uvm_analysis_imp_apb   #(apb_item, cmd_dma_coverage)      apb;
 
   protected bit [7:0]     opcode_before = 8'hff;     // 0xff: there was no command before
   protected cmd_dma_item  last_done;                 // the command that was completed last
@@ -108,7 +111,13 @@ class cmd_dma_coverage extends uvm_subscriber #(cmd_dma_item);
     cp_cause: coverpoint by_timer iff (raised[0]) { bins count = {0}; bins timer = {1}; }
     cp_count: coverpoint count iff (raised[0]) { bins one = {1}; bins some = {[2:254]}; bins largest = {255}; }
     cp_timeout: coverpoint timeout iff (raised[0]) { bins off = {0}; bins one = {1}; bins some = {[2:65534]}; bins largest = {65535}; }
-    x_cause: cross cp_cause, cp_count, cp_timeout { ignore_bins off = binsof(cp_cause.timer) && binsof(cp_timeout.off); ignore_bins never = binsof(cp_cause.timer) && binsof(cp_count.one); }
+    x_cause: cross cp_cause, cp_count, cp_timeout {
+      ignore_bins off = binsof(cp_cause.timer) && binsof(cp_timeout.off);
+      ignore_bins never = binsof(cp_cause.timer) && binsof(cp_count.one);
+      // The timer of 1 cycle ends at most 3 cycles after the first completion, and the next one needs at least 4. A person
+      // decides on this reason in docs/reviews/rtl-2026-12-23.md
+      ignore_bins too_short = binsof(cp_cause.count) && !binsof(cp_count.one) && binsof(cp_timeout.one);
+    }
   endgroup
 
   // The bursts
@@ -146,10 +155,44 @@ class cmd_dma_coverage extends uvm_subscriber #(cmd_dma_item);
     x_together: cross cp_first, cp_order, cp_beats;
   endgroup
 
+  // The limit of section 5.5 that set the length of a data burst, when it was one alone
+  covergroup cg_split with function sample(bit write, bit sixteen, bit to_4k, bit to_end);
+    option.per_instance = 1;
+    cp_write: coverpoint write { bins read = {0}; bins write = {1}; }
+    cp_limit: coverpoint {sixteen, to_4k, to_end} { bins sixteen_beats = {3'b100}; bins boundary = {3'b010}; bins end_of_transfer = {3'b001}; }
+    x_limit: cross cp_write, cp_limit;
+  endgroup
+
+  // The register accesses and the reasons of their refusals (section 4.1)
+  covergroup cg_access(int absent) with function sample(bit write, access_e kind, reason_e reason);
+    option.per_instance = 1;
+    cp_write: coverpoint write { bins read = {0}; bins write = {1}; }
+    cp_type: coverpoint kind { bins none = {NO_REGISTER}; bins ro = {RO}; bins rw = {RW}; bins w1c = {W1C}; bins wo = {WO}; }
+    cp_reason: coverpoint int'(reason) {
+      bins accepted = {ACCEPTED}; bins not_listed = {NOT_LISTED}; bins not_aligned = {NOT_ALIGNED}; bins left_out = {LEFT_OUT};
+      bins strobe = {STROBE}; bins below = {BELOW}; bins above = {ABOVE}; bins wrong_time = {WRONG_TIME};
+      ignore_bins no_such_queue = {absent};          // with four queues none is left out
+    }
+    x_access: cross cp_write, cp_type, cp_reason {
+      ignore_bins no_register = binsof(cp_type.none) && !binsof(cp_reason) intersect {NOT_LISTED, NOT_ALIGNED, LEFT_OUT};
+      ignore_bins a_register = !binsof(cp_type.none) && binsof(cp_reason) intersect {NOT_LISTED, NOT_ALIGNED, LEFT_OUT};
+      ignore_bins of_writes = binsof(cp_write.read) && binsof(cp_reason) intersect {[STROBE:WRONG_TIME]};
+      ignore_bins any_value = (binsof(cp_type.ro) || binsof(cp_type.w1c)) && binsof(cp_reason) intersect {[BELOW:WRONG_TIME]};
+      ignore_bins index = binsof(cp_type.wo) && binsof(cp_reason.below);
+    }
+  endgroup
+
+  // The commands in a queue after a doorbell
+  covergroup cg_doorbell with function sample(int commands, int size);
+    option.per_instance = 1;
+    cp_commands: coverpoint (commands == 0 ? 0 : commands == size - 1 ? 3 : commands == 1 ? 1 : 2) { bins none = {0}; bins one = {1}; bins some = {2}; bins full = {3}; }
+  endgroup
+
   function new(string name, uvm_component parent);
     super.new(name, parent);
     burst = new("burst", this);
     irq = new("irq", this);
+    apb = new("apb", this);
     cg_cmd = new();
     cg_sched = new(NUM_SQ);
     cg_cq = new();
@@ -161,6 +204,9 @@ class cmd_dma_coverage extends uvm_subscriber #(cmd_dma_item);
     cg_failed = new();
     cg_error = new();
     cg_together = new();
+    cg_split = new();
+    cg_access = new(NUM_SQ == 4 ? int'(LEFT_OUT) : -1);
+    cg_doorbell = new();
   endfunction
 
   protected static function place_e place(int index, int size);
@@ -190,6 +236,54 @@ class cmd_dma_coverage extends uvm_subscriber #(cmd_dma_item);
     cg_axi.sample(kind, t.beats(), t.write ? t.strb[t.strb.size()-1] : 8'h00, t.worst(), int'(t.address_cycle - t.valid_cycle));
     if (t.failed()) sample_error(t, kind);
     if (!t.write) sample_together(t);
+    if (kind inside {READ, WRITE} && scoreboard.held.size() > 0) begin
+      cmd_dma_item command = scoreboard.held[0];
+      bit [32:0]   after = {1'b0, t.at.addr} + 33'(8 * t.beats());
+      cg_split.sample(t.write, t.beats() == 16, after[11:0] == 0, after >= {1'b0, t.write ? command.dst : command.src} + 33'(command.len));
+    end
+  endfunction
+
+  // Register accesses. The scoreboard has seen the access before
+  virtual function void write_apb(apb_item t);
+    access_e kind;
+    reason_e reason;
+    int      value, lowest = 0, highest = 32'h7fff_ffff, n = int'(t.addr[6:5]);
+    if (!t.completed()) return;
+    kind = access_type(t.addr[11:0]);
+    case (t.addr[11:0]) inside
+      12'h018:                            begin value = int'(t.wdata[7:0]); lowest = 1; end                        // COUNT
+      12'h044:                            begin value = int'(t.wdata[8:0]); lowest = 2; highest = 256; end         // CQ_SIZE
+      12'h048:                            begin value = int'(t.wdata[7:0]); highest = scoreboard.cq_entries - 1; end
+      12'h104, 12'h124, 12'h144, 12'h164: begin value = int'(t.wdata[8:0]); lowest = 2; highest = 256; end         // SQ_SIZE
+      12'h10c, 12'h12c, 12'h14c, 12'h16c: begin value = int'(t.wdata[3:0]); lowest = 1; end                        // SQ_WEIGHT
+      12'h110, 12'h130, 12'h150, 12'h170: begin value = int'(t.wdata[7:0]); highest = scoreboard.sq_entries[n] - 1; end
+      default: ;
+    endcase
+    if (!t.slverr) reason = ACCEPTED;
+    else if (t.addr[1:0] != 0) reason = NOT_ALIGNED;
+    else if (kind == NO_REGISTER) reason = t.addr[11:7] == 5'b00010 && t.addr[4:0] != 5'h1c && n >= NUM_SQ ? LEFT_OUT : NOT_LISTED;
+    else if (t.strb != 4'hf) reason = STROBE;
+    else if (value < lowest) reason = BELOW;
+    else if (value > highest) reason = ABOVE;
+    else reason = WRONG_TIME;
+    cg_access.sample(t.write, kind, reason);
+    if (t.write && !t.slverr && t.addr[11:7] == 5'b00010 && t.addr[4:0] == 5'h10) cg_doorbell.sample(scoreboard.rung(n), scoreboard.sq_entries[n]);
+  endfunction
+
+  protected static function access_e access_type(bit [11:0] offset);
+    case (offset) inside
+      12'h000, 12'h008, 12'h024, 12'h030, 12'h034, 12'h038, 12'h04c: return RO;
+      12'h004, 12'h00c, 12'h014, 12'h018, 12'h040, 12'h044:          return RW;
+      12'h010, 12'h020:                                              return W1C;
+      12'h03c, 12'h048:                                              return WO;
+      default: if (offset[11:7] != 5'b00010 || int'(offset[6:5]) >= NUM_SQ) return NO_REGISTER;
+    endcase
+    case (offset[4:0])
+      5'h00, 5'h04, 5'h08, 5'h0c: return RW;
+      5'h10:                      return WO;
+      5'h14, 5'h18:               return RO;
+      default:                    return NO_REGISTER;
+    endcase
   endfunction
 
   protected function void sample_error(axi4_mem_item t, burst_kind_e kind);

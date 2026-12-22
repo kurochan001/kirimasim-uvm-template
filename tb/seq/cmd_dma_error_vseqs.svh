@@ -88,47 +88,53 @@ class cmd_dma_fetch_error_vseq extends cmd_dma_base_vseq;
   function new(string name = "cmd_dma_fetch_error_vseq"); super.new(name); endfunction
 
   virtual task body();
+    int q = cfg.num_sq - 1;        // the queue with the error
+    bit others = q > 0;            // a design with one queue has no other one that could go on
     for (int beat = 1; beat <= 4; beat++) goals.need($sformatf("an error on beat %0d", beat));
-    goals.need("commands of another queue before the error"); goals.need("and after it"); goals.need("a doorbell of the stopped queue");
+    if (others) begin goals.need("commands of another queue before the error"); goals.need("and after it"); end
+    goals.need("a doorbell of the stopped queue");
     host.start(setup);
     for (int beat = 0; beat < 4; beat++) begin
-      cmd_dma_item target = command(1, FILL, 16, 0, host.place());
-      bit [31:0] at = next_fetch(1) + 32'(8 * beat);
-      int head = scoreboard.sq_head[1], there = scoreboard.done.size();
+      cmd_dma_item target = command(q, FILL, 16, 0, host.place());
+      bit [31:0] at = next_fetch(q) + 32'(8 * beat);
+      int head = scoreboard.sq_head[q], there = scoreboard.done.size();
       int unsigned fetches;
       random_memory();
       only_bad();
       cfg.axi.answer(at, at + 7, an_error(), 1'b1, 1'b0);
       fill_bytes(target.dst, 16, 8'ha5);
-      submit(0, COPY, 2048, host.place(), host.place());
-      repeat (2) submit(0, NOP);
+      if (others) begin submit(0, COPY, 2048, host.place(), host.place()); repeat (2) submit(0, NOP); end
       host.submit(target);
-      submit(1, NOP);
-      host.ring(0);
-      host.ring(1);
+      submit(q, NOP);
+      if (others) host.ring(0);
+      host.ring(q);
       wait_bits(4'b0100);
-      goals.hit("commands of another queue before the error", scoreboard.held.size() > 0 || scoreboard.done.size() > there);
-      host.take(3);
+      if (others) begin
+        goals.hit("commands of another queue before the error", scoreboard.held.size() > 0 || scoreboard.done.size() > there);
+        host.take(3);
+      end
       host.wait_idle();
-      ops.check(regs.SQ_STATUS[1], 1);
-      ops.check(regs.SQ_HEAD[1], head);
-      ops.check(regs.INT_STATUS, 4'b0101);
+      ops.check(regs.SQ_STATUS[q], 1);
+      ops.check(regs.SQ_HEAD[q], head);
+      ops.check(regs.INT_STATUS, {3'b010, others});
       expect_bytes("the destination of the command that was not fetched", target.dst, 16, 8'ha5);
       check_registers();
       fetches = scoreboard.fetches;
-      submit(1, NOP);
-      host.ring(1);
+      submit(q, NOP);
+      host.ring(q);
       cfg.clk_rst.wait_cycles(60);
       expect_equal("the fetches after a doorbell of the stopped queue", scoreboard.fetches, fetches);
       goals.hit("a doorbell of the stopped queue");
-      submit(0, NOP);
-      host.ring(0);
-      host.take(1);
-      goals.hit("and after it");
+      if (others) begin
+        submit(0, NOP);
+        host.ring(0);
+        host.take(1);
+        goals.hit("and after it");
+      end
       // The queue goes on with the same command (section 6.3)
       only_bad();
-      ops.write(regs.SQ_CTRL[1], 0);
-      ops.write(regs.SQ_CTRL[1], 1);
+      ops.write(regs.SQ_CTRL[q], 0);
+      ops.write(regs.SQ_CTRL[q], 1);
       host.take(3);
       host.wait_idle();
       check_destination(target);
@@ -146,7 +152,7 @@ class cmd_dma_entry_error_vseq extends cmd_dma_base_vseq;
   function new(string name = "cmd_dma_entry_error_vseq"); super.new(name); endfunction
 
   virtual task body();
-    int made[3] = '{5, 3, 9}, indexes[3] = '{0, 3, 4};     // completions before the error, for each index. One is pending then
+    int last = cfg.num_sq - 1, made[3] = '{5, 3, 9}, indexes[3] = '{0, 3, 4};     // completions before the error, for each index. One is pending then
     cfg.drops_allowed = 1'b1;
     foreach (indexes[k]) for (int status = OK; status <= INVALID_OPCODE; status++) goals.need($sformatf("index %0d, STATUS %0d", indexes[k], status));
     goals.need("commands were left"); goals.need("HALTED with CTRL.ENABLE 1"); goals.need("HALTED with CTRL.ENABLE 0");
@@ -167,8 +173,8 @@ class cmd_dma_entry_error_vseq extends cmd_dma_base_vseq;
       repeat (3) submit(0, NOP);
       host.ring(0);
       wait_held(1);
-      repeat (2) submit(1, NOP);
-      host.ring(1);
+      repeat (2) submit(last, NOP);
+      host.ring(last);
       wait_bits(4'b1000);
       host.wait_idle();
       ops.check(regs.STATUS, 32'h4);
@@ -178,7 +184,7 @@ class cmd_dma_entry_error_vseq extends cmd_dma_base_vseq;
       ops.check(regs.STAT_CPL, completions);
       ops.check(regs.STAT_BYTES, bytes);
       check_registers();
-      goals.hit("commands were left", scoreboard.rung(0) + scoreboard.rung(1) > 0);
+      goals.hit("commands were left", scoreboard.rung(0) + scoreboard.rung(last) > 0);
       fetches = scoreboard.fetches;
       submit(0, NOP);
       host.ring(0);
@@ -274,6 +280,120 @@ class cmd_dma_log_vseq extends cmd_dma_base_vseq;
       host.wait_idle();
       judge("entry", 3, n, resp, at);
       only_bad();
+      restart();
+    end
+  endtask
+endclass
+
+// ERR-08: a stopped queue goes on only after SQ_CTRL.ENABLE went to 0 and back to 1, and then with the same entry
+class cmd_dma_err_recover_vseq extends cmd_dma_base_vseq;
+  `uvm_object_utils(cmd_dma_err_recover_vseq)
+  function new(string name = "cmd_dma_err_recover_vseq"); super.new(name); endfunction
+
+  virtual task body();
+    int places[3] = '{0, 2, 4}, q = cfg.num_sq - 1;
+    foreach (places[k]) goals.need($sformatf("an error at entry %0d", places[k]));
+    goals.need("two errors in a row on the same entry");
+    setup.sq_entries[q] = 5;
+    foreach (places[k]) begin
+      bit [31:0]   at;
+      int          there;
+      cmd_dma_item list[$];
+      random_memory();
+      only_bad();
+      if (host.setup == null) host.start(setup); else restart();
+      repeat (places[k]) begin submit(q, NOP); run_all(1); end
+      at = next_fetch(q);
+      there = scoreboard.done.size();
+      expect_equal("the entry of the error", (at - setup.sq_base[q]) / 32, places[k]);
+      cfg.axi.answer(at, at + 31, an_error(), 1'b1, 1'b0);
+      repeat (3) begin cmd_dma_item t = command(q, COPY, $urandom_range(1, 200), host.place(), host.place()); host.submit(t); list.push_back(t); end
+      host.ring(q);
+      for (int round = 0; round < 2; round++) begin
+        int unsigned fetches;
+        bit [31:0]   head;
+        wait_bits(4'b0100);
+        host.wait_idle();
+        ops.write(regs.INT_STATUS, 4'hf);
+        fetches = scoreboard.fetches;
+        ops.write(regs.SQ_CTRL[q], 1);               // no change from 0 to 1
+        cfg.clk_rst.wait_cycles(60);
+        ops.check(regs.SQ_STATUS[q], 1);
+        expect_equal("the fetches after a write of 1 over 1", scoreboard.fetches, fetches);
+        ops.check(regs.SQ_HEAD[q], places[k]);
+        ops.write(regs.SQ_CTRL[q], 0);
+        ops.check(regs.SQ_STATUS[q], 1);
+        if (round == 1) only_bad();                  // the third fetch succeeds
+        ops.write(regs.SQ_CTRL[q], 1);
+        ops.read(regs.SQ_HEAD[q], head);
+        // The next fetch begins at once, so SQ_HEAD may have moved in the second round
+        if (round == 0) expect_equal("SQ_HEAD after the enable", head, places[k]);
+        if (round == 0) goals.hit("two errors in a row on the same entry");
+      end
+      host.take(3);
+      host.wait_idle();
+      ops.check(regs.SQ_STATUS[q], 0);
+      expect_equal("the commands that completed", scoreboard.done.size() - there, 3);
+      foreach (list[c]) begin
+        expect_equal("the order of the commands", scoreboard.done[there + c] == list[c], 1);
+        expect_equal("STATUS", list[c].status, OK);
+        check_destination(list[c]);
+      end
+      goals.hit($sformatf("an error at entry %0d", places[k]));
+      check_registers();
+    end
+  endtask
+endclass
+
+// ERR-13: the recovery from a halt, as section 6.1 describes it, with other places and sizes for the queues
+class cmd_dma_err_restart_vseq extends cmd_dma_base_vseq;
+  `uvm_object_utils(cmd_dma_err_restart_vseq)
+  function new(string name = "cmd_dma_err_restart_vseq"); super.new(name); endfunction
+
+  virtual task body();
+    cfg.drops_allowed = 1'b1;
+    goals.need("the halt came at an index other than 0"); goals.need("the halt came in a round with PHASE 0");
+    setup.cq_entries = 4;
+    host.start(setup);
+    for (int round = 0; round < 3; round++) begin
+      int made = 5 + round, there;                   // the entry with the error is number 1, 2 and 3 of the second round
+      random_memory();
+      only_bad();
+      repeat (made) begin submit(0, NOP); run_all(1); end
+      goals.hit("the halt came at an index other than 0", scoreboard.cq_tail != 0);
+      goals.hit("the halt came in a round with PHASE 0", !scoreboard.phase);
+      cfg.axi.answer(next_entry(), next_entry() + 15, an_error(), 1'b0, 1'b1);
+      repeat (2) submit(0, NOP);
+      host.ring(0);
+      wait_bits(4'b1000);
+      ops.check(regs.STATUS, 32'h4, 32'h4);
+      ops.write(regs.CTRL, 0);
+      host.wait_idle();
+      ops.check(regs.STATUS, 32'h4);
+      only_bad();
+      // Other bases and other sizes
+      setup = cmd_dma_setup::type_id::create("setup");
+      setup.cq_entries = $urandom_range(2, 9);
+      foreach (setup.sq_entries[n]) setup.sq_entries[n] = $urandom_range(3, 20);
+      ops.write(regs.CQ_BASE, setup.cq_base);
+      ops.write(regs.CQ_SIZE, setup.cq_entries);
+      for (int n = 0; n < cfg.num_sq; n++) begin ops.write(regs.SQ_BASE[n], setup.sq_base[n]); ops.write(regs.SQ_SIZE[n], setup.sq_entries[n]); end
+      ops.check(regs.STATUS, 32'h4);                 // until the enable takes effect
+      host.enable(setup);
+      ops.check(regs.STATUS, 0);
+      ops.write(regs.INT_STATUS, 4'hf);
+      there = scoreboard.done.size();
+      begin
+        cmd_dma_item list[$];
+        for (int k = 0; k < 10; k++) list.push_back(command(k % cfg.num_sq, COPY, $urandom_range(1, 100), host.place(), host.place()));
+        run_list(list);
+      end
+      expect_equal("the commands after the recovery", scoreboard.done.size() - there, 10);
+      expect_equal("the index of the first entry", scoreboard.done[there].cq_index, 0);
+      expect_equal("its phase bit", scoreboard.done[there].phase, 1);
+      for (int k = there; k < scoreboard.done.size(); k++) begin expect_equal("STATUS", scoreboard.done[k].status, OK); check_destination(scoreboard.done[k]); end
+      check_registers();
+      setup.cq_entries = 4;
       restart();
     end
   endtask

@@ -22,7 +22,7 @@
 | ホスト | `tb/env/cmd_dma_host.svh` | ドライバソフトウェアの役。コマンドをメモリに書き、ドアベルを鳴らし、完了エントリを受け取る | すべてのテストが使う |
 | [スコアボード](../GLOSSARY.ja.md#scoreboard) | `tb/env/` | 設計がしたことを、仕様の求めることと比べる | テスト済み |
 | コマンドのカバレッジ | `tb/env/` | どの場合が起きたかを数える | すべてのテストが使う |
-| シーケンスとテスト | `tb/seq/`、`tb/tests/` | ソフトウェアがすることを決める。テストごとに 1 つのシーケンス | テスト 51 本 |
+| シーケンスとテスト | `tb/seq/`、`tb/tests/` | ソフトウェアがすることを決める。テストごとに 1 つのシーケンス | テスト 90 本 |
 | チェッカー | `tb/sva/` | 設計の端子に対するアサーション。`bind` で取り付ける | すべてのテストが使う |
 | `clk_rst_if`、`tb_util_pkg` | `tb/common/` | クロックとリセット、結果を確かめるレジスタアクセス、テストの目標 | 2 つ目の設計も使う |
 | [性能モニタ](../GLOSSARY.ja.md#performance-monitor) | `tb/env/` | 時間と量を測り、統計レジスタを自分の数と比べる | すべてのテストで使用 |
@@ -91,7 +91,7 @@
 | ポート | 運ぶもの | 聞くもの |
 | --- | --- | --- |
 | `host.submitted` | ドアベルの前の、1 つずつのコマンド | スコアボード |
-| `apb.ap` | バスでのレジスタアクセス | スコアボード、レジスタモデルの[プレディクタ](../GLOSSARY.ja.md#predictor)、性能モニタ |
+| `apb.ap` | バスでのレジスタアクセス | スコアボード、レジスタモデルの[プレディクタ](../GLOSSARY.ja.md#predictor)、カバレッジ、性能モニタ |
 | `axi.monitor.request_ap` | ハンドシェイクでの、バーストのアドレス | スコアボード、性能モニタ |
 | `axi.monitor.ap` | 終わったときの、バースト全体 | スコアボード、カバレッジ、性能モニタ |
 | `irq.monitor.ap` | 割り込みの変化 | カバレッジ |
@@ -130,13 +130,13 @@
 
 | 対象 | テスト |
 | --- | --- |
-| コマンドとデータ | `t_smoke`、`t_commands`、`t_copy_rand`、`t_bad_cmd`、`t_4k_boundary`、`t_strobe`、`t_split_fast`、`t_crc_check` |
-| キュー | `t_sq_wrap`、`t_sq_wrap_4sq`、`t_multi_sq`、`t_cq_wrap`、`t_cq_full`、`t_arb_rr`、`t_arb_wrr`、`t_arb_sets` |
-| レジスタ、リセット、有効化 | `t_reg_reset`、`t_reg_access`、`t_reg_refused`、`t_reg_limits`、`t_reset`、`t_reset_hit`、`t_enable`、`t_disable`、`t_stats` |
-| 割り込み | `t_irq_sources`、`t_irq_coalesce`、`t_irq_timeout`、`t_irq_mix` |
-| エラー | `t_err_read`、`t_err_write`、`t_err_fetch`、`t_err_entry`、`t_err_late`、`t_err_halt`、`t_axi_error`、`t_axi_resp` |
+| コマンドとデータ | `t_smoke`、`t_commands`、`t_copy_rand`、`t_bad_cmd`、`t_4k_boundary`、`t_strobe`、`t_split_fast`、`t_crc_check`、`t_byte_order`、`t_unused_fields`、`t_cid`、`t_fill`、`t_check_order`、`t_order`、`t_chain`、`t_overlap`、`t_crc_rand` |
+| キュー | `t_sq_wrap`、`t_sq_wrap_4sq`、`t_multi_sq`、`t_cq_wrap`、`t_cq_full`、`t_arb_rr`、`t_arb_wrr`、`t_arb_sets`、`t_sq_full`、`t_sq_reuse`、`t_sq_off`、`t_queues`、`t_cq_delay`、`t_cq_edge`、`t_fetch_form`、`t_fetch_waits`、`t_arb_turns`、`t_turn_ends`、`t_arb_race` |
+| レジスタ、リセット、有効化 | `t_reg_reset`、`t_reg_access`、`t_reg_refused`、`t_reg_limits`、`t_reset`、`t_reset_hit`、`t_enable`、`t_disable`、`t_stats`、`t_reserved`、`t_refused_actions`、`t_whole_write`、`t_apb_timing`、`t_reset_work`、`t_enable_pending`、`t_enable_keeps` |
+| 割り込み | `t_irq_sources`、`t_irq_coalesce`、`t_irq_timeout`、`t_irq_mix`、`t_irq_stopped`、`t_irq_set` |
+| エラー | `t_err_read`、`t_err_write`、`t_err_fetch`、`t_err_entry`、`t_err_late`、`t_err_halt`、`t_axi_error`、`t_axi_resp`、`t_err_open`、`t_err_burst`、`t_err_enable`、`t_err_held`、`t_err_recover`、`t_err_restart`、`t_log_full`、`t_log_keep` |
 | 同じサイクルか、近いサイクルに起きる 2 つの出来事 | `t_w1c_race`、`t_read_order`、`t_enable_busy`、`t_err_both`、`t_log_clear`、`t_log_race`、`t_timer_enable`、`t_irq_race` |
-| バスの遅れ | `t_backpressure` |
+| バスの遅れ | `t_backpressure`、`t_axi_ids`、`t_w_first` |
 | 統計と性能 | `t_stat_cycles`、`t_stat_clear`、`t_perf_nop`、`t_perf_copy`、`t_perf_stream` |
 
 次のすべてが成り立つときだけ、テストは合格です。
@@ -148,14 +148,30 @@
 
 `scripts/verdict.py` が、これをログと結果ファイルから読み取ります。行の形は[リファレンス](../manual/REFERENCE.ja.md#ログの行)にあります。
 
+## ビルド
+
+ビルドは、NUM_SQ の値を 1 つ決めたテストベンチです。最初の `cmd_dma` で、ほとんどのテストが動きます。ほかのビルドは、ほかの値でも設計が動くことを示します。
+
+| ビルド | NUM_SQ | そこで動くもの |
+| --- | --- | --- |
+| `cmd_dma` | 2 | `tb/sim.toml` で別のビルドを指定していない、すべてのテスト |
+| `cmd_dma_4sq` | 4 | キューが 3 本以上要るテストと、最初のテスト |
+| `cmd_dma_1sq`、`cmd_dma_3sq` | 1、3 | 最初のテスト |
+| `cmd_dma_default` | 指定しない | 最初のテスト。設計は既定値の 2 を使う |
+| `cmd_dma_0sq`、`cmd_dma_5sq` | 0、5 | なし。`fails` に書いたメッセージで、ビルドが止まらなければならない |
+
+最初のテストとは、優先度 1 の項目のテストです。一覧は項目 PAR-01 にあります。そのため、シーケンスはキューの数を `cfg.num_sq` で調べます。2 本目のキューがあるとは決めつけません。
+
 ## 端子のチェッカー
 
 | モジュール | 確かめること |
 | --- | --- |
 | `cmd_dma_port_checker` | バーストの形と数、信号の安定、リセット中の出力、レジスタと `irq` の一致 |
 | `cmd_dma_access_checker` | 拒否されるレジスタアクセスと、エラーログが変わるとき |
+| `cmd_dma_state_checker` | STATUS.BUSY、フェッチとエントリの始まり、エラーの後のコマンドの終わり、レジスタが変わるエッジ |
+| `cmd_dma_port_widths` | 各ポートの幅。始めに 1 回だけ |
 
-`cmd_dma_bind.sv` が 2 つを `cmd_dma_top` に取り付けるので、RTL は変わりません。`cmd_dma_access_checker` の規則は、レジスタ記述からではなく、仕様書から書きました。記述の誤りが、設計とチェックの両方に入らないようにするためです。
+`cmd_dma_bind.sv` がこれらを `cmd_dma_top` に取り付けるので、RTL は変わりません。`cmd_dma_access_checker` の規則は、レジスタ記述からではなく、仕様書から書きました。記述の誤りが、設計とチェックの両方に入らないようにするためです。同じ理由で、`cmd_dma_state_checker` は、エンジンの状態をポートだけから追います。アービタが選んだときに、どのキューが選べる状態だったかのように、1 サイクルの様子を調べるカバーグループも、ここにあります。
 
 どの規則のそばにも [cover](../GLOSSARY.ja.md#cover-property) 文があります。その場合が実際に起きたことを示します。シミュレーションのあと、ランナー `regress/runners/evidence.py` が、これらで項目を判定します。
 
@@ -186,7 +202,7 @@
 
 | 問い | 答えるもの | 場所 |
 | --- | --- | --- |
-| 仕様書のどの場合を、テストが起こしたか | `cmd_dma_coverage` とエージェントのカバーグループ。スコアボードかモニタが出来事の終わりを見たときに数えるので、チェックのない場合は数に入らない | `tb/env/cmd_dma_coverage.svh`、`tb/agents/` |
+| 仕様書のどの場合を、テストが起こしたか | `cmd_dma_coverage`、`cmd_dma_state_checker`、エージェントのカバーグループ。スコアボードかモニタが出来事の終わりを見たときに数えるので、チェックのない場合は数に入らない | `tb/env/cmd_dma_coverage.svh`、`tb/sva/`、`tb/agents/` |
 | ブロックの中のまれな状況のうち、どれが起きたか | アサーションの隣にある `cover property` 文 | `rtl/`、`tb/sva/`、エージェントのインターフェース |
 | 設計のどの行、分岐、信号が使われたか | シミュレータ。`--cov` を付ける | `rtl/` |
 | 小さなブロックのアサーションは、どの順番の出来事でも成り立つか | 2 つのフォーマル検査器。`dv.py formal` | `rtl/` のプロパティと、一覧 `docs/strategy/blocks.toml` |

@@ -224,3 +224,74 @@ class cmd_dma_stats_vseq extends cmd_dma_base_vseq;
     check_registers();
   endtask
 endclass
+
+// INT-07: the count and the timer go on while CTRL.ENABLE is 0, and while the engine is halted
+class cmd_dma_irq_stopped_vseq extends cmd_dma_base_vseq;
+  `uvm_object_utils(cmd_dma_irq_stopped_vseq)
+  function new(string name = "cmd_dma_irq_stopped_vseq"); super.new(name); endfunction
+
+  localparam int TIMEOUT = 500;
+
+  task begin_run();
+    only_bad();
+    if (host.setup == null) host.start(setup); else restart();
+    ops.write(regs.INT_STATUS, 4'hf);
+  endtask
+
+  // The timer of the completion at this edge sets the bit with STATUS as it is named
+  task timer_ends(int unsigned from, bit [31:0] status, string goal);
+    int unsigned rise;
+    wait_irq(rise, TIMEOUT + 200);
+    expect_between({"the cycles of the timer: ", goal}, rise - from, TIMEOUT, TIMEOUT + 2);
+    ops.check(regs.CTRL, status[2] ? 1 : 0);
+    ops.check(regs.STATUS, status);
+    check_int_status();
+    goals.hit(goal, scoreboard.pending == 0 && scoreboard.cpl_by_timer);
+  endtask
+
+  virtual task body();
+    bit reached = 1'b0;
+    cfg.drops_allowed = 1'b1;
+    goals.need("the count was reached with CTRL.ENABLE 0"); goals.need("the timer ended with CTRL.ENABLE 0 and STATUS.BUSY 0"); goals.need("the timer ended with STATUS.HALTED 1");
+    setup.count = 3; setup.timeout = TIMEOUT; setup.int_enable = 4'h1;
+    // The disable comes with one completion pending, one command held and a fetch outstanding
+    for (int attempt = 0; attempt < 20 && !reached; attempt++) begin
+      int          there, n = $urandom_range(0, cfg.num_sq - 1);
+      int unsigned since;
+      begin_run();
+      cfg.axi.r_delay_min = 15; cfg.axi.r_delay_max = 20;
+      there = scoreboard.done.size();
+      repeat (4) submit(n, NOP);
+      host.ring(n);
+      wait_done(there + 1);
+      since = cfg.clk_rst.cycle;
+      while (!(scoreboard.held.size() == 1 && scoreboard.fetching) && cfg.clk_rst.cycle - since < 200) cfg.clk_rst.wait_cycles(1);
+      ops.write(regs.CTRL, 0);
+      host.wait_idle();
+      reached = scoreboard.done.size() == there + 3 && scoreboard.off_held == 1 && scoreboard.off_fetching;
+      if (reached) begin
+        ops.check(regs.CTRL, 0);
+        ops.check(regs.INT_STATUS, 1);
+        expect_equal("the count was reached before the timer", scoreboard.cpl_by_timer, 0);
+        expect_equal("irq", cfg.irq.vif.irq, 1);
+      end
+    end
+    goals.hit("the count was reached with CTRL.ENABLE 0", reached);
+    // One completion, and nothing else to do
+    begin_run();
+    submit(0, NOP);
+    run_all(1);
+    ops.write(regs.CTRL, 0);
+    timer_ends(scoreboard.last_done, 0, "the timer ended with CTRL.ENABLE 0 and STATUS.BUSY 0");
+    // One completion, and then an entry with an error
+    begin_run();
+    submit(0, NOP);
+    run_all(1);
+    cfg.axi.answer(next_entry(), next_entry() + 15, an_error(), 1'b0, 1'b1);
+    submit(0, NOP);
+    host.ring(0);
+    wait_bits(4'b1000);
+    timer_ends(scoreboard.last_done, 32'h4, "the timer ended with STATUS.HALTED 1");
+    check_registers();
+  endtask
+endclass

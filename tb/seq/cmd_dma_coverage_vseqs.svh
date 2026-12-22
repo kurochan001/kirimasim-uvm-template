@@ -330,8 +330,8 @@ class cmd_dma_irq_mix_vseq extends cmd_dma_base_vseq;
       ops.check(regs.INT_STATUS, 0);
       expect_equal("irq one completion before the count", cfg.irq.vif.irq, 0);
     end
-    submit(1, NOP);
-    host.ring(1);
+    submit(cfg.num_sq - 1, NOP);
+    host.ring(cfg.num_sq - 1);
     wait_irq(rise, 500);
     first = scoreboard.done[there].done_cycle;
     last = scoreboard.done[scoreboard.done.size()-1].done_cycle;
@@ -667,7 +667,7 @@ class cmd_dma_arb_sets_vseq extends cmd_dma_arb_vseq;
       int counts[4] = '{0, 0, 0, 0}, start = scoreboard.done.size();
       if (!set[first]) continue;
       for (int n = 0; n < cfg.num_sq; n++) begin
-        if (set[n]) counts[n] = $urandom_range(2, 4);
+        if (set[n]) counts[part(n)] = $urandom_range(2, 4);
         setup.weight[n] = 4'(n == first ? $urandom_range(4, 15) : $urandom_range(0, 2) == 0 ? 1 : $urandom_range(1, 15));
       end
       begin_with(weighted != 0);

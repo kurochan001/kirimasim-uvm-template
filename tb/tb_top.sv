@@ -16,7 +16,11 @@ module tb_top;
   assign axi.arid = {3'b000, arid};
   assign axi.awid = {3'b000, awid};
 
+`ifdef CMD_DMA_DEFAULT_SQ
+  cmd_dma_top u_dut (                                       // the design with its own value, which has to be that of the environment
+`else
   cmd_dma_top #(.NUM_SQ(cmd_dma_env_pkg::NUM_SQ)) u_dut (
+`endif
     .clk, .rst_n,
     .paddr(apb.paddr[11:0]), .psel(apb.psel), .penable(apb.penable), .pwrite(apb.pwrite), .pwdata(apb.pwdata), .pstrb(apb.pstrb),
     .pready(apb.pready), .prdata(apb.prdata), .pslverr(apb.pslverr),

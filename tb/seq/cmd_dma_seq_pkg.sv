@@ -23,4 +23,5 @@ package cmd_dma_seq_pkg;
   `include "cmd_dma_race_vseqs.svh"
   `include "cmd_dma_perf_vseqs.svh"
   `include "cmd_dma_coverage_vseqs.svh"
+  `include "cmd_dma_edge_vseqs.svh"
 endpackage

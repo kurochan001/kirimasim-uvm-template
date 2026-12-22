@@ -48,6 +48,7 @@ class cmd_dma_scoreboard extends uvm_component;
   cmd_dma_item held[$];                // fetched, not completed. The first one is executed
   cmd_dma_item done[$];                // completed, in this order
   int          order[$];               // the queue of each fetch
+  int unsigned order_valid[$];         // and the edge that sampled its ARVALID first
   bit          fetching;
   int          reads_open, writes_open;   // data bursts
   int          fetch_sq, fetch_rivals;
@@ -58,6 +59,7 @@ class cmd_dma_scoreboard extends uvm_component;
   protected piece_t       reads[$], writes[$];  // of the command that is executed, in their order
   protected bit [63:0]    expected[];           // what the command has to write, in beats
   protected int unsigned  engine_off, queue_off[4];   // the edge at which a change forbade further fetches (section 5.3)
+  protected int unsigned  fetch_failed[4];            // the edge of the last error of a fetch
   protected int unsigned  written_size, model_status, model_crc, model_bytes, offset;
 
   function new(string name, uvm_component parent);
@@ -148,7 +150,8 @@ class cmd_dma_scoreboard extends uvm_component;
         5'h00: sq_base[n] = {t.wdata[31:5], 5'h0};
         5'h04: sq_entries[n] = int'(t.wdata[8:0]);
         5'h08: begin
-          if (t.wdata[0] && !sq_enabled[n]) stopped[n] = 1'b0;
+          // An error of a fetch in the same cycle wins (section 6.3), whichever of the two arrives here first
+          if (t.wdata[0] && !sq_enabled[n] && fetch_failed[n] != t.end_cycle) stopped[n] = 1'b0;
           if (!t.wdata[0] && sq_enabled[n]) queue_off[n] = t.end_cycle;
           sq_enabled[n] = t.wdata[0];
         end
@@ -201,6 +204,7 @@ class cmd_dma_scoreboard extends uvm_component;
     end
     if (fetch_sq >= 0) begin
       order.push_back(fetch_sq);
+      order_valid.push_back(t.valid_cycle);
       if ((!sq_enabled[fetch_sq] || stopped[fetch_sq]) && t.valid_cycle >= queue_off[fetch_sq] + 2) fault("SCB_FETCH", $sformatf("a fetch from SQ %0d, which is disabled or stopped", fetch_sq));
     end
     if (fetch_sq < 0 || t.beats() != 4) fault("SCB_FETCH", {"not the fetch of a command behind a doorbell: ", t.convert2string()});
@@ -230,7 +234,7 @@ class cmd_dma_scoreboard extends uvm_component;
     fetching = 1'b0;
     if (fetch_sq < 0) return;
     if (t.failed()) begin
-      stopped[fetch_sq] = 1'b1; queue_off[fetch_sq] = t.end_cycle;
+      stopped[fetch_sq] = 1'b1; queue_off[fetch_sq] = t.end_cycle; fetch_failed[fetch_sq] = t.end_cycle;
       int_status[2] = 1'b1;
       log_error(0, t, fetch_sq);
       return;

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """Simulate the parts of this repository by themselves, on kirimasim.
 
-    python3 tests/sims/run.py --out work/sims [--only <name> ...]
+    python3 tests/sims/run.py --out work/sims [--only <name> ...] [--skip <name> ...]
 
 The simulations stand in the files sims_*.py beside this one, so a design adds a file of its own.
 
@@ -60,12 +60,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Simulate the parts of this repository by themselves.")
     parser.add_argument("--out", required=True, type=Path, help="a directory for the logs")
     parser.add_argument("--only", nargs="+", choices=list(SIMS), default=list(SIMS))
+    parser.add_argument("--skip", nargs="+", choices=list(SIMS), default=[], help="leave these out")
     options = parser.parse_args(argv)
+    chosen = [name for name in options.only if name not in options.skip]
     work = options.out.resolve()
     work.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        outcomes = list(pool.map(lambda name: perform(name, work), options.only))
-    for name, (state, reasons) in zip(options.only, outcomes):
+        outcomes = list(pool.map(lambda name: perform(name, work), chosen))
+    for name, (state, reasons) in zip(chosen, outcomes):
         print(f"{ {0: 'pass', 1: 'FAIL', 3: 'not run'}[state]:<8} {name}")
         for reason in reasons:
             print(f"  {reason}")
