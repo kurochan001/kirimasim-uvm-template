@@ -27,13 +27,13 @@ G2 concerns the macOS archive. G5 belongs to a separate checker, and G18 to G22 
 | G15 `shuffle()` of a queue | kirimasim 0.7.0 | Runs in 0.7.1 | [kirimasim #321](https://github.com/kurochan001/kirimasim/issues/321) closed |
 | G16 An assignment to some bits of a member of an unpacked structure inside a class | kirimasim 0.7.0 | Runs in 0.7.1 | [kirimasim #324](https://github.com/kurochan001/kirimasim/issues/324) closed |
 | G17 A mailbox of unpacked structures | kirimasim 0.7.0 | Runs in 0.7.1 | [kirimasim #325](https://github.com/kurochan001/kirimasim/issues/325) closed |
-| G18 A way to a cover that begins in a state without a reset | kirimasim-unr `c29566a` | `ERROR` for the point | Not filed |
-| G19 A way to a cover of a block with a memory | kirimasim-unr `c29566a` | `ERROR` for the point | Not filed |
-| G20 The fall of a register before its first reset | kirimasim-unr `c29566a` | `INCONCLUSIVE` | Not filed |
-| G21 A property in a generate block | kirimasim-unr `c29566a`, kirimasim-formal `5cca453` | `ERROR` for the whole block | Not filed |
-| G22 An assertion of several cycles in the block of a proved point | kirimasim-unr `c29566a` | `UNREACHABLE`, but no candidate | Not filed |
+| G18 A way to a cover that begins in a state without a reset | kirimasim-unr `c29566a` | `ERROR` for the point | [kirimasim-unr #3](https://github.com/kurochan001/kirimasim-unr/issues/3) open |
+| G19 A way to a cover of a block with a memory | kirimasim-unr `c29566a` | `ERROR` for the point | [kirimasim-unr #4](https://github.com/kurochan001/kirimasim-unr/issues/4) open |
+| G20 The fall of a register before its first reset | kirimasim-unr `c29566a` | `INCONCLUSIVE` | [kirimasim-unr #5](https://github.com/kurochan001/kirimasim-unr/issues/5) open |
+| G21 A property in a generate block | kirimasim-unr `c29566a`, kirimasim-formal `5cca453` | `ERROR` for the whole block | [kirimasim-unr #2](https://github.com/kurochan001/kirimasim-unr/issues/2), [kirimasim-formal #8](https://github.com/kurochan001/kirimasim-formal/issues/8) open |
+| G22 An assertion of several cycles in the block of a proved point | kirimasim-unr `c29566a` | `UNREACHABLE`, but no candidate | [kirimasim-unr #6](https://github.com/kurochan001/kirimasim-unr/issues/6) open |
 
-The issues for G1 and G4 were already open before M0 and M2 respectively. The issue for G2 was filed and closed on 2026-12-19. G3 and G5 to G17 were filed on 2026-12-20.
+The issues for G1 and G4 were already open before M0 and M2 respectively. The issue for G2 was filed and closed on 2026-12-19. G3 and G5 to G17 were filed on 2026-12-20, and G18 to G22 on 2026-12-22.
 
 Run `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi_arrays` for G1 and G2, and `python3 tests/sims/run.py --out work/gaps --only gaps` for G3, G4 and G6–G17. Use a fresh output directory. For G2 run the first command on macOS arm64. The extra checks below used temporary variants of the examples with `--fail-on-error`.
 

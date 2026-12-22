@@ -110,7 +110,7 @@ Three things about the tool were not known before:
 
 - A proof counts only when the assumptions of the block leave the other covers possible. Without a coverage file `dv.py unr` asks a second question for this ([guide](../guide/unr.md#read-the-answers)).
 - A block needs a testbench and a condition for each register that is asked. This is written for `cmd_dma_log` alone.
-- Five [tool gaps](tool-gaps.md), G18 to G22, limit what can be asked. None is filed yet.
+- Five [tool gaps](tool-gaps.md), G18 to G22, limit what can be asked. They were filed as issues on 2026-12-22.
 
 The [review](../reviews/unr-2026-12-22.md) has a field for the decision on each group of points. It is empty.
 

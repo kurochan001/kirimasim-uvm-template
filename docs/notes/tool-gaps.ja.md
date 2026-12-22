@@ -27,13 +27,13 @@ G2 は macOS 用のアーカイブ、G5 は別の検査器、G18〜G22 は kirim
 | G15 キューの `shuffle()` | kirimasim 0.7.0 | 0.7.1 で動作 | [kirimasim #321](https://github.com/kurochan001/kirimasim/issues/321) 解決済み |
 | G16 クラスの中のアンパック構造体で、メンバーの一部のビットへの代入 | kirimasim 0.7.0 | 0.7.1 で動作 | [kirimasim #324](https://github.com/kurochan001/kirimasim/issues/324) 解決済み |
 | G17 アンパック構造体の mailbox | kirimasim 0.7.0 | 0.7.1 で動作 | [kirimasim #325](https://github.com/kurochan001/kirimasim/issues/325) 解決済み |
-| G18 リセットを通らない状態から始まる、cover への道筋 | kirimasim-unr `c29566a` | その点が `ERROR` | 未提出 |
-| G19 メモリのあるブロックの、cover への道筋 | kirimasim-unr `c29566a` | その点が `ERROR` | 未提出 |
-| G20 最初のリセットより前の、レジスタの立ち下がり | kirimasim-unr `c29566a` | `INCONCLUSIVE` | 未提出 |
-| G21 生成ブロックの中のプロパティ | kirimasim-unr `c29566a`、kirimasim-formal `5cca453` | ブロック全体が `ERROR` | 未提出 |
-| G22 証明された点のブロックにある、複数サイクルのアサーション | kirimasim-unr `c29566a` | `UNREACHABLE` だが、候補にならない | 未提出 |
+| G18 リセットを通らない状態から始まる、cover への道筋 | kirimasim-unr `c29566a` | その点が `ERROR` | [kirimasim-unr #3](https://github.com/kurochan001/kirimasim-unr/issues/3) 未解決 |
+| G19 メモリのあるブロックの、cover への道筋 | kirimasim-unr `c29566a` | その点が `ERROR` | [kirimasim-unr #4](https://github.com/kurochan001/kirimasim-unr/issues/4) 未解決 |
+| G20 最初のリセットより前の、レジスタの立ち下がり | kirimasim-unr `c29566a` | `INCONCLUSIVE` | [kirimasim-unr #5](https://github.com/kurochan001/kirimasim-unr/issues/5) 未解決 |
+| G21 生成ブロックの中のプロパティ | kirimasim-unr `c29566a`、kirimasim-formal `5cca453` | ブロック全体が `ERROR` | [kirimasim-unr #2](https://github.com/kurochan001/kirimasim-unr/issues/2)、[kirimasim-formal #8](https://github.com/kurochan001/kirimasim-formal/issues/8) 未解決 |
+| G22 証明された点のブロックにある、複数サイクルのアサーション | kirimasim-unr `c29566a` | `UNREACHABLE` だが、候補にならない | [kirimasim-unr #6](https://github.com/kurochan001/kirimasim-unr/issues/6) 未解決 |
 
-G1 の Issue は M0 以前、G4 の Issue は M2 以前からありました。G2 の Issue は 2026-12-19 に提出し、同日に解決しました。G3 と G5〜G17 の Issue は 2026-12-20 に提出しました。
+G1 の Issue は M0 以前、G4 の Issue は M2 以前からありました。G2 の Issue は 2026-12-19 に提出し、同日に解決しました。G3 と G5〜G17 の Issue は 2026-12-20 に、G18〜G22 の Issue は 2026-12-22 に提出しました。
 
 G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi_arrays`、G3、G4 と G6〜G17 は `python3 tests/sims/run.py --out work/gaps --only gaps` で再確認できます。新しい出力先を指定してください。G2 の確認には macOS arm64 で最初のコマンドを実行します。以下の追加確認では、再現例を一時的に変え、`--fail-on-error` を付けて実行しました。
 
