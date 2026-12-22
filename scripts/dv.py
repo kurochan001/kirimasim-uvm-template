@@ -42,7 +42,6 @@ import shutil
 import sys
 import tarfile
 import tempfile
-import tomllib
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -67,6 +66,8 @@ if __name__ == "__main__":
         sys.exit(3)
     if sys.argv[1:2] == ["create"]:
         sys.dont_write_bytecode = True  # the template stays as it is, down to the caches of Python
+
+import tomllib  # not above: an older Python has to reach the check of its version
 
 import assess
 import copies
