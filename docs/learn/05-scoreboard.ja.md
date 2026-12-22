@@ -40,7 +40,7 @@
    このテストは不合格です。`work/sim/t_reset-1/run.log` で、3 件の `SCB_ENTRY` エラーのうち最初の 1 件を探します。時刻の単位はピコ秒なので、575000 は 575 ns です。
 
    ```text
-   UVM_ERROR tb/env/cmd_dma_scoreboard.svh(91) @ 575000: uvm_test_top.env.scoreboard [SCB_ENTRY] word 2 of the completion entry is 00000002 instead of 00000001: SQ 0 CID 7043 opcode 1 LEN 24 SRC 30000000 DST 10002000 (cycle 58)
+   UVM_ERROR tb/env/cmd_dma_scoreboard.svh(93) @ 575000: uvm_test_top.env.scoreboard [SCB_ENTRY] word 2 of the completion entry is 00000002 instead of 00000001: SQ 0 CID 7043 opcode 1 LEN 24 SRC 30000000 DST b4002000 (cycle 58)
    ```
 
 4. 完了エントリのワード 2 に何が入るかを調べます。[仕様書](../dut/cmd_dma_spec.ja.docx)の 5.7 節か、`vplan/spec.txt` にあります。間違っているのはどのフィールドですか。その説明は何と言っていますか。

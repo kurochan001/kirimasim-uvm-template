@@ -171,10 +171,10 @@ git status --short
 
 | 実行した範囲 | 合格 | カバーグループ | cover 文 | 行 | 分岐 | トグル |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `t_smoke`、シード 1 | 1/1 | 80/433 | 14/165 | 88.1% | 82.9% | 30.8% |
-| `smoke` タグ、7 本 | 11/11 | 256/433 | 53/165 | 93.1% | 90.7% | 82.6% |
+| `t_smoke`、シード 1 | 1/1 | 87/562 | 14/171 | 87.8% | 83.4% | 35.1% |
+| `smoke` タグ、7 本 | 11/11 | 317/562 | 53/171 | 93.0% | 91.2% | 87.0% |
 
-`t_smoke` は 1 本のテスト名で、`smoke` はテストを選ぶタグです。全 94 回の機能回帰とフォーマル検査の範囲は [0.7.1 の確認結果](../notes/kirimasim-0.7.1.ja.md)を参照してください。
+`t_smoke` は 1 本のテスト名で、`smoke` はテストを選ぶタグです。全 110 回の機能回帰とフォーマル検査の結果は [M7 の記録](../notes/m7-coverage.ja.md)を参照してください。
 
 ## 7. フォーマル検証
 
@@ -272,7 +272,7 @@ git status --short
 | 結果のファイル（`work/smoke-formal/` 以下） | 今回の結果 |
 | --- | --- |
 | `sim/summary.md` | シミュレーション 11/11 回合格 |
-| `coverage/coverage.md` | シミュレーションのカバーグループは手順 6 と同じ 256/433 ビン |
+| `coverage/coverage.md` | シミュレーションのカバーグループは手順 6 と同じ 317/562 ビン |
 | `formal/summary.md` | フォーマル検証 8/8 項目合格。7.2 の 1 ブロック内の 8 件のアサーションとは集計単位が異なります。 |
 
 各項目の `formal/runs/*/unseeded/attempt-1/output.log` にある `note:` も確認してください。今回は `cmd_dma_regs` では kirimasim-formal だけが、`crc32c_x16` の等価性では制限時間内に kirimasim-formal-native だけが答えを出しました。判定の詳細は [0.7.1 の確認結果](../notes/kirimasim-0.7.1.ja.md)にあります。
@@ -394,7 +394,7 @@ git status --short
 | --- | ---: | ---: |
 | ブロック単独の `tb.dut.cp_unused` | MISS（0/1） | HIT（1/1） |
 | UVM の `tb_top.u_dut.u_check.cp_unused` の成立回数 | 0 | 5（Covered） |
-| UVM で到達した cover 文 | 40/165 | 41/165 |
+| UVM で到達した cover 文 | 40/171 | 41/171 |
 | スコアボードの完了数 / 期待数 | 60/60 | 61/61 |
 | `UVM_ERROR` / `UVM_FATAL` | 0 / 0 | 0 / 0 |
 
@@ -482,9 +482,9 @@ git status --short
 シード 1 で生成した最初の 3 件の抜粋です。アドレスは 16 進数です。
 
 ```text
-LEN 8 SRC 10000ff8 DST 10002588
-LEN 7 SRC 10004ff8 DST 10006838
-LEN 9 SRC 10008ff8 DST 1000ae98
+LEN 8 SRC 55800ff8 DST b4002588
+LEN 7 SRC 69804ff8 DST e7206838
+LEN 9 SRC d7808ff8 DST 18c0ae98
 ```
 
 ### 9.4 狙った条件が増えたかを読む

@@ -40,7 +40,7 @@ You plant a bug and look for its cause, as if you did not know it. Use a copy of
    The test fails. Look in `work/sim/t_reset-1/run.log` for the first of three `SCB_ENTRY` errors. The timestamp is in picoseconds, so 575000 means 575 ns.
 
    ```text
-   UVM_ERROR tb/env/cmd_dma_scoreboard.svh(91) @ 575000: uvm_test_top.env.scoreboard [SCB_ENTRY] word 2 of the completion entry is 00000002 instead of 00000001: SQ 0 CID 7043 opcode 1 LEN 24 SRC 30000000 DST 10002000 (cycle 58)
+   UVM_ERROR tb/env/cmd_dma_scoreboard.svh(93) @ 575000: uvm_test_top.env.scoreboard [SCB_ENTRY] word 2 of the completion entry is 00000002 instead of 00000001: SQ 0 CID 7043 opcode 1 LEN 24 SRC 30000000 DST b4002000 (cycle 58)
    ```
 
 4. Find out what word 2 of a completion entry holds: section 5.7 of the [specification](../dut/cmd_dma_spec.docx), or `vplan/spec.txt`. Which field is wrong? What does its description say?

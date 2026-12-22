@@ -171,10 +171,10 @@ The warning `the item has no test` identifies a planned item that has no test ye
 
 | Selection | Passed | Covergroup bins | Cover statements | Line | Branch | Toggle |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `t_smoke`, seed 1 | 1/1 | 80/433 | 14/165 | 88.1% | 82.9% | 30.8% |
-| Seven tests tagged `smoke` | 11/11 | 256/433 | 53/165 | 93.1% | 90.7% | 82.6% |
+| `t_smoke`, seed 1 | 1/1 | 87/562 | 14/171 | 87.8% | 83.4% | 35.1% |
+| Seven tests tagged `smoke` | 11/11 | 317/562 | 53/171 | 93.0% | 91.2% | 87.0% |
 
-The name `t_smoke` selects one test. The tag `smoke` selects a group. For all 94 functional runs and the formal checks, see the [0.7.1 results](../notes/kirimasim-0.7.1.md).
+The name `t_smoke` selects one test. The tag `smoke` selects a group. For all 110 functional runs and the formal checks, see the [record of M7](../notes/m7-coverage.md).
 
 ## 7. Formal verification
 
@@ -272,7 +272,7 @@ git status --short
 | File under `work/smoke-formal/` | Result of this run |
 | --- | --- |
 | `sim/summary.md` | 11 of 11 simulation runs passed. |
-| `coverage/coverage.md` | Simulation hit the same 256 of 433 covergroup bins as in step 6. |
+| `coverage/coverage.md` | Simulation hit the same 317 of 562 covergroup bins as in step 6. |
 | `formal/summary.md` | 8 of 8 formal items passed. These count entries in the plan. The eight assertions in step 7.2 belong to a single block. |
 
 Also check the `note:` lines in each item's `formal/runs/*/unseeded/attempt-1/output.log`. In this run only kirimasim-formal answered for `cmd_dma_regs`, and only kirimasim-formal-native answered within the time limit for the `crc32c_x16` equivalence check. See the [0.7.1 results](../notes/kirimasim-0.7.1.md) for details.
@@ -394,7 +394,7 @@ git status --short
 | --- | ---: | ---: |
 | Block `tb.dut.cp_unused` | MISS (0/1) | HIT (1/1) |
 | Successful samples of `tb_top.u_dut.u_check.cp_unused` in UVM | 0 | 5 (Covered) |
-| Cover statements hit in UVM | 40/165 | 41/165 |
+| Cover statements hit in UVM | 40/171 | 41/171 |
 | Scoreboard completions / expected | 60/60 | 61/61 |
 | `UVM_ERROR` / `UVM_FATAL` | 0 / 0 | 0 / 0 |
 
@@ -482,9 +482,9 @@ git status --short
 Here are excerpts from the first three commands generated with seed 1. Addresses are in hexadecimal.
 
 ```text
-LEN 8 SRC 10000ff8 DST 10002588
-LEN 7 SRC 10004ff8 DST 10006838
-LEN 9 SRC 10008ff8 DST 1000ae98
+LEN 8 SRC 55800ff8 DST b4002588
+LEN 7 SRC 69804ff8 DST e7206838
+LEN 9 SRC d7808ff8 DST 18c0ae98
 ```
 
 ### 9.4 Check how often you reached the target
