@@ -1,0 +1,105 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# Once a week the simulations on the latest `main` of kirimasim, built from its source, so that a change of the
+# simulator shows before its release (section 13.2 of docs/PLAN.md). A failure here is no failure of this repository:
+# compare it with the last nightly run, which uses the pinned release. In a project made from the template it waits until
+# the repository variable KIRIMASIM_MAIN is `on`.
+name: kirimasim main
+
+on:
+  schedule:
+    - cron: "47 15 * * 6"  # Saturdays, 15:47 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kirimasim-main
+  cancel-in-progress: false
+
+jobs:
+  regression:
+    if: github.event_name != 'schedule' || github.repository == 'kurochan001/kirimasim-uvm-template' || vars.KIRIMASIM_MAIN == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      KIRIMA_TOOLS: ${{ github.workspace }}/work/tools
+      KIRIMASIM: ${{ github.workspace }}/work/kirimasim-main/bin/kirimasim
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the Python packages
+        run: |
+          python3 -m pip install --require-hashes --only-binary :all: -r requirements.txt
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kurochan001/kirimasim
+          ref: main
+          path: work/tools/kirimasim
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kurochan001/kirimasim-regress
+          ref: ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13
+          path: work/tools/kirimasim-regress
+
+      # The steps of kirimasim's own release: the preset `release`, and svdpi.h beside the executable.
+      - name: Build kirimasim
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build zlib1g-dev libbz2-dev
+          cd work/tools/kirimasim
+          git log -1 --format='kirimasim %H, %cs' | tee -a "$GITHUB_STEP_SUMMARY"
+          cmake --preset release
+          cmake --build --preset release --target kirimasim
+          mkdir -p "$GITHUB_WORKSPACE/work/kirimasim-main/bin" "$GITHUB_WORKSPACE/work/kirimasim-main/include"
+          cp build/release/src/driver/kirimasim "$GITHUB_WORKSPACE/work/kirimasim-main/bin/"
+          cp src/kernel/include/svdpi.h "$GITHUB_WORKSPACE/work/kirimasim-main/include/"
+          "$KIRIMASIM" --version
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: third_party/uvm/uvm-2020.3.2.tar.gz
+          key: uvm-4664ac015f23c72106dd785906aa874d70932ea63f74b85de1e32fa5339c15eb
+
+      - name: Fetch UVM
+        run: python3 scripts/dv.py fetch-uvm
+
+      - name: Run the simulations of the blocks
+        run: python3 tests/sims/run.py --out work/sims --skip gaps
+
+      - name: Run every simulation of the item table
+        if: ${{ !cancelled() }}
+        run: python3 scripts/dv.py regress --tag functional --evidence --out work/main
+
+      # A failure here is news and no fault: a gap of docs/notes/tool-gaps.md is closed on `main`, so its workaround can
+      # go with the next release.
+      - name: Look at the tool gaps
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          python3 tests/sims/run.py --out work/gaps --only gaps | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
+
+      - name: Show the summary
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f work/main/summary.md ]; then cat work/main/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Keep the logs of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kirimasim-main-logs
+          path: |
+            work/sims/**/*.log
+            work/main/summary.*
+            work/main/*/runs/**/*.log
+          if-no-files-found: ignore

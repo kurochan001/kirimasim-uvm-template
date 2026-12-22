@@ -150,12 +150,12 @@ class WorkflowTest(unittest.TestCase):
                                      "uses: a/b@c # v1: text\nname: 'a: b'\nbranches: [main]\n"), [])
 
     def test_the_workflows(self):
-        workflows = sorted((ROOT / ".github" / "workflows").glob("*.y*ml"))
+        workflows = sorted((ROOT / ".github").glob("*/**/*.y*ml"))
         self.assertTrue(workflows)
         for path in workflows:
             self.assertEqual(self.faults(path.read_text(encoding="utf-8")), [], path.name)
 
-    def test_kirimasim_release_in_both_workflows(self):
+    def test_the_release_of_kirimasim(self):
         pin = json.loads((ROOT / "tools.lock.json").read_text(encoding="utf-8"))["tools"]["kirimasim"]
         self.assertEqual(pin["tag"], "v" + pin["version"])
         self.assertEqual(set(pin["archives"]), {"linux-x86_64", "macos-arm64"})
@@ -163,7 +163,7 @@ class WorkflowTest(unittest.TestCase):
         for platform, archive in pin["archives"].items():
             self.assertEqual(archive["file"], f"kirimasim-{pin['version']}-{platform}.tar.gz")
             self.assertRegex(archive["sha256"], r"^[0-9a-f]{64}$")
-        for name in ("ci.yml", "formal.yml"):
+        for name in ("ci.yml", "formal.yml", "nightly.yml"):
             with self.subTest(workflow=name):
                 path = ROOT / ".github/workflows" / name
                 if not project.load().is_template and not path.is_file():
@@ -171,20 +171,26 @@ class WorkflowTest(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 setup = re.findall(r"uses: kurochan001/kirimasim/setup@(\S+)\s+with:\s+version: (\S+)", text)
                 self.assertEqual(setup, [(pin["tag"], pin["version"])])
-                if name == "ci.yml":
+                if name != "formal.yml":
                     # The coverage merger comes from the source checkout, not the archive.
                     source = re.findall(r"repository: kurochan001/kirimasim\s+ref: (\S+)", text)
                     self.assertEqual(source, [pin["commit"]])
 
+    def test_kirimasim_regress(self):
+        pin = json.loads((ROOT / "tools.lock.json").read_text(encoding="utf-8"))["tools"]["kirimasim-regress"]["commit"]
+        for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+            for commit in re.findall(r"repository: kurochan001/kirimasim-regress\s+ref: (\S+)", path.read_text(encoding="utf-8")):
+                self.assertEqual(commit, pin, path.name)
+
     def test_the_commits_of_the_formal_checkers(self):
-        path = ROOT / ".github/workflows/formal.yml"
+        path = ROOT / ".github/actions/checkers/action.yml"
         if not path.is_file():
-            self.skipTest("there is no workflow for the formal checkers")
+            self.skipTest("there is no action for the formal checkers")
         text, tools = path.read_text(encoding="utf-8"), json.loads((ROOT / "tools.lock.json").read_text(encoding="utf-8"))["tools"]
-        for name, tool in (("NATIVE", "kirimasim-formal-native"), ("FORK", "kirimasim-formal"), ("UNR", "kirimasim-unr")):
-            self.assertIn(f"      {name}: {tools[tool]['commit']}\n", text)
+        for name, tool in (("native", "kirimasim-formal-native"), ("fork", "kirimasim-formal"), ("unr", "kirimasim-unr")):
+            self.assertRegex(text, rf"\n  {name}:\n    description: .*\n    default: {tools[tool]['commit']}\n")
         commit = re.search(r"\b[0-9a-f]{40}\b", tools["kirimasim-formal"]["built_with"]["cadical"])[0]
-        self.assertIn(f"      CADICAL: {commit}\n", text)
+        self.assertRegex(text, rf"\n  cadical:\n    description: .*\n    default: {commit}\n")
         self.assertIn(f"z3-solver=={tools['kirimasim-formal-native']['built_with']['z3-solver'].split()[0]} --hash=sha256:", text)
 
 

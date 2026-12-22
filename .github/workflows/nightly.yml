@@ -1,0 +1,116 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# Every night the whole regression with new seeds, and the missed points on kirimasim-unr (section 13.2 of docs/PLAN.md).
+# In a project made from the template it waits until the repository variable NIGHTLY is `on`, because a new project has
+# no test yet (docs/manual/USER_MANUAL.md).
+name: Nightly
+
+on:
+  schedule:
+    - cron: "23 17 * * *"  # once a day, 17:23 UTC
+  workflow_dispatch:
+    inputs:
+      master_seed:
+        description: "The master seed of an earlier run, to repeat its seeds. Empty: new seeds"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  regression:
+    if: github.event_name != 'schedule' || github.repository == 'kurochan001/kirimasim-uvm-template' || vars.NIGHTLY == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      KIRIMA_TOOLS: ${{ github.workspace }}/work/tools
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the Python packages
+        run: |
+          python3 -m pip install --require-hashes --only-binary :all: -r requirements.txt
+
+      - uses: kurochan001/kirimasim/setup@v0.7.1
+        with:
+          version: 0.7.1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kurochan001/kirimasim-regress
+          ref: ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13
+          path: work/tools/kirimasim-regress
+
+      # The release archive does not hold tools/merge_coverage.py, which adds the coverage of the runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kurochan001/kirimasim
+          ref: e7a1e0c8ec14e071816d09c5d89eeeda22cd0157
+          path: work/tools/kirimasim
+
+      - name: Build the checkers, or take them from the cache
+        uses: ./.github/actions/checkers
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: third_party/uvm/uvm-2020.3.2.tar.gz
+          key: uvm-4664ac015f23c72106dd785906aa874d70932ea63f74b85de1e32fa5339c15eb
+
+      - name: Fetch UVM
+        run: python3 scripts/dv.py fetch-uvm
+
+      - name: Compare the tools with tools.lock.json
+        run: python3 scripts/dv.py doctor
+
+      - name: Run every row of the item table
+        env:
+          MASTER_SEED: ${{ inputs.master_seed }}
+        run: |
+          python3 scripts/dv.py regress --tag nightly ${MASTER_SEED:+--master-seed "$MASTER_SEED"} --out work/nightly
+
+      - name: Show the summary
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f work/nightly/summary.md ]; then cat work/nightly/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      # The answers are for people: a point that no run reached fails nothing here.
+      - name: Ask kirimasim-unr about the missed points
+        if: ${{ !cancelled() && hashFiles('work/nightly/coverage/summary.json') != '' }}
+        run: python3 scripts/dv.py unr --coverage work/nightly/coverage --out work/nightly-unr
+
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-report
+          path: |
+            work/nightly/*.json
+            work/nightly/*.md
+            work/nightly/junit.xml
+            work/nightly/*/report.xlsx
+            work/nightly/*/results.jsonl
+            work/nightly/coverage/summary.json
+            work/nightly/coverage/coverage.md
+            work/nightly-unr/unr.json
+            work/nightly-unr/unr.md
+          if-no-files-found: ignore
+
+      - name: Keep the logs of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-logs
+          path: |
+            work/nightly/*/runs/**/*.log
+            work/nightly/*/runs/**/run.json
+          if-no-files-found: ignore

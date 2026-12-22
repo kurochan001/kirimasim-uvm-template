@@ -1,0 +1,97 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# Builds kirimasim-formal-native, kirimasim-formal and the checkers of certificates below work/tools, or takes them from
+# the cache (docs/guide/formal-tools.md, docs/guide/unr.md). The workflows formal.yml and nightly.yml use it.
+# The defaults are the commits of tools.lock.json, and tests/test_tools.py compares them.
+name: Formal checkers
+description: Build the pinned formal checkers on ubuntu-24.04, or take them from the cache
+
+inputs:
+  native:
+    description: The commit of kirimasim-formal-native
+    default: 1cecfc1441c5ddbf17314d57e6d51d0dad388bf1
+  fork:
+    description: The commit of kirimasim-formal
+    default: 5cca4536bf33f9ae9902353e4c453a467b581f0f
+  cadical:
+    description: The commit of CaDiCaL
+    default: c60730422e758ef1cebe7aeddf2dda31c996bf04
+  unr:
+    description: The commit of kirimasim-unr
+    default: c29566a78510920cc439b3a1803522062d56a07e
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: kurochan001/kirimasim-formal-native
+        ref: ${{ inputs.native }}
+        path: work/tools/kirimasim-formal-native
+
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: kurochan001/kirimasim-formal
+        ref: ${{ inputs.fork }}
+        path: work/tools/kirimasim-formal
+
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: kurochan001/kirimasim-unr
+        ref: ${{ inputs.unr }}
+        path: work/tools/kirimasim-unr
+
+    - name: Keep the checkers of these commits
+      id: built
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          work/tools/z3
+          work/tools/kirimasim-formal-native/build/kirimasim-formal-native
+          work/tools/kirimasim-formal/target/release/informal
+          work/tools/kirimasim-formal/target/release/kirimasim-formal
+          work/tools/proof-tools
+        key: formal-ubuntu-24.04-${{ inputs.native }}-${{ inputs.fork }}-${{ inputs.cadical }}-${{ inputs.unr }}-z3-5.3.3.0
+
+    - name: Build kirimasim-formal-native
+      if: steps.built.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends ninja-build tcl8.6-dev
+        python3 -m venv work/tools/z3
+        echo "z3-solver==5.3.3.0 --hash=sha256:0431023a82278dab706c02a320f63178ee0755fb8f10a5c980f0bfe3c84f6f96" > work/tools/z3.txt
+        work/tools/z3/bin/python -m pip install --require-hashes --only-binary :all: -r work/tools/z3.txt
+        z3_root="$(work/tools/z3/bin/python -c 'import pathlib, z3; print(pathlib.Path(z3.__file__).parent)')"
+        cd work/tools/kirimasim-formal-native
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DZ3_ROOT="$z3_root"
+        cmake --build build --target kirimasim-formal-native -j"$(nproc)"
+
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      if: steps.built.outputs.cache-hit != 'true'
+      with:
+        repository: arminbiere/cadical
+        ref: ${{ inputs.cadical }}
+        path: work/tools/cadical
+
+    # rustup reads the version of Rust from the rust-toolchain.toml of the repository.
+    - name: Build kirimasim-formal
+      if: steps.built.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        export INFORMAL_CADICAL_DIR="$PWD/work/tools/cadical"
+        (cd work/tools/cadical && ./configure -fPIC && make -j"$(nproc)")
+        cd work/tools/kirimasim-formal
+        cargo build --locked --release -p informal-cli
+
+    - name: Build the checkers of certificates
+      if: steps.built.outputs.cache-hit != 'true'
+      shell: bash
+      run: work/tools/kirimasim-unr/tools/build-proof-tools.sh work/tools/proof-tools
+
+    - name: Show the versions
+      shell: bash
+      run: |
+        work/tools/kirimasim-formal-native/build/kirimasim-formal-native --version
+        work/tools/kirimasim-formal/target/release/informal --version
