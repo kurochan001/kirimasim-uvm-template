@@ -167,14 +167,14 @@ head -n 12 work/smoke-01/coverage/coverage.md
 git status --short
 ```
 
-`the item has no test` は、計画にある項目のうち、まだテストを割り当てていないものを示します。結果の `partial regression` は、タグで一部のテストを選んだためです。実行したテストの成否は `work/smoke-01/sim/summary.md`、カバレッジは `work/smoke-01/coverage/coverage.md` で確認します。同じ回帰をもう一度実行するときは、新しい出力先を指定します。
+`the item has no test` は、計画にある項目のうち、まだテストを割り当てていないものを示します。結果の `partial regression` は、タグで一部のテストを選んだためです。実行したテストの成否は `work/smoke-01/summary.md`、カバレッジは `work/smoke-01/coverage/coverage.md` で確認します。同じ回帰をもう一度実行するときは、新しい出力先を指定します。
 
 | 実行した範囲 | 合格 | カバーグループ | cover 文 | 行 | 分岐 | トグル |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `t_smoke`、シード 1 | 1/1 | 87/562 | 14/171 | 87.8% | 83.4% | 35.1% |
-| `smoke` タグ、7 本 | 11/11 | 317/562 | 53/171 | 93.0% | 91.2% | 87.0% |
+| `t_smoke`、シード 1 | 1/1 | 125/721 | 25/219 | 87.8% | 83.4% | 35.1% |
+| `smoke` タグ、7 本 | 11/11 | 411/721 | 80/219 | 93.0% | 91.2% | 87.0% |
 
-`t_smoke` は 1 本のテスト名で、`smoke` はテストを選ぶタグです。全 111 回の機能回帰とフォーマル検査の結果は [M7 の記録](../notes/m7-coverage.ja.md)を参照してください。
+`t_smoke` は 1 本のテスト名で、`smoke` はテストを選ぶタグです。フォーマル検査も含む回帰の全体は、[第 12 章](12-regression.ja.md)と [M8 の記録](../notes/m8-regression.ja.md)を参照してください。
 
 ## 7. フォーマル検証
 
@@ -272,7 +272,7 @@ git status --short
 | 結果のファイル（`work/smoke-formal/` 以下） | 今回の結果 |
 | --- | --- |
 | `sim/summary.md` | シミュレーション 11/11 回合格 |
-| `coverage/coverage.md` | シミュレーションのカバーグループは手順 6 と同じ 317/562 ビン |
+| `coverage/coverage.md` | シミュレーションのカバーグループは手順 6 と同じ 411/721 ビン |
 | `formal/summary.md` | フォーマル検証 8/8 項目合格。7.2 の 1 ブロック内の 8 件のアサーションとは集計単位が異なります。 |
 
 各項目の `formal/runs/*/unseeded/attempt-1/output.log` にある `note:` も確認してください。今回は `cmd_dma_regs` では kirimasim-formal だけが、`crc32c_x16` の等価性では制限時間内に kirimasim-formal-native だけが答えを出しました。判定の詳細は [0.7.1 の確認結果](../notes/kirimasim-0.7.1.ja.md)にあります。
