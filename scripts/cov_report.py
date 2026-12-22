@@ -5,7 +5,11 @@
 The runs are found by the run.json that scripts/sim.py writes. kirimasim's tools/merge_coverage.py adds their counts.
 It matches covergroups by their type and the order in which they were constructed, so runs whose lists of instances
 differ are refused here. The points of the design are counted apart from those of the checkers that are bound into
-it, and from the property statements that stand in its modules.
+it, and from the properties that stand in its modules: the property statements, and everything below the line
+`// Properties ---`, where the registers that only a property reads are.
+
+The key `covers` of the summary has every cover statement with its place, counted over all the builds, and the key `never`
+the points that no run of any build reached. dv.py unr starts from them.
 """
 
 from __future__ import annotations
@@ -16,7 +20,7 @@ import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Iterable, Iterator
 
 import sim
 import toolchain
@@ -24,6 +28,7 @@ from toolchain import ROOT, NotRun, ToolError
 
 SCHEMA = "kirimasim-uvm-template.coverage-summary/1"
 PROPERTY = re.compile(r"^\s*\w+\s*:\s*(assert|assume|cover)\b")
+SECTION = re.compile(r"^\s*// Properties -+\s*$")     # what follows in the file serves its properties alone
 MOST_MISSED = 40                # points of one instance that the Markdown report names
 
 
@@ -107,22 +112,55 @@ def summarize(data: dict[str, Any], hierarchy: dict[str, str], design: set[str])
     covers = {item["name"]: item["successes"] for item in data["directives"]}
     code: dict[str, dict[str, list[int]]] = {"design": {}, "properties": {}, "checkers": {}}
     missed: dict[str, list[str]] = {}
-    sources: dict[str, list[str]] = {}
-    for point in data.get("code", {}).get("points", []):
-        file, line = _file_of(point["instance"], hierarchy), point["source"][1]
-        part = "design" if file in design else "checkers"
-        if part == "design" and point["kind"] == "line":
-            if file not in sources:
-                sources[file] = (ROOT / file).read_text(encoding="utf-8").splitlines()
-            if line <= len(sources[file]) and PROPERTY.match(sources[file][line - 1]):
-                part = "properties"
+    for part, point, text in _code(data, hierarchy, design):
         hit = point["count"] > 0
         count = code[part].setdefault(point["kind"], [0, 0])
         count[0] += hit
         count[1] += 1
         if part == "design" and not hit:
-            missed.setdefault(point["instance"], []).append(f"{point['kind']} {file}:{line}" + (f" {point['arm']}" if point["arm"] else ""))
+            missed.setdefault(point["instance"], []).append(text)
     return {"groups": groups, "covers": covers, "code": code, "missed": missed}
+
+
+def _code(data: dict[str, Any], hierarchy: dict[str, str], design: set[str]) -> Iterator[tuple[str, dict[str, Any], str]]:
+    """Every point of the code with the part that it belongs to (design, properties or checkers) and its name for people."""
+    sources: dict[str, tuple[list[str], int]] = {}
+    for point in data.get("code", {}).get("points", []):
+        file, line = _file_of(point["instance"], hierarchy), point["source"][1]
+        part = "design" if file in design else "checkers"
+        if part == "design":
+            if file not in sources:
+                text = (ROOT / file).read_text(encoding="utf-8").splitlines()
+                sources[file] = text, next((number for number, content in enumerate(text, 1) if SECTION.match(content)), len(text) + 1)
+            text, section = sources[file]
+            if line > section or (point["kind"] == "line" and line <= len(text) and PROPERTY.match(text[line - 1])):
+                part = "properties"
+        yield part, point, f"{point['kind']} {file}:{line}" + (f" {point['arm']}" if point["arm"] else "")
+
+
+def together(merged: Iterable[tuple[dict[str, Any], dict[str, str], set[str]]]) -> dict[str, Any]:
+    """The cover statements of all the builds with their places and counts, and what no run of any build reached.
+    A point that only some builds have counts for those."""
+    covers: dict[str, dict[str, Any]] = {}
+    code: dict[tuple[Any, ...], dict[str, Any]] = {}
+    reached: set[tuple[Any, ...]] = set()
+    for data, hierarchy, design in merged:
+        files = data.get("sources", [])
+        for item in data["directives"]:
+            number, line, column = item.get("source", (len(files), 0, 0))
+            cover = covers.setdefault(item["name"], {"name": item["name"], "file": files[number] if number < len(files) else "", "line": line, "column": column, "successes": 0})
+            cover["successes"] += item["successes"]
+        for part, point, _ in _code(data, hierarchy, design):
+            if part == "design":
+                # Two branches may stand on one line, so the place has the column and the number too
+                line, column, *_ = *point["source"][1:], 0
+                place = {"instance": point["instance"], "kind": point["kind"], "file": _file_of(point["instance"], hierarchy), "line": line, "column": column,
+                         "ordinal": point.get("ordinal", 0), "arm": point["arm"] or ""}
+                code[tuple(place.values())] = place
+                if point["count"]:
+                    reached.add(tuple(place.values()))
+    return {"covers": list(covers.values()),
+            "never": {"covers": [cover for cover in covers.values() if cover["successes"] == 0], "code": [place for key, place in code.items() if key not in reached]}}
 
 
 def _file_of(instance: str, hierarchy: dict[str, str]) -> str:
@@ -144,6 +182,7 @@ def report(directories: list[Path], out: Path) -> dict[str, Any]:
                               | {"assertions": [] if record["passed"] else sorted(sim.failed_assertions((directory / "run.log").read_text(encoding="utf-8", errors="replace")))})
         if record["passed"]:
             by_build.setdefault(record["build"], []).append((directory, record))
+    merged = []
     for name in (name for name in builds if name in by_build):
         passed = by_build[name]
         digests = {record["digest"] for _, record in passed}
@@ -155,6 +194,8 @@ def report(directories: list[Path], out: Path) -> dict[str, Any]:
             raise ToolError(f"the sources of {name} have changed since its runs. Run the regression again")
         data = merge([directory / "coverage.json" for directory, _ in passed], out / f"{name}.json")
         result["builds"][name] = {"runs": len(passed), "merged": f"{name}.json", **summarize(data, hierarchy, set(builds[name].design))}
+        merged.append((data, hierarchy, set(builds[name].design)))
+    result |= together(merged)
     (out / "summary.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (out / "coverage.md").write_text(markdown(result), encoding="utf-8")
     return result
@@ -178,10 +219,17 @@ def markdown(result: dict[str, Any]) -> str:
         lines += ["", "| Code of the design | Reached |", "| --- | --- |"]
         lines += [f"| {kind} | {share(*count)} |" for kind, count in build["code"]["design"].items()]
         apart = {part: sum(whole for _, whole in build["code"][part].values()) for part in ("properties", "checkers")}
-        lines += ["", f"Not in these counts: {apart['properties']} points of the property statements in the design, and {apart['checkers']} of the checkers bound to it."]
+        lines += ["", f"Not in these counts: {apart['properties']} points of the properties in the design, and {apart['checkers']} of the checkers bound to it."]
         lines += ["", "### Points of the design that no run reached", "", "summary.json names every toggle.", ""]
         lines += [f"- {instance}: {_missed(points)}" for instance, points in build["missed"].items()] or ["None."]
         lines.append("")
+    if result["never"]["covers"] or result["never"]["code"]:
+        lines += ["## Points that no run of any build reached", "", "Look at these first: a stimulus is missing, or the point cannot be reached. `dv.py unr` looks for a way to the covers of a formal target.", ""]
+        lines += [f"- {cover['name']} ({cover['file']}:{cover['line']})" for cover in result["never"]["covers"]]
+        code: dict[str, list[str]] = {}
+        for place in result["never"]["code"]:
+            code.setdefault(place["instance"], []).append(f"{place['kind']} {place['file']}:{place['line']} {place['arm']}".rstrip())
+        lines += [f"- {instance}: {_missed(points)}" for instance, points in code.items()] + [""]
     return "\n".join(lines)
 
 

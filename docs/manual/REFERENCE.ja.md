@@ -330,8 +330,10 @@ git とスクリプトのためのものです。正本はブックです。初�
 | `.groups.<カバーグループ>` | `hit` と `bins`。`missed` は、しきい値に達していないビン |
 | `.covers` | cover 文ごとの成立した回数 |
 | `.code.design` | `line`、`branch`、`toggle` ごとの、通った点の数と全点の数 |
-| `.code.properties`、`.code.checkers` | 設計の中のプロパティ文と、`bind` で取り付けたモジュールの、同じ数。設計の数には入れない |
+| `.code.properties`、`.code.checkers` | 設計の中のプロパティと、`bind` で取り付けたモジュールの、同じ数。設計の数には入れない。プロパティとは、プロパティ文と、ファイルの行 `// Properties ---` より下のすべて |
 | `.missed` | どの実行も通らなかった設計の点。インスタンスごと |
+| `covers` | すべてのビルドの cover 文とその位置。`successes` はビルドをまたいだ合計 |
+| `never.covers`、`never.code` | どのビルドのどの実行も通らなかった cover 文と設計の点。位置つき。`dv.py unr` はここから始める |
 
 kirimasim 0.7.1 は式と FSM のカバレッジにも対応しています。このテンプレートの `scripts/sim.py` が指定するのは `--code-coverage=line,branch,toggle` です。集計に式と FSM の値は含まれません。0.7.1 のスモーク回帰では、プロパティの行は 257 点すべてが 0 回でも、cover 文は 165 件中 53 件で一致がありました。アサーションの前件が成立したかどうかは、プロパティの結果と cover で確かめます。行の実行回数だけでは判定できません。
 

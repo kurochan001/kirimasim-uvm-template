@@ -66,6 +66,26 @@ class SummaryTest(Base):
         self.assertEqual(found["code"], {"design": {"line": [1, 1], "branch": [0, 1]}, "properties": {"line": [0, 1]}, "checkers": {"toggle": [0, 1]}})
         self.assertEqual(found["missed"], {"tb.u_dut.g_one": ["branch rtl/a.sv:2 else"]})
 
+    def test_what_stands_below_the_line_of_the_properties(self):
+        (self.work / "rtl/a.sv").write_text("assign a = b;\n  // Properties ------\nlogic only_for_a_property;\n", encoding="utf-8")
+        points = [{"instance": "tb.u_dut", "source": [1, line, 1], "kind": "toggle", "count": 0, "arm": "rise@0"} for line in (1, 3)]
+        found = cov_report.summarize({**MERGED, "code": {"points": points}}, HIERARCHY, {"rtl/a.sv"})
+        self.assertEqual(found["code"], {"design": {"toggle": [0, 1]}, "properties": {"toggle": [0, 1]}, "checkers": {}})
+        self.assertEqual(found["missed"], {"tb.u_dut": ["toggle rtl/a.sv:1 rise@0"]})
+
+    def test_what_no_build_reached(self):
+        def data(covers, branches):
+            return {"sources": ["rtl/a.sv"], "directives": [{"name": name, "source": [0, 7, 3], "successes": count} for name, count in covers.items()],
+                    "code": {"points": [{"instance": "tb.u_dut", "source": [0, 2, column], "kind": "branch", "ordinal": 0, "arm": "true", "count": count}
+                                        for column, count in branches.items()]}}
+
+        # The two branches share a line. One is reached by the second build, and the other by none
+        builds = [(data({"tb.a": 0, "tb.b": 0}, {1: 0, 9: 0}), HIERARCHY, {"rtl/a.sv"}), (data({"tb.a": 2, "tb.b": 0, "tb.c": 0}, {1: 5, 9: 0}), HIERARCHY, {"rtl/a.sv"})]
+        found = cov_report.together(builds)
+        self.assertEqual([(cover["name"], cover["successes"]) for cover in found["covers"]], [("tb.a", 2), ("tb.b", 0), ("tb.c", 0)])
+        self.assertEqual(found["never"]["covers"], [{"name": name, "file": "rtl/a.sv", "line": 7, "column": 3, "successes": 0} for name in ("tb.b", "tb.c")])
+        self.assertEqual(found["never"]["code"], [{"instance": "tb.u_dut", "kind": "branch", "file": "rtl/a.sv", "line": 2, "column": 9, "ordinal": 0, "arm": "true"}])
+
     def test_a_share_is_rounded_down(self):
         self.assertEqual((cov_report.share(1999, 2000), cov_report.share(0, 0)), ("99.9 % (1999 of 2000)", "nothing to count"))
 
@@ -108,7 +128,8 @@ class ReportTest(Base):
         self.assertEqual([(run["test"], run["passed"], run["assertions"]) for run in found["runs"]], [("a", True, []), ("b", False, ["ap_x"])])
         text = (self.work / "out/coverage.md").read_text(encoding="utf-8")
         for part in ("1 runs passed and are counted. 1 failed and are not.", "- left out: b, seed 1", "| cg_len | 50.0 % (1 of 2) | len[most] |",
-                     "- never: tb.u_check.cp_b", "| branch | 0.0 % (0 of 1) |", "1 points of the property statements in the design, and 1 of the checkers"):
+                     "- never: tb.u_check.cp_b", "| branch | 0.0 % (0 of 1) |", "1 points of the properties in the design, and 1 of the checkers",
+                     "## Points that no run of any build reached"):
             self.assertIn(part, text)
         self.assertEqual(json.loads((self.work / "out/summary.json").read_text(encoding="utf-8")), found)
 

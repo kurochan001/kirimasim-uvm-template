@@ -330,8 +330,10 @@ A file that does not have this form fails the run. From the values `dv.py sim` a
 | `.groups.<covergroup>` | `hit` and `bins`, and `missed` with the bins below their threshold |
 | `.covers` | How often each cover statement matched |
 | `.code.design` | For `line`, `branch` and `toggle`: the points that were reached, and all points |
-| `.code.properties`, `.code.checkers` | The same for property statements inside the design, and for modules attached with `bind`. They do not count for the design |
+| `.code.properties`, `.code.checkers` | The same for the properties inside the design, and for modules attached with `bind`. They do not count for the design. The properties are the property statements and everything below the line `// Properties ---` of a file |
 | `.missed` | The points of the design that no run reached, for each instance |
+| `covers` | Every cover statement of all the builds with its place, and `successes` added over the builds |
+| `never.covers`, `never.code` | The cover statements and the points of the design that no run of any build reached, with their places. `dv.py unr` starts from them |
 
 kirimasim 0.7.1 also supports expression and FSM coverage. The template selects `--code-coverage=line,branch,toggle` in `scripts/sim.py`. The summary has no expression or FSM totals. In the 0.7.1 smoke regression, all 257 property line counts were zero while 53 of the 165 cover statements matched. To check an assertion, use its own results and covers. A line count alone cannot tell whether the antecedent occurred.
 
