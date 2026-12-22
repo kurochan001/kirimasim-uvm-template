@@ -167,7 +167,7 @@ dv.py: vplan/ has 0 files *_items.xlsx. Name the item table with --workbook
 - `regress` は[回帰](../GLOSSARY.ja.md#regression)を実行します。その図は[ユーザーマニュアル](../manual/USER_MANUAL.ja.md#回帰を実行する)にあります。
   1. すでにある `--out` と、検証項目表の写しになっていない TOML の写し（`plan check`）を断ります。
   2. `--tag nightly` のときは、先に 2 つの検査器を探し、マスターシードを引きます。`--master-seed` を使うと、どのタグでも指定できます。
-  3. キー `fails` のあるものを除くすべてのテストベンチを、カバレッジ付きでビルドします。
+  3. 選んだ行に要るテストベンチを、カバレッジ付きでビルドします。
   4. kirimasim-regress が、`--tag` のタグを持つテストを `<out>/sim` に実行します。実行ごとに `regress/runners/` の[ランナー](../GLOSSARY.ja.md#runner)を起動し、ランナーが `sim.py` を呼びます。 回帰ツールが環境変数 `KIRIMASIM_REGRESS_JOB` を付けたジョブでは、項目表の `timeout` が実時間の上限です。ランナーに `--timeout` を明示した場合だけ、シミュレータにも別の上限を設けます。
   5. `cov-report` が、それらのカバレッジを `<out>/coverage` に足し合わせます。
   6. `--evidence` を付けると、kirimasim-regress が、アサーションとカバーに基づく項目を `<out>/evidence` に判定します。ランナーは足し合わせたカバレッジを読みます。

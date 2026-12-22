@@ -42,6 +42,7 @@ import shutil
 import sys
 import tarfile
 import tempfile
+import tomllib
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -688,7 +689,7 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
     if done.returncode != 0:
         raise ToolError(f"{copy} is not the copy of {workbook}. Run dv.py vplan export")
     source = regression.source_state(toolchain.ROOT)
-    run_build(None, True)
+    run_build(_builds_for(copy, tags), True)
     common = ["run", str(copy), "--root", str(toolchain.ROOT), *(["--jobs", str(jobs)] if jobs else [])]
     seeds = ["--random-seeds", *(["--master-seed", str(master_seed)] if master_seed is not None else [])] if new_seeds else []
     states = [toolchain.run_regress([*common, "--out", str(out / "sim"), *seeds, *(word for tag in tags for word in ("--tag", tag))], shown=True).returncode]
@@ -702,6 +703,19 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
         states.append(toolchain.run_regress([*common[:4], "--jobs", "1", "--out", str(out / "formal"), "--tag", "formal"], shown=True).returncode)
     _summarize(out, source)
     return 1 if any(states) else 0
+
+
+def _builds_for(copy: Path, tags: list[str]) -> list[str] | None:
+    """The builds that the rows with these tags run on, so that a short regression makes no other. None stands for all of them."""
+    tests = sim.load(sim.SIM_FILE)[1]
+    found: dict[str, None] = {}
+    for item in tomllib.loads(copy.read_text(encoding="utf-8")).get("item", []):
+        for row in item.get("test", []):
+            words = row.get("args", [])
+            if "--test" in words and set(tags) & set(row.get("tags", [])):
+                named = words[words.index("--build") + 1:][:1] if "--build" in words else [tests[word].build for word in words if word in tests]
+                found |= dict.fromkeys(named)
+    return list(found) or None
 
 
 def _summarize(out: Path, source: dict[str, Any]) -> None:

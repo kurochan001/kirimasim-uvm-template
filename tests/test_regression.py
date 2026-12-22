@@ -120,7 +120,7 @@ class CommandTest(Case):
             return subprocess.CompletedProcess(words, 0, "", "")
 
         find = mock.Mock(side_effect=NotRun("kirimasim-formal is not found")) if missing else mock.Mock()
-        with mock.patch.object(dv.toolchain, "run_regress", run), mock.patch.object(dv, "run_build"), mock.patch.object(dv, "run_cov_report"), \
+        with mock.patch.object(dv.toolchain, "run_regress", run), mock.patch.object(dv, "run_build"), mock.patch.object(dv, "_builds_for"), mock.patch.object(dv, "run_cov_report"), \
                 mock.patch.object(dv, "_summarize"), mock.patch.object(dv.formal, "find", find), mock.patch.object(dv.items, "find_workbook", return_value=Path("vplan/x.xlsx")), \
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             code = dv.main(["regress", *arguments, "--out", str(self.out)])
@@ -143,6 +143,19 @@ class CommandTest(Case):
         for places, name in ((["night/sim"], "night"), (["night/sim", "night/evidence"], "night"), (["one", "two"], Path.cwd().name), (["one"], "one"), (["a/sim", "b/sim"], "sim + sim")):
             with self.subTest(places):
                 self.assertEqual(dv._run_name([Path(place) for place in places]), name)
+
+    def test_the_builds_of_the_selected_rows(self):
+        self.out.with_suffix(".toml").write_text("""
+[[item]]
+test = [{ args = ["--test", "t_a", "t_b"], tags = ["short", "long"] }, { args = ["--test", "t_a", "--build", "three"], tags = ["long"] }]
+[[item]]
+test = [{ args = ["--build", "refused"], tags = ["long"] }, { args = ["--cover", "cp_a"], tags = ["evidence"] }]
+""", encoding="utf-8")
+        tests = {name: mock.Mock(build=build) for name, build in (("t_a", "one"), ("t_b", "two"))}
+        with mock.patch.object(dv.sim, "load", return_value=({}, tests)):
+            for tag, builds in (("short", ["one", "two"]), ("long", ["one", "two", "three"]), ("evidence", None)):
+                with self.subTest(tag):
+                    self.assertEqual(dv._builds_for(self.out.with_suffix(".toml"), [tag]), builds)
 
     def test_the_seeds_of_the_table(self):
         self.assertNotIn("--random-seeds", self.regress("--tag", "functional")[1][0])

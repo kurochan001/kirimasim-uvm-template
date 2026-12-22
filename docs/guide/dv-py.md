@@ -167,7 +167,7 @@ The commands of `dv.py vplan` keep the [verification item table](../GLOSSARY.md#
 - `regress` runs a [regression](../GLOSSARY.md#regression). The [user manual](../manual/USER_MANUAL.md#run-a-regression) has a figure of it:
   1. It refuses an `--out` that exists, and a TOML copy that is not that of the item table (`plan check`).
   2. With `--tag nightly` it looks for both checkers first, and draws a master seed. `--master-seed` gives one for any tag.
-  3. It builds every testbench with coverage, but not those with the key `fails`.
+  3. It builds the testbenches of the selected rows, with coverage.
   4. kirimasim-regress runs the tests with the tags of `--tag` into `<out>/sim`. For each run it starts a [runner](../GLOSSARY.md#runner) of `regress/runners/`, which calls `sim.py`. When kirimasim-regress marks a job with `KIRIMASIM_REGRESS_JOB`, the item table's `timeout` limits the job. The runner sets a separate simulator limit only for an explicit `--timeout`.
   5. `cov-report` merges their coverage into `<out>/coverage`.
   6. With `--evidence`, kirimasim-regress judges the items that rest on assertions and covers into `<out>/evidence`, and the runners read the merged coverage.
