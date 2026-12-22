@@ -80,6 +80,8 @@ example = [
   "docs/reviews/rtl-2026-12-23.md",
   "docs/reviews/unr-2026-12-22.ja.md",
   "docs/reviews/unr-2026-12-22.md",
+  "docs/signoff/cmd_dma.ja.md",
+  "docs/signoff/cmd_dma.md",
   "docs/notes/m4-trials/cmd_dma_coverage_draft.svh",
   "mutants/arb_long_turn.patch",
   "mutants/arb_restart.patch",

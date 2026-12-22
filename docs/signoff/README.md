@@ -37,4 +37,4 @@ A record belongs to one commit. After a change of the design, the tests or the s
 
 ## The example
 
-A record of the example design, `cmd_dma.md`, comes to this directory at the end of M8. It will not be signed off: it shows what a record looks like while points are open.
+`cmd_dma.md` in this directory is a record of the example design at the end of M8. It is not signed off: it shows what a record looks like while points are open.
