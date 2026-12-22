@@ -131,6 +131,8 @@ M8 has begun. The maintainer gave the go for it on 2026-12-23. It holds so far:
 
 The first nightly run at `1059996` had two failures. `t_order` and `t_reset` did not reach a goal with their seeds. They are corrected, and no whole regression has run since.
 
+The first part of M8 was pushed as `6f8982f` on 2026-12-23. The checks pass in its runs of [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158327) on both systems and of the workflow [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158296).
+
 These are left in M8: three nightly runs in a row without a failure on one commit (C-03), the regression with the seeds of the table with its snapshot in the sheet `progress`, a run of `scripts/mutate.py` over every mutant, and the sign-off record of the example in `docs/signoff/`.
 
 ## First work

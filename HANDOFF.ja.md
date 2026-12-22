@@ -131,6 +131,8 @@ M8 を始めました。保守者は 2026-12-23 に開始を認めました。�
 
 `1059996` での最初の夜間回帰では、2 つが不合格でした。`t_order` と `t_reset` が、そのシードで目標に届きませんでした。どちらも直しましたが、その後に回帰の全体はまだ動かしていません。
 
+M8 の最初の部分は、2026-12-23 に `6f8982f` としてプッシュしました。検査は、両方のシステムの [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158327) と、ワークフロー [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158296) で合格しました。
+
 M8 に残っているのは、1 つのコミットで続けて 3 回、不合格なしで終わる夜間回帰（C-03）、表のシードでの回帰とシート `progress` への記録、すべてのミュータントに対する `scripts/mutate.py`、題材のサインオフ記録（`docs/signoff/`）です。
 
 ## 最初の作業
