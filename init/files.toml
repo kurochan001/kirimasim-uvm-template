@@ -76,6 +76,8 @@ example = [
   "docs/learn/unr/add-nop.patch",
   "docs/learn/unr/plan.json",
   "docs/learn/unr/tb.sv",
+  "docs/reviews/code-2026-12-23.ja.md",
+  "docs/reviews/code-2026-12-23.md",
   "docs/reviews/rtl-2026-12-23.ja.md",
   "docs/reviews/rtl-2026-12-23.md",
   "docs/reviews/unr-2026-12-22.ja.md",

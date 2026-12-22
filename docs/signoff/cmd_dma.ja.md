@@ -6,7 +6,9 @@
 
 ## 状態
 
-スクリプトから見て、開いたままの点はありません。判断はまだです。
+1 点が開いたままです。
+
+- code-2026-12-23.md の 17 行に判断がない
 
 ## 対象
 
@@ -36,7 +38,7 @@
 | UNR | unr-2026-12-22.md：9 行のうち 9 行に判断あり |
 | formal | assert: 58 bounded; cover: 70 reached; equivalence: 3 bounded |
 | mutants | 38 個のうち 38 個を検出 |
-| review | rtl-2026-12-23.md：9 行のうち 9 行に判断あり |
+| review | code-2026-12-23.md：17 行のうち 0 行に判断あり; rtl-2026-12-23.md：9 行のうち 9 行に判断あり |
 | questions | 29 件のうち 0 件が未回答 |
 
 | 夜間回帰 | ソース | マスターシード | シミュレーション | 失敗 |
@@ -62,8 +64,8 @@
 | C-11 | For each of these properties the report gives the depth of the result and the checkers that gave it, and a person has accepted the reason why the depth is enough. Both checkers give bounded results, which are no proof | 0 open properties | assert: 58 bounded; cover: 70 reached; equivalence: 3 bounded | | | |
 | C-12 | CRC-03, by a checker: the two forms of the CRC are equal for every input at 16 bits of data, the widest of 8, 16, 32 and 64 that both complete, and the step of the design equals the step bit by bit on single bits, for each number of bytes | 2 of 2 checkers | CRC-03 pass; assert: 58 bounded; cover: 70 reached; equivalence: 3 bounded | | | |
 | C-13 | Each planted bug of mutants/ makes the check fail that its patch names. This shows that the checks can fail, not that they find every error | 0 missed | 38 個のうち 38 個を検出 | | | |
-| C-14 | The three reviews of the RTL, PORT-02, CLK-01 and PAR-02, are done, and repeated for the files that changed after them | 3 of 3 items passed | PORT-02 review; CLK-01 review; PAR-02 review; rtl-2026-12-23.md：9 行のうち 9 行に判断あり | | | |
-| C-15 | Every row of the sheets strategy, criteria, risks and schedule is approved by a person | 0 rows without a review | rtl-2026-12-23.md：9 行のうち 9 行に判断あり | | | |
+| C-14 | The three reviews of the RTL, PORT-02, CLK-01 and PAR-02, are done, and repeated for the files that changed after them | 3 of 3 items passed | PORT-02 review; CLK-01 review; PAR-02 review; code-2026-12-23.md：17 行のうち 0 行に判断あり; rtl-2026-12-23.md：9 行のうち 9 行に判断あり | | | |
+| C-15 | Every row of the sheets strategy, criteria, risks and schedule is approved by a person | 0 rows without a review | code-2026-12-23.md：17 行のうち 0 行に判断あり; rtl-2026-12-23.md：9 行のうち 9 行に判断あり | | | |
 | C-16 | No question on the specification is open in the item table | 0 open | 29 件のうち 0 件が未回答 | | | |
 | C-17 | No risk with the impact high is open in the sheet risks: each is closed, or accepted by the maintainer. No tool reports this | 0 open | ツールは報告しない | | | |
 | C-18 | CRC-03, at the 64 bits of the design: for each number of bytes from 1 to 8 the logic gives the result of the bitwise description on zero and on each of the 96 input bits alone. As the logic is XOR alone, this covers all inputs | 8 of 8 numbers of bytes | CRC-03 pass | | | |

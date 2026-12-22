@@ -88,7 +88,7 @@ The same commit then ran with the fixed seeds of the item table. It is the snaps
 
 The builds other than the one with two queues run the tests of PAR-01 and those that need more queues. So their coverage is lower. The maintainer decided on 2026-12-23 that the criteria C-06 and C-08 ask for 100 % in the build with two queues alone.
 
-In that build 16 bins are missed: nine of `transfers`, two of `endings` and five of `cg_burst`. They are those of three groups in the [review of the missed points](../reviews/unr-2026-12-22.md#points-that-the-specification-speaks-against), whose reasons the maintainer has accepted. So no bin is open for C-06. The report still counts them as missed. For C-08 one line, one branch and 886 toggles are missed, and a person has reviewed the reasons of only a few of them.
+In that build 16 bins are missed: nine of `transfers`, two of `endings` and five of `cg_burst`. They are those of three groups in the [review of the missed points](../reviews/unr-2026-12-22.md#points-that-the-specification-speaks-against), whose reasons the maintainer has accepted. So no bin is open for C-06. The report still counts them as missed. For C-08 one line, one branch and 886 toggles are missed. A [draft of their review](../reviews/code-2026-12-23.md) has a reason for all but 190 toggles, which show a gap: no check looks at the upper bits of the statistics on their way to PRDATA.
 
 ## The planted bugs
 
@@ -98,7 +98,7 @@ In that build 16 bins are missed: nine of `transfers`, two of `endings` and five
 
 `dv.py signoff` wrote the [record of the example](../signoff/cmd_dma.md) from these runs. The first one named three open points: 12 rows of the two reviews without a decision, and 53 rows of the workbooks without an approval. On 2026-12-23 the maintainer accepted the nine rows of the review of the RTL and approved the 53 rows.
 
-The record was then written again at `677c3e2`, with the workbooks and the reviews of that day. The maintainer then accepted the last two rows of the review of the missed points and approved the new text of C-06 and C-08, so the scripts find no open point. They do not see that C-08 is not met. The record is not signed off.
+The record was then written again at `677c3e2`, with the workbooks and the reviews of that day. The maintainer then accepted the last two rows of the review of the missed points and approved the new text of C-06 and C-08, so the scripts found no open point. The draft of the review of the missed code came after that. Its 17 rows without a decision are the one open point of the record now. The record is not signed off.
 
 ## Not confirmed
 

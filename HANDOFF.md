@@ -128,7 +128,7 @@ M8 is written. The maintainer gave the go for it on 2026-12-23. It holds:
 - `dv.py figures` (`scripts/figures.py`), which compares the figures of a report with their sources, the [prompt](docs/ai/PROMPT_REPORT.md) for a status report, and its [trial](docs/notes/m8-trials.md);
 - a [draft](docs/reviews/rtl-2026-12-23.md) of the reviews for PORT-02, CLK-01 and PAR-02, chapter 12 of the course, step 13 of the guide to building an environment, and the tool gap G23, which is the issue #345 of kirimasim, filed on 2026-12-23 with the maintainer's go;
 - the [record](docs/notes/m8-regression.md): three nightly runs in a row at `677c3e2` without a failure (C-03), then the regression with the seeds of the table, 321 simulations and 114 of the 117 items. It is the snapshot `m8-1` in the sheet `progress`. The other three items are the reviews, whose rows the maintainer accepted on the same day. `scripts/mutate.py` finds all 38 bugs;
-- the [sign-off record](docs/signoff/cmd_dma.md) of the example, which is not signed off. The scripts find no open point in it. But C-08 is not met: one line, one branch and 886 toggles are missed, and a person has reviewed the reasons of only a few.
+- the [sign-off record](docs/signoff/cmd_dma.md) of the example, which is not signed off. It has one open point, the draft of the [review of the missed code](docs/reviews/code-2026-12-23.md) for C-08. The draft found a gap: no check looks at the upper bits of the statistics on their way to PRDATA.
 
 The nightly runs before these found errors in six tests and one in the scoreboard, and none in the design. When a nightly run fails, look at the record first: it says how each of them was found.
 
@@ -163,6 +163,7 @@ M8 was pushed as `63202a3` on 2026-12-23. On the same day the maintainer approve
 
 ## Open questions for the maintainer
 
+- The decisions in the [review of the missed code](docs/reviews/code-2026-12-23.md), and whether a test for the upper bits of the statistics may be added. It changes STAT-04 and needs the whole regression again.
 - The go for U2 in kirimasim-vscode.
 - A save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.

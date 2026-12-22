@@ -6,7 +6,9 @@
 
 ## State
 
-No script sees an open point. The decision is still open.
+1 points are open:
+
+- 17 rows of code-2026-12-23.md have no decision
 
 ## What is signed off
 
@@ -36,7 +38,7 @@ No script sees an open point. The decision is still open.
 | UNR | unr-2026-12-22.md: 9 of 9 rows decided |
 | formal | assert: 58 bounded; cover: 70 reached; equivalence: 3 bounded |
 | mutants | 38 of 38 detected |
-| review | rtl-2026-12-23.md: 9 of 9 rows decided |
+| review | code-2026-12-23.md: 0 of 17 rows decided; rtl-2026-12-23.md: 9 of 9 rows decided |
 | questions | 0 of 29 open |
 
 | Nightly run | Sources | Master seed | Simulations | Failures |
@@ -62,8 +64,8 @@ No script sees an open point. The decision is still open.
 | C-11 | For each of these properties the report gives the depth of the result and the checkers that gave it, and a person has accepted the reason why the depth is enough. Both checkers give bounded results, which are no proof | 0 open properties | assert: 58 bounded; cover: 70 reached; equivalence: 3 bounded | | | |
 | C-12 | CRC-03, by a checker: the two forms of the CRC are equal for every input at 16 bits of data, the widest of 8, 16, 32 and 64 that both complete, and the step of the design equals the step bit by bit on single bits, for each number of bytes | 2 of 2 checkers | CRC-03 pass; assert: 58 bounded; cover: 70 reached; equivalence: 3 bounded | | | |
 | C-13 | Each planted bug of mutants/ makes the check fail that its patch names. This shows that the checks can fail, not that they find every error | 0 missed | 38 of 38 detected | | | |
-| C-14 | The three reviews of the RTL, PORT-02, CLK-01 and PAR-02, are done, and repeated for the files that changed after them | 3 of 3 items passed | PORT-02 review; CLK-01 review; PAR-02 review; rtl-2026-12-23.md: 9 of 9 rows decided | | | |
-| C-15 | Every row of the sheets strategy, criteria, risks and schedule is approved by a person | 0 rows without a review | rtl-2026-12-23.md: 9 of 9 rows decided | | | |
+| C-14 | The three reviews of the RTL, PORT-02, CLK-01 and PAR-02, are done, and repeated for the files that changed after them | 3 of 3 items passed | PORT-02 review; CLK-01 review; PAR-02 review; code-2026-12-23.md: 0 of 17 rows decided; rtl-2026-12-23.md: 9 of 9 rows decided | | | |
+| C-15 | Every row of the sheets strategy, criteria, risks and schedule is approved by a person | 0 rows without a review | code-2026-12-23.md: 0 of 17 rows decided; rtl-2026-12-23.md: 9 of 9 rows decided | | | |
 | C-16 | No question on the specification is open in the item table | 0 open | 0 of 29 open | | | |
 | C-17 | No risk with the impact high is open in the sheet risks: each is closed, or accepted by the maintainer. No tool reports this | 0 open | No tool reports it | | | |
 | C-18 | CRC-03, at the 64 bits of the design: for each number of bytes from 1 to 8 the logic gives the result of the bitwise description on zero and on each of the 96 input bits alone. As the logic is XOR alone, this covers all inputs | 8 of 8 numbers of bytes | CRC-03 pass | | | |
