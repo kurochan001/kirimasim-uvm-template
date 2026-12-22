@@ -18,7 +18,7 @@ import figures  # noqa: E402
 from toolchain import ToolError  # noqa: E402
 
 SOURCES = {"run": {"items": {"A": "pass", "B": "pass", "C": "fail"}, "simulations": {"runs": 1200}, "tools": {"kirimasim": "0.7.1 e7a1"}, "coverage": {"one": {"line": [575, 576]}}},
-           "plan": {"progress": [{"passed": 1}, {"passed": 2}]}}
+           "plan": {"progress": [{"passed": 1}, {"passed": 2, "date": "2026-12-22"}], "schedule": [{"id": "T-01", "end": 4}, {"id": "T-02", "end": 24}]}}
 
 
 def figure(text, value, at, source="run"):
@@ -47,6 +47,19 @@ class CheckTest(unittest.TestCase):
         lines = ["2 of 3 items pass, see cmd_dma_4sq, M8 and 2/3.", "2 more"]
         self.assertEqual(self.check(lines, [figure("2 of 3 items", "2", "count(items, pass)")]).problems,
                          ["'3' in '2 of 3 items pass, see cmd_dma_4sq, M8 and 2/3.' is in neither list", "'2' in '2 more' is in neither list"])
+
+    def test_a_date_is_compared_or_read(self):
+        lines = ["The run of 2026-12-22, after 2026-12-21"]
+        found = figure("run of 2026-12-22", "2026-12-22", "progress[-1].date", "plan")
+        self.assertEqual(self.check(lines, [found]), figures.Result([], 1, ["2026-12-21 (a date that is not compared)"]))
+        self.assertEqual(self.check(lines, [found | {"text": "after 2026-12-21", "value": "2026-12-21"}]).problems,
+                         ["'2026-12-21' in 'after 2026-12-21': plan, progress[-1].date is 2026-12-22"])
+
+    def test_an_entry_by_its_id(self):
+        for at, problems in (("schedule[T-02].end", []), ("schedule[T-01].end", ["'24' in 'W24 or 24': plan, schedule[T-01].end is 4"]),
+                             ("schedule[T-03].end", ["'24' in 'W24 or 24': plan: there is no schedule[T-03].end"]), ("progress[T-02].end", ["'24' in 'W24 or 24': plan: there is no progress[T-02].end"])):
+            with self.subTest(at):
+                self.assertEqual(self.check(["W24 or 24"], [figure("W24 or 24", "24", at, "plan")]).problems, problems)
 
     def test_a_number_that_is_no_result(self):
         result = self.check(["The limits of section 7.2"], [], [{"text": "section 7.2", "why": "a section"}])

@@ -466,10 +466,11 @@ The exit code is 0 also when points are open: the record is there to show them.
 | Place | Value |
 | --- | --- |
 | `simulations.runs`, `progress[-1].items_passed` | The value at this path. `[-1]` is the last entry of a list |
+| `schedule[T-49].end_week` | The value in the entry of a list whose `id` is `T-49` |
 | `count(items)`, `count(items, pass)` | The number of entries, or of the entries with this value |
-| `share(coverage.<build>.line)` | The percentage of a pair of points reached and all points |
+| `share(coverage.<build>.line)` | The percentage of a pair of points reached and all points, cut off after one decimal as in `coverage.md`. So 100.0 % means every one |
 
-Dates, code, and numbers inside a name such as C-01 need no entry. Every other number does.
+Code, and numbers inside a name such as C-01, need no entry. Every other number does. A date can be a figure. The command prints a date without an entry for a person to read.
 
 ## Block assessment
 

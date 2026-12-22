@@ -16,10 +16,11 @@ An assistant or a person writes the report, in Markdown or in Word, and beside i
     text = "the limits of section 7.2"       # a number that is no result, for a person to read
     why = "a section of the specification"
 
-A place is a path such as `simulations.runs`, `progress[-1].items_passed` or `coverage.cmd_dma.line[0]`. `count(path)`
-is the length of a list or a table, `count(path, value)` the entries with this value, and `share(path)` the percentage
-of a pair of points reached and all points. Every number of the report has to stand in one of the two lists. Dates,
-code, and numbers inside a name such as C-01 or cmd_dma_4sq are left out.
+A place is a path such as `simulations.runs`, `progress[-1].items_passed` or `coverage.cmd_dma.line[0]`. `schedule[T-49]`
+is the entry of a list with this `id`. `count(path)` is the length of a list or a table, `count(path, value)` the entries with this value, and `share(path)` the percentage
+of a pair of points reached and all points, cut off after one decimal as in coverage.md. Every number of the report has
+to stand in one of the two lists. Code, and numbers inside a name such as C-01 or cmd_dma_4sq, are left out. A date may
+stand in the first list, and is given to a person to read when it does not.
 """
 
 from __future__ import annotations
@@ -39,7 +40,7 @@ SCHEMA = "kirimasim-uvm-template.figures/1"
 NUMBER = re.compile(r"(?<![A-Za-z0-9_.,#/-])\d+(?:[.,]\d+)*(?![A-Za-z0-9_/]|-[A-Za-z0-9]|[.,]\d)")     # Japanese may follow without a space
 DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\d{4} ?年 ?\d{1,2} ?月 ?\d{1,2} ?日")
 CODE = re.compile(r"(`+)(?!`).*?(?<!`)\1(?!`)")
-STEP = re.compile(r"\.?([^.\[\]]+)|\[(-?\d+)\]")
+STEP = re.compile(r"\.?([^.\[\]]+)|\[(-?\d+)\]|\[([^\[\]]+)\]")
 CALL = re.compile(r"(count|share)\((.*)\)")
 
 
@@ -100,8 +101,11 @@ def _follow(data: Any, path: str) -> Any:
             break
         place = step.end()
         try:
-            data = data[int(step[2])] if step[2] is not None else data[step[1]]
-        except (KeyError, IndexError, TypeError) as error:
+            if step[3] is not None:
+                data = next(entry for entry in data if entry["id"] == step[3])
+            else:
+                data = data[int(step[2])] if step[2] is not None else data[step[1]]
+        except (KeyError, IndexError, TypeError, StopIteration) as error:
             raise ToolError(f"there is no {path}") from error
     if place != len(path) or not path:
         raise ToolError(f"{path!r} is no path")
@@ -119,6 +123,7 @@ def check(lines: list[str], listed: dict[str, Any], sources: dict[str, Any]) -> 
         raise ToolError(f"the schema of the figures is {listed.get('schema')!r}, not {SCHEMA!r}")
     text = "\n".join(lines)
     problems, checked = [], 0
+    dates = {(match.start(), match.end()) for match in DATE.finditer(text)}
     numbers = {(match.start(), match.end()) for match in NUMBER.finditer(CODE.sub(lambda code: "`" * len(code[0]), DATE.sub(lambda date: "x" * len(date[0]), text)))}
     covered: set[tuple[int, int]] = set()
 
@@ -130,7 +135,7 @@ def check(lines: list[str], listed: dict[str, Any], sources: dict[str, Any]) -> 
     for entry in listed.get("figure", []):
         around, value, source, at = (str(entry.get(key, "")) for key in ("text", "value", "source", "at"))
         name = f"{value!r} in {around!r}"
-        digits = NUMBER.search(value)
+        digits = DATE.search(value) or NUMBER.search(value)
         found = places(around, digits[0]) if around and digits else set()
         if not found:
             problems.append(f"{name}: the report has no such figure")
@@ -161,4 +166,5 @@ def check(lines: list[str], listed: dict[str, Any], sources: dict[str, Any]) -> 
     for begin, end in sorted(numbers - covered):
         line = text[text.rfind("\n", 0, begin) + 1:(text + "\n").find("\n", end)]
         problems.append(f"{text[begin:end]!r} in {line.strip()[:120]!r} is in neither list")
-    return Result(problems, checked, plain)
+    plain += [f"{text[begin:end]} (a date that is not compared)" for begin, end in sorted(dates - covered)]
+    return Result(problems, checked, list(dict.fromkeys(plain)))
