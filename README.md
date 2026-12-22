@@ -61,7 +61,7 @@ python3 scripts/dv.py create --name my_block --output ../my_block
 python3 scripts/dv.py create --name my_block --output ../my_block --git-init --apply
 ```
 
-Programs can call it too, and get an answer in JSON. A button in VS Code is planned on top of it ([plan of the integration](docs/integration/PLAN.md)).
+Programs can call it too, and get an answer in JSON. The source of kirimasim-vscode has a button on top of it ([plan of the integration](docs/integration/PLAN.md)).
 
 The [guide to building an environment](docs/guide/building.md) goes on from there, and the [user manual](docs/manual/USER_MANUAL.md#make-a-project-from-a-copy) has the details.
 

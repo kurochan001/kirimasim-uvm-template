@@ -20,8 +20,8 @@ The button New UVM Project of kirimasim-vscode is to make a new verification pro
 | --- | --- | --- | --- | --- |
 | U0 | The contract of the command line and the JSON | This one | - | Done. The maintainer approved it on 2026-12-20 |
 | U1 | `dv.py create` | This one | U0 | Done. The maintainer approved it on 2026-12-20 |
-| U2 | The button New UVM Project: the form, the preview, the errors, opening the project | kirimasim-vscode | U0 | Not started |
-| U3 | Tests of both together with the real template | Both | U1, U2 | The part of this repository is done |
+| U2 | The button New UVM Project: the form, the preview, the errors, opening the project | kirimasim-vscode | U0 | Written, since [`3ad7f33`](https://github.com/kurochan001/kirimasim-vscode/commit/3ad7f330c5387dc7de5888b4f575700fa047e293) of 2026-12-20. Its acceptance is open |
+| U3 | Tests of both together with the real template | Both | U1, U2 | The part of this repository is done. The records of kirimasim-vscode say that its part passes ([results](acceptance.md#results)). Its acceptance is open |
 | U4 | Versions of the template: fetching a pinned one, updating it, telling which one a project came from | Both | U3, a release of this repository (M9) | Not started |
 | U5 | The UVM Project Wizard: more choices in the form, such as the rules of `project.toml` | Both | U3 | Not started |
 | U6 | UVM code for a given design | This one | M9, whose `new_agent.py` makes the skeleton of an agent | Not started |
@@ -94,4 +94,4 @@ On 2026-12-20 the maintainer approved the recommendation of every row.
 | `create` in WSL. Its tests pass on ubuntu-24.04 | A trial by hand |
 | The oldest version of Git that works | Try older versions, when somebody needs one |
 | A file system without the rename of POSIX, such as some network drives | Try it there. The command answers with an error when the rename fails |
-| The call from the extension itself | U2 and U3. The example of the [page for its developers](vscode.md#an-example) ran in Node.js alone |
+| Whether Word opens the specification of a project that the extension made. kirimasim-vscode checked the file on disk alone | A person opens it in Word |

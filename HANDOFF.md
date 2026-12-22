@@ -94,7 +94,7 @@ Plan 0.21 changes two rules, which the maintainer approved on 2026-12-20: a form
 
 M6 was pushed with `c2036e2` on 2026-12-20. The [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728452) says `PART` for the check `tests` on ubuntu-24.04, which `--strict` takes as a failure: a new test of `dv.py create` was left out, because no Python before 3.11 is there. The test needs none any more. Every other check passes on ubuntu-24.04, and every check on macOS (`macos-26`). The [later run at 1518a13](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50753837671) passed on both systems with 0.7.0. This closed M6.
 
-The integration with kirimasim-vscode has a [plan](docs/integration/PLAN.md) of its own, with the steps U0 to U9. The maintainer asked for it on 2026-12-20. It changes none of the milestones. U0, U1 and the part of U3 in this repository are done. The maintainer approved the contract, the steps U0 to U3 and the [other points](docs/integration/PLAN.md#approvals) on 2026-12-20:
+The integration with kirimasim-vscode has a [plan](docs/integration/PLAN.md) of its own, with the steps U0 to U9. The maintainer asked for it on 2026-12-20. It changes none of the milestones. U0, U1 and the part of U3 in this repository are done. U2 is written in kirimasim-vscode, whose records say that its part of U3 passes too ([results](docs/integration/acceptance.md#results)). The acceptance of both is open. The maintainer approved the contract, the steps U0 to U3 and the [other points](docs/integration/PLAN.md#approvals) on 2026-12-20:
 
 - `dv.py create` (`scripts/create.py`): it makes a project in a new directory from the last commit of the template, and shares the classes and the rewriting with `init`. The template stays as it is;
 - the contract for programs: [schemas/create-1.schema.json](schemas/create-1.schema.json) with examples, its [description](docs/integration/create-json.md) and the [page for the developers of the extension](docs/integration/vscode.md);
@@ -151,7 +151,7 @@ M8 was pushed as `63202a3` on 2026-12-23. On the same day the maintainer approve
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
 6. Close M8: look at the first runs of `nightly.yml` and `kirimasim-main.yml` on GitHub, and take in what the maintainer decides on the questions below. M9 begins when the maintainer says so.
    A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
-7. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U2 is work in kirimasim-vscode. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
+7. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U2 is written in kirimasim-vscode, and U4 to U9 each need a proposal first. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
 
 ## Where the tools are
 
@@ -164,7 +164,7 @@ M8 was pushed as `63202a3` on 2026-12-23. On the same day the maintainer approve
 ## Open questions for the maintainer
 
 - The decisions in the [review of the missed code](docs/reviews/code-2026-12-23.md), and whether a test for the upper bits of the statistics may be added. It changes STAT-04 and needs the whole regression again.
-- The go for U2 in kirimasim-vscode.
+- The acceptance of the steps U2 and U3 of the integration, from the [results](docs/integration/acceptance.md#results).
 - A save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.

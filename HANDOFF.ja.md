@@ -94,7 +94,7 @@ M6 は終わりました。この実行が通ったら始めることを、保�
 
 M6 は 2026-12-20 に `c2036e2` とともにプッシュしました。[CI の実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728452)では、ubuntu-24.04 で検査 `tests` が `PART` になり、`--strict` はこれを不合格とします。3.11 より古い Python がそこになく、`dv.py create` の新しい試験が 1 件飛ばされたためです。今の試験は、古い Python がなくても動きます。ubuntu-24.04 のほかの検査と、macOS（`macos-26`）のすべての検査は合格しています。その後の [1518a13 の CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50753837671) は 0.7.0 で両方の OS とも合格し、M6 は完了しました。
 
-kirimasim-vscode との連携には、U0 から U9 の段階を持つ独立した[計画](docs/integration/PLAN.ja.md)があります。2026-12-20 に保守者が依頼したもので、マイルストーンは変えません。U0、U1 と、U3 のうちこのリポジトリの担当分は完了です。取り決め、U0 から U3 の段階、[ほかの点](docs/integration/PLAN.ja.md#承認)を、保守者が 2026-12-20 に承認しました。
+kirimasim-vscode との連携には、U0 から U9 の段階を持つ独立した[計画](docs/integration/PLAN.ja.md)があります。2026-12-20 に保守者が依頼したもので、マイルストーンは変えません。U0、U1 と、U3 のうちこのリポジトリの担当分は完了です。U2 は kirimasim-vscode に実装されています。その記録によれば、U3 のうち拡張機能の担当分も合格しています（[結果](docs/integration/acceptance.ja.md#結果)）。どちらも、受け入れはまだ決まっていません。取り決め、U0 から U3 の段階、[ほかの点](docs/integration/PLAN.ja.md#承認)を、保守者が 2026-12-20 に承認しました。
 
 - `dv.py create`（`scripts/create.py`）。テンプレートの最後のコミットから、新しいディレクトリに案件を作る。分類と書き換えは `init` と共有し、テンプレートは変えない。
 - プログラムとの取り決め。[schemas/create-1.schema.json](schemas/create-1.schema.json) とサンプル、その[説明](docs/integration/create-json.ja.md)、[拡張機能の開発者向けの文書](docs/integration/vscode.ja.md)。
@@ -151,7 +151,7 @@ M8 は、2026-12-23 に `63202a3` としてプッシュしました。保守者�
    新しいファイルには、`init/files.toml` の行が要ります。題材のファイルは分類 `example` に入れます。共通のファイルがそれを必要としてはいけません。
 6. M8 を閉じます。GitHub での `nightly.yml` と `kirimasim-main.yml` の最初の実行を見て、下の質問について保守者が決めたことを取り入れます。M9 は、保守者が認めてから始めます。
    テストか環境か RTL を変えたら、回帰の全体をもう一度動かします。`dv.py regress --tag functional --evidence --formal` の後に `dv.py vplan progress` です。フォーマルの検査と同時に、ほかのものを動かしてはいけません。
-7. 連携は、その[計画](docs/integration/PLAN.ja.md)のとおりに進めます。U2 は kirimasim-vscode での作業です。オプション、コード、JSON の項目を変えるときは、コマンド、スキーマ、サンプル、試験、`docs/integration/` の日英の文書を一緒に変えます。意味を変えるなら、取り決めの第 2 版が要ります。
+7. 連携は、その[計画](docs/integration/PLAN.ja.md)のとおりに進めます。U2 は kirimasim-vscode に実装されています。U4 から U9 は、それぞれ先に提案が要ります。オプション、コード、JSON の項目を変えるときは、コマンド、スキーマ、サンプル、試験、`docs/integration/` の日英の文書を一緒に変えます。意味を変えるなら、取り決めの第 2 版が要ります。
 
 ## ツールの入手先
 
@@ -164,7 +164,7 @@ M8 は、2026-12-23 に `63202a3` としてプッシュしました。保守者�
 ## 保守者への質問
 
 - [届かなかったコードのレビュー](docs/reviews/code-2026-12-23.ja.md)の判断と、統計の上位ビットのテストを足してよいか。足すと STAT-04 が変わり、回帰の全体をもう一度動かす必要がある。
-- kirimasim-vscode での U2 の開始。
+- 連携の段階 U2 と U3 の受け入れ。[結果](docs/integration/acceptance.ja.md#結果)を見て決める。
 - 仕様書の 1.3 版の両方のファイルの、Word での保存。保存の後、取り出した文章が同じであることを確かめ、`dv.py vplan sources` を動かす。
 - 取り出しの試験のため、Word 自身で保存した小さなファイル。相互参照と、表の中の表。
 - どの新しい依存を認めるか（使う直前に 1 つずつ）。

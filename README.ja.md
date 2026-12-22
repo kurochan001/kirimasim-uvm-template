@@ -61,7 +61,7 @@ python3 scripts/dv.py create --name my_block --output ../my_block
 python3 scripts/dv.py create --name my_block --output ../my_block --git-init --apply
 ```
 
-プログラムから呼んで、JSON で答えを受け取ることもできます。これを使う VS Code のボタンを計画しています（[連携の計画](docs/integration/PLAN.ja.md)）。
+プログラムから呼んで、JSON で答えを受け取ることもできます。kirimasim-vscode のソースには、これを使うボタンがあります（[連携の計画](docs/integration/PLAN.ja.md)）。
 
 続きは[環境構築の手引き](docs/guide/building.ja.md)に、詳しいことは[ユーザーマニュアル](docs/manual/USER_MANUAL.ja.md#複製から案件を作る)にあります。
 
