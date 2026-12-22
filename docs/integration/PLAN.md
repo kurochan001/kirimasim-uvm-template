@@ -91,7 +91,6 @@ On 2026-12-20 the maintainer approved the recommendation of every row.
 
 | What | How to check it |
 | --- | --- |
-| `create` in WSL. Its tests pass on ubuntu-24.04 | A trial by hand |
 | The oldest version of Git that works | Try older versions, when somebody needs one |
 | A file system without the rename of POSIX, such as some network drives | Try it there. The command answers with an error when the rename fails |
 | Whether Word opens the specification of a project that the extension made. kirimasim-vscode checked the file on disk alone | A person opens it in Word |

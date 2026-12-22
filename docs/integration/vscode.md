@@ -18,9 +18,9 @@ The extension does not sort, copy or rewrite a file of the template by itself, a
 | Need | Version | State |
 | --- | --- | --- |
 | Python | 3.11 or later, with the standard library alone | Checked with 3.14 on macOS and 3.12 on Linux. An older Python gets an answer in JSON too, with `TOOL_MISSING` |
-| Git | No oldest version is known | Checked with 2.55.0 |
+| Git | No oldest version is known | Checked with 2.43.0 and 2.55.0 |
 | macOS on arm64, Linux on x86-64 | - | The tests pass on macOS 27 and, in CI, on ubuntu-24.04 |
-| Windows | Not supported. In WSL the system is Linux | WSL is not confirmed |
+| Windows | Not supported. In WSL the system is Linux | The tests pass on WSL2 with Ubuntu 24.04 |
 | The template | A clone with Git that has `schemas/create-1.schema.json` | A directory without its `.git` is not supported yet |
 | The network | Not needed | - |
 

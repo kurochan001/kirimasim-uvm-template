@@ -19,7 +19,7 @@
 "$KIRIMA_TOOLS/kirimasim-unr/tools/build-proof-tools.sh" "$KIRIMA_TOOLS/proof-tools"
 ```
 
-git、make、C コンパイラ、C++23 のコンパイラが要ります。`dv.py unr` は、`KIRIMA_TOOLS` の下のこのディレクトリか、`PROOF_TOOLS` が指すディレクトリを使います。macOS arm64 で実行しました。Linux では未確認です。
+git、make、C コンパイラ、C++23 のコンパイラが要ります。`dv.py unr` は、`KIRIMA_TOOLS` の下のこのディレクトリか、`PROOF_TOOLS` が指すディレクトリを使います。macOS arm64 と Linux x86-64 で実行しました。
 
 ## 尋ねる
 

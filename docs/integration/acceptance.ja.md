@@ -104,6 +104,6 @@ U3 の項目です。U2 のボタンが必要です。kirimasim-vscode には、
 | 開発者向けの例 | Node.js 26.13.1 で動いた。プレビュー、空白・引用符・日本語を含むパスの案件、2 回目の拒否、Python 3.9、Python がない場合、テンプレートでないディレクトリ。始めてから 0.09 秒で止めたコマンドは、答えを返さず、何も残さなかった |
 | B-01 から B-11 | kirimasim-vscode で実行した。ここでは繰り返していない。その[記録](https://github.com/kurochan001/kirimasim-vscode/blob/ea637e255d0fac2d2bd934bbae081e6ea69d7283/docs/history.ja.md#new-uvm-projectu0u2u3)によれば、独自の手順は 2026-12-20 に macOS arm64 で合格した。本物のテンプレートを使う試験は、2026-12-20 に Ubuntu arm64、2026-12-22 に Remote SSH、2026-12-23 に WSL2 で合格した。ID ごとの結果は書かれていない。仕様書は Word で開いていない |
 | Linux | ubuntu-24.04 と Python 3.12.16 の [CI の実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728452)で、A-06 の古い Python の試験を除いて合格。この試験はそこでは飛ばされていた。今は、どのマシンでも動く |
-| WSL | 未確認 |
+| WSL2 | 2026-12-23 に、x86-64 の Ubuntu 24.04.4、Git 2.43.0、Python 3.12.3 で合格。`tests/test_create.py` の 45 件と `tests/test_init.py` の 16 件の試験と、手で行う手順の 1 と 2。案件のパスには空白と日本語を含めた。案件では 9 つの検査が合格し、不合格はない |
 
 A-16 の試行で、`dv.py init` にも共通する不具合が見つかりました。M6 のフォーマルの検査を加えてから、案件の `docs/strategy/blocks.toml` に CRC のモジュールの組が残り、それを作るスクリプトは案件にありませんでした。今は取り除いており、そうした残りを単体試験が探します。
