@@ -4,7 +4,7 @@
 
 Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 
-What the verification environment is made of, and how a check works from one end to the other. M7 completes this text.
+What the verification environment is made of, how a check works from one end to the other, and what the coverage, the formal checks and UNR add.
 
 ## The parts
 
@@ -178,6 +178,24 @@ It measures. The run writes `perf.json` ([format](../manual/REFERENCE.md#measure
 It watches the conditions. The limits of section 7.2 of the specification hold for one memory and one setting. A performance test calls `watch_conditions()` before the measurement and `judge_conditions()` after it. In between, the monitor looks in each cycle for a READY at 0, a late read beat, a late response, an error, a second queue in use and a full completion queue.
 
 The limits themselves are not in the testbench. A test hands its value over with `measure()`, and the [item table](vplan.md#limits-of-measured-values) has the limit.
+
+## What has been tried
+
+A check finds a bug only in a case that happens. This table says who shows which cases have happened, or can happen at all:
+
+| Question | Who answers | Where |
+| --- | --- | --- |
+| Which cases of the specification have the tests produced? | The covergroups of `cmd_dma_coverage` and of the agents. Each is sampled when the scoreboard or a monitor has seen the event end, so a case without a check does not count | `tb/env/cmd_dma_coverage.svh`, `tb/agents/` |
+| Which rare situations inside a block have occurred? | The `cover property` statements next to the assertions | `rtl/`, `tb/sva/`, the interfaces of the agents |
+| Which lines, branches and signals of the design have been used? | The simulator, with `--cov` | `rtl/` |
+| Does an assertion of a small block hold in every order of events? | Both formal checkers, with `dv.py formal` | The properties in `rtl/`, the list in `docs/strategy/blocks.toml` |
+| No test has reached a point. Can any input reach it? | kirimasim-unr, with `dv.py unr` | The same properties, and `unr/` for the registers |
+
+The three kinds of coverage come out of the same run. `dv.py cov-report` adds the runs that passed and lists what no build reached. A run that failed counts for nothing.
+
+The last two rows use no part of the environment. The checkers read one block with its assertions, assumptions and covers. The simulation of the whole design checks the same assumptions as assertions. So the environment shows, as far as its tests go, that the design keeps what the formal checks take for granted.
+
+The [guide to the formal checkers](formal-tools.md) and the [guide to missed points](unr.md) have the commands.
 
 ## Where an error shows
 
