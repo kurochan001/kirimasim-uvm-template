@@ -67,7 +67,7 @@ python3 scripts/dv.py create --name my_block --output ../my_block --git-init --a
 
 ## 現状
 
-kirimasim 0.7.1 で、[UVM テスト](docs/guide/environment.ja.md) 50 本を計 110 回実行し、すべて合格しました（[記録](docs/notes/m7-coverage.ja.md)）。検証項目は、アサーションと cover 文で判定する 10 項目、フォーマルで判定する 8 項目を含め、テストのある 62 項目すべてが合格しました。全 117 項目のうち、残り 55 項目はテスト未割り当てです。引き続き回避策が必要な書き方は[ツールの制限](docs/notes/tool-gaps.ja.md)で確認できます。
+kirimasim 0.7.1 で、[UVM テスト](docs/guide/environment.ja.md) 51 本を計 111 回実行し、すべて合格しました（[記録](docs/notes/m7-coverage.ja.md)）。検証項目は、アサーションと cover 文で判定する 10 項目、フォーマルで判定する 8 項目を含め、テストのある 62 項目すべてが合格しました。全 117 項目のうち、残り 55 項目はテスト未割り当てです。引き続き回避策が必要な書き方は[ツールの制限](docs/notes/tool-gaps.ja.md)で確認できます。
 
 | マイルストーン | 内容 | 状態 |
 | --- | --- | --- |

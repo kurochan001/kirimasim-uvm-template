@@ -174,7 +174,7 @@ The warning `the item has no test` identifies a planned item that has no test ye
 | `t_smoke`, seed 1 | 1/1 | 87/562 | 14/171 | 87.8% | 83.4% | 35.1% |
 | Seven tests tagged `smoke` | 11/11 | 317/562 | 53/171 | 93.0% | 91.2% | 87.0% |
 
-The name `t_smoke` selects one test. The tag `smoke` selects a group. For all 110 functional runs and the formal checks, see the [record of M7](../notes/m7-coverage.md).
+The name `t_smoke` selects one test. The tag `smoke` selects a group. For all 111 functional runs and the formal checks, see the [record of M7](../notes/m7-coverage.md).
 
 ## 7. Formal verification
 

@@ -67,7 +67,7 @@ The [guide to building an environment](docs/guide/building.md) goes on from ther
 
 ## Status
 
-On kirimasim 0.7.1, all 110 runs of the 50 [UVM tests](docs/guide/environment.md) passed ([record](docs/notes/m7-coverage.md)). The regression passed all 62 items with tests, including ten judged from assertions and covers and eight from formal checks. The other 55 of 117 items have no assigned test yet. See [tool gaps](docs/notes/tool-gaps.md) for the workarounds that still apply.
+On kirimasim 0.7.1, all 111 runs of the 51 [UVM tests](docs/guide/environment.md) passed ([record](docs/notes/m7-coverage.md)). The regression passed all 62 items with tests, including ten judged from assertions and covers and eight from formal checks. The other 55 of 117 items have no assigned test yet. See [tool gaps](docs/notes/tool-gaps.md) for the workarounds that still apply.
 
 | Milestone | Content | State |
 | --- | --- | --- |

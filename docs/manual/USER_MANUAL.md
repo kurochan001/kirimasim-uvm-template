@@ -329,7 +329,7 @@ The [item table](../guide/vplan.md) says which tests belong to an item, with the
 | `evidence` | The items of step 3 |
 | `formal` | The items of step 4 |
 
-The current `functional` set runs 50 tests with their assigned seeds, for 110 runs. `--jobs` limits parallelism. `--evidence` adds ten item checks. With both checkers installed, `--formal` adds eight formal items. These counts refer to different units.
+The current `functional` set runs 51 tests with their assigned seeds, for 111 runs. `--jobs` limits parallelism. `--evidence` adds ten item checks. With both checkers installed, `--formal` adds eight formal items. These counts refer to different units.
 
 For a regression, set the wall time per job with `timeout` in the item table. The example allows 25 minutes. A new project without either a default or a test limit has no wall time limit in a regression. Run alone, `dv.py sim` and `regress/runners/sim.py` default to 600 seconds. An explicit `--timeout` on the runner limits the simulator even in a regression, where the job limit still applies. The limit on simulated time defaults to 50 ms. Set `max_time` in `tb/sim.toml` to change it for a test.
 

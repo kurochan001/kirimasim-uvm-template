@@ -427,7 +427,7 @@ A point that no run reached is a question: did the tests never try the case, can
 
 ### How it was checked
 
-- The regression passes with 110 runs, ten items that rest on assertions and covers, and eight that rest on a formal target. In the build with two queues the covergroups went from 89.1 % to 96.2 %, with six new ones among them. Of the 129 points on the first list 51 are reached.
+- The regression passes with 111 runs, ten items that rest on assertions and covers, and eight that rest on a formal target. In the build with two queues the covergroups went from 89.1 % to 96.2 %, with six new ones among them. Of the 129 points on the first list 51 are reached.
 - Two sets of covergroups, written apart from each other, counted the same 38 runs. Each showed a mistake of the other or of its own: ours had taken an interrupt of the timer for one of the count, and had missed some pairs of reads.
 - The new tests find 15 of 17 planted bugs of `mutants/` in their area, and the older tests the other two. They also find nine more bugs that were planted by hand for the new cases.
 - The [record](../notes/m7-coverage.md) has the points that are open, with the reason for each group.

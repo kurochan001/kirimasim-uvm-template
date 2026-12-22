@@ -2,7 +2,7 @@
 
 [日本語](m7-coverage.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-22. State: the RTL and the tests of `16c01a6`
+2026-12-22. State: the RTL and the tests of `5badf00`
 
 M7 asks of each point that no test reached why that is so ([plan](../PLAN.md#9-coverage-closure-and-unr), section 9). It did so in three ways: a comparison with covergroups that somebody else had written, a trial of an AI assistant on the list of missed points, and kirimasim-unr on the small blocks. The [guide](../guide/unr.md) has the commands.
 
@@ -21,7 +21,7 @@ The machine is an Apple M5 Max with 18 cores. Other work of its user went on bes
 
 ## Before and after
 
-Two whole regressions with the same RTL, one before the new covergroups and tests and one after them. Each has a build with two queues and one with four.
+Three whole regressions: one before the new covergroups and tests, one after them, and a last one with `t_sq_wrap_4sq` too. The RTL is the same but for ID.MINOR, which reads 3 in the last one. Each has a build with two queues and one with four. The last regression repeats the numbers of the build with two queues.
 
 | Regression | Runs | Covergroups | Cover statements | Line | Branch | Toggle |
 | --- | ---: | --- | --- | --- | --- | --- |
@@ -29,10 +29,11 @@ Two whole regressions with the same RTL, one before the new covergroups and test
 | Two queues, after | 103 | 96.2 % (541 of 562) | 108 of 171 | 575 of 576 | 434 of 435 | 92.8 % (11606 of 12498) |
 | Four queues, before | 6 | 115 of 461 | 27 of 165 | 488 of 576 | 344 of 435 | 5046 of 13374 |
 | Four queues, after | 7 | 140 of 614 | 27 of 171 | 488 of 576 | 344 of 435 | 6093 of 13374 |
+| Four queues, with `t_sq_wrap_4sq` | 8 | 211 of 614 | 35 of 171 | 490 of 576 | 350 of 435 | 7097 of 13374 |
 
-All 110 runs pass, with the ten items that rest on assertions and covers and the eight that rest on a formal target. These are 62 of the 117 items. The other 55 have no test yet. The simulations took 7 minutes with 8 jobs, and the formal items 4 minutes.
+All 111 runs of the last regression pass, with the ten items that rest on assertions and covers and the eight that rest on a formal target. These are 62 of the 117 items. The other 55 have no test yet. The simulations took 4.5 minutes with 8 jobs, and the formal items 3 minutes.
 
-The new covergroups count only after the change, so the shares of the bins do not compare directly. Of the 129 points on the first list, without the toggles, 51 are reached now. The other 78 stay open, and so do 18 bins of the new covergroup `cg_sq`: no test wraps the queues 2 and 3 with each size. In a trial `t_sq_wrap` reached them all with four queues. It is not in the regression in this form yet.
+The new covergroups count only after the change, so the shares of the bins do not compare directly. Of the 129 points on the first list, without the toggles, 51 are reached now. The other 78 stay open. The new covergroup `cg_sq` had 18 open bins more, because no test wrapped the queues 2 and 3 with each size. `t_sq_wrap_4sq`, which the maintainer chose on 2026-12-22, reaches them all.
 
 ## Cases without a bin
 
@@ -84,14 +85,14 @@ The trial had left the toggles out, because most of them say little. Sorted by s
 
 Now each queue and each of the 240 places for data has an area of 2 MiB of its own, drawn from the seed. The other random numbers of the tests are the same as before. The 80 missed toggles of the upper address bits are all reached now.
 
-Of the toggles, 1294 are missed in both builds. Sorted by the name of the signal, each has a plain reason:
+Of the toggles, 896 are missed in both builds. Before `t_sq_wrap_4sq` there were 1294. Sorted by the name of the signal, each has a plain reason:
 
 | Toggles | Why no test reaches them |
 | ---: | --- |
-| 494 | The registers of the queues 2 and 3. One build does not have these queues, and the tests of the other set them up once |
-| 364 | The upper bits of the statistics, which would need far longer runs |
+| 348 | The upper bits of the statistics, which would need far longer runs |
 | 232 | Outputs that never change by the specification, such as ARSIZE and PREADY, and bits of codes that have few values |
 | 204 | The lower bits of aligned addresses |
+| 112 | The registers of the queues 2 and 3. One build does not have these queues. In the other no test disables or stops them, no error of theirs is logged, and they get few of the sizes |
 
 ## The answers of kirimasim-unr
 
@@ -112,7 +113,7 @@ Three things about the tool were not known before:
 - A block needs a testbench and a condition for each register that is asked. This is written for `cmd_dma_log` alone.
 - Five [tool gaps](tool-gaps.md), G18 to G22, limit what can be asked. They were filed as issues on 2026-12-22.
 
-The [review](../reviews/unr-2026-12-22.md) has a field for the decision on each group of points. It is empty.
+The [review](../reviews/unr-2026-12-22.md) has a field for the decision on each group of points. On 2026-12-22 the maintainer accepted the six groups with a proposal. The three groups that stay open have no decision.
 
 ## Questions on the specification
 

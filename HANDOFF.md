@@ -2,11 +2,11 @@
 
 [日本語](HANDOFF.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-22 · For Claude Code and Codex
+2026-12-23 · For Claude Code and Codex
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, plan 0.21 the results of M6, plan 0.22 the command `dv.py create`, and plan 0.23 the table of commands of section 12. Plan 0.24 updates the pinned simulator and the description of CI. Plan 0.25 records the results of M7.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, plan 0.21 the results of M6, plan 0.22 the command `dv.py create`, and plan 0.23 the table of commands of section 12. Plan 0.24 updates the pinned simulator and the description of CI. Plan 0.25 records the results of M7, and plan 0.26 takes the runner for UNR out of M8.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS only the original 0.6.2 archive needed a source build for the open array trial (G2).
 
@@ -108,15 +108,17 @@ The [guide to dv.py](docs/guide/dv-py.md), with two figures, says what each comm
 
 On 2026-12-22 the simulator moved to [0.7.1](docs/notes/kirimasim-0.7.1.md). The `gaps` check now runs nine former failures as positive tests. The sixth progress snapshot, `full-071`, records 53 passing items from 94 functional runs, seven evidence items and eight formal items. The regression runner now respects the job limit in the item table. Check [the remaining gaps](docs/notes/tool-gaps.md) against a release before removing workarounds.
 
-M7 is done, and not pushed yet. The maintainer gave the go for it on 2026-12-22, and admitted the checkers of certificates (AIGER, Certifaiger and Kissat) on the same day. It holds:
+M7 is done. The maintainer gave the go for it on 2026-12-22, and admitted the checkers of certificates (AIGER, Certifaiger and Kissat) on the same day. It holds:
 
 - `dv.py unr` (`scripts/unr.py`), which asks kirimasim-unr about the missed points of the formal targets, `unr/cmd_dma_log/` with a testbench and the conditions of its registers, and `dv.py assess --unr`. The [guide](docs/guide/unr.md) has the steps;
-- six covergroups and six covers for cases that nobody had counted, and ten new tests. There are 50 now;
+- six covergroups and six covers for cases that nobody had counted, and eleven new tests. There are 51 now;
 - data and queues spread over the address space. The missed toggles had shown that nearly all data was always in the same 2 MiB;
 - the [prompt](docs/ai/PROMPT_HOLES.md) for closing the holes of the coverage, with its trial, chapter 11 of the course, and step 12 of the guide to building an environment;
-- the [record](docs/notes/m7-coverage.md): 110 runs, 10 items that rest on assertions and covers and 8 that rest on a formal target pass, 62 items in all. It is the snapshot `m7-2` in the sheet `progress`;
-- the [review of the missed points](docs/reviews/unr-2026-12-22.md), drafted. Its fields for the decisions are empty;
-- five new [tool gaps](docs/notes/tool-gaps.md), G18 to G22, of kirimasim-unr and kirimasim-formal. None is filed as an issue.
+- the [record](docs/notes/m7-coverage.md): 111 runs, 10 items that rest on assertions and covers and 8 that rest on a formal target pass, 62 items in all. It is the snapshot `m7-3` in the sheet `progress`;
+- the [review of the missed points](docs/reviews/unr-2026-12-22.md). The maintainer accepted the six groups with a proposal on 2026-12-22, and three stay open;
+- five new [tool gaps](docs/notes/tool-gaps.md), G18 to G22, of kirimasim-unr and kirimasim-formal. They are the issues #2 to #6 of kirimasim-unr and #8 of kirimasim-formal, filed on 2026-12-22 with the maintainer's go.
+
+M7 was pushed as `ae02b45` on 2026-12-22. The commits after it are not pushed yet. They hold what the maintainer chose on the same day from the open questions of M7: version 1.3 of the specification, which says what the design does in two cases that could be read in two ways ([record](docs/notes/m7-coverage.md#questions-on-the-specification)), the test `t_sq_wrap_4sq`, the decisions of the review, the numbers in C-06 and C-09 of the plan workbook, and plan 0.26. Version 1.3 waits for its approval.
 
 ## First work
 
@@ -146,14 +148,10 @@ M7 is done, and not pushed yet. The maintainer gave the go for it on 2026-12-22,
 ## Open questions for the maintainer
 
 - The go for M8, and the go for U2 in kirimasim-vscode.
-- The approval of the rows that M7 changed in both workbooks: 13 items and nine rows of `strategy` with the status `changed`, and the risk R-12.
-- Whether the criteria C-06 and C-09 of the plan workbook should name more: they speak of 8 covergroups and five formal targets, and there are 16 and nine now.
-- Whether to run `t_sq_wrap` with four queues too. It closes 18 bins of `cg_sq`, and needs the whole regression again.
-- The decisions in the [review of the missed points](docs/reviews/unr-2026-12-22.md).
-- Whether to file G18 to G22 as issues of kirimasim-unr and kirimasim-formal.
-- Two sentences of the specification that can be read in two ways ([record](docs/notes/m7-coverage.md#not-confirmed)).
-- Whether M8 needs a runner for UNR. Row M8 of section 15 names one, and section 10 says since plan 0.25 that there is none.
-- A save of both files of version 1.2 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
+- The approval of version 1.3 of the specification, in `e96c51d`.
+- The approval of the rows that M7 and version 1.3 changed in both workbooks, all with the status `changed`: 18 items and three requirements, nine rows of `strategy`, the criteria C-06 and C-09, and the risk R-12.
+- The three groups that stay open in the [review of the missed points](docs/reviews/unr-2026-12-22.md).
+- A save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.
 
