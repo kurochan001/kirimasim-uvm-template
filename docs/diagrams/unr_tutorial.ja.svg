@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 566" width="960" height="566" role="img" aria-labelledby="title desc" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" fill="#152e51">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<title id="title">NOP を 1 件追加して cmd_dma_check の cp_unused に到達する</title>
+<desc id="desc">LEN が 0 の NOP ではブロック単独でも t_bad_cmd でも cp_unused は未達です。UNR で到達例を再生し、LEN が 4097 で SRC が非整列の NOP を追加します。再測定ではブロック単独で到達し、UVM では追加した 1 コマンドで 5 サンプルが条件に一致します。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#536f92"/></marker></defs>
+<rect width="960" height="566" fill="white"/>
+<text x="480" y="36" font-size="22" fill="#1f497d" text-anchor="middle">cmd_dma_check.sv   ·   NOP を 1 件追加して cp_unused に到達</text>
+<text x="480" y="69" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">valid &amp;&amp; opcode == NOP &amp;&amp; status == OK &amp;&amp; len &gt; 4096 &amp;&amp; src[2:0] != 0</text>
+<text x="480" y="105" font-size="18" fill="#1f497d" text-anchor="middle">変更前   ·   NOP、SRC は非整列、LEN = 0</text>
+<rect x="20" y="122" width="448" height="106" rx="8" fill="#f1f6fc" stroke="#8eaadb" stroke-width="1.5"/>
+<rect x="492" y="122" width="448" height="106" rx="8" fill="#f1f6fc" stroke="#8eaadb" stroke-width="1.5"/>
+<text x="244" y="151" font-size="18" fill="#1f497d" text-anchor="middle">ブロック単独</text>
+<text x="244" y="178" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">tb.dut.cp_unused</text>
+<text x="244" y="209" font-size="18" fill="#1f497d" text-anchor="middle">MISS   ·   到達 0 / 1 点</text>
+<text x="716" y="151" font-size="18" fill="#1f497d" text-anchor="middle">UVM   ·   t_bad_cmd</text>
+<text x="716" y="178" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">tb_top.u_dut.u_check.cp_unused</text>
+<text x="716" y="209" font-size="17" fill="#1f497d" text-anchor="middle">一致 0 サンプル   ·   スコアボード 60/60 件</text>
+<path d="M244 228 V258" stroke="#536f92" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="20" y="264" width="412" height="108" rx="8" fill="#fff8e9" stroke="#c5964d" stroke-width="1.5"/>
+<text x="226" y="293" font-size="18" fill="#754710" text-anchor="middle">UNR analyze   ·   native</text>
+<text x="226" y="323" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">WITNESS_REPLAYED</text>
+<text x="226" y="352" font-size="17" fill="#754710" text-anchor="middle">REACHABLE   ·   到達例を再現</text>
+<path d="M432 318 H522" stroke="#536f92" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="528" y="264" width="412" height="108" rx="8" fill="#f1f6fc" stroke="#1f497d" stroke-width="1.5"/>
+<text x="734" y="293" font-size="18" fill="#1f497d" text-anchor="middle">両方のテストに NOP を 1 件追加</text>
+<text x="734" y="323" font-size="17" fill="#152e51" text-anchor="middle">LEN = 4097   ·   SRC は非整列</text>
+<text x="734" y="352" font-size="17" fill="#152e51" text-anchor="middle">期待値は STATUS = OK</text>
+<path d="M734 372 V393 H244 V411" stroke="#536f92" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M734 372 V411" stroke="#536f92" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="20" y="417" width="448" height="83" rx="8" fill="#edf8f5" stroke="#15685e" stroke-width="1.5"/>
+<rect x="492" y="417" width="448" height="83" rx="8" fill="#edf8f5" stroke="#15685e" stroke-width="1.5"/>
+<text x="244" y="448" font-size="18" fill="#15685e" text-anchor="middle">ブロック単独   ·   HIT</text>
+<text x="244" y="478" font-size="17" fill="#152e51" text-anchor="middle">到達 1 / 1 点</text>
+<text x="716" y="448" font-size="18" fill="#15685e" text-anchor="middle">UVM   ·   t_bad_cmd   ·   Covered</text>
+<text x="716" y="478" font-size="17" fill="#152e51" text-anchor="middle">一致 5 サンプル   ·   スコアボード 61/61 件</text>
+<text x="480" y="538" font-size="16" fill="#15685e" text-anchor="middle">UVM では、追加した 1 件の NOP で、クロックの立ち上がり 5 回にわたり cp_unused の条件が成立しました。</text>
+</svg>

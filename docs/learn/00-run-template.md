@@ -1,10 +1,10 @@
-# Tutorial 0. Run UVM and formal checks from a fresh Git clone
+# Tutorial 0. Run UVM, formal checks and UNR from a fresh Git clone
 
 [日本語](00-run-template.ja.md) · [Course](README.md) · [User manual](../manual/USER_MANUAL.md)
 
-Checked with: kirimasim 0.7.1, UVM 2020.3.2, kirimasim-regress ee3f6af, kirimasim-formal-native 1cecfc1, kirimasim-formal 5cca453.
+Checked with: kirimasim 0.7.1, UVM 2020.3.2, kirimasim-regress ee3f6af, kirimasim-formal-native 1cecfc1, kirimasim-formal 5cca453, kirimasim-unr c29566a.
 
-Send a single 64-byte COPY command to the [cmd_dma engine](../dut/overview.md) supplied with the template. Steps 1–4 take you from an empty directory to a UVM scoreboard that compares the expected completion with the actual one. Steps 5 and 6 add a coverage report and a short regression. To check the interrupt logic, you can go straight from step 4 to [formal verification in step 7](#7-formal-verification).
+Send a single 64-byte COPY command to the [cmd_dma engine](../dut/overview.md) supplied with the template. Steps 1–4 take you from an empty directory to a UVM scoreboard that compares the expected completion with the actual one. Steps 5 and 6 add a coverage report and a short regression. To check the interrupt logic, you can go straight from step 4 to [formal verification in step 7](#7-formal-verification). [Step 8](#8-use-unr-to-cover-a-missed-condition) uses UNR to find a missed case and add it to a UVM test.
 
 Keep the clone in template form. Skip "Use this template" and `dv.py create`. Running `dv.py init --apply` would remove the example RTL and testbench that this tutorial uses.
 
@@ -277,9 +277,132 @@ git status --short
 
 Also check the `note:` lines in each item's `formal/runs/*/unseeded/attempt-1/output.log`. In this run only kirimasim-formal answered for `cmd_dma_regs`, and only kirimasim-formal-native answered within the time limit for the `crc32c_x16` equivalence check. See the [0.7.1 results](../notes/kirimasim-0.7.1.md) for details.
 
+## 8. Use UNR to cover a missed condition
+
+The [0.7.1 functional regression](../notes/kirimasim-0.7.1.md) never hit `cp_unused` in [cmd_dma_check.sv](../../rtl/cmd_dma_check.sv). Use [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) to find an input that reaches it. Then add one case to a UVM test. Keep the RTL and the cover condition unchanged.
+
+```systemverilog
+cp_unused: cover property (@(posedge clk) valid && opcode == NOP && status == OK && len > 13'd4096 && src[2:0] != 3'd0);
+```
+
+Commands that transfer data have a length limit of 4096 bytes. A NOP transfers nothing and ignores both length and address. This cover asks whether a NOP succeeds even with an excessive length and a source address off the 8-byte boundary.
+
+![UNR finds a way to reach the missed NOP. Test runs then hit the cover once on the block and on five samples in UVM.](../diagrams/unr_tutorial.svg)
+
+### 8.1 Measure UVM coverage before the change
+
+Use the setup from step 4, the source for coverage reports from step 5 and kirimasim-formal-native from step 7.1. Start at the template root with Python 3.12. If you have yet to fetch kirimasim-unr, run these commands.
+
+```sh
+git clone https://github.com/kurochan001/kirimasim-unr.git \
+  "$KIRIMA_TOOLS/kirimasim-unr"
+git -C "$KIRIMA_TOOLS/kirimasim-unr" checkout --detach c29566a78510920cc439b3a1803522062d56a07e
+python3 scripts/dv.py doctor
+```
+
+Check that `doctor` reports `c29566a78510` for kirimasim-unr. Stay in the same shell. For another run, change `unr-01` to an unused name such as `unr-02`.
+
+```sh
+lab="$PWD/work/unr-01"
+mkdir "$lab"
+python3 scripts/dv.py sim --test t_bad_cmd --seed 1 --cov --out "$lab/before"
+python3 scripts/dv.py cov-report "$lab/before" --out "$lab/before-report"
+grep -F 'tb_top.u_dut.u_check.cp_unused' "$lab/before-report/summary.json"
+```
+
+The test `t_bad_cmd` passes, but the report shows `"tb_top.u_dut.u_check.cp_unused": 0`. The [existing NOP](../../tb/seq/cmd_dma_command_vseqs.svh) has an unaligned SRC and a LEN of 0, so it misses `len > 4096`.
+
+### 8.2 Confirm the MISS on the block and find a witness
+
+kirimasim-unr checks a single simulation result against the coverage from that run. Some options in a UVM run are unsupported, so drive the same RTL from a [small testbench](unr/tb.sv). The [analysis plan](unr/plan.json) selects just `tb.dut.cp_unused` out of the six covers in the block. Run the kirimasim-unr CLI directly with the `native` checker at a depth of two samples. The `--rerun-baseline` option repeats the original run and checks that the design and coverage match.
+
+```sh
+(
+  set -e
+  mkdir "$lab/short"
+  cp rtl/cmd_dma_check.sv docs/learn/unr/tb.sv docs/learn/unr/plan.json "$lab/short/"
+  cd "$lab/short"
+  "$KIRIMASIM" --top=tb cmd_dma_check.sv tb.sv --coverage=coverage.json --result=result.json
+  export PYTHONPATH="$KIRIMA_TOOLS/kirimasim-unr"
+  python3 -m kirimasim_unr scan plan.json --out scan
+  python3 -m kirimasim_unr analyze plan.json --out analysis --rerun-baseline \
+    --native "$KIRIMA_TOOLS/kirimasim-formal-native/build/kirimasim-formal-native"
+  grep -E '"(scan|verdict|reason)"' analysis/report.json
+  grep -E '(valid|opcode|len|src) = ' analysis/evidence/*/native/replay/replay-1/tb.sv
+)
+```
+
+| Output | How to read it |
+| --- | --- |
+| `MISS 1` from `scan` | A NOP with LEN 0 produced one attempt and zero hits. |
+| `REACHABLE` and `WITNESS_REPLAYED` from `analyze` | UNR confirmed the original run was reproducible and replayed the checker's witness in kirimasim. The UVM count is still zero. |
+| `INCONCLUSIVE` | The search could not decide, for example because it ran out of time or depth. Keep the point open. |
+
+At the first sample our replay `tb.sv` set `valid = 1`, `opcode = 0` (NOP), `len = 13'b1000000000001` (4097) and `src = 1`. The checker may choose other values. The smallest length satisfying the condition is 4097.
+
+This plan searches for witnesses and has no proof step. Neither `MISS` nor `INCONCLUSIVE` justifies an exclusion. If another plan proves `UNREACHABLE`, review the target mapping and check whether the assumptions exclude any behaviour allowed in the full system.
+
+### 8.3 Add a stimulus and confirm a HIT
+
+First run the block with `+long_nop`. Only the NOP length changes. The testbench checks that `status == OK` and that the command requests neither a data read nor a data write.
+
+```sh
+(
+  set -e
+  mkdir "$lab/long"
+  cp rtl/cmd_dma_check.sv docs/learn/unr/tb.sv docs/learn/unr/plan.json "$lab/long/"
+  cd "$lab/long"
+  "$KIRIMASIM" --top=tb cmd_dma_check.sv tb.sv +long_nop --coverage=coverage.json --result=result.json
+  export PYTHONPATH="$KIRIMA_TOOLS/kirimasim-unr"
+  python3 -m kirimasim_unr scan plan.json --out scan
+)
+```
+
+Once you see `HIT 1`, exercise the same condition in UVM. The [exercise patch](unr/add-nop.patch) adds this line to `cmd_dma_limits_vseq`, the sequence used by `t_bad_cmd`. It keeps the existing zero-length case.
+
+```systemverilog
+expect_status(OK, "NOP ignores large LEN and unaligned SRC", NOP, 4097, src + 1, 32'hffff_ffff);
+```
+
+The commands below change only a copy of the local commit in `$lab/uvm`. The address `src` is aligned, so the low three bits of `src + 1` are nonzero. A completion status other than `OK` fails the test.
+
+```sh
+(
+  set -e
+  git clone --local . "$lab/uvm"
+  export UVM_HOME="$PWD/third_party/uvm/2020.3.2"
+  git -C "$lab/uvm" apply --check "$PWD/docs/learn/unr/add-nop.patch"
+  git -C "$lab/uvm" apply "$PWD/docs/learn/unr/add-nop.patch"
+  cd "$lab/uvm"
+  git diff -- tb/seq/cmd_dma_command_vseqs.svh
+  python3 scripts/dv.py sim --test t_bad_cmd --seed 1 --cov --out "$lab/after"
+  python3 scripts/dv.py cov-report "$lab/after" --out "$lab/after-report"
+)
+```
+
+### 8.4 Confirm coverage in UVM
+
+Compare the two reports separately because the testbench changed between builds. Check that `git status --short` still prints nothing in the original clone.
+
+```sh
+grep -F 'tb_top.u_dut.u_check.cp_unused' "$lab/before-report/summary.json" "$lab/after-report/summary.json"
+grep -E 'SCOREBOARD:|^UVM_(ERROR|FATAL) *:' "$lab/before/run.log" "$lab/after/run.log"
+git status --short
+```
+
+| Measurement (UVM seed 1) | Before | After |
+| --- | ---: | ---: |
+| Block `tb.dut.cp_unused` | MISS (0/1) | HIT (1/1) |
+| Successful samples of `tb_top.u_dut.u_check.cp_unused` in UVM | 0 | 5 (Covered) |
+| Cover statements hit in UVM | 40/165 | 41/165 |
+| Scoreboard completions / expected | 60/60 | 61/61 |
+| `UVM_ERROR` / `UVM_FATAL` | 0 / 0 | 0 / 0 |
+
+You added one command. The [top module](../../rtl/cmd_dma_top.sv) keeps `u_check.valid` high while a command is at the head of the queue. In this run the condition held on five rising edges. Check that the test passed and that the target count went from zero to at least one.
+
 ## Resume in a new terminal
 
-Return to `kirima-lab/kirimasim-uvm-template` and run this block before returning to step 4 or 7. You can reuse the clone and the downloads.
+Return to `kirima-lab/kirimasim-uvm-template` and run this block before returning to step 4, 7 or 8. You can reuse the clone and the downloads.
 
 ```sh
 . .venv/bin/activate
@@ -302,6 +425,7 @@ python3 scripts/dv.py doctor
 | UVM download fails | [Use a local archive](../manual/USER_MANUAL.md#fetch-uvm). |
 | `no C++ compiler` | Check `c++ --version`. For a compiler with another name, set `CXX` to its executable. |
 | `the sources of kirimasim are not found` | Check the clone in step 5 and `KIRIMA_TOOLS`. The archive and the source go in separate directories. |
+| UNR cannot match the target | Check file order and options in steps 8.2 and 8.3. The `source` in `plan.json` gives the index into `sources` in `coverage.json`, then the line and column. Use the single block run here. |
 | A regression or formal check says `exists already` | Choose an unused name for `--out`. Update the paths in subsequent commands, including `grep` and `replay`, to match. |
 
-We ran these steps from a fresh clone on Linux x86-64 on 2026-12-22. Step 7 reused both checkers built from the pinned commits. The macOS instructions were not run in this check.
+We ran these steps from a fresh clone on Linux x86-64 on 2026-12-22. Steps 7 and 8 reused checkers built from the pinned commits. The macOS instructions were not run in this check.

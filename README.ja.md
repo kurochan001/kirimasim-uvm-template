@@ -8,7 +8,7 @@
 
 kirimasim-uvm-template は、DMA エンジンの検証例を動かして学べる UVM 検証環境のテンプレートです。機能テストと性能の判定に加え、小さなブロックの[フォーマル検査](docs/guide/formal-tools.ja.md)と反例の再生もできます。新しい設計には `dv.py init` または `dv.py create` で[自分の案件を作ります](#自分の案件を始める)。
 
-以下は[開発計画](docs/PLAN.ja.md)の範囲です。カバレッジの収束、UNR 解析、サインオフは M7 と M8 で取り組む予定です。
+以下は[開発計画](docs/PLAN.ja.md)の範囲です。カバレッジの収束、UNR 解析の回帰への組み込み、サインオフは M7 と M8 で取り組む予定です。
 
 - Excel の検証計画書。シミュレーション、フォーマルの性質の検査、等価性の検査をどこに使うかを決める戦略、完了の基準、リスク、スケジュールを持ち、AI アシスタントで下書きして検査する
 - Word の仕様書のテンプレートと、Excel の検証計画書（スケジュールを含む）と検証項目表のテンプレート（それぞれ記入例付き）
@@ -31,6 +31,7 @@ kirimasim-uvm-template は、DMA エンジンの検証例を動かして学べ�
 | --- | --- |
 | UVM の検証環境がどんなものかを見る | [検証環境の説明](docs/guide/environment.ja.md) |
 | テンプレートのまま動かす | [git clone から最初の UVM テスト、波形、スモーク回帰まで](docs/learn/00-run-template.ja.md)・[フォーマル検証と反例の再現](docs/learn/00-run-template.ja.md#7-フォーマル検証) |
+| 未達のカバーを調べる | [kirimasim-unr の到達例から UVM に 1 ケース追加し、カバーを確認する](docs/learn/00-run-template.ja.md#8-unr-で未達の原因を調べて検証パターンを追加する) |
 | `scripts/dv.py` がコマンドで何をするかを知る | [dv.py の手引き](docs/guide/dv-py.ja.md) |
 | 検証を最初から学ぶ | [初心者向けの講座](docs/learn/README.ja.md) |
 | 自分の設計で始める | [自分の案件を始める](#自分の案件を始める)。次に[環境構築の手引き](docs/guide/building.ja.md) |

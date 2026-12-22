@@ -1,0 +1,37 @@
+{
+  "schema": "kirimasim-unr.plan/1",
+  "simulation": {
+    "result": "result.json",
+    "coverage": "coverage.json",
+    "top": "tb",
+    "instance": "tb.dut",
+    "sources": ["cmd_dma_check.sv", "tb.sv"]
+  },
+  "formal": {
+    "top": "cmd_dma_check",
+    "source": "cmd_dma_check.sv",
+    "clock": "clk",
+    "edge": "posedge",
+    "initial": "declared_or_free",
+    "inputs": [
+      {"name": "valid", "width": 1},
+      {"name": "opcode", "width": 8},
+      {"name": "len", "width": 13},
+      {"name": "src", "width": 32},
+      {"name": "dst", "width": 32}
+    ],
+    "assumptions": [],
+    "depth": 2,
+    "backends": ["native"],
+    "timeout_s": 60
+  },
+  "targets": [
+    {
+      "id": "cp_unused",
+      "kind": "cover-property",
+      "name": "tb.dut.cp_unused",
+      "source": [1, 62, 3],
+      "label": "cp_unused"
+    }
+  ]
+}

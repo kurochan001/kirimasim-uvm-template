@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 566" width="960" height="566" role="img" aria-labelledby="title desc" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" fill="#152e51">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<title id="title">Covering cp_unused in cmd_dma_check with one more NOP</title>
+<desc id="desc">With LEN zero, both the block test and t_bad_cmd miss cp_unused. UNR replays a witness, showing that the point is reachable. Add a NOP with LEN 4097 and unaligned SRC. The block test now hits the point. UVM records five matching samples for one more completed command.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#536f92"/></marker></defs>
+<rect width="960" height="566" fill="white"/>
+<text x="480" y="36" font-size="22" fill="#1f497d" text-anchor="middle">cmd_dma_check.sv   ·   Cover cp_unused with one extra NOP</text>
+<text x="480" y="69" font-size="17" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">valid &amp;&amp; opcode == NOP &amp;&amp; status == OK &amp;&amp; len &gt; 4096 &amp;&amp; src[2:0] != 0</text>
+<text x="480" y="105" font-size="18" fill="#1f497d" text-anchor="middle">Before   ·   NOP with unaligned SRC and LEN = 0</text>
+<rect x="20" y="122" width="448" height="106" rx="8" fill="#f1f6fc" stroke="#8eaadb" stroke-width="1.5"/>
+<rect x="492" y="122" width="448" height="106" rx="8" fill="#f1f6fc" stroke="#8eaadb" stroke-width="1.5"/>
+<text x="244" y="151" font-size="18" fill="#1f497d" text-anchor="middle">Block simulation</text>
+<text x="244" y="178" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">tb.dut.cp_unused</text>
+<text x="244" y="209" font-size="18" fill="#1f497d" text-anchor="middle">MISS   ·   0 of 1 targets hit</text>
+<text x="716" y="151" font-size="18" fill="#1f497d" text-anchor="middle">UVM   ·   t_bad_cmd</text>
+<text x="716" y="178" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">tb_top.u_dut.u_check.cp_unused</text>
+<text x="716" y="209" font-size="17" fill="#1f497d" text-anchor="middle">0 matching samples   ·   Scoreboard 60/60</text>
+<path d="M244 228 V258" stroke="#536f92" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="20" y="264" width="412" height="108" rx="8" fill="#fff8e9" stroke="#c5964d" stroke-width="1.5"/>
+<text x="226" y="293" font-size="18" fill="#754710" text-anchor="middle">UNR analyze   ·   native</text>
+<text x="226" y="323" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">WITNESS_REPLAYED</text>
+<text x="226" y="352" font-size="17" fill="#754710" text-anchor="middle">REACHABLE   ·   witness confirmed</text>
+<path d="M432 318 H522" stroke="#536f92" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="528" y="264" width="412" height="108" rx="8" fill="#f1f6fc" stroke="#1f497d" stroke-width="1.5"/>
+<text x="734" y="293" font-size="18" fill="#1f497d" text-anchor="middle">Add one NOP to each test</text>
+<text x="734" y="323" font-size="17" fill="#152e51" text-anchor="middle">LEN = 4097   ·   unaligned SRC</text>
+<text x="734" y="352" font-size="17" fill="#152e51" text-anchor="middle">Expected STATUS = OK</text>
+<path d="M734 372 V393 H244 V411" stroke="#536f92" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M734 372 V411" stroke="#536f92" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="20" y="417" width="448" height="83" rx="8" fill="#edf8f5" stroke="#15685e" stroke-width="1.5"/>
+<rect x="492" y="417" width="448" height="83" rx="8" fill="#edf8f5" stroke="#15685e" stroke-width="1.5"/>
+<text x="244" y="448" font-size="18" fill="#15685e" text-anchor="middle">Block simulation   ·   HIT</text>
+<text x="244" y="478" font-size="17" fill="#152e51" text-anchor="middle">1 of 1 targets hit</text>
+<text x="716" y="448" font-size="18" fill="#15685e" text-anchor="middle">UVM   ·   t_bad_cmd   ·   Covered</text>
+<text x="716" y="478" font-size="17" fill="#152e51" text-anchor="middle">5 matching samples   ·   Scoreboard 61/61</text>
+<text x="480" y="538" font-size="16" fill="#15685e" text-anchor="middle">One extra command matched cp_unused at five rising clock edges in UVM.</text>
+</svg>

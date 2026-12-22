@@ -33,6 +33,8 @@ Each covergroup has a line with its share and its missed bins. `cp_len[4]` is th
 2. Has a test tried it, and the bin was not counted? Then the sampling is wrong.
 3. Can it not happen? Then the specification has to say so, or a formal tool has to prove it. Nobody may leave it out because it is hard to reach.
 
+For a missed `cover property`, [step 8 of the tutorial](00-run-template.md#8-use-unr-to-cover-a-missed-condition) shows how to use a UNR witness to add a UVM test case. The next exercise covers functional coverage bins.
+
 ## Exercise
 
 Each command has a CID, a number of 16 bits that the engine copies into the completion entry. The [item table](../guide/vplan.md) asks in CMD-04 for the CIDs 0x0000 and 0xFFFF. No coverpoint asks for them yet. Use a copy of the repository, or undo the changes at the end.

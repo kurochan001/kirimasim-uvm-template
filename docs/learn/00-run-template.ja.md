@@ -1,10 +1,10 @@
-# チュートリアル 0　git clone から始める UVM シミュレーションとフォーマル検証
+# チュートリアル 0　git clone から始める UVM シミュレーション、フォーマル検証、UNR
 
 [English](00-run-template.md) · [講座の目次](README.ja.md) · [マニュアル](../manual/USER_MANUAL.ja.md)
 
-確認した版：kirimasim 0.7.1、UVM 2020.3.2、kirimasim-regress ee3f6af、kirimasim-formal-native 1cecfc1、kirimasim-formal 5cca453。
+確認した版：kirimasim 0.7.1、UVM 2020.3.2、kirimasim-regress ee3f6af、kirimasim-formal-native 1cecfc1、kirimasim-formal 5cca453、kirimasim-unr c29566a。
 
-テンプレートに付属する [DMA エンジン cmd_dma](../dut/overview.ja.md) に、64 バイトの COPY コマンドを 1 つ送ります。手順 1〜4 で、UVM のスコアボードが期待した完了と実際の完了が一致するところまで確認できます。手順 5 と 6 ではカバレッジの集計とスモーク回帰を試せます。割り込み回路を調べる場合は手順 4 から[手順 7 のフォーマル検証](#7-フォーマル検証)に進めます。
+テンプレートに付属する [DMA エンジン cmd_dma](../dut/overview.ja.md) に、64 バイトの COPY コマンドを 1 つ送ります。手順 1〜4 で、UVM のスコアボードが期待した完了と実際の完了が一致するところまで確認できます。手順 5 と 6 ではカバレッジの集計とスモーク回帰を試せます。割り込み回路を調べる場合は手順 4 から[手順 7 のフォーマル検証](#7-フォーマル検証)に進めます。[手順 8](#8-unr-で未達の原因を調べて検証パターンを追加する) では、未達のカバーを UNR で調べて UVM に検証パターンを追加します。
 
 「Use this template」や `dv.py create` は使いません。`dv.py init --apply` を実行すると、演習で使う RTL とテストベンチが削除されます。クローンはテンプレートのまま残してください。
 
@@ -277,9 +277,132 @@ git status --short
 
 各項目の `formal/runs/*/unseeded/attempt-1/output.log` にある `note:` も確認してください。今回は `cmd_dma_regs` では kirimasim-formal だけが、`crc32c_x16` の等価性では制限時間内に kirimasim-formal-native だけが答えを出しました。判定の詳細は [0.7.1 の確認結果](../notes/kirimasim-0.7.1.ja.md)にあります。
 
+## 8. UNR で未達の原因を調べて検証パターンを追加する
+
+[0.7.1 の機能回帰](../notes/kirimasim-0.7.1.ja.md)で 1 回も成立しなかった [cmd_dma_check.sv](../../rtl/cmd_dma_check.sv) の `cp_unused` を、UVM テストでカバーします。まず [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) で到達例を探し、その入力をヒントにテストを 1 ケース増やします。RTL とカバー条件は変えません。
+
+```systemverilog
+cp_unused: cover property (@(posedge clk) valid && opcode == NOP && status == OK && len > 13'd4096 && src[2:0] != 3'd0);
+```
+
+データを転送する命令では長さの上限は 4096 バイトです。何も転送しない NOP では、長さもアドレスも使いません。長さが上限を超え、転送元アドレスが 8 バイト境界からずれていても、正常終了する場面がこのカバーの狙いです。
+
+![未達の NOP を UNR で調べ、ブロック単独で HIT、UVM で 5 サンプルの成立を確認する流れ](../diagrams/unr_tutorial.ja.svg)
+
+### 8.1 追加前の UVM カバレッジを測る
+
+手順 4 の環境、手順 5 の集計用ソース、手順 7.1 の kirimasim-formal-native を使います。Python 3.12 で、テンプレートのルートから始めます。kirimasim-unr をまだ取得していない場合は次を実行します。
+
+```sh
+git clone https://github.com/kurochan001/kirimasim-unr.git \
+  "$KIRIMA_TOOLS/kirimasim-unr"
+git -C "$KIRIMA_TOOLS/kirimasim-unr" checkout --detach c29566a78510920cc439b3a1803522062d56a07e
+python3 scripts/dv.py doctor
+```
+
+`doctor` で kirimasim-unr が `c29566a78510` であることを確認します。以下は同じシェルで進めてください。再実行時は `unr-01` を `unr-02` など未使用の名前に変えます。
+
+```sh
+lab="$PWD/work/unr-01"
+mkdir "$lab"
+python3 scripts/dv.py sim --test t_bad_cmd --seed 1 --cov --out "$lab/before"
+python3 scripts/dv.py cov-report "$lab/before" --out "$lab/before-report"
+grep -F 'tb_top.u_dut.u_check.cp_unused' "$lab/before-report/summary.json"
+```
+
+`t_bad_cmd` は合格しますが、`"tb_top.u_dut.u_check.cp_unused": 0` と表示されます。[既存の NOP](../../tb/seq/cmd_dma_command_vseqs.svh) は SRC が非整列でも LEN が 0 で、`len > 4096` を満たしません。
+
+### 8.2 ブロック単独で MISS を確認し、到達例を探す
+
+kirimasim-unr は 1 回のシミュレーションの結果と、その実行で採取したカバレッジを照合します。UVM の実行に使うオプションには未対応のものがあるため、同じ RTL を[小さなテストベンチ](unr/tb.sv)から駆動します。[解析計画](unr/plan.json)では、ブロック内の 6 件の cover のうち `tb.dut.cp_unused` だけを選びます。ここでは kirimasim-unr の CLI を直接使います。検査器は `native`、探索の深さは 2 サンプルです。`--rerun-baseline` で最初の実行をやり直し、設計とカバレッジが一致することも確認します。
+
+```sh
+(
+  set -e
+  mkdir "$lab/short"
+  cp rtl/cmd_dma_check.sv docs/learn/unr/tb.sv docs/learn/unr/plan.json "$lab/short/"
+  cd "$lab/short"
+  "$KIRIMASIM" --top=tb cmd_dma_check.sv tb.sv --coverage=coverage.json --result=result.json
+  export PYTHONPATH="$KIRIMA_TOOLS/kirimasim-unr"
+  python3 -m kirimasim_unr scan plan.json --out scan
+  python3 -m kirimasim_unr analyze plan.json --out analysis --rerun-baseline \
+    --native "$KIRIMA_TOOLS/kirimasim-formal-native/build/kirimasim-formal-native"
+  grep -E '"(scan|verdict|reason)"' analysis/report.json
+  grep -E '(valid|opcode|len|src) = ' analysis/evidence/*/native/replay/replay-1/tb.sv
+)
+```
+
+| 出力 | 読み方 |
+| --- | --- |
+| `scan` の `MISS 1` | LEN が 0 の NOP で 1 回測定し、成立は 0 回でした。 |
+| `analyze` の `REACHABLE` と `WITNESS_REPLAYED` | 元の実行の再現性を確認し、検査器が見つけた到達例を kirimasim で再生できました。この段階では UVM での対象の成立回数は 0 のままです。 |
+| `INCONCLUSIVE` | 時間や探索の深さなどの制限で判定できません。未達のまま残します。 |
+
+今回の再生用 `tb.sv` では、最初のサンプルで `valid = 1`、`opcode = 0`（NOP）、`len = 13'b1000000000001`（4097）、`src = 1` でした。検査器が別の値を選んでも、条件を満たす最小の長さは 4097 です。
+
+この計画は到達例を探す設定で、到達不能の証明は行いません。`MISS` や `INCONCLUSIVE` を理由にカバーを除外できません。別の計画で `UNREACHABLE` と証明された場合は、仮定が実機の動作を制限しすぎていないか、対象が一致するかをレビューします。
+
+### 8.3 検証パターンを追加し、HIT を確認する
+
+まずブロック単独で `+long_nop` を指定します。変わるのは NOP の LEN だけです。テストベンチは `status == OK` と、データの読み書きが両方とも無効であることを検査します。
+
+```sh
+(
+  set -e
+  mkdir "$lab/long"
+  cp rtl/cmd_dma_check.sv docs/learn/unr/tb.sv docs/learn/unr/plan.json "$lab/long/"
+  cd "$lab/long"
+  "$KIRIMASIM" --top=tb cmd_dma_check.sv tb.sv +long_nop --coverage=coverage.json --result=result.json
+  export PYTHONPATH="$KIRIMA_TOOLS/kirimasim-unr"
+  python3 -m kirimasim_unr scan plan.json --out scan
+)
+```
+
+`HIT 1` になったら、同じ条件を UVM に持ち込みます。[演習用パッチ](unr/add-nop.patch)は `t_bad_cmd` が使う `cmd_dma_limits_vseq` に次の 1 行を追加します。既存の LEN が 0 のケースも残します。
+
+```systemverilog
+expect_status(OK, "NOP ignores large LEN and unaligned SRC", NOP, 4097, src + 1, 32'hffff_ffff);
+```
+
+次のコマンドは、手元のコミットから `$lab/uvm` に作ったコピーだけを変更します。`src` は整列済みなので `src + 1` で下位 3 ビットが 0 以外になります。期待値 `OK` と異なる完了ステータスが返ると、テストは不合格です。
+
+```sh
+(
+  set -e
+  git clone --local . "$lab/uvm"
+  export UVM_HOME="$PWD/third_party/uvm/2020.3.2"
+  git -C "$lab/uvm" apply --check "$PWD/docs/learn/unr/add-nop.patch"
+  git -C "$lab/uvm" apply "$PWD/docs/learn/unr/add-nop.patch"
+  cd "$lab/uvm"
+  git diff -- tb/seq/cmd_dma_command_vseqs.svh
+  python3 scripts/dv.py sim --test t_bad_cmd --seed 1 --cov --out "$lab/after"
+  python3 scripts/dv.py cov-report "$lab/after" --out "$lab/after-report"
+)
+```
+
+### 8.4 UVM でもカバーできたことを確認する
+
+変更前後でテストベンチが異なるため、別々に作成したレポートを比較します。元のクローンで `git status --short` が空のままかも確認します。
+
+```sh
+grep -F 'tb_top.u_dut.u_check.cp_unused' "$lab/before-report/summary.json" "$lab/after-report/summary.json"
+grep -E 'SCOREBOARD:|^UVM_(ERROR|FATAL) *:' "$lab/before/run.log" "$lab/after/run.log"
+git status --short
+```
+
+| 実測値（UVM はシード 1） | 追加前 | 追加後 |
+| --- | ---: | ---: |
+| ブロック単独の `tb.dut.cp_unused` | MISS（0/1） | HIT（1/1） |
+| UVM の `tb_top.u_dut.u_check.cp_unused` の成立回数 | 0 | 5（Covered） |
+| UVM で到達した cover 文 | 40/165 | 41/165 |
+| スコアボードの完了数 / 期待数 | 60/60 | 61/61 |
+| `UVM_ERROR` / `UVM_FATAL` | 0 / 0 | 0 / 0 |
+
+追加したコマンドは 1 件です。[トップの接続](../../rtl/cmd_dma_top.sv)では、コマンドがキューの先頭にある間、`u_check.valid` が有効です。この例では 5 回の立ち上がりでカバー条件が成立しました。判定の目安は、テストが合格し、対象の成立回数が 0 から 1 以上に変わることです。
+
 ## 別のターミナルで再開する
 
-`kirima-lab/kirimasim-uvm-template` に移動して次を実行し、手順 4 または 7 に戻ります。クローンやダウンロードを繰り返す必要はありません。
+`kirima-lab/kirimasim-uvm-template` に移動して次を実行し、手順 4、7、8 のいずれかに戻ります。クローンやダウンロードを繰り返す必要はありません。
 
 ```sh
 . .venv/bin/activate
@@ -302,6 +425,7 @@ python3 scripts/dv.py doctor
 | UVM の取得に失敗した | [手元のアーカイブを使う方法](../manual/USER_MANUAL.ja.md#uvm-を取得する)を試します。 |
 | `no C++ compiler` | `c++ --version` を確認します。別名のコンパイラを使うときは `CXX` にその実行ファイルを指定します。 |
 | `the sources of kirimasim are not found` | 手順 5 のクローン先と `KIRIMA_TOOLS` を確認します。配布アーカイブとソースは別のディレクトリです。 |
+| UNR が測定点を照合できない | 8.2 と 8.3 のファイル順とオプションを確認します。`plan.json` の `source` は `coverage.json` の `sources` の添字、行、列です。UVM の統合結果は使いません。 |
 | 回帰やフォーマル検証で `exists already` | `--out` に未使用の名前を指定します。続く `grep` や `replay` のパスも同じ名前に変えてください。 |
 
-2026-12-22 に Linux x86-64 で新しいクローンから実行しました。手順 7 では、固定したコミットからビルド済みの両検査器を再利用しました。macOS の手順は、この確認では未実行です。
+2026-12-22 に Linux x86-64 で新しいクローンから実行しました。手順 7 と 8 では、固定したコミットからビルド済みの検査器を再利用しました。macOS の手順は、この確認では未実行です。

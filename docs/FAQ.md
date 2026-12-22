@@ -30,7 +30,7 @@ Run `python3 scripts/dv.py init --name <your block>`. It shows what it would rem
 
 ### Is this ready for a real project?
 
-Parts of it. The specification, the item table, the plan, the agents, the environment and the regression work, and `dv.py init` makes a project out of a copy. The performance monitor and the formal checks of the small blocks work too. UNR and the sign-off come with M7 and M8, and the first release with M9 ([plan](PLAN.md#15-milestones)). Nobody has tried the steps with "Use this template" on GitHub yet.
+Parts of it. The specification, the item table, the plan, the agents, the environment and the regression work, and `dv.py init` makes a project out of a copy. The performance monitor and the formal checks of the small blocks work too. You can [try UNR on a block](learn/00-run-template.md#8-use-unr-to-cover-a-missed-condition). Integrating UNR in the regression and sign-off come with M7 and M8, and the first release with M9 ([plan](PLAN.md#15-milestones)). Nobody has tried the steps with "Use this template" on GitHub yet.
 
 ### Why is the example a DMA engine?
 
