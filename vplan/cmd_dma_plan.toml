@@ -27,7 +27,7 @@ value = "vplan/cmd_dma_items.xlsx"
 
 [[overview]]
 field = "source.items_sha256"
-value = "9a0667282dd8d61c1622f11fa12072c1cef1db829ec24a99216924f166714ab1"
+value = "9c15ed7277d3eacaa1fdb05b0ec3246b9ad66a7d74e11e1dc316e77c6cf3ad84"
 
 [[overview]]
 field = "scope.in"
@@ -370,7 +370,7 @@ criterion = "Every bin of the 25 covergroups is hit, or is excluded with a reaso
 measure = "functional coverage"
 target = "100 %"
 source = "dv.py vplan progress: sheet progress, column Functional coverage"
-status = "changed"
+status = "reviewed"
 drafted_by = "Claude, claude-opus-5-5"
 reviewed_by = "maintainer"
 review_date = "2026-12-23"
