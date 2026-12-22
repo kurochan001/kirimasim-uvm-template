@@ -19,7 +19,8 @@ fails with what Expects names. A mutant that does not compile, or that fails for
 not detected. The repository itself is never changed.
 
 With the ID of an item, kirimasim-regress runs the tests of this item and judges them, with the limits of the
-column Measurements. This is for a bug that only makes the design slow.
+column Measurements. This is for a bug that only makes the design slow, or that a UVM test alone finds. The formal
+targets of the item are left out, since --formal is for them.
 
 With --tests the tests of tb/sim.toml stand in for the check of the patch, one after the other until one fails. This
 says how many of the bugs the functional tests find by themselves, so a mutant that they miss is no error: the
@@ -41,6 +42,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -119,7 +121,7 @@ def run_item(root: Path, item: str, out: Path) -> tuple[int, str]:
     a property that fails too can stand before the report that the patch names."""
     try:
         table = items.find_workbook(root / "vplan").with_suffix(".toml")
-        done = toolchain.run_regress(["run", str(table), "--root", str(root), "--item", item, "--jobs", "1", "--out", str(out / item)])
+        done = toolchain.run_regress(["run", str(table), "--root", str(root), *_selection(table, item), "--jobs", "1", "--out", str(out / item)])
     except toolchain.NotRun as error:
         return 3, str(error)
     except toolchain.ToolError as error:
@@ -139,6 +141,16 @@ def run_item(root: Path, item: str, out: Path) -> tuple[int, str]:
             more = [line.strip() for line in log.read_text(encoding="utf-8", errors="replace").splitlines() if line.startswith("  ")] if log.is_file() else []
             said += [f"{row['test']}: error: {text}" for text in dict.fromkeys([row["first_error"] or row["reason"], *more])]
     return done.returncode, "\n".join(said)
+
+
+def _selection(table: Path, item: str) -> list[str]:
+    """The item, or its tests by their names when it has a formal target too."""
+    listed = tomllib.loads(table.read_text(encoding="utf-8"))["item"] if table.is_file() else []
+    tests = [test for entry in listed if entry["id"] == item for test in entry.get("test", [])]
+    simulated = [test["name"] for test in tests if not test.get("script", "").endswith("/formal.py")]
+    if not simulated or len(simulated) == len(tests):
+        return ["--item", item]
+    return [word for name in simulated for word in ("--test", name)]
 
 
 def _first_report(log: str) -> str:

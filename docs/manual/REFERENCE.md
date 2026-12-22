@@ -432,7 +432,7 @@ A file `mutants/<name>.patch` starts with four lines, each with one key, or five
 | --- | --- |
 | `What` | The bug, in one sentence |
 | `Block` | The block of `blocks.toml` that it changes |
-| `Check` | The simulation of `tests/sims/run.py` that must fail. Or the ID of an item, whose tests kirimasim-regress must judge as failed, with their limits |
+| `Check` | The simulation of `tests/sims/run.py` that must fail. Or the ID of an item, whose tests kirimasim-regress must judge as failed, with their limits. The formal targets of the item do not run |
 | `Expects` | The label of the property, or a part of the message, that must report it |
 | `Formal` | Not in every patch: the assertion for which `mutate.py --formal` must find a counterexample. `<target>/<label>` names a target other than the block, such as the pair of an equivalence |
 

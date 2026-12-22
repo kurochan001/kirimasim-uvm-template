@@ -86,6 +86,17 @@ class MutantsTest(unittest.TestCase):
             with mock.patch.object(mutate.toolchain, "run_regress", return_value=subprocess.CompletedProcess([], 2, "", "a wrong table")):
                 self.assertEqual(mutate.run_check(root, "PERF-03"), (2, "PERF-03: error: a wrong table"))
 
+    def test_an_item_with_a_formal_target_too(self):
+        """Only its other tests run: the checkers are for --formal."""
+        formal, simulated = {"name": "f_a", "script": "regress/runners/formal.py"}, {"name": "t_a", "script": "regress/runners/sim.py"}
+        with tempfile.TemporaryDirectory() as name:
+            table = Path(name) / "x_items.toml"
+            self.assertEqual(mutate._selection(table, "X-01"), ["--item", "X-01"])
+            for tests, expected in (([formal, simulated], ["--test", "t_a"]), ([formal], ["--item", "X-01"]), ([simulated], ["--item", "X-01"])):
+                table.write_text('[[item]]\nid = "X-01"\n' + "".join(f'[[item.test]]\nname = "{test["name"]}"\nscript = "{test["script"]}"\n' for test in tests))
+                with self.subTest(tests=tests):
+                    self.assertEqual(mutate._selection(table, "X-01"), expected)
+
     def test_every_reason_of_a_failing_run_is_seen(self):
         """A property of the design can fail too, and then the report that the patch names is not the first one."""
         rows = [{"test": "t_a", "class": "fail", "reason": "exit code 1", "first_error": "t_a seed 1: the exit code is 1", "directory": "runs/t_a"},
