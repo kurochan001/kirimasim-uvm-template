@@ -6,7 +6,7 @@
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, plan 0.21 the results of M6, plan 0.22 the command `dv.py create`, and plan 0.23 the table of commands of section 12. Plan 0.24 updates the pinned simulator and the description of CI. Plan 0.25 records the results of M7, and plan 0.26 takes the runner for UNR out of M8. Plan 0.27 adds the commands `signoff` and `figures` and the option `--master-seed`, and waits for the approval of the maintainer.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, plan 0.21 the results of M6, plan 0.22 the command `dv.py create`, and plan 0.23 the table of commands of section 12. Plan 0.24 updates the pinned simulator and the description of CI. Plan 0.25 records the results of M7, and plan 0.26 takes the runner for UNR out of M8. Plan 0.27 adds the commands `signoff` and `figures` and the option `--master-seed`, and plan 0.28 the results of M8. Both wait for the approval of the maintainer.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS only the original 0.6.2 archive needed a source build for the open array trial (G2).
 
@@ -120,20 +120,19 @@ M7 is done. The maintainer gave the go for it on 2026-12-22, and admitted the ch
 
 M7 was pushed as `ae02b45` on 2026-12-22, and `16c6d68` on 2026-12-23. The commits between them hold what the maintainer chose on the same day from the open questions of M7: version 1.3 of the specification, which says what the design does in two cases that could be read in two ways ([record](docs/notes/m7-coverage.md#questions-on-the-specification)), the test `t_sq_wrap_4sq`, the decisions of the review, the numbers in C-06 and C-09 of the plan workbook, and plan 0.26. On 2026-12-23 the maintainer approved version 1.3, as committed in `e96c51d`, and every row of the two workbooks that M7 and version 1.3 had changed, as committed in `16c6d68`: 18 items and three requirements, and in the plan workbook nine rows of `strategy`, C-06, C-09 and R-12. The two Word files of version 1.3 have not been saved in Word yet. The checks pass at `16c6d68` in the runs of [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51095577857) and of the workflow [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51095577871).
 
-M8 has begun. The maintainer gave the go for it on 2026-12-23. It holds so far:
+M8 is written. The maintainer gave the go for it on 2026-12-23. It holds:
 
 - 39 new tests, 90 in all, two checkers, nine covergroups, and builds with each legal NUM_SQ and two that have to be refused. Every item has something that judges it now, but for the three reviews of the RTL;
 - `dv.py regress --tag nightly`, which runs every row of the item table with new seeds and writes one summary, a JUnit file and the Excel reports (`scripts/regression.py`), and the workflows `nightly.yml` and `kirimasim-main.yml`;
 - `dv.py signoff` (`scripts/signoff.py`), which puts the results, the criteria and the open points into a [record](docs/signoff/README.md) on which a person decides;
 - `dv.py figures` (`scripts/figures.py`), which compares the figures of a report with their sources, the [prompt](docs/ai/PROMPT_REPORT.md) for a status report, and its [trial](docs/notes/m8-trials.md);
 - a [draft](docs/reviews/rtl-2026-12-23.md) of the reviews for PORT-02, CLK-01 and PAR-02, chapter 12 of the course, step 13 of the guide to building an environment, and the tool gap G23, which is not filed;
-- the [record](docs/notes/m8-regression.md) of the runs so far.
+- the [record](docs/notes/m8-regression.md): three nightly runs in a row at `677c3e2` without a failure (C-03), then the regression with the seeds of the table, 321 simulations and 114 of the 117 items. It is the snapshot `m8-1` in the sheet `progress`. The other three items are the reviews. `scripts/mutate.py` finds all 38 bugs;
+- the [sign-off record](docs/signoff/cmd_dma.md) of the example, which is not signed off. Its three open points are among the questions below.
 
-The first nightly run at `1059996` had two failures. `t_order` and `t_reset` did not reach a goal with their seeds. They are corrected, and no whole regression has run since.
+The nightly runs before these found errors in six tests and one in the scoreboard, and none in the design. When a nightly run fails, look at the record first: it says how each of them was found.
 
-The first part of M8 was pushed as `6f8982f` on 2026-12-23. The checks pass in its runs of [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158327) on both systems and of the workflow [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158296).
-
-These are left in M8: three nightly runs in a row without a failure on one commit (C-03), the regression with the seeds of the table with its snapshot in the sheet `progress`, a run of `scripts/mutate.py` over every mutant, and the sign-off record of the example in `docs/signoff/`.
+The first part of M8 was pushed as `6f8982f` on 2026-12-23. The checks pass in its runs of [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158327) on both systems and of the workflow [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158296). In the [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51133813842) for `c7ac6c6`, which changed this file alone, GitHub had no machine with macOS, and ubuntu-24.04 passed. `nightly.yml` and `kirimasim-main.yml` have not run on GitHub yet.
 
 ## First work
 
@@ -148,7 +147,7 @@ These are left in M8: three nightly runs in a row without a failure on one commi
 4. Keep the plan workbook right. A row that changes after the approval needs a new one. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
 5. Close M3b. The maintainer tries the README on a repository made with "Use this template".
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
-6. Go on with M8 (section 15).
+6. Close M8: look at the first runs of `nightly.yml` and `kirimasim-main.yml` on GitHub, and take in what the maintainer decides on the questions below. M9 begins when the maintainer says so.
    A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
 7. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U2 is work in kirimasim-vscode. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
 
@@ -167,7 +166,8 @@ These are left in M8: three nightly runs in a row without a failure on one commi
 - A save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - The approval of the rows that M8 changed: 52 items, and C-06 of the plan workbook, which counts 25 covergroups now.
-- The approval of plan 0.27.
+- Whether C-06 and C-08 ask for 100 % in the build with two queues, or in each of the five builds.
+- The approval of plan 0.27 and 0.28.
 - The decisions in the [reviews of the RTL](docs/reviews/rtl-2026-12-23.md), and on the three bins of `cg_irq` that it proposes to leave out.
 - Whether the tool gap G23 may be filed as an issue of kirimasim.
 - Which new dependencies to admit, each just before use.

@@ -2,7 +2,7 @@
 
 [日本語](m8-regression.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-23. State: M8 is not finished. This record has the runs so far, at `1059996`.
+2026-12-23. State: the RTL and the tests of `677c3e2`
 
 M8 gives every item of the table something that judges it, runs all of it every night with new seeds, and puts the results into a record on which a person decides ([plan](../PLAN.md#10-regression-and-reports), section 10). The [manual](../manual/USER_MANUAL.md#run-the-nightly-regression) has the commands.
 
@@ -47,31 +47,54 @@ The four seeds pass after the corrections, and so do 14 other runs of the three 
 
 ## The nightly runs
 
-C-03 of the plan workbook asks for three runs in a row on one commit without a failure. The first run at `1059996` had two failures, so the count begins again after their correction.
+C-03 of the plan workbook asks for three runs in a row without a failure. After each correction the count began again, and `677c3e2` meets it:
 
-| Part | Jobs | Passed | Time |
-| --- | ---: | ---: | ---: |
-| Functional tests, 321 simulation runs | 215 | 213 | 21 minutes |
-| Items that rest on assertions and covers | 27 | 27 | 1 second |
-| Formal targets | 8 | 8 | 4 minutes |
+| Commit | Run | Master seed | Simulations passed | Items passed | What failed |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `1059996` | 1 | 2573931655 | 319 of 321 | 112 of 117 | `t_order`, `t_reset` |
+| `6f8982f` | 1 | 3158740436 | 321 of 321 | 114 of 117 | Nothing |
+| | 2 | 3968684564 | 319 of 321 | 112 of 117 | `t_err_restart`, `t_disable` |
+| `677c3e2` | 1 | 2844748524 | 321 of 321 | 114 of 117 | Nothing |
+| | 2 | 4221497901 | 321 of 321 | 114 of 117 | Nothing |
+| | 3 | 4171166647 | 321 of 321 | 114 of 117 | Nothing |
 
-So 112 of the 117 items pass, 2 fail, and the three reviews have no result. The master seed was 2573931655. In the build with two queues, 705 of 721 bins of the covergroups were hit, 157 of 219 covers, 575 of 576 lines, 434 of 435 branches and 92.9 % of the toggles.
+The three items that never pass are the reviews. A run took 12 to 26 minutes, depending on the other work of the machine. The last ones took 9 minutes for the 215 jobs of the functional tests, 1 second for the 27 items that rest on assertions and covers, and 3 minutes for the 8 formal targets.
 
-The two failures are goals that a test announces and did not reach with its seed. No check of the design failed:
+None of the failures was one of the design. Three were errors of a test, and one of the scoreboard:
 
-| Test | Build and seed | What did not happen | Cause and correction |
+| Test | Build and seed | What it reported | Cause and correction |
 | --- | --- | --- | --- |
-| `t_order` (CMD-10) | Two queues, 570540190 | A COPY that is held behind an invalid command | The test left the order of the commands to chance. The first of its four rounds has a fixed order with late entries now |
-| `t_reset` (PAR-01) | Four queues, 179667390 | A reset of one cycle in the middle of a command | The test took a NOP that an earlier part had left for its COPY of 4096 bytes. It waits for the COPY now |
+| `t_order` (CMD-10) | Two queues, 570540190 | No COPY was held behind an invalid command | The test left the order of the commands to chance. The first of its four rounds has a fixed order with late entries now |
+| `t_reset` (PAR-01) | Four queues, 179667390 | No reset of one cycle came in the middle of a command | The test took a NOP that an earlier part had left for its COPY of 4096 bytes. It waits for the COPY now |
+| `t_err_restart` (ERR-13) | Two queues, 3796995770 | The scoreboard expected 46 commands, and 48 completed | An error of the scoreboard. It counted the commands that an enable drops with the new SQ_SIZE, and not with the one of the doorbell. The count was wrong when the queue had wrapped before the size changed |
+| `t_disable` (PAR-01) | One queue, 4164357441 | A write of CQ_HEAD was refused | The test wrote CQ_HEAD after the engine had become idle by itself. Section 4.3 refuses this write, so the design is right. The test writes only while the queue is full now |
 
-After the corrections both seeds pass, and so do 62 other runs of the two tests.
+After the second pair every pair of test and build ran with eight new seeds, 1712 runs without coverage. Only `t_err_restart` failed, twice, for the same reason. After the corrections the failing seeds pass, and so do 62 other runs of the first two tests and 65 of the last two.
 
-## What is left
+Three runs without a failure show that failures have become rare, and prove nothing more.
 
-- Three nightly runs in a row without a failure on one commit, now that `t_order` and `t_reset` are corrected.
-- The regression with the seeds of the table, and its snapshot in the sheet `progress`.
-- `scripts/mutate.py` over all 38 mutants. M8 changed the tests, and asks that every mutant is found.
-- The sign-off record of the example.
+## The regression with the seeds of the table
+
+The same commit then ran with the fixed seeds of the item table. It is the snapshot `m8-1` in the sheet `progress`: 321 of 321 simulations and 114 of the 117 items pass.
+
+| Build | Runs | Covergroups | Cover statements | Line | Branch | Toggle |
+| --- | ---: | --- | --- | --- | --- | --- |
+| Two queues, end of M7 | 103 | 96.2 % (541 of 562) | 108 of 171 | 575 of 576 | 434 of 435 | 92.8 % (11606 of 12498) |
+| Two queues | 186 | 97.7 % (705 of 721) | 157 of 219 | 575 of 576 | 434 of 435 | 92.9 % (11612 of 12498) |
+| Four queues | 39 | 89.1 % (795 of 892) | 132 of 219 | 568 of 576 | 425 of 435 | 93.7 % (12540 of 13374) |
+| One queue | 32 | 85.7 % (590 of 688) | 130 of 219 | 563 of 576 | 421 of 435 | 91.7 % (11064 of 12060) |
+| Three queues | 32 | 89.2 % (696 of 780) | 134 of 219 | 568 of 576 | 426 of 435 | 93.1 % (12050 of 12936) |
+| No value of NUM_SQ | 32 | 88.0 % (635 of 721) | 133 of 219 | 567 of 576 | 425 of 435 | 92.5 % (11562 of 12498) |
+
+The builds other than the one with two queues run the tests of PAR-01 and those that need more queues. So their coverage is lower, and C-06 is not met. Whether it asks for 100 % in each build or in one is a question to the maintainer.
+
+## The planted bugs
+
+`scripts/mutate.py` found all 38 bugs of `mutants/`, each with the check that its patch names, in one minute.
+
+## The sign-off record
+
+`dv.py signoff` wrote the [record of the example](../signoff/cmd_dma.md) from these runs. It names three open points: the nine rows of the review of the RTL and three rows of the review of the missed points without a decision, and 53 rows of the workbooks that changed and are not approved. It is not signed off.
 
 ## Not confirmed
 

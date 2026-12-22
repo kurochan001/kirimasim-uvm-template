@@ -67,7 +67,7 @@ The [guide to building an environment](docs/guide/building.md) goes on from ther
 
 ## Status
 
-There are 90 [UVM tests](docs/guide/environment.md) on kirimasim 0.7.1. The last nightly run with new seeds passed 319 of 321 simulations and 112 of the 117 items ([record](docs/notes/m8-regression.md)). Two tests did not reach a goal with their seed. They are corrected, and no whole regression has run since. The other three items are reviews of the RTL by a person. See [tool gaps](docs/notes/tool-gaps.md) for the workarounds that still apply.
+There are 90 [UVM tests](docs/guide/environment.md) on kirimasim 0.7.1. The last three nightly runs with new seeds and the regression with fixed seeds passed all of their 321 simulations and 114 of the 117 items, 27 of them judged from assertions and covers and eight from formal checks ([record](docs/notes/m8-regression.md)). The other three items are reviews of the RTL by a person. See [tool gaps](docs/notes/tool-gaps.md) for the workarounds that still apply.
 
 | Milestone | Content | State |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ There are 90 [UVM tests](docs/guide/environment.md) on kirimasim 0.7.1. The last
 | M5 | The performance monitor | Done |
 | M6 | Formal checks and equivalence | Done |
 | M7 | Missed coverage and UNR | Done |
-| M8 | The whole regression, reports, the sign-off | In progress. The commands, the tests and the workflows are written. The repeated nightly runs and the first sign-off record are left |
+| M8 | The whole regression, reports, the sign-off | Written. Changed rows and three reviews wait for the maintainer, and the nightly workflow has not run on GitHub yet |
 | M9 | A trial on another design, the first release | Not started |
 
 What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md):
