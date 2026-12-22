@@ -1,0 +1,42 @@
+# cmd_dma verification: status after the regression of 2026-12-22
+
+Of the 117 planned items, 112 passed and 2 failed. The other 3, reviews of the code, have no result, which is not a pass. The failures are errors of the tests, not of the design. They are corrected, but the corrections have not run in a whole regression. The sign-off is planned for W24. The files do not say which week this is, so whether it is at risk cannot be read from them. The plan rates the risk that the work takes longer than estimated (R-01) as high.
+
+## Results
+
+| | Last report (`m7-3`) | This regression |
+|---|---|---|
+| Items with a test | 62 | all but the 3 reviews |
+| Items passed | 62 | 112 |
+| Failures | 0 open | 4 failed runs |
+
+- 317 of 321 simulation runs passed. This was the first regression with new random inputs (seeds), and with one, three and the default number of queues.
+- The formal checks found no violation of 58 properties. These results are bounded, and no proof.
+- Coverage of the build with the most runs, `cmd_dma`: 97.7 % of the planned situations, 99.8 % of the code lines, 92.9 % of the signal toggles and 157 of 219 single events (covers). This says what happened, not that it was right. The target is 100 %, after exclusions that a person has reviewed.
+
+## Open points
+
+| Point | Who acts |
+|---|---|
+| Run a whole regression with the corrected tests of SQ-04 (queues) and PAR-01 (each legal number of queues) | Verification engineer 1 |
+| Reach 3 regressions in a row with new seeds and without a failure (C-03). This one does not count | Verification engineer 1 |
+| Close or justify each missed coverage point | Verification engineer 1 |
+| Review the ports (PORT-02), clock and reset (CLK-01) and parameters (PAR-02) | Verification engineer 2 |
+| Accept or refuse the depth of the bounded results (R-04) | Maintainer |
+| Name who verifies synthesis, timing, power and the netlist, which this plan leaves out, or accept the risk (R-15) | Maintainer |
+
+## Risks
+
+The plan does not record which risks changed since the last report. R-12 has the latest review: the tool that tells whether a missed coverage point can be reached answered 5 of the 38 points of a regression of 2026-12-22. The plan does not say which one. A person has to decide the other points.
+
+## Next steps
+
+The schedule has the reviews in W8, the second review of the coverage in W22, the final regression and its report in W23, and the sign-off in W24. Every task still has the status "planned".
+
+## What the files do not answer
+
+- Which tasks are late?
+- Which version of the design ran? The summary names no commit.
+- What was wrong in each failed test?
+- How many cycles did the performance tests measure? They passed, but the files have no values.
+- How many items gained a test? No file has this number, so it is left out.

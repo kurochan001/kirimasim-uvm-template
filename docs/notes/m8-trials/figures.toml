@@ -1,0 +1,171 @@
+schema = "kirimasim-uvm-template.figures/1"
+
+[[figure]]
+text = "Of the 117 planned items"
+value = "117"
+source = "plan"
+at = "progress[-1].items_planned"
+
+[[figure]]
+text = "112 passed and 2 failed"
+value = "112"
+source = "regression"
+at = "count(items, pass)"
+
+[[figure]]
+text = "112 passed and 2 failed"
+value = "2"
+source = "regression"
+at = "count(items, fail)"
+
+[[figure]]
+text = "The other 3, reviews of the code, have no result"
+value = "3"
+source = "regression"
+at = "count(items, not run)"
+
+[[figure]]
+text = "The sign-off is planned for W24"
+value = "24"
+source = "plan"
+at = "schedule[48].end_week"
+
+[[figure]]
+text = "| Items passed | 62 | 112 |"
+value = "62"
+source = "plan"
+at = "progress[-1].items_passed"
+
+[[figure]]
+text = "| Items passed | 62 | 112 |"
+value = "112"
+source = "regression"
+at = "count(items, pass)"
+
+[[figure]]
+text = "317 of 321"
+value = "317"
+source = "regression"
+at = "simulations.passed"
+
+[[figure]]
+text = "317 of 321"
+value = "321"
+source = "regression"
+at = "simulations.runs"
+
+[[figure]]
+text = "| Failures | 0 open | 4 failed runs |"
+value = "0"
+source = "plan"
+at = "progress[-1].open_failures"
+
+[[figure]]
+text = "| Failures | 0 open | 4 failed runs |"
+value = "4"
+source = "regression"
+at = "parts.sim.results.fail"
+
+[[figure]]
+text = "| Items with a test | 62 |"
+value = "62"
+source = "plan"
+at = "progress[-1].items_with_a_test"
+
+[[figure]]
+text = "all but the 3 reviews |"
+value = "3"
+source = "regression"
+at = "count(items, not run)"
+
+[[figure]]
+text = "no violation of 58 properties"
+value = "58"
+source = "regression"
+at = "formal.assert.bounded"
+
+[[figure]]
+text = "97.7 % of the planned situations"
+value = "97.7 %"
+source = "regression"
+at = "share(coverage.cmd_dma.covergroups)"
+
+[[figure]]
+text = "99.8 % of the code lines"
+value = "99.8 %"
+source = "regression"
+at = "share(coverage.cmd_dma.line)"
+
+[[figure]]
+text = "92.9 % of the signal toggles"
+value = "92.9 %"
+source = "regression"
+at = "share(coverage.cmd_dma.toggle)"
+
+[[figure]]
+text = "157 of 219 single events"
+value = "157"
+source = "regression"
+at = "coverage.cmd_dma.covers[0]"
+
+[[figure]]
+text = "157 of 219 single events"
+value = "219"
+source = "regression"
+at = "coverage.cmd_dma.covers[1]"
+
+[[figure]]
+text = "The target is 100 %"
+value = "100 %"
+source = "plan"
+at = "criteria[5].target"
+
+[[figure]]
+text = "Reach 3 regressions in a row"
+value = "3"
+source = "plan"
+at = "criteria[2].target"
+
+[[figure]]
+text = "answered 5 of the 38 points"
+value = "5"
+source = "plan"
+at = "risks[11].risk"
+
+[[figure]]
+text = "answered 5 of the 38 points"
+value = "38"
+source = "plan"
+at = "risks[11].risk"
+
+[[figure]]
+text = "the reviews in W8"
+value = "8"
+source = "plan"
+at = "schedule[21].end_week"
+
+[[figure]]
+text = "the second review of the coverage in W22"
+value = "22"
+source = "plan"
+at = "schedule[44].end_week"
+
+[[figure]]
+text = "the final regression and its report in W23"
+value = "23"
+source = "plan"
+at = "schedule[46].end_week"
+
+[[figure]]
+text = "the sign-off in W24"
+value = "24"
+source = "plan"
+at = "schedule[48].end_week"
+
+[[plain]]
+text = "Verification engineer 1"
+why = "The name of a role in the plan"
+
+[[plain]]
+text = "Verification engineer 2"
+why = "The name of a role in the plan"
