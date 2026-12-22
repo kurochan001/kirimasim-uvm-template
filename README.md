@@ -8,7 +8,7 @@
 
 kirimasim-uvm-template is a UVM verification environment that you can run on the example DMA engine or adapt to a new design. The example includes functional tests, performance limits and [formal checks](docs/guide/formal-tools.md) with counterexample replay. For a new design, [start a project](#start-your-own-project) with `dv.py init` or `dv.py create`.
 
-The [development plan](docs/PLAN.md) covers the following work. Coverage closure, UNR integration in the regression and sign-off are planned for M7 and M8.
+The [development plan](docs/PLAN.md) covers the following work. The whole regression with its reports and the sign-off are planned for M8.
 
 - a verification plan in Excel, with the strategy that decides where to use simulation, formal property checks and equivalence checks, the completion criteria, the risks and the schedule, drafted with an AI assistant and checked,
 - templates of a specification in Word, and of a verification plan with its schedule and a verification item table in Excel, each with the example filled in,
@@ -67,7 +67,7 @@ The [guide to building an environment](docs/guide/building.md) goes on from ther
 
 ## Status
 
-On [kirimasim 0.7.1](docs/notes/kirimasim-0.7.1.md), all 94 runs of the 40 [UVM tests](docs/guide/environment.md) passed. The regression passed all 53 items with tests, including seven judged from assertions and covers and eight from formal checks. The other 64 of 117 items have no assigned test yet. See [tool gaps](docs/notes/tool-gaps.md) for the workarounds that still apply.
+On kirimasim 0.7.1, all 110 runs of the 50 [UVM tests](docs/guide/environment.md) passed ([record](docs/notes/m7-coverage.md)). The regression passed all 62 items with tests, including ten judged from assertions and covers and eight from formal checks. The other 55 of 117 items have no assigned test yet. See [tool gaps](docs/notes/tool-gaps.md) for the workarounds that still apply.
 
 | Milestone | Content | State |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ On [kirimasim 0.7.1](docs/notes/kirimasim-0.7.1.md), all 94 runs of the 40 [UVM 
 | M4 | The environment, the tests, the first regression | Done |
 | M5 | The performance monitor | Done |
 | M6 | Formal checks and equivalence | Done |
-| M7 | Missed coverage and UNR | Not started |
+| M7 | Missed coverage and UNR | Done |
 | M8 | The whole regression, reports, the sign-off | Not started |
 | M9 | A trial on another design, the first release | Not started |
 
@@ -92,8 +92,9 @@ What runs now, after the set-up of the [user manual](docs/manual/USER_MANUAL.md)
 - `tests/sims/run.py` simulates the [example design](rtl/cmd_dma_top.sv) against a [reference model](tb/refmodel/cmd_dma_model.h) in C++, and `scripts/mutate.py` shows that planted bugs are found,
 - `scripts/dv.py sim` runs one [test](docs/manual/USER_MANUAL.md#run-a-test) of the UVM environment, and `scripts/dv.py regress` runs a [regression](docs/manual/USER_MANUAL.md#run-a-regression) from the item table, with the coverage of its runs,
 - `tests/sims/run.py` also runs the self-tests of the [agents](docs/guide/environment.md#how-the-agents-are-tested), and breaks each rule of both buses,
-- the first ten chapters of a [course for beginners](docs/learn/README.md), including performance and formal verification,
+- a [course for beginners](docs/learn/README.md) in chapters 0 to 11, including performance, formal verification and missed coverage,
 - `scripts/dv.py assess` gathers facts about each block for the choice of methods,
+- `scripts/dv.py unr` asks kirimasim-unr whether a [missed point](docs/guide/unr.md) of a small block can be reached at all, and leaves the decision to people,
 - `scripts/verdict.py` decides whether a UVM run passed,
 - the [trials of M0](docs/notes/m0-probes.md) run a minimal UVM environment on kirimasim, and show that three faulty designs fail,
 - `tools/local_ci.py` runs every check.

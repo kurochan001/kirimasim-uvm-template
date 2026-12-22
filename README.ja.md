@@ -8,7 +8,7 @@
 
 kirimasim-uvm-template は、DMA エンジンの検証例を動かして学べる UVM 検証環境のテンプレートです。機能テストと性能の判定に加え、小さなブロックの[フォーマル検査](docs/guide/formal-tools.ja.md)と反例の再生もできます。新しい設計には `dv.py init` または `dv.py create` で[自分の案件を作ります](#自分の案件を始める)。
 
-以下は[開発計画](docs/PLAN.ja.md)の範囲です。カバレッジの収束、UNR 解析の回帰への組み込み、サインオフは M7 と M8 で取り組む予定です。
+以下は[開発計画](docs/PLAN.ja.md)の範囲です。報告書を伴う回帰の全体とサインオフは、M8 で取り組む予定です。
 
 - Excel の検証計画書。シミュレーション、フォーマルの性質の検査、等価性の検査をどこに使うかを決める戦略、完了の基準、リスク、スケジュールを持ち、AI アシスタントで下書きして検査する
 - Word の仕様書のテンプレートと、Excel の検証計画書（スケジュールを含む）と検証項目表のテンプレート（それぞれ記入例付き）
@@ -67,7 +67,7 @@ python3 scripts/dv.py create --name my_block --output ../my_block --git-init --a
 
 ## 現状
 
-[kirimasim 0.7.1 での確認](docs/notes/kirimasim-0.7.1.ja.md)では、[UVM テスト](docs/guide/environment.ja.md) 40 本を計 94 回実行し、すべて合格しました。検証項目は、アサーションと cover 文で判定する 7 項目、フォーマルで判定する 8 項目を含め、テストのある 53 項目すべてが合格しました。全 117 項目のうち、残り 64 項目はテスト未割り当てです。引き続き回避策が必要な書き方は[ツールの制限](docs/notes/tool-gaps.ja.md)で確認できます。
+kirimasim 0.7.1 で、[UVM テスト](docs/guide/environment.ja.md) 50 本を計 110 回実行し、すべて合格しました（[記録](docs/notes/m7-coverage.ja.md)）。検証項目は、アサーションと cover 文で判定する 10 項目、フォーマルで判定する 8 項目を含め、テストのある 62 項目すべてが合格しました。全 117 項目のうち、残り 55 項目はテスト未割り当てです。引き続き回避策が必要な書き方は[ツールの制限](docs/notes/tool-gaps.ja.md)で確認できます。
 
 | マイルストーン | 内容 | 状態 |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ python3 scripts/dv.py create --name my_block --output ../my_block --git-init --a
 | M4 | 検証環境、テスト、最初の回帰 | 終わり |
 | M5 | 性能モニタ | 終わり |
 | M6 | フォーマル検査と等価性検査 | 完了 |
-| M7 | 届かないカバレッジと UNR | まだ |
+| M7 | 届かないカバレッジと UNR | 完了 |
 | M8 | 回帰の全体、報告書、サインオフ | まだ |
 | M9 | 別の設計での試行、最初のリリース | まだ |
 
@@ -92,8 +92,9 @@ python3 scripts/dv.py create --name my_block --output ../my_block --git-init --a
 - `tests/sims/run.py` は、[題材の設計](rtl/cmd_dma_top.sv)を C++ の[参照モデル](tb/refmodel/cmd_dma_model.h)と比べながらシミュレーションする。`scripts/mutate.py` は、入れたバグが見つかることを示す
 - `scripts/dv.py sim` は、UVM 環境の[テスト](docs/manual/USER_MANUAL.ja.md#テストを実行する)を 1 つ動かす。`scripts/dv.py regress` は、検証項目表から[回帰](docs/manual/USER_MANUAL.ja.md#回帰を実行する)を動かし、そのカバレッジをまとめる
 - `tests/sims/run.py` は、[エージェント](docs/guide/environment.ja.md#エージェントのテスト)の自己テストも動かし、両方のバスの規則を 1 つずつ破る
-- [初心者向けの講座](docs/learn/README.ja.md)の第 1～10 章。性能測定やフォーマル検証の演習もある
+- [初心者向けの講座](docs/learn/README.ja.md)の第 0～11 章。性能測定、フォーマル検証、届かないカバレッジの演習もある
 - `scripts/dv.py assess` は、手段を選ぶために、各ブロックの事実を集める
+- `scripts/dv.py unr` は、小さなブロックの[届かない点](docs/guide/unr.ja.md)に、そもそも届きうるのかを kirimasim-unr に尋ねる。判断は人がする
 - `scripts/verdict.py` は、UVM の実行の合否を決める
 - [M0 の試行](docs/notes/m0-probes.ja.md)は、最小の UVM 環境を kirimasim で動かし、故障のある 3 つの設計が不合格になることを示す
 - `tools/local_ci.py` は、すべての検査を動かす

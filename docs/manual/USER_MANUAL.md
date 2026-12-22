@@ -4,7 +4,7 @@
 
 Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 
-This manual covers the commands through M6, including project creation, functional regression, performance measurement and formal checks. See the [0.7.1 results](../notes/kirimasim-0.7.1.md) for the scope of the latest checks.
+This manual covers the commands through M7, including project creation, functional regression, performance measurement, formal checks and the analysis of missed coverage. See the [0.7.1 results](../notes/kirimasim-0.7.1.md) for the scope of the latest checks.
 
 To try the supplied example first, follow the [tutorial from a fresh clone](../learn/00-run-template.md). It introduces each tool as you need it.
 
@@ -329,7 +329,7 @@ The [item table](../guide/vplan.md) says which tests belong to an item, with the
 | `evidence` | The items of step 3 |
 | `formal` | The items of step 4 |
 
-The current `functional` set runs 40 tests with their assigned seeds, for 94 runs. `--jobs` limits parallelism. `--evidence` adds seven item checks. With both checkers installed, `--formal` adds eight formal items. These counts refer to different units.
+The current `functional` set runs 50 tests with their assigned seeds, for 110 runs. `--jobs` limits parallelism. `--evidence` adds ten item checks. With both checkers installed, `--formal` adds eight formal items. These counts refer to different units.
 
 For a regression, set the wall time per job with `timeout` in the item table. The example allows 25 minutes. A new project without either a default or a test limit has no wall time limit in a regression. Run alone, `dv.py sim` and `regress/runners/sim.py` default to 600 seconds. An explicit `--timeout` on the runner limits the simulator even in a regression, where the job limit still applies. The limit on simulated time defaults to 50 ms. Set `max_time` in `tb/sim.toml` to change it for a test.
 
