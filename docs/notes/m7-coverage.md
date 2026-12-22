@@ -17,6 +17,8 @@ M7 asks of each point that no test reached why that is so ([plan](../PLAN.md#9-c
 | kirimasim-regress | `ee3f6af` |
 | Checkers of certificates | AIGER, Certifaiger and Kissat, at the commits that kirimasim-unr names |
 
+The workflow `formal` builds the checkers of certificates on ubuntu-24.04 too, and passes there ([run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51095577871) of 2026-12-23).
+
 The machine is an Apple M5 Max with 18 cores. Other work of its user went on beside the runs, so the times are a rough guide.
 
 ## Before and after
@@ -131,5 +133,4 @@ The maintainer chose on 2026-12-22 that the specification says what the design d
 
 ## Not confirmed
 
-- The new steps of the workflow `formal`, which build the checkers of certificates on ubuntu-24.04, have not run yet.
 - Whether two completions can be closer than the 5 cycles that were measured. If they can, `x_cause[5]` may be reachable.

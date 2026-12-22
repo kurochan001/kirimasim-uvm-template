@@ -17,6 +17,8 @@ M7 では、どのテストも届かなかった点のそれぞれに、なぜ�
 | kirimasim-regress | `ee3f6af` |
 | 証明書の検査器 | AIGER、Certifaiger、Kissat。kirimasim-unr が指定するコミット |
 
+ワークフロー `formal` は、ubuntu-24.04 でも証明書の検査器をビルドし、合格します（2026-12-23 の[実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51095577871)）。
+
 計算機は 18 コアの Apple M5 Max です。利用者のほかの作業も同時に動いていたので、時間は目安です。
 
 ## 前と後
@@ -131,5 +133,4 @@ Claude（`claude-opus-5-6`）のセッション（Claude Code のサブエージ
 
 ## 確かめていないこと
 
-- ワークフロー `formal` に加えた、ubuntu-24.04 で証明書の検査器をビルドする手順は、まだ動いていない。
 - 2 つの完了が、測った 5 サイクルより近づけるかどうか。近づけるなら、`x_cause[5]` に届くかもしれない。
