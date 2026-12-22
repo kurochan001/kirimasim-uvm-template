@@ -181,7 +181,7 @@ class WorkflowTest(unittest.TestCase):
         if not path.is_file():
             self.skipTest("there is no workflow for the formal checkers")
         text, tools = path.read_text(encoding="utf-8"), json.loads((ROOT / "tools.lock.json").read_text(encoding="utf-8"))["tools"]
-        for name, tool in (("NATIVE", "kirimasim-formal-native"), ("FORK", "kirimasim-formal")):
+        for name, tool in (("NATIVE", "kirimasim-formal-native"), ("FORK", "kirimasim-formal"), ("UNR", "kirimasim-unr")):
             self.assertIn(f"      {name}: {tools[tool]['commit']}\n", text)
         commit = re.search(r"\b[0-9a-f]{40}\b", tools["kirimasim-formal"]["built_with"]["cadical"])[0]
         self.assertIn(f"      CADICAL: {commit}\n", text)

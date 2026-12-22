@@ -1,7 +1,8 @@
 # Copyright (c) 2026 The kirimasim-uvm-template Authors
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-# The check `formal` of tools/local_ci.py with both checkers, which are built here (docs/guide/formal-tools.md).
+# The checks `formal` and `unr` of tools/local_ci.py with both checkers and the checkers of certificates, which are
+# built here (docs/guide/formal-tools.md, docs/guide/unr.md).
 # It runs when something that it looks at has changed, and by hand.
 name: Formal
 
@@ -19,7 +20,9 @@ on:
       - "scripts/gen_*.py"
       - "scripts/mutate.py"
       - "scripts/replay.py"
+      - "scripts/unr.py"
       - "tools.lock.json"
+      - "unr/**"
 
 permissions:
   contents: read
@@ -37,6 +40,7 @@ jobs:
       NATIVE: 1cecfc1441c5ddbf17314d57e6d51d0dad388bf1
       FORK: 5cca4536bf33f9ae9902353e4c453a467b581f0f
       CADICAL: c60730422e758ef1cebe7aeddf2dda31c996bf04
+      UNR: c29566a78510920cc439b3a1803522062d56a07e
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -65,6 +69,12 @@ jobs:
           ref: ${{ env.FORK }}
           path: work/tools/kirimasim-formal
 
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kurochan001/kirimasim-unr
+          ref: ${{ env.UNR }}
+          path: work/tools/kirimasim-unr
+
       - name: Keep the checkers of these commits
         id: built
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -73,7 +83,9 @@ jobs:
             work/tools/z3
             work/tools/kirimasim-formal-native/build/kirimasim-formal-native
             work/tools/kirimasim-formal/target/release/informal
-          key: formal-ubuntu-24.04-${{ env.NATIVE }}-${{ env.FORK }}-${{ env.CADICAL }}-z3-5.3.3.0
+            work/tools/kirimasim-formal/target/release/kirimasim-formal
+            work/tools/proof-tools
+          key: formal-ubuntu-24.04-${{ env.NATIVE }}-${{ env.FORK }}-${{ env.CADICAL }}-${{ env.UNR }}-z3-5.3.3.0
 
       - name: Build kirimasim-formal-native
         if: steps.built.outputs.cache-hit != 'true'
@@ -104,13 +116,17 @@ jobs:
           cd work/tools/kirimasim-formal
           cargo build --locked --release -p informal-cli
 
+      - name: Build the checkers of certificates
+        if: steps.built.outputs.cache-hit != 'true'
+        run: work/tools/kirimasim-unr/tools/build-proof-tools.sh work/tools/proof-tools
+
       - name: Show the versions
         run: |
           work/tools/kirimasim-formal-native/build/kirimasim-formal-native --version
           work/tools/kirimasim-formal/target/release/informal --version
 
-      - name: Run the check
-        run: python3 tools/local_ci.py --strict --only formal
+      - name: Run the checks
+        run: python3 tools/local_ci.py --strict --only formal unr
 
       - name: Keep the logs of a failure
         if: failure()

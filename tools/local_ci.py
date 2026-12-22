@@ -250,6 +250,17 @@ def properties(work: Path) -> Outcome:
                       _command(["scripts/mutate.py", "--formal", "--out", str(work / "formal_mutants")])])
 
 
+def missed_points(work: Path) -> Outcome:
+    """The blocks with conditions of a person for kirimasim-unr: a change of the RTL can make a condition wrong."""
+    blocks = sorted(path.parent.name for path in (ROOT / "unr").glob("*/toggles.toml"))
+    if not blocks:
+        return nothing("unr/*/toggles.toml")
+    outcome = _command(["scripts/dv.py", "unr", "--block", *blocks, "--out", str(work / "unr")])
+    if outcome.state == PASS and "no proof was tried" in outcome.output:
+        return Outcome(NOT_RUN, outcome.output, ("no proof was tried: the checkers of certificates are not found",))
+    return outcome
+
+
 def trials(work: Path) -> Outcome:
     return _command(["docs/notes/m0-probes/run.py", "--out", str(work / "trials")])
 
@@ -273,13 +284,14 @@ CHECKS: dict[str, tuple[Callable[[Path], Outcome], str]] = {
     "smoke": (smoke, "the tests with the tag smoke in the item table, with their coverage"),
     "mutants": (mutants, "each planted bug is found by the check aimed at it"),
     "formal": (properties, "the properties hold on both checkers, and a planted bug breaks them"),
+    "unr": (missed_points, "kirimasim-unr takes the conditions of unr/, and the answers count"),
     "trials": (trials, "the trials of M0 on kirimasim, with the minimal UVM test"),
     "init": (copy_of_the_template, "a copy of the template becomes a project with dv.py init, and passes its checks"),
 }
 
 
-# An answer of a formal checker depends on the time that it gets, so this check runs when the others have ended.
-ALONE = ("formal",)
+# An answer of a formal checker depends on the time that it gets, so these checks run when the others have ended.
+ALONE = ("formal", "unr")
 
 
 def main(argv: Sequence[str] | None = None) -> int:

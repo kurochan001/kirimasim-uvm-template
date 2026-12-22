@@ -613,6 +613,7 @@ The two workflows run different parts of this command with `--strict`. The CI wo
 | `assess` | `dv.py assess`: kirimasim reads each block of the block list |
 | `mutants` | `scripts/mutate.py`: each planted bug is found by the check aimed at it |
 | `formal` | `dv.py formal`, and `scripts/mutate.py --formal`. It starts when the other checks have ended. The workflow `formal.yml` runs it in CI when a file that it looks at has changed |
+| `unr` | `dv.py unr` on the blocks with a table `unr/<block>/toggles.toml`: a change of the RTL can make a condition of the table wrong. It starts after `formal`, and `formal.yml` runs it too |
 | `trials` | The [trials of M0](../notes/m0-probes.md) on kirimasim |
 | `init` | Only in the template: a copy of it becomes a project with `dv.py init`, and passes its own checks |
 
