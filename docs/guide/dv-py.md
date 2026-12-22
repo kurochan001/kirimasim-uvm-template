@@ -43,7 +43,9 @@ Each command is a function of `dv.py`. The function calls the scripts in the sec
 | `sim` | `run_sim` | `sim.py`, `verdict.py`, `perf.py` | kirimasim, UVM, a C++ compiler | `work/sim/<test>-<seed>/` |
 | `cov-report` | `run_cov_report` | `cov_report.py` | The sources of kirimasim | `work/coverage/` |
 | `perf` | `run_perf` | `perf.py` | - | Nothing |
-| `regress` | `run_regress` | `sim.py`, `cov_report.py` | kirimasim-regress and the tools of `sim` and `cov-report`. The formal checkers with `--formal` | A new directory |
+| `figures` | `run_figures` | `figures.py`, `vplan.py` for a report in Word | - | Nothing |
+| `signoff` | `run_signoff` | `signoff.py`, `regression.py`, `items_check.py`, `plan_check.py` | openpyxl, kirimasim-regress | The record in both languages |
+| `regress` | `run_regress` | `sim.py`, `cov_report.py`, `regression.py` | kirimasim-regress and the tools of `sim` and `cov-report`. The formal checkers with `--formal` | A new directory |
 
 <!-- run -->
 ```sh
@@ -164,12 +166,16 @@ The commands of `dv.py vplan` keep the [verification item table](../GLOSSARY.md#
 - `perf` prints what the performance monitor of a run measured.
 - `regress` runs a [regression](../GLOSSARY.md#regression). The [user manual](../manual/USER_MANUAL.md#run-a-regression) has a figure of it:
   1. It refuses an `--out` that exists, and a TOML copy that is not that of the item table (`plan check`).
-  2. It builds every testbench with coverage.
-  3. kirimasim-regress runs the tests with the tags of `--tag` into `<out>/sim`. For each run it starts a [runner](../GLOSSARY.md#runner) of `regress/runners/`, which calls `sim.py`. When kirimasim-regress marks a job with `KIRIMASIM_REGRESS_JOB`, the item table's `timeout` limits the job. The runner sets a separate simulator limit only for an explicit `--timeout`.
-  4. `cov-report` merges their coverage into `<out>/coverage`.
-  5. With `--evidence`, kirimasim-regress judges the items that rest on assertions and covers into `<out>/evidence`, and the runners read the merged coverage.
-  6. With `--formal`, it judges the items that rest on a formal target into `<out>/formal`, last and one at a time, because the answer of a checker depends on the time that it gets.
-  7. The exit code is 1 when any of these steps failed.
+  2. With `--tag nightly` it looks for both checkers first, and draws a master seed. `--master-seed` gives one for any tag.
+  3. It builds every testbench with coverage, but not those with the key `fails`.
+  4. kirimasim-regress runs the tests with the tags of `--tag` into `<out>/sim`. For each run it starts a [runner](../GLOSSARY.md#runner) of `regress/runners/`, which calls `sim.py`. When kirimasim-regress marks a job with `KIRIMASIM_REGRESS_JOB`, the item table's `timeout` limits the job. The runner sets a separate simulator limit only for an explicit `--timeout`.
+  5. `cov-report` merges their coverage into `<out>/coverage`.
+  6. With `--evidence`, kirimasim-regress judges the items that rest on assertions and covers into `<out>/evidence`, and the runners read the merged coverage.
+  7. With `--formal`, it judges the items that rest on a formal target into `<out>/formal`, last and one at a time, because the answer of a checker depends on the time that it gets.
+  8. kirimasim-regress writes `report.xlsx` for each step, and `regression.py` adds the steps up in `summary.json`, `summary.md` and `junit.xml` ([format](../manual/REFERENCE.md#summary-of-a-regression)).
+  9. The exit code is 1 when any of these steps failed.
+- `signoff` reads the summary of a regression, those of nightly ones, `mutants.json`, both workbooks and the tables of `docs/reviews/`, and writes the [sign-off record](../signoff/README.md). It runs nothing again, and leaves the decisions to a person.
+- `figures` compares the figures of a report with the files that they come from ([format](../manual/REFERENCE.md#figures-of-a-report)).
 
 ## Files that pass from one command to the next
 
@@ -183,6 +189,8 @@ The commands of `dv.py vplan` keep the [verification item table](../GLOSSARY.md#
 | `work/sim/<test>-<seed>/run.json` | `sim` | `cov-report`, `perf` reads `perf.json` beside it |
 | `<out>/sim`, `<out>/evidence`, `<out>/formal` | `regress` | `vplan progress` |
 | `summary.json` of a coverage directory | `cov-report`, `regress` | `vplan progress --coverage`, the runners of `--evidence`, `unr --coverage` |
+| `<out>/summary.json` of a regression | `regress` | `signoff`, `figures` |
+| `<out>/mutants.json` | `mutate.py` | `signoff` |
 | `<out>/unr.json` | `unr` | `assess --unr` |
 
 A change of the item table therefore needs `vplan export` before the next regression: `regress` refuses an old copy. The order of the whole work is in the [guide to building an environment](building.md#the-steps-at-a-glance).

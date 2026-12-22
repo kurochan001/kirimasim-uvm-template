@@ -16,7 +16,7 @@ The terms of this repository: a short definition, where it is used, and the clau
 | Coverage | [Coverage](#coverage), [Functional coverage](#functional-coverage), [Code coverage](#code-coverage), [Covergroup](#covergroup), [Coverpoint](#coverpoint), [Bin](#bin), [Cross](#cross), [Cover property](#cover-property), [Evidence](#evidence) |
 | Formal | [Formal verification](#formal-verification), [Assumption](#assumption), [Bounded check](#bounded-check), [Depth](#depth), [Invariant](#invariant), [Proof](#proof), [Counterexample](#counterexample), [Witness](#witness), [Equivalence check](#equivalence-check), [Miter](#miter), [UNR](#unr) |
 | Performance | [Performance monitor](#performance-monitor), [Latency](#latency), [Throughput](#throughput), [Limit](#limit) |
-| Runs | [Build](#build), [Saved SIR](#saved-sir), [Tier](#tier), [Result file](#result-file), [Verdict](#verdict), [Waveform](#waveform), [Smoke test](#smoke-test), [Regression](#regression), [Runner](#runner), [Tag](#tag), [Pinned version](#pinned-version), [Mutant](#mutant), [Entry point](#entry-point), [Exit code](#exit-code), [Not run](#not-run) |
+| Runs | [Build](#build), [Saved SIR](#saved-sir), [Tier](#tier), [Result file](#result-file), [Verdict](#verdict), [Waveform](#waveform), [Smoke test](#smoke-test), [Regression](#regression), [Nightly regression](#nightly-regression), [Master seed](#master-seed), [Runner](#runner), [Tag](#tag), [Pinned version](#pinned-version), [Mutant](#mutant), [Entry point](#entry-point), [Exit code](#exit-code), [Not run](#not-run) |
 | Buses | [APB](#apb), [Wait state](#wait-state), [AXI4](#axi4), [Handshake](#handshake), [Burst](#burst), [Beat](#beat), [Strobe](#strobe), [Response](#response), [Outstanding](#outstanding), [Interleaving](#interleaving), [Back-pressure](#back-pressure) |
 | The example cmd_dma | [DUT](#dut), [Queue](#queue), [Doorbell](#doorbell), [Fetch](#fetch), [Completion entry](#completion-entry), [Phase bit](#phase-bit), [Arbitration](#arbitration), [Host](#host) |
 
@@ -247,6 +247,10 @@ The largest or the smallest value that a measurement may have. The limits of cmd
 
 The value that the [register model](#register-model) believes the design holds. It changes with the accesses that the model hears of, and not when the hardware changes the register. Explained in [chapter 4 of the course](learn/04-register-model.md).
 
+## Master seed
+
+The one number from which a [regression](#regression) draws the [seeds](#seed) of all its jobs. With the same master seed, `dv.py regress --master-seed` repeats a whole night.
+
 ## Miter
 
 A circuit that gives the same inputs to two implementations and compares their outputs. An [equivalence check](#equivalence-check) shows that the comparison never fails. Used in section 8.2 of the plan.
@@ -258,6 +262,10 @@ The component of UVM that watches the bus and reports what it saw as transaction
 ## Mutant
 
 A copy of the design with one planted bug. A test or a property that should find the bug is checked against it. Used in section 7.7 of the plan; the faulty designs of the M0 trials have the same purpose.
+
+## Nightly regression
+
+A [regression](#regression) that runs every night with new [seeds](#seed), to try cases that no run has tried before. Here `dv.py regress --tag nightly`.
 
 ## Not run
 
@@ -377,7 +385,7 @@ The component of UVM between the [sequences](#sequence) and the [driver](#driver
 
 ## Sign-off
 
-The decision that the verification is finished, made by people against the criteria that the plan has fixed before. `dv.py vplan check --signoff` finds what is still open. M8 adds the record.
+The decision that the verification is finished, made by people against the criteria that the plan has fixed before. `dv.py vplan check --signoff` finds what is still open, and `dv.py signoff` writes the [record](signoff/README.md) on which a person decides.
 
 ## Smoke test
 

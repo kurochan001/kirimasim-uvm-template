@@ -16,7 +16,7 @@
 | カバレッジ | [カバレッジ](#coverage)、[機能カバレッジ](#functional-coverage)、[コードカバレッジ](#code-coverage)、[カバーグループ](#covergroup)、[カバーポイント](#coverpoint)、[ビン](#bin)、[クロス](#cross)、[cover property](#cover-property)、[証跡](#evidence) |
 | フォーマル | [フォーマル検証](#formal-verification)、[仮定](#assumption)、[有界の検査](#bounded-check)、[深さ](#depth)、[不変条件](#invariant)、[証明](#proof)、[反例](#counterexample)、[到達例](#witness)、[等価性の検査](#equivalence-check)、[マイター](#miter)、[UNR](#unr) |
 | 性能 | [性能モニタ](#performance-monitor)、[レイテンシ](#latency)、[スループット](#throughput)、[上限](#limit) |
-| 実行 | [ビルド](#build)、[保存 SIR](#saved-sir)、[ティア](#tier)、[結果のファイル](#result-file)、[判定](#verdict)、[波形](#waveform)、[スモークテスト](#smoke-test)、[回帰](#regression)、[ランナー](#runner)、[タグ](#tag)、[固定した版](#pinned-version)、[ミュータント](#mutant)、[実行の入口](#entry-point)、[終了値](#exit-code)、[実行しない](#not-run) |
+| 実行 | [ビルド](#build)、[保存 SIR](#saved-sir)、[ティア](#tier)、[結果のファイル](#result-file)、[判定](#verdict)、[波形](#waveform)、[スモークテスト](#smoke-test)、[回帰](#regression)、[夜間回帰](#nightly-regression)、[マスターシード](#master-seed)、[ランナー](#runner)、[タグ](#tag)、[固定した版](#pinned-version)、[ミュータント](#mutant)、[実行の入口](#entry-point)、[終了値](#exit-code)、[実行しない](#not-run) |
 | バス | [APB](#apb)、[ウェイトステート](#wait-state)、[AXI4](#axi4)、[ハンドシェイク](#handshake)、[バースト](#burst)、[ビート](#beat)、[ストローブ](#strobe)、[応答](#response)、[未完了](#outstanding)、[インターリーブ](#interleaving)、[バックプレッシャー](#back-pressure) |
 | 題材の cmd_dma | [DUT](#dut)、[キュー](#queue)、[ドアベル](#doorbell)、[フェッチ](#fetch)、[完了エントリ](#completion-entry)、[フェーズビット](#phase-bit)、[調停](#arbitration)、[ホスト](#host) |
 
@@ -247,6 +247,10 @@ SystemVerilog と C・C++ の関数が互いに呼び出すためのインタフ
 
 ミラー。設計が持っていると[レジスタモデル](#register-model)が思っている値。モデルに伝わったアクセスで変わり、ハードウェアがレジスタを変えても変わらない。[講座の第 4 章](learn/04-register-model.ja.md)で説明する。
 
+## Master seed
+
+マスターシード。[回帰](#regression)が、すべてのジョブの[シード](#seed)を引く元になる 1 つの数。同じマスターシードを `dv.py regress --master-seed` に渡すと、一晩の回帰をそのまま繰り返せる。
+
 ## Miter
 
 マイター。2 つの実装に同じ入力を与え、出力を比べる回路。[等価性の検査](#equivalence-check)は、この比較が決して破れないことを示す。計画の 8.2 節で使う。
@@ -258,6 +262,10 @@ SystemVerilog と C・C++ の関数が互いに呼び出すためのインタフ
 ## Mutant
 
 ミュータント。わざと故障を 1 つ入れた設計の写し。その故障を見つけるはずのテストや性質を確かめるために使う。計画の 7.7 節で使う。M0 の試行の故障のある設計も目的は同じ。
+
+## Nightly regression
+
+夜間回帰。毎晩、新しい[シード](#seed)で動かす[回帰](#regression)。まだどの実行も試していない場合を試すためのもの。ここでは `dv.py regress --tag nightly`。
 
 ## Not run
 
@@ -377,7 +385,7 @@ APB バスで、応答する側がアクセスの失敗を知らせる信号。`
 
 ## Sign-off
 
-サインオフ。検証が終わったという決定。計画で先に決めた基準に照らして、人が決める。残っているものは `dv.py vplan check --signoff` が見つける。記録のしかたは M8 で加わる。
+サインオフ。検証が終わったという決定。計画で先に決めた基準に照らして、人が決める。残っているものは `dv.py vplan check --signoff` が見つける。人が判断するための[記録](signoff/README.ja.md)は `dv.py signoff` が書く。
 
 ## Smoke test
 

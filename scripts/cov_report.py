@@ -57,6 +57,10 @@ def _read(path: Path, schema: str) -> dict[str, Any]:
     return data
 
 
+def read_summary(path: Path) -> dict[str, Any]:
+    return _read(path, SCHEMA)
+
+
 def merge_tool() -> Path:
     """tools/merge_coverage.py of kirimasim. The release archive does not hold it, so it comes from a clone."""
     entry = toolchain.load_lock()["kirimasim"]
@@ -122,7 +126,7 @@ def _bins(data: dict[str, Any]) -> Iterator[tuple[str, str, bool]]:
     seen: Counter[str] = Counter()
     for item in data["instances"]:
         seen[item["type"]] += 1
-        short = item["type"].rpartition("::")[2]
+        short = item["type"].rpartition("::")[2].rpartition(".")[2]          # of a class in a package, or of a module
         names[json.dumps(item["id"])] = short if seen[item["type"]] == 1 else f"{short}#{seen[item['type']]}"
     for point in data["points"]:
         yield names[json.dumps(point["instance"])], f"{point['label']}[{point['bin']}]", point["hits"] >= point["at_least"]

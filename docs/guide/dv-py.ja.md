@@ -43,7 +43,9 @@
 | `sim` | `run_sim` | `sim.py`、`verdict.py`、`perf.py` | kirimasim、UVM、C++ コンパイラ | `work/sim/<テスト>-<シード>/` |
 | `cov-report` | `run_cov_report` | `cov_report.py` | kirimasim のソース | `work/coverage/` |
 | `perf` | `run_perf` | `perf.py` | - | なし |
-| `regress` | `run_regress` | `sim.py`、`cov_report.py` | kirimasim-regress と、`sim` と `cov-report` のツール。`--formal` ではフォーマル検査器も | 新しいディレクトリ |
+| `figures` | `run_figures` | `figures.py`。Word の報告書では `vplan.py` も | - | なし |
+| `signoff` | `run_signoff` | `signoff.py`、`regression.py`、`items_check.py`、`plan_check.py` | openpyxl、kirimasim-regress | 日英の記録 |
+| `regress` | `run_regress` | `sim.py`、`cov_report.py`、`regression.py` | kirimasim-regress と、`sim` と `cov-report` のツール。`--formal` ではフォーマル検査器も | 新しいディレクトリ |
 
 <!-- run -->
 ```sh
@@ -164,12 +166,16 @@ dv.py: vplan/ has 0 files *_items.xlsx. Name the item table with --workbook
 - `perf` は、実行の性能モニタが測った値を表示します。
 - `regress` は[回帰](../GLOSSARY.ja.md#regression)を実行します。その図は[ユーザーマニュアル](../manual/USER_MANUAL.ja.md#回帰を実行する)にあります。
   1. すでにある `--out` と、検証項目表の写しになっていない TOML の写し（`plan check`）を断ります。
-  2. すべてのテストベンチを、カバレッジ付きでビルドします。
-  3. kirimasim-regress が、`--tag` のタグを持つテストを `<out>/sim` に実行します。実行ごとに `regress/runners/` の[ランナー](../GLOSSARY.ja.md#runner)を起動し、ランナーが `sim.py` を呼びます。 回帰ツールが環境変数 `KIRIMASIM_REGRESS_JOB` を付けたジョブでは、項目表の `timeout` が実時間の上限です。ランナーに `--timeout` を明示した場合だけ、シミュレータにも別の上限を設けます。
-  4. `cov-report` が、それらのカバレッジを `<out>/coverage` に足し合わせます。
-  5. `--evidence` を付けると、kirimasim-regress が、アサーションとカバーに基づく項目を `<out>/evidence` に判定します。ランナーは足し合わせたカバレッジを読みます。
-  6. `--formal` を付けると、フォーマルの対象に基づく項目を `<out>/formal` に判定します。検査器の答えは与えられた時間で変わるので、これは最後に、1 つずつ実行します。
-  7. どれかの段階が失敗すれば、終了値は 1 です。
+  2. `--tag nightly` のときは、先に 2 つの検査器を探し、マスターシードを引きます。`--master-seed` を使うと、どのタグでも指定できます。
+  3. キー `fails` のあるものを除くすべてのテストベンチを、カバレッジ付きでビルドします。
+  4. kirimasim-regress が、`--tag` のタグを持つテストを `<out>/sim` に実行します。実行ごとに `regress/runners/` の[ランナー](../GLOSSARY.ja.md#runner)を起動し、ランナーが `sim.py` を呼びます。 回帰ツールが環境変数 `KIRIMASIM_REGRESS_JOB` を付けたジョブでは、項目表の `timeout` が実時間の上限です。ランナーに `--timeout` を明示した場合だけ、シミュレータにも別の上限を設けます。
+  5. `cov-report` が、それらのカバレッジを `<out>/coverage` に足し合わせます。
+  6. `--evidence` を付けると、kirimasim-regress が、アサーションとカバーに基づく項目を `<out>/evidence` に判定します。ランナーは足し合わせたカバレッジを読みます。
+  7. `--formal` を付けると、フォーマルの対象に基づく項目を `<out>/formal` に判定します。検査器の答えは与えられた時間で変わるので、これは最後に、1 つずつ実行します。
+  8. kirimasim-regress が段階ごとに `report.xlsx` を書き、`regression.py` がすべての段階を `summary.json`、`summary.md`、`junit.xml` にまとめます（[形式](../manual/REFERENCE.ja.md#回帰のまとめ)）。
+  9. どれかの段階が失敗すれば、終了値は 1 です。
+- `signoff` は、回帰のまとめ、夜間回帰のまとめ、`mutants.json`、2 つのブック、`docs/reviews/` の表を読み、[サインオフ記録](../signoff/README.ja.md)を書きます。何も実行し直さず、判断は人に任せます。
+- `figures` は、報告書の数字を出典のファイルと比べます（[形式](../manual/REFERENCE.ja.md#報告書の数字)）。
 
 ## コマンドからコマンドへ渡るファイル
 
@@ -183,6 +189,8 @@ dv.py: vplan/ has 0 files *_items.xlsx. Name the item table with --workbook
 | `work/sim/<テスト>-<シード>/run.json` | `sim` | `cov-report`。`perf` は隣の `perf.json` を読む |
 | `<out>/sim`、`<out>/evidence`、`<out>/formal` | `regress` | `vplan progress` |
 | カバレッジのディレクトリの `summary.json` | `cov-report`、`regress` | `vplan progress --coverage`、`--evidence` のランナー、`unr --coverage` |
+| 回帰の `<out>/summary.json` | `regress` | `signoff`、`figures` |
+| `<out>/mutants.json` | `mutate.py` | `signoff` |
 | `<out>/unr.json` | `unr` | `assess --unr` |
 
 そのため、検証項目表を変えたら、次の回帰の前に `vplan export` を実行します。`regress` は古い写しを断ります。作業全体の順序は、[環境構築の手引き](building.ja.md#段階の一覧)にあります。

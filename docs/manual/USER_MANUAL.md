@@ -27,9 +27,12 @@ Run every command from the top of the repository. The column Needs names what th
 | [Write the copies of the workbooks](#write-the-toml-copies) | `dv.py vplan export` | openpyxl, kirimasim-regress | The TOML files in `vplan/` |
 | [Run a test](#run-a-test) | `dv.py sim --test <name>` | kirimasim, UVM, a C++ compiler | `work/sim/<test>-<seed>/` |
 | [Run a regression](#run-a-regression) | `dv.py regress --tag <tag> --out <directory>` | The same, kirimasim-regress and the sources of kirimasim | The directory of `--out` |
+| [Run every row with new seeds](#run-the-nightly-regression) | `dv.py regress --tag nightly --out <directory>` | The same, and both formal checkers | The directory of `--out` |
 | [Add the coverage of runs](#run-a-regression) | `dv.py cov-report <directory>` | kirimasim, UVM and the sources of kirimasim | `work/coverage/` |
 | [See what a run measured](#measure-the-performance) | `dv.py perf <directory>` | - | Nothing |
 | [Add a regression to the plan](#add-the-results-of-a-regression) | `dv.py vplan progress <directory>` | openpyxl, kirimasim-regress | A row of the sheet `progress` |
+| [Write the sign-off record](#write-the-sign-off-record) | `dv.py signoff --regression <directory> --out <record>` | openpyxl, kirimasim-regress | The record in both languages |
+| [Compare the figures of a report](#compare-the-figures-of-a-report) | `dv.py figures <report>` | - | Nothing |
 | [Simulate the parts](#simulate-the-parts) | `tests/sims/run.py` | kirimasim, C++ for DPI-C and UVM for some | The directory of `--out` |
 | [Check with planted bugs](#check-with-planted-bugs) | `mutate.py` | kirimasim, the command `patch`, and for some UVM and kirimasim-regress | The directory of `--out` |
 | [Check the formal targets](#check-the-formal-targets) | `dv.py formal` | kirimasim and both formal checkers | The directory of `--out` |
@@ -265,6 +268,7 @@ pass  t_smoke  seed 1  work/sim/t_smoke-1
 | `--seed <n>` | Another [seed](../GLOSSARY.md#seed). The default is 1 |
 | `--waves` | Write `waves.fst` too |
 | `--cov` | Measure functional and code coverage. The testbench has a build of its own for this |
+| `--build <name>` | Another build of `tb/sim.toml` than that of the test, such as `cmd_dma_1sq` |
 | `--out <directory>` | Another place than `work/sim/<test>-<seed>` |
 | `--timeout <seconds>` | Stop the run after this time. The default is 600 |
 | `--file <list>` | Another list than `tb/sim.toml` |
@@ -325,13 +329,16 @@ The [item table](../guide/vplan.md) says which tests belong to an item, with the
 | --- | --- |
 | `smoke` | Seven short tests, 11 runs with their seeds. The check `smoke` and CI run them |
 | `functional` | Every functional test |
+| `nightly` | Every row of the table: `functional` with new seeds, then `evidence` and `formal`. No row carries this tag ([next section](#run-the-nightly-regression)) |
 | `perf` | The tests with a limit of section 7.2 of the specification |
 | `evidence` | The items of step 3 |
 | `formal` | The items of step 4 |
 
-The current `functional` set runs 51 tests with their assigned seeds, for 111 runs. `--jobs` limits parallelism. `--evidence` adds ten item checks. With both checkers installed, `--formal` adds eight formal items. These counts refer to different units.
+The current `functional` set has 111 rows. With their seeds they are 215 jobs. A job usually runs one test. The jobs of the item PAR-01 repeat many tests on the other [builds](../guide/environment.md#the-builds). `--jobs` limits parallelism. `--evidence` adds 27 checks. With both checkers installed, `--formal` adds eight formal items. These counts refer to different units.
 
 For a regression, set the wall time per job with `timeout` in the item table. The example allows 25 minutes. A new project without either a default or a test limit has no wall time limit in a regression. Run alone, `dv.py sim` and `regress/runners/sim.py` default to 600 seconds. An explicit `--timeout` on the runner limits the simulator even in a regression, where the job limit still applies. The limit on simulated time defaults to 50 ms. Set `max_time` in `tb/sim.toml` to change it for a test.
+
+Read `summary.md` in the directory of `--out` first. It has the verdicts of all steps together, the coverage of each build, the failures with the command that repeats each, and the versions of the tools. `junit.xml` beside it is for a CI system. Each step also has an Excel file, `report.xlsx`, with a sheet for its tests.
 
 The exit code is 1 when a test or an item failed. A change of the workbook needs `dv.py vplan export` first, because the regression reads the TOML copy.
 
@@ -342,6 +349,26 @@ python3 scripts/dv.py cov-report work/sim --out work/coverage
 ```
 
 Runs of other sources than the present ones are refused, since their points may be others.
+
+### Run the nightly regression
+
+```sh
+python3 scripts/dv.py regress --tag nightly --out work/nightly
+```
+
+The seeds of the item table are the same in every regression, so that two of them can be compared. A nightly regression draws new ones, and each night tries cases that no run has tried before. It then judges the evidence and the formal targets too. It needs both checkers, and stops at the start when one is missing.
+
+The new seeds come from one number, the master seed. `summary.md` names it. To run the same seeds again:
+
+```sh
+python3 scripts/dv.py regress --tag nightly --master-seed <number> --out work/nightly-again
+```
+
+`--master-seed` works with every tag.
+
+When a test fails with a new seed, `summary.md` has the command that repeats this one run. Find the cause before anything else: it can be in the design or in the test. When it is corrected, give the seed a place in the item table, so that it runs in every regression. The column Seeds takes a list, such as `1, 2, 2476748179`.
+
+The workflow `nightly.yml` runs this command every night in GitHub Actions, and keeps the report as an artifact for as long as the settings of the repository say. The workflow `kirimasim-main.yml` runs the simulations once a week on the latest state of kirimasim, to find a change of the simulator before its release. In a new project both wait, because there is no test yet. Set the repository variables `NIGHTLY` and `KIRIMASIM_MAIN` to `on` when you want them (Settings, Secrets and variables, Actions, Variables). A start by hand works without a variable.
 
 ## Measure the performance
 
@@ -590,6 +617,26 @@ python3 scripts/dv.py vplan progress work/regress/<name>/sim work/regress/<name>
 
 The directories are outputs of `kirimasim-regress run`, which judges each item. Several of them make one row: an item passes when it passes in one and fails in none. The row has the name of the directory above them. `--coverage` takes the summary of `dv.py cov-report`, or a coverage file of kirimasim. Without `--coverage` the two cells stay empty. A regression that did not finish is refused, and so is one that the sheet has already.
 
+### Write the sign-off record
+
+```sh
+python3 scripts/mutate.py --out work/mutants
+python3 scripts/dv.py signoff --regression work/final --nightly work/night1 work/night2 work/night3 \
+  --mutants work/mutants/mutants.json --out docs/signoff/<name>.md
+```
+
+The record puts everything that a person needs for the sign-off in one place: what is open, the versions, the results, each completion criterion with its measure, and each requirement with its items and their verdicts. The command takes every figure from a file of a tool, and it also runs `dv.py vplan check --signoff`. The cells for the decision stay empty. A record that exists is not written again, because it may hold decisions.
+
+Commit the sources first and run the regressions on this commit. The record says so when they ran on other sources, or on files that were not committed. [docs/signoff/](../signoff/README.md) says how to read a record, and has an example.
+
+### Compare the figures of a report
+
+```sh
+python3 scripts/dv.py figures report.docx --figures figures.toml --source regression=work/night1/summary.json plan=vplan/<name>_plan.toml
+```
+
+An assistant or a person writes a weekly report, and beside it a list that says where each figure comes from ([format](../manual/REFERENCE.md#figures-of-a-report)). The command compares each figure with its file. It also finds every number of the report that is not in the list. The [prompt](../ai/PROMPT_REPORT.md) asks an assistant for both files.
+
 ## Run every check
 
 ```sh
@@ -597,7 +644,7 @@ python3 tools/local_ci.py
 ```
 ![Which checks run on each system](../diagrams/ci_checks.svg)
 
-The two workflows run different parts of this command with `--strict`. The CI workflow runs the smoke set. To run all functional seeds, use the [regression command](#run-a-regression). The local `commits` check needs an upstream branch.
+The workflows `ci.yml` and `formal.yml` run different parts of this command with `--strict`. The CI workflow runs the smoke set. All other tests run in the [nightly regression](#run-the-nightly-regression). The local `commits` check needs an upstream branch.
 
 | Check | What it does |
 | --- | --- |

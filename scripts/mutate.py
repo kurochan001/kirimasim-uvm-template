@@ -25,6 +25,8 @@ With --tests the tests of tb/sim.toml stand in for the check of the patch, one a
 says how many of the bugs the functional tests find by themselves, so a mutant that they miss is no error: the
 exit code is 0 when the tests pass on the design without a mutant, and the last line gives the share.
 
+Without --tests and --formal, <out>/mutants.json has the result of each mutant, for the sign-off record.
+
 Exit codes: 0 every mutant is detected, 1 one is not, 2 the command line is wrong, 3 a tool is
 missing, so something was not run, 4 there is no mutant.
 """
@@ -46,11 +48,13 @@ from typing import Sequence
 
 import formal
 import items
+import regression
 import sim
 import toolchain
 
 ROOT = Path(__file__).resolve().parent.parent
 COPIED = ("docs/strategy", "project.toml", "regress/runners", "rtl", "scripts", "tb", "tests/sims", "tools.lock.json", "vplan")
+SCHEMA = "kirimasim-uvm-template.mutants/1"
 KEYS = ("What", "Block", "Check", "Expects")
 FORMAL = "Formal"                                     # the assertion that a formal checker breaks. Only a formal target has one
 ITEM = re.compile(r"[A-Z][A-Z0-9-]*-[0-9]+")          # the ID of an item, where a simulation has a name in small letters
@@ -298,6 +302,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if options.tests:
         out.mkdir(parents=True)
         return try_tests(chosen, out, options.tests, options.seeds, options.jobs)
+    source = regression.source_state(ROOT)
     (out / "good").mkdir(parents=True)
     copy_design(out / "good")
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -307,8 +312,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             (out / mutant.name).mkdir()
         outcomes = list(pool.map(lambda mutant: judge(mutant, out / mutant.name) if good[mutant.check][0] == 0 else
                                  (good[mutant.check][0], f"{mutant.check} does not pass without the mutant: {_first_report(good[mutant.check][1])}"), chosen))
+    found = []
     for mutant, (state, detail) in zip(chosen, outcomes):
-        print(f"{ {0: 'detected', 3: 'not run'}.get(state, 'MISSED'):<9} {mutant.name:<24} {detail.splitlines()[0][:140] if detail else ''}")
+        found.append({"name": mutant.name, "what": mutant.what, "check": mutant.check, "state": {0: "detected", 3: "not run"}.get(state, "missed")})
+        print(f"{found[-1]['state'].replace('missed', 'MISSED'):<9} {mutant.name:<24} {detail.splitlines()[0][:140] if detail else ''}")
+    (out / "mutants.json").write_text(json.dumps({"schema": SCHEMA, "source": source, "mutants": found}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     states = [state for state, _ in outcomes]
     return 1 if any(state not in (0, 3) for state in states) else max(states, default=0)
 

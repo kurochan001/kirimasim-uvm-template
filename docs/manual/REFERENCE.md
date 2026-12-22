@@ -270,6 +270,7 @@ Each `[[build]]` is a testbench:
 | `defines` | Macros, such as `NUM_SQ=4` |
 | `dpi` | C++ sources of the DPI-C functions |
 | `scope` | The instance below which code coverage is measured. The default is `top` |
+| `fails` | A text. This build has to stop with an error that contains it, and it has no tests. A build that succeeds, or that stops for another reason, is a failure |
 
 Each `[[test]]` is a test of UVM:
 
@@ -279,6 +280,15 @@ Each `[[test]]` is a test of UVM:
 | `build` | The testbench |
 | `kind` | `uvm`, `register` or `dma`: which [lines of the log](#lines-of-a-log) it needs |
 | `max_time` | The limit of simulated time. The default is `50ms` |
+
+The regression starts a script of `regress/runners/` for each job. The column Script of the item table names it, and Args has its options:
+
+| Script | Options | What it does |
+| --- | --- | --- |
+| `sim.py` | `--test <name> ...`, `--build <name>` | Runs one or more tests with the seed of the job. `--build` runs them on another build than their own. The job passes when every test passes |
+| `build.py` | `--build <name> ...` | Makes the builds. A build with the key `fails` passes when it is refused as the key says |
+| `evidence.py` | [Evidence for an item](#evidence-for-an-item) | Reads the coverage of the regression |
+| `formal.py` | [Formal properties for an item](#formal-properties-for-an-item) | Asks both checkers |
 
 ## Lines of a log
 
@@ -304,9 +314,35 @@ The test prints them in its report phase, and `scripts/verdict.py` reads them. A
 | `waves.fst` | With `--waves`: the waveforms |
 | `perf.json` | From a testbench that measures: the [measured values](#measured-values) |
 | `measurements.json` | The same values in the form that kirimasim-regress reads |
-| `junit.xml` | From the runner: one test case, for kirimasim-regress |
+| `junit.xml` | From the runner: a test case for each test of the job, for kirimasim-regress |
 
 The digest covers the options, the versions of the tools and the content of every file of the build. `dv.py cov-report` uses it to refuse runs of other sources.
+
+## Summary of a regression
+
+`dv.py regress` writes these files into the directory of `--out`. They have no absolute path.
+
+| File | Content |
+| --- | --- |
+| `summary.json` | The schema `kirimasim-uvm-template.regression/1`, below |
+| `summary.md` | The same for people, with the failures first |
+| `junit.xml` | The jobs of all steps, for a CI system |
+| `sim/report.xlsx`, and the same in `evidence` and `formal` | The Excel report of kirimasim-regress for each step |
+
+| Key | Content |
+| --- | --- |
+| `run`, `date` | The name of the directory and the day |
+| `source.commit`, `source.changed` | The commit at the start, and whether a file differed from it. Both are `null` outside Git |
+| `tools` | The version of each tool |
+| `master_seed` | The number from which the new seeds come, or `null` when the seeds are those of the item table |
+| `parts.<step>` | The tags, the start and the end, `jobs`, and `results` with the number of jobs of each class |
+| `partial` | Whether a part of the regression did not finish |
+| `items` | The verdict of each item, over all steps |
+| `simulations.runs`, `.passed` | The number of simulations. A job with several tests has several |
+| `formal` | For assertions and covers, how many got each answer |
+| `coverage.<build>` | The number of runs, and pairs of points reached and all points: `covergroups`, `covers`, `line`, `branch`, `toggle` |
+| `failures` | The step, item, test, seed, result and reason of each failed job, and the command that repeats each run |
+| `seeds` | The seeds of each test |
 
 ## Measured values
 
@@ -347,6 +383,8 @@ kirimasim 0.7.1 also supports expression and FSM coverage. The template selects 
 | `--cover <label> ...` | The cover matched in at least one passing run |
 | `--group <name> ...` | One build reached every bin of the covergroup |
 | `--summary <file>` | The summary. Without it the variable `DV_COVERAGE`, which `dv.py regress --evidence` sets |
+
+A label in a loop that generates hardware carries its scope, such as `last_strobes[1].cp_last`.
 
 ## Formal properties for an item
 
@@ -397,6 +435,41 @@ A file `mutants/<name>.patch` starts with four lines, each with one key, or five
 | `Check` | The simulation of `tests/sims/run.py` that must fail. Or the ID of an item, whose tests kirimasim-regress must judge as failed, with their limits |
 | `Expects` | The label of the property, or a part of the message, that must report it |
 | `Formal` | Not in every patch: the assertion for which `mutate.py --formal` must find a counterexample. `<target>/<label>` names a target other than the block, such as the pair of an equivalence |
+
+`mutate.py` writes `mutants.json` into the directory of `--out`, with the schema `kirimasim-uvm-template.mutants/1`: `source` as in the [summary of a regression](#summary-of-a-regression), and in `mutants` the name, the bug, the check and the state of each mutant. The state is `detected`, `missed` or `not run`.
+
+## Sign-off record
+
+`dv.py signoff` writes a record in Markdown, in both languages. The [guide](../signoff/README.md) has its sections.
+
+| Option | Meaning |
+| --- | --- |
+| `--regression <directory>` | The regression on which the sign-off rests, an output of `dv.py regress` |
+| `--nightly <directory> ...` | Nightly regressions, the oldest first. The record says how many passed in a row at the end |
+| `--mutants <file>` | `mutants.json` |
+| `--out <file>` | The record. Its name ends in `.md`, and the Japanese one gets `.ja.md` |
+
+The exit code is 0 also when points are open: the record is there to show them.
+
+## Figures of a report
+
+`dv.py figures` reads a list in TOML with `schema = "kirimasim-uvm-template.figures/1"`.
+
+| Entry | Key | Content |
+| --- | --- | --- |
+| `[[figure]]` | `text` | The words of the report around the figure |
+| | `value` | The figure as it stands there |
+| | `source` | The name of a file, as given with `--source <name>=<file>`. JSON or TOML |
+| | `at` | The place in the file |
+| `[[plain]]` | `text`, `why` | A number that is no result, and why. The command prints it for a person to read |
+
+| Place | Value |
+| --- | --- |
+| `simulations.runs`, `progress[-1].items_passed` | The value at this path. `[-1]` is the last entry of a list |
+| `count(items)`, `count(items, pass)` | The number of entries, or of the entries with this value |
+| `share(coverage.<build>.line)` | The percentage of a pair of points reached and all points |
+
+Dates, code, and numbers inside a name such as C-01 need no entry. Every other number does.
 
 ## Block assessment
 

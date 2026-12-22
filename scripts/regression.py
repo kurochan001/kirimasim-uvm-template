@@ -1,0 +1,162 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+"""One summary of a regression of dv.py, which has up to three parts: sim, evidence and formal (section 10 of docs/PLAN.md).
+
+kirimasim-regress runs each part and judges it. This module adds the parts up and names what the results rest on:
+the commit, the versions of the tools and the seeds. It writes no absolute path, so a summary may leave the machine.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from collections import Counter
+from pathlib import Path
+from typing import Any, Iterable
+from xml.etree import ElementTree
+
+import cov_report
+import progress
+import sim
+from toolchain import ToolError
+
+SCHEMA = "kirimasim-uvm-template.regression/1"
+PARTS = ("sim", "evidence", "formal")
+RESULTS = "kirimasim-regress.results/1"
+
+
+def source_state(root: Path) -> dict[str, Any]:
+    """The commit of the sources, and whether a file differs from it. Both are None outside a git work tree."""
+    answers = []
+    for arguments in (["rev-parse", "HEAD"], ["status", "--porcelain"]):
+        try:
+            done = subprocess.run(["git", "-C", str(root), *arguments], capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            return {"commit": None, "changed": None}
+        if done.returncode != 0:
+            return {"commit": None, "changed": None}
+        answers.append(done.stdout.strip())
+    return {"commit": answers[0], "changed": bool(answers[1])}
+
+
+def gather(out: Path, verdicts: progress.Regression, source: dict[str, Any], tools: dict[str, str]) -> dict[str, Any]:
+    """What the parts below `out` found. `verdicts` are those of kirimasim-regress for the items, over all parts."""
+    parts, failures, seeds, simulations, formal = {}, [], {}, [], Counter()
+    master = None
+    for name in PARTS:
+        directory = out / name
+        if not directory.is_dir():
+            continue
+        record = _load(directory / "regression.json", progress.REGRESSION)
+        jobs = [json.loads(line) for line in (directory / "results.jsonl").read_text(encoding="utf-8").splitlines() if line]
+        wrong = [job.get("schema") for job in jobs if job.get("schema") != RESULTS]
+        if wrong:
+            raise ToolError(f"{name}/results.jsonl: the schema is {wrong[0]!r}, not {RESULTS!r}")
+        parts[name] = {"tags": record["selection"]["tags"], "start": record["start"], "end": record["end"], "jobs": len(jobs),
+                       "results": dict(Counter(job["class"] for job in jobs))}
+        if name == "sim":
+            master = record["master_seed"]
+        for job in jobs:
+            runs = [_load(path, sim.RUN_SCHEMA) for path in sorted((directory / job["directory"]).rglob("run.json"))]
+            simulations += [run["passed"] for run in runs]
+            for run in runs:
+                seeds.setdefault(run["test"], set()).add(run["seed"])
+            formal.update((seen["kind"], seen["status"]) for seen in (job.get("formal") or {}).get("observations", []))
+            if job["class"] == "pass":
+                continue
+            failed = [{"run": f"{run['test']}, {run['build']}, seed {run['seed']}", "reason": _telling(run["reasons"]), "again": again(run)}
+                      for run in runs if not run["passed"]]
+            failures.append({"part": name, "item": job["item"], "test": job["test"], "seed": job["seed"], "result": job["class"], "known_issue": job.get("known_issue"),
+                             "reason": _plain(job.get("reason") or job.get("first_error") or ""), "runs": [entry | {"reason": _plain(entry["reason"])} for entry in failed]})
+    summary = out / "coverage" / "summary.json"
+    return {"schema": SCHEMA, "run": out.name, "date": verdicts.day.isoformat(), "source": source, "tools": tools, "master_seed": master, "parts": parts,
+            "partial": verdicts.partial, "items": verdicts.items, "simulations": {"runs": len(simulations), "passed": sum(simulations)},
+            "formal": {kind: {status: count for (of, status), count in sorted(formal.items()) if of == kind} for kind in sorted({kind for kind, _ in formal})},
+            "coverage": _coverage(cov_report.read_summary(summary)) if summary.is_file() else {}, "failures": failures,
+            "seeds": {test: sorted(found) for test, found in sorted(seeds.items())}}
+
+
+def again(run: dict[str, Any]) -> str:
+    return " ".join(["python3 scripts/dv.py sim", "--test", run["test"], "--build", run["build"], "--seed", str(run["seed"]), "--waves"])
+
+
+def _telling(reasons: list[str]) -> str:
+    """The first reason that says what went wrong. An exit code and a count say only that something did."""
+    return next((reason for reason in reasons if not reason.startswith(("the exit code", "the result file counts", "the UVM summary counts"))), reasons[0] if reasons else "")
+
+
+def _plain(text: str) -> str:
+    """The first line of a reason, with the last part alone of each absolute path."""
+    line = text.strip().splitlines()[0] if text.strip() else ""
+    return " ".join(word if not word.lstrip("'\"(").startswith("/") else word.rsplit("/", 1)[-1] for word in line.split(" "))
+
+
+def _coverage(data: dict[str, Any]) -> dict[str, Any]:
+    """Points reached and all points, for each build."""
+    return {name: {"runs": build["runs"], "covergroups": [sum(group["hit"] for group in build["groups"].values()), sum(group["bins"] for group in build["groups"].values())],
+                   "covers": [sum(count > 0 for count in build["covers"].values()), len(build["covers"])], **build["code"]["design"]}
+            for name, build in data["builds"].items()}
+
+
+def _load(path: Path, schema: str) -> dict[str, Any]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise ToolError(f"{path.name}: {error}") from error
+    if not isinstance(data, dict) or data.get("schema") != schema:
+        raise ToolError(f"{path.name}: the schema is not {schema}")
+    return data
+
+
+def read(path: Path) -> dict[str, Any]:
+    return _load(path, SCHEMA)
+
+
+def count(verdicts: Iterable[str]) -> dict[str, int]:
+    """The items by their verdict, the passes first."""
+    found = Counter(verdicts)
+    return {name: found[name] for name in sorted(found, key=lambda name: (name != "pass", name))}
+
+
+def markdown(data: dict[str, Any]) -> str:
+    source = data["source"]
+    where = f"the commit {source['commit'][:12]}{', with changes that are not committed' if source['changed'] else ''}" if source["commit"] else "sources that are not in git"
+    lines = [f"# Regression {data['run']}", "", f"{data['date']}, on {where}.", ""]
+    if data["master_seed"] is not None:
+        lines += [f"The seeds are new. The master seed {data['master_seed']} gives them again: `--master-seed {data['master_seed']}`.", ""]
+    if data["partial"]:
+        lines += ["This regression is partial: it did not run every test of the item table.", ""]
+    lines += ["| Items | Count |", "| --- | --- |", *(f"| {name} | {number} |" for name, number in count(data["items"].values()).items()), ""]
+    lines += ["| Part | Jobs | Results |", "| --- | --- | --- |"]
+    lines += [f"| {name} | {part['jobs']} | {', '.join(f'{number} {result}' for result, number in part['results'].items())} |" for name, part in data["parts"].items()]
+    lines += ["", f"{data['simulations']['passed']} of {data['simulations']['runs']} simulations passed.", ""]
+    if data["formal"]:
+        lines += ["| Formal | Answers |", "| --- | --- |", *(f"| {kind} | {', '.join(f'{number} {status}' for status, number in found.items())} |" for kind, found in data["formal"].items()), ""]
+    if data["coverage"]:
+        kinds = ["covergroups", "covers", "line", "branch", "toggle"]
+        lines += [f"| Build | Runs | {' | '.join(kinds)} |", f"| --- | --- |{' --- |' * len(kinds)}"]
+        lines += [f"| {name} | {build['runs']} | {' | '.join(cov_report.share(*build[kind]) if kind in build else '' for kind in kinds)} |" for name, build in data["coverage"].items()] + [""]
+    lines += ["## Failures, and tests that did not run", ""]
+    if not data["failures"]:
+        lines += ["None.", ""]
+    for failure in data["failures"]:
+        lines.append(f"- {failure['item']}, {failure['test']}{'' if failure['seed'] is None else ', seed ' + str(failure['seed'])}: {failure['result']}"
+                     f"{', known issue ' + failure['known_issue'] if failure['known_issue'] else ''}. {failure['reason']}")
+        lines += [f"  - {run['run']}: {run['reason']}. Again: `{run['again']}`" for run in failure["runs"]]
+    lines += [""] if data["failures"] else []
+    lines += ["## Tools", "", *(f"- {name}: {version}" for name, version in data["tools"].items()), ""]
+    return "\n".join(lines)
+
+
+def write(out: Path, data: dict[str, Any]) -> list[Path]:
+    """summary.json, summary.md, and one junit.xml with the suites of every part."""
+    (out / "summary.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out / "summary.md").write_text(markdown(data), encoding="utf-8")
+    whole = ElementTree.Element("testsuites", name=data["run"])
+    for name in data["parts"]:
+        root = ElementTree.parse(out / name / "junit.xml").getroot()
+        for suite in [root] if root.tag == "testsuite" else list(root):
+            suite.set("name", f"{name}.{suite.get('name', '')}".rstrip("."))
+            whole.append(suite)
+    ElementTree.ElementTree(whole).write(out / "junit.xml", encoding="utf-8", xml_declaration=True)
+    return [out / "summary.json", out / "summary.md", out / "junit.xml"]

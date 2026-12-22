@@ -30,7 +30,7 @@ Run `python3 scripts/dv.py init --name <your block>`. It shows what it would rem
 
 ### Is this ready for a real project?
 
-Parts of it. The specification, the item table, the plan, the agents, the environment and the regression work, and `dv.py init` makes a project out of a copy. The performance monitor and the formal checks of the small blocks work too. `dv.py unr` takes the points that a regression missed to kirimasim-unr. The reports and the sign-off come with M8, and the first release with M9 ([plan](PLAN.md#15-milestones)). Nobody has tried the steps with "Use this template" on GitHub yet.
+Parts of it. The specification, the item table, the plan, the agents, the environment and the regression work, and `dv.py init` makes a project out of a copy. The performance monitor and the formal checks of the small blocks work too. `dv.py unr` takes the points that a regression missed to kirimasim-unr. `dv.py regress --tag nightly` runs all of it with new seeds, and `dv.py signoff` writes the record for the sign-off. The first release comes with M9 ([plan](PLAN.md#15-milestones)). Nobody has tried the steps with "Use this template" on GitHub yet.
 
 ### Why is the example a DMA engine?
 

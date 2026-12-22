@@ -25,6 +25,7 @@ How this verification environment is built, step by step, in the order in which 
 | [10](#step-10-the-performance) | Step 9, and limits in the specification | Measured values, judged against the limits | `dv.py regress`, and a bug that is only slow |
 | [11](#step-11-the-formal-checks-of-the-small-blocks) | Steps 3, 6 and 7, and both formal checkers | Results for every order of events, with replayed counterexamples of the planted bugs | `dv.py formal`, `mutate.py --formal` |
 | [12](#step-12-the-missed-coverage) | Steps 9 and 11, and kirimasim-unr | Tests for the cases that nobody had tried, and a decision for each point that stays open | `dv.py regress --evidence`, `dv.py unr`, then a review |
+| [13](#step-13-the-regression-the-reports-and-the-sign-off) | All of the above | One regression with new seeds every night, and one record that a person can decide on | `dv.py regress --tag nightly`, `mutate.py`, `dv.py signoff`, then a decision |
 
 The order is that of the dependencies, and not a timetable. Steps 6, 7 and 8 can go on side by side. A question to the authors of the specification can come out of any step.
 
@@ -432,6 +433,36 @@ A point that no run reached is a question: did the tests never try the case, can
 - The new tests find 15 of 17 planted bugs of `mutants/` in their area, and the older tests the other two. They also find nine more bugs that were planted by hand for the new cases.
 - The [record](../notes/m7-coverage.md) has the points that are open, with the reason for each group.
 
+## Step 13: the regression, the reports and the sign-off
+
+The parts are there: tests, evidence, formal targets, planted bugs. This step makes one regular run of them, and one record that a person can decide on. The [user manual](../manual/USER_MANUAL.md#run-the-nightly-regression) has the commands, and [chapter 12 of the course](../learn/12-regression.md) an exercise.
+
+### What to do
+
+1. Give every item of the table a row that a tool can judge. `dv.py vplan check` lists the items without a test. What only a person can judge, such as a rule for writing the RTL, gets the method `review` and a record in `docs/reviews/`.
+2. Run the whole table with new seeds, several times: `dv.py regress --tag nightly`. The tests that passed with their fixed seeds now meet cases that you did not choose.
+3. Find the cause of each failure, in the design or in the test. A test that fails now and then teaches people to ignore failures, so correct it at once. Repeat it with the same seed, and add the seed to the table.
+4. Let the regression run every night. Set the variable `NIGHTLY` of the repository to `on`.
+5. Run `scripts/mutate.py` on the final tests: each planted bug has to be found.
+6. Add the snapshot to the plan with `dv.py vplan progress`, and compare it with the plan of the week.
+7. Commit, repeat the regressions on this commit, and write the record with `dv.py signoff`. Let a person [read and decide](../signoff/README.md#read-and-decide).
+8. For a weekly report, let an assistant write from the files with the [prompt](../ai/PROMPT_REPORT.md), and compare its figures with `dv.py figures`.
+
+### What was decided here
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Fixed or new seeds? | Both. The seeds of the table for each change, new ones each night | Fixed seeds tell a change of the design from a change of luck. New ones go on finding cases |
+| Which seed does a report name? | The master seed, and the seed of each failure | One number repeats the night, one repeats the failure |
+| When does the nightly regression look for the checkers? | At its start | A night that ends with "a tool is missing" is lost |
+| Does the record give a verdict? | No. It lists what is open, and leaves the cells for the decision empty | A script cannot weigh a risk. An empty list would be read as a yes |
+| Who computes the figures of a report? | The tools. The assistant copies them, and a script compares them | A wrong figure reads as well as a right one |
+| Does a new project run every night from the first day? | No. The variable switches it on | A workflow that fails each night because there is no test yet is soon switched off for good |
+
+### How it was checked
+
+The [record of M8](../notes/m8-regression.md) has the runs, the failures that the new seeds found, and the times.
+
 ## Next
 
-Step 13, the reports and the sign-off, comes with M8.
+Step 14, a second design, comes with M9.

@@ -27,9 +27,12 @@
 | [ブックの写しを書く](#toml-の写しを書く) | `dv.py vplan export` | openpyxl、kirimasim-regress | `vplan/` の TOML ファイル |
 | [テストを実行する](#テストを実行する) | `dv.py sim --test <名前>` | kirimasim、UVM、C++ コンパイラ | `work/sim/<テスト>-<シード>/` |
 | [回帰を実行する](#回帰を実行する) | `dv.py regress --tag <タグ> --out <ディレクトリ>` | 上と同じものと、kirimasim-regress、kirimasim のソース | `--out` のディレクトリ |
+| [すべての行を新しいシードで実行する](#夜間回帰を実行する) | `dv.py regress --tag nightly --out <ディレクトリ>` | 上と同じものと、フォーマルの検査器 2 つ | `--out` のディレクトリ |
 | [実行のカバレッジを足し合わせる](#回帰を実行する) | `dv.py cov-report <ディレクトリ>` | kirimasim、UVM、kirimasim のソース | `work/coverage/` |
 | [実行が測った値を見る](#性能を測る) | `dv.py perf <ディレクトリ>` | - | 何も書かない |
 | [回帰を計画に足す](#回帰の結果を足す) | `dv.py vplan progress <ディレクトリ>` | openpyxl、kirimasim-regress | シート `progress` の 1 行 |
+| [サインオフ記録を書く](#サインオフ記録を書く) | `dv.py signoff --regression <ディレクトリ> --out <記録>` | openpyxl、kirimasim-regress | 日英の記録 |
+| [報告書の数字を照合する](#報告書の数字を照合する) | `dv.py figures <報告書>` | - | 何も書かない |
 | [部品をシミュレーションする](#部品をシミュレーションする) | `tests/sims/run.py` | kirimasim。DPI-C には C++、一部のテストには UVM も | `--out` のディレクトリ |
 | [入れたバグで確かめる](#入れたバグで確かめる) | `mutate.py` | kirimasim、コマンド `patch`。一部は UVM と kirimasim-regress も | `--out` のディレクトリ |
 | [フォーマルの対象を検査する](#フォーマルの対象を検査する) | `dv.py formal` | kirimasim と 2 つのフォーマル検査器 | `--out` のディレクトリ |
@@ -265,6 +268,7 @@ pass  t_smoke  seed 1  work/sim/t_smoke-1
 | `--seed <n>` | 別の[シード](../GLOSSARY.ja.md#seed)。既定は 1 |
 | `--waves` | `waves.fst` も書く |
 | `--cov` | 機能カバレッジとコードカバレッジを測る。このためのビルドは別にできる |
+| `--build <名前>` | テストに書いてあるものとは別の、`tb/sim.toml` のビルド。`cmd_dma_1sq` など |
 | `--out <ディレクトリ>` | `work/sim/<テスト>-<シード>` とは別の場所 |
 | `--timeout <秒>` | この時間で実行を止める。既定は 600 |
 | `--file <一覧>` | `tb/sim.toml` とは別の一覧 |
@@ -325,13 +329,16 @@ python3 scripts/dv.py regress --tag functional --evidence --out work/regress/<�
 | --- | --- |
 | `smoke` | 短いテスト 7 本をシード別に計 11 回実行。チェック `smoke` と CI が実行する |
 | `functional` | すべての機能テスト |
+| `nightly` | 表のすべての行。新しいシードの `functional`、続けて `evidence` と `formal`。このタグを持つ行はない（[次の節](#夜間回帰を実行する)） |
 | `perf` | 仕様書の 7.2 節に上限があるテスト |
 | `evidence` | 段階 3 の項目 |
 | `formal` | 段階 4 の項目 |
 
-現在の `functional` は 51 本のテストを指定のシードで計 111 回実行します。並列数は `--jobs` で指定します。`--evidence` は 10 項目を判定します。両方の検査器を用意して `--formal` を付けると、さらに 8 項目を判定します。実行回数と検証項目数は別々に数えます。
+現在の `functional` は 111 行で、シードの分を合わせると 215 ジョブです。1 つのジョブは、ふつうテストを 1 本動かします。項目 PAR-01 のジョブは、多くのテストを、ほかの[ビルド](../guide/environment.ja.md#ビルド)で繰り返します。並列数は `--jobs` で指定します。`--evidence` は 27 件を判定します。両方の検査器を用意して `--formal` を付けると、さらに 8 項目を判定します。ジョブの数と検証項目の数は別々に数えます。
 
 実時間の上限は、回帰では項目表の `timeout` で指定します。題材の既定は 1 ジョブ 25 分です。新しい案件で既定値も個別の値も省くと、回帰には実時間の上限がありません。`dv.py sim` と `regress/runners/sim.py` を単独で動かすときは既定で 600 秒です。ランナーに `--timeout` を明示すると、回帰でもその秒数がシミュレータに適用され、ジョブ全体の上限も引き続き有効です。シミュレーション内の時刻の上限は既定で 50 ms です。`tb/sim.toml` の `max_time` でテストごとに変更できます。
+
+まず `--out` のディレクトリの `summary.md` を読みます。すべての段階の合否、ビルドごとのカバレッジ、不合格とそれを再現するコマンド、ツールの版が 1 つにまとまっています。隣の `junit.xml` は CI のためのものです。段階ごとに、テストの一覧のシートがある Excel ファイル `report.xlsx` もできます。
 
 テストか項目が不合格なら、終了値は 1 です。回帰は TOML の写しを読むので、ブックを変えたら、先に `dv.py vplan export` を実行します。
 
@@ -342,6 +349,26 @@ python3 scripts/dv.py cov-report work/sim --out work/coverage
 ```
 
 いまと違うソースの実行は断ります。カバレッジの点が違うかもしれないためです。
+
+### 夜間回帰を実行する
+
+```sh
+python3 scripts/dv.py regress --tag nightly --out work/nightly
+```
+
+検証項目表のシードは、どの回帰でも同じです。そのため、2 つの回帰を比べられます。夜間回帰は新しいシードを引くので、まだどの実行も試していない場合を毎晩試せます。続けて、証跡とフォーマルの対象も判定します。検査器が 2 つとも要り、どちらかがなければ、始めに止まります。
+
+新しいシードは、マスターシードという 1 つの数から決まります。`summary.md` に書いてあります。同じシードでもう一度実行するには、次のようにします。
+
+```sh
+python3 scripts/dv.py regress --tag nightly --master-seed <数> --out work/nightly-again
+```
+
+`--master-seed` は、どのタグでも使えます。
+
+新しいシードでテストが不合格になると、その 1 回を再現するコマンドが `summary.md` に出ます。何よりも先に原因を探します。原因は設計にあることも、テストにあることもあります。直したら、そのシードを検証項目表に加え、毎回の回帰で動くようにします。シードの列には `1, 2, 2476748179` のような並びを書けます。
+
+ワークフロー `nightly.yml` は、GitHub Actions でこのコマンドを毎晩実行します。レポートは、リポジトリの設定で決まる期間、成果物として残ります。ワークフロー `kirimasim-main.yml` は、週に 1 回、kirimasim の最新の状態でシミュレーションを実行し、シミュレータの変化をリリースの前に見つけます。新しい案件にはまだテストがないので、どちらも動きません。使うときは、リポジトリの変数 `NIGHTLY` と `KIRIMASIM_MAIN` を `on` にします（Settings、Secrets and variables、Actions、Variables）。手動での開始に、変数は要りません。
 
 ## 性能を測る
 
@@ -590,6 +617,26 @@ python3 scripts/dv.py vplan progress work/regress/<名前>/sim work/regress/<名
 
 ディレクトリは `kirimasim-regress run` の出力です。項目の合否は kirimasim-regress が決めます。いくつか渡すと、1 行にまとまります。どれかで合格し、どれでも不合格でない項目が合格です。行の名前は、1 つ上のディレクトリの名前です。`--coverage` には、`dv.py cov-report` のまとめか、kirimasim のカバレッジファイルを渡します。`--coverage` がなければ、2 つのセルは空のままです。最後まで終わらなかった回帰と、もうシートにある回帰は断ります。
 
+### サインオフ記録を書く
+
+```sh
+python3 scripts/mutate.py --out work/mutants
+python3 scripts/dv.py signoff --regression work/final --nightly work/night1 work/night2 work/night3 \
+  --mutants work/mutants/mutants.json --out docs/signoff/<名前>.md
+```
+
+記録は、サインオフを決める人に必要なものを 1 か所にまとめます。開いたままの点、版、結果、完了基準とその測定値、要求とその項目の合否です。コマンドは、数字をすべてツールのファイルから取り、`dv.py vplan check --signoff` も実行します。判断の欄は空のままです。すでにある記録には上書きしません。判断が書かれているかもしれないからです。
+
+先にソースをコミットし、そのコミットで回帰を実行します。別のソースや、コミットしていないファイルで実行したときは、記録にそう書かれます。記録の読み方と例は [docs/signoff/](../signoff/README.ja.md) にあります。
+
+### 報告書の数字を照合する
+
+```sh
+python3 scripts/dv.py figures report.docx --figures figures.toml --source regression=work/night1/summary.json plan=vplan/<名前>_plan.toml
+```
+
+アシスタントか人が週報を書き、数字ごとに出典を書いた一覧を添えます（[形式](../manual/REFERENCE.ja.md#報告書の数字)）。コマンドは、それぞれの数字を出典のファイルと比べます。報告書の中の、一覧にない数字も見つけます。[プロンプト](../ai/PROMPT_REPORT.ja.md)は、アシスタントに 2 つのファイルを頼みます。
+
 ## すべてのチェックを実行する
 
 ```sh
@@ -597,7 +644,7 @@ python3 tools/local_ci.py
 ```
 ![OS ごとの検査範囲](../diagrams/ci_checks.ja.svg)
 
-2 つのワークフローは、このコマンドの検査を分担し、`--strict` を付けて実行します。CI で動く回帰は `smoke` です。機能テストの全シードを実行するには[回帰のコマンド](#回帰を実行する)を使います。手元での `commits` の検査には追跡先ブランチが必要です。
+ワークフロー `ci.yml` と `formal.yml` は、このコマンドの検査を分担し、`--strict` を付けて実行します。CI で動く回帰は `smoke` です。ほかのテストは[夜間回帰](#夜間回帰を実行する)で動きます。手元での `commits` の検査には追跡先ブランチが必要です。
 
 | チェック | 内容 |
 | --- | --- |

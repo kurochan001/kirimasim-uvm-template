@@ -20,6 +20,7 @@ AI アシスタントは、検証の作業の多くを下書きできます。�
 | 検証項目表の行のためのシーケンスとテスト | [PROMPT_TESTS](../ai/PROMPT_TESTS.ja.md) | テストが、正しい設計で、いくつかのシードで合格する。セッションの知らない[ミュータント](../GLOSSARY.ja.md#mutant)を見つける |
 | [カバーグループ](../GLOSSARY.ja.md#covergroup) | [PROMPT_COVERAGE](../ai/PROMPT_COVERAGE.ja.md) | どの目標もカバレッジのまとめに出る。除いたビンを、人が 1 つずつ仕様書と比べる |
 | どのテストも届いていない点のためのテスト | [PROMPT_HOLES](../ai/PROMPT_HOLES.ja.md) | 新しい実行が、その点に届く。届かないと言ってよいのは、[kirimasim-unr](unr.ja.md) かフォーマル検査だけ |
+| 週報、サインオフのまとめ | [PROMPT_REPORT](../ai/PROMPT_REPORT.ja.md) | `dv.py figures` が、数字の 1 つ 1 つをツールの出力と比べる。文は人が読む |
 | 回帰の失敗の切り分けと、バグの報告 | [PROMPT_TRIAGE](../ai/PROMPT_TRIAGE.ja.md) | 報告の手順で失敗を再現できる。直すと、同じテストが同じシードで合格する |
 | レジスタの表からのレジスタ記述 | まだない | 単体試験が、仕様書の表と比べる |
 

@@ -20,6 +20,7 @@ A real specification or design is confidential. Give it only to an assistant tha
 | Sequences and tests for rows of the item table | [PROMPT_TESTS](../ai/PROMPT_TESTS.md) | The tests run on the good design with several seeds, and find [mutants](../GLOSSARY.md#mutant) that the session does not know |
 | [Covergroups](../GLOSSARY.md#covergroup) | [PROMPT_COVERAGE](../ai/PROMPT_COVERAGE.md) | Each goal is in the coverage summary. A person compares each excluded bin with the specification |
 | Tests for the points that no test reached | [PROMPT_HOLES](../ai/PROMPT_HOLES.md) | A new run reaches the points. Only [kirimasim-unr](unr.md) or a formal check may say that nothing reaches a point |
+| A weekly report, or the summary for the sign-off | [PROMPT_REPORT](../ai/PROMPT_REPORT.md) | `dv.py figures` compares each figure with the output of the tool. A person reads the sentences |
 | Sorting the failures of a regression, and bug reports | [PROMPT_TRIAGE](../ai/PROMPT_TRIAGE.md) | The steps of a report reproduce the failure, and the fix makes the same test pass with the same seed |
 | The register description from the register table | None yet | The unit tests compare it with the tables of the specification |
 

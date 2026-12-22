@@ -68,6 +68,7 @@ if __name__ == "__main__":
 import assess
 import copies
 import cov_report
+import figures
 import formal
 import gen_regs
 import items
@@ -77,6 +78,8 @@ import plan
 import plan_check
 import progress
 import project
+import regression
+import signoff
 import sim
 import toolchain
 import unr
@@ -352,20 +355,26 @@ def _check_regress(workbook: Path, report: items_check.Report) -> None:
         report.error("plan", f"kirimasim-regress ended with exit code {done.returncode}: {''.join(lines[-1:])}")
 
 
-def vplan_check(workbook: Path, spec_file: Path, signoff: bool) -> int:
+def _items_report(workbook: Path, spec_file: Path, open_is_error: bool) -> tuple[items_check.Report, str]:
+    """What is wrong with the item table, and what could not be looked at."""
     spec, book = _load_spec(spec_file), items.Book(workbook)
     registers = book.about.get("source.registers")
-    report = items_check.check(book, spec, _load_registers(toolchain.ROOT / registers) if registers else None, signoff)
+    report = items_check.check(book, spec, _load_registers(toolchain.ROOT / registers) if registers else None, open_is_error)
     _check_source(book, spec, report)
     if sim.SIM_FILE.is_file():
         builds, tests = sim.load()
         blocks = toolchain.ROOT / "docs/strategy/blocks.toml"
-        items_check.check_names(book, tests, sim.labels(builds.values()), toolchain.ROOT, report, formal.names(blocks) if blocks.is_file() else ())
+        items_check.check_names(book, tests, sim.labels(builds.values()), toolchain.ROOT, report, formal.names(blocks) if blocks.is_file() else (), builds)
     not_run = "" if registers else "the registers were not compared: about has no source.registers"
     try:
         _check_regress(workbook, report)
     except NotRun as error:
         not_run = f"plan validate was not run: {error}"
+    return report, not_run
+
+
+def vplan_check(workbook: Path, spec_file: Path, open_is_error: bool) -> int:
+    report, not_run = _items_report(workbook, spec_file, open_is_error)
     for level, place, message in report.problems:
         print(f"{place}: {level}: {message}")
     for line in report.summary:
@@ -478,13 +487,18 @@ def plan_assess(book_file: Path, assessment: Path) -> int:
     return 0
 
 
-def plan_checked(book_file: Path, workbook: Path, spec_file: Path, blocks_file: Path, signoff: bool) -> int:
+def _plan_report(book_file: Path, workbook: Path, spec_file: Path, blocks_file: Path, open_is_error: bool) -> plan_check.Report:
     book = plan.Plan(book_file)
     item_ids = [item.row.get("id") for item in items.Book(workbook).items()[0] if item.row.get("status") != "out of scope"]
-    report = plan_check.check(book, [block["name"] for block in _load_blocks(blocks_file)], item_ids, toolchain.load_lock(), signoff)
+    report = plan_check.check(book, [block["name"] for block in _load_blocks(blocks_file)], item_ids, toolchain.load_lock(), open_is_error)
     for name, wanted in _plan_sources(workbook, _load_spec(spec_file)).items():
         if book.about.get(name) and book.about[name] != wanted:
             report.error("overview", f"{name} is {book.about[name]}, and the current one is {wanted}. Read what changed, then run dv.py vplan sources")
+    return report
+
+
+def plan_checked(book_file: Path, workbook: Path, spec_file: Path, blocks_file: Path, open_is_error: bool) -> int:
+    report = _plan_report(book_file, workbook, spec_file, blocks_file, open_is_error)
     for level, place, message in report.problems:
         print(f"{place}: {level}: {message}")
     print("\n".join([*report.summary, f"{book_file}: {report.count('error')} error(s), {report.count('warning')} warning(s)"]))
@@ -521,7 +535,8 @@ def plan_progress(directories: list[Path], book_file: Path, workbook: Path, cove
 def _run_name(directories: list[Path]) -> str:
     """The directories `sim`, `evidence` and `formal` of dv.py regress carry the name of the one above them."""
     places = [directory.resolve() for directory in directories]
-    return places[0].parent.name if len(places) > 1 and len({place.parent for place in places}) == 1 else " + ".join(place.name for place in places)
+    parts = all(place.name in regression.PARTS for place in places)
+    return places[0].parent.name if (parts or len(places) > 1) and len({place.parent for place in places}) == 1 else " + ".join(place.name for place in places)
 
 
 def plan_export(book_file: Path, check: bool) -> int:
@@ -628,9 +643,10 @@ def run_build(names: list[str] | None, coverage: bool, path: Path = sim.SIM_FILE
 def run_sim(options: argparse.Namespace) -> int:
     builds, tests = sim.load(options.file)
     test = sim.named(options.file, tests, options.test)
-    outcome = sim.run(builds[test.build], test, options.seed, options.out or sim.default_out(test, options.seed),
+    build = sim.chosen(options.file, builds, test, options.build)
+    outcome = sim.run(build, test, options.seed, options.out or sim.default_out(test, options.seed, build.name),
                       coverage=options.cov, waves=options.waves, timeout=options.timeout)
-    print("\n".join(sim.describe(test, options.seed, outcome, options.file)))
+    print("\n".join(sim.describe(test, options.seed, outcome, options.file, build.name)))
     return 0 if outcome.passed else 1
 
 
@@ -649,18 +665,31 @@ def run_perf(directory: Path, most: int) -> int:
     return 0
 
 
-def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, properties: bool) -> int:
-    """Run the tests of the item table with kirimasim-regress, merge their coverage, and judge what rests on it."""
+def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, properties: bool, master_seed: int | None = None) -> int:
+    """Run the tests of the item table with kirimasim-regress, merge their coverage, and judge what rests on it.
+
+    `nightly` stands for every row of the table: the functional tests with new seeds, the evidence and the formal targets.
+    """
     if out.exists():
         raise ToolError(f"{out} exists already. Name a new directory with --out")
+    new_seeds = master_seed is not None
+    if "nightly" in tags:
+        if len(tags) > 1:
+            raise ToolError("nightly stands for every row of the item table. Name it without another tag")
+        tags, evidence, properties, new_seeds = ["functional"], True, True, True
+    if properties:  # what is missing shows now, and not after the simulations
+        for checker in formal.REPOSITORIES:
+            formal.find(checker)
     workbook = items.find_workbook(Path("vplan"))
     copy = workbook.with_suffix(".toml")
     done = toolchain.run_regress(["plan", "check", str(workbook), str(copy)])
     if done.returncode != 0:
         raise ToolError(f"{copy} is not the copy of {workbook}. Run dv.py vplan export")
+    source = regression.source_state(toolchain.ROOT)
     run_build(None, True)
     common = ["run", str(copy), "--root", str(toolchain.ROOT), *(["--jobs", str(jobs)] if jobs else [])]
-    states = [toolchain.run_regress([*common, "--out", str(out / "sim"), *(word for tag in tags for word in ("--tag", tag))], shown=True).returncode]
+    seeds = ["--random-seeds", *(["--master-seed", str(master_seed)] if master_seed is not None else [])] if new_seeds else []
+    states = [toolchain.run_regress([*common, "--out", str(out / "sim"), *seeds, *(word for tag in tags for word in ("--tag", tag))], shown=True).returncode]
     if not any((out / "sim").rglob("run.json")):
         raise ToolError("no simulation ran, so there is no coverage to merge")
     run_cov_report([out / "sim"], out / "coverage")
@@ -669,7 +698,60 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
         states.append(toolchain.run_regress([*common, "--out", str(out / "evidence"), "--tag", "evidence"], shown=True, environment=environment).returncode)
     if properties:  # last and one at a time, as an answer of a checker depends on the time that it gets
         states.append(toolchain.run_regress([*common[:4], "--jobs", "1", "--out", str(out / "formal"), "--tag", "formal"], shown=True).returncode)
+    _summarize(out, source)
     return 1 if any(states) else 0
+
+
+def _summarize(out: Path, source: dict[str, Any]) -> None:
+    """The Excel report of each part, and one summary and one JUnit file of all of them."""
+    parts = [out / name for name in regression.PARTS if (out / name).is_dir()]
+    for part in parts:
+        done = toolchain.run_regress(["report", str(part), "--generic"])
+        if done.returncode != 0:
+            raise ToolError(f"kirimasim-regress report ended with {done.returncode}: {(done.stderr or done.stdout).strip()[-400:]}")
+    executable = toolchain.find_kirimasim()
+    tools = {"kirimasim": " ".join(toolchain.kirimasim_version(executable))} if executable else {}
+    tools |= {name: toolchain.repository_commit(home)[:12] for name in ("kirimasim-regress", *formal.REPOSITORIES.values()) if (home := toolchain.find_repository(name))}
+    data = regression.gather(out, progress.combine([_read_regression(part) for part in parts]), source, tools)
+    for path in regression.write(out, data):
+        print(path)
+    print(", ".join(f"{number} items {name}" for name, number in regression.count(data["items"].values()).items()))
+
+
+def run_signoff(options: argparse.Namespace) -> int:
+    """Write the record in both languages. It is there to be read and decided on, so an open point is no failure."""
+    places = [options.out, options.out.with_suffix(".ja.md")] if project.load().checks["language_pairs"] else [options.out]
+    if options.out.suffix != ".md" or options.out.name.endswith(".ja.md"):
+        raise ToolError("--out names the record in English, such as docs/signoff/my_block.md")
+    for path in places:
+        if path.exists():  # it may hold decisions
+            raise ToolError(f"{path} exists already. Name a new file with --out")
+    workbook, spec_file, blocks = items.find_workbook(Path("vplan")), Path("vplan/spec.json"), Path("docs/strategy/blocks.toml")
+    book_file = plan.find_workbook(Path("vplan"))
+    reports = [_items_report(workbook, spec_file, True)[0], *([_plan_report(book_file, workbook, spec_file, blocks, True)] if book_file else [])]
+    inputs = signoff.Inputs(items.Book(workbook), plan.Plan(book_file) if book_file else None, regression.read(options.regression / "summary.json"),
+                            [regression.read(directory / "summary.json") for directory in options.nightly], signoff.read_mutants(options.mutants) if options.mutants else None,
+                            signoff.read_reviews(Path("docs/reviews")), [text for report in reports for level, _, text in report.problems if level == "error"],
+                            regression.source_state(toolchain.ROOT)["commit"])
+    for path, language in zip(places, ("en", "ja")):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(signoff.record(inputs, options.out.stem, language), encoding="utf-8")
+        print(path)
+    waiting = signoff.open_points(inputs)
+    print("\n".join([*waiting, f"{len(waiting)} open point(s). A person decides"]))
+    return 0
+
+
+def run_figures(report: Path, listed: Path, named: list[str]) -> int:
+    """Compare the figures of a report with their sources, and show what a person has to read."""
+    wrong = [text for text in named if not text.partition("=")[2]]
+    if wrong:
+        raise ToolError(f"--source takes <name>=<file>, not {wrong[0]!r}")
+    sources = {name: figures.read_source(Path(path)) for name, _, path in (text.partition("=") for text in named)}
+    result = figures.check(figures.read_report(report), figures.read_source(listed), sources)
+    print("\n".join([*result.problems, *(f"to read: {text}" for text in result.plain)]))
+    print(f"{result.checked} figure(s) are those of their source, {len(result.plain)} number(s) for a person to read, {len(result.problems)} problem(s)")
+    return 1 if result.problems else 0
 
 
 def _block_name(text: str) -> str:
@@ -790,6 +872,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     simulated = commands.add_parser("sim", help="run one test of tb/sim.toml and judge it")
     simulated.add_argument("--test", required=True, help="the name of the test")
     simulated.add_argument("--seed", type=int, default=1, help="the seed of the random values (default: 1)")
+    simulated.add_argument("--build", help="run it on this build instead of its own one")
     simulated.add_argument("--waves", action="store_true", help="write waves.fst")
     simulated.add_argument("--cov", action="store_true", help="measure functional and code coverage")
     simulated.add_argument("--out", type=Path, help="the directory of the results (default: work/sim/<test>-<seed>)")
@@ -800,11 +883,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     merged.add_argument("directories", type=Path, nargs="+", help="directories with runs of dv.py sim --cov or of dv.py regress")
     merged.add_argument("--out", type=Path, default=Path("work/coverage"), help="the directory of summary.json and coverage.md (default: work/coverage)")
     regressed = commands.add_parser("regress", help="run the tests of the item table with kirimasim-regress and merge their coverage")
-    regressed.add_argument("--tag", nargs="+", default=["smoke"], help="the tests with one of these tags (default: smoke)")
+    regressed.add_argument("--tag", nargs="+", default=["smoke"], help="the tests with one of these tags (default: smoke). nightly: every row of the table, with new seeds")
     regressed.add_argument("--jobs", type=int, help="the number of runs at a time (default: the number of CPUs)")
+    regressed.add_argument("--master-seed", type=int, help="derive new seeds from this number, instead of the seeds 1, 2, 3 and so on. nightly draws one when it is not named")
     regressed.add_argument("--formal", action="store_true", help="then judge the items that rest on a formal property or an equivalence. It needs both checkers")
     regressed.add_argument("--evidence", action="store_true", help="then judge the items that rest on assertions and covergroups. It needs the runs of every functional test")
     regressed.add_argument("--out", type=Path, required=True, help="a new directory for the results")
+    signed = commands.add_parser("signoff", help="write the record on which a person decides about the sign-off")
+    signed.add_argument("--regression", type=Path, required=True, help="the directory of the final regression, with its summary.json")
+    signed.add_argument("--nightly", type=Path, nargs="+", default=[], help="the directories of the last nightly runs, the oldest first")
+    signed.add_argument("--mutants", type=Path, help="the mutants.json of scripts/mutate.py")
+    signed.add_argument("--out", type=Path, required=True, help="the record to write, such as docs/signoff/my_block.md. The one in Japanese goes beside it")
+    compared = commands.add_parser("figures", help="compare the figures of a report with the files that they come from")
+    compared.add_argument("report", type=Path, help="the report, in Markdown or in Word")
+    compared.add_argument("--figures", type=Path, required=True, help="the list of its figures, in TOML")
+    compared.add_argument("--source", nargs="+", required=True, metavar="NAME=FILE", help="the files that the list names, such as regression=work/night/summary.json")
     measured = commands.add_parser("perf", help="show what the performance monitor measured in a run")
     measured.add_argument("directory", type=Path, help="the directory of the run, such as work/sim/t_perf_copy-1")
     measured.add_argument("--commands", type=int, default=20, metavar="N", help="show the stages of the first N commands (default: 20)")
@@ -821,9 +914,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         if options.command == "cov-report":
             return run_cov_report(options.directories, options.out)
         if options.command == "regress":
-            return run_regress(options.tag, options.jobs, options.out, options.evidence, options.formal)
+            return run_regress(options.tag, options.jobs, options.out, options.evidence, options.formal, options.master_seed)
         if options.command == "sim":
             return run_sim(options)
+        if options.command == "figures":
+            return run_figures(options.report, options.figures, options.source)
+        if options.command == "signoff":
+            return run_signoff(options)
         if options.command == "init":
             return run_init(options)
         if options.command == "assess":

@@ -41,12 +41,15 @@
 | ブロックごとの手段を下書きする | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#ブロックを評価する)、[評価の規則](strategy/assessment-rules.ja.md) |
 | バスを駆動する、観測する、メモリの遅れとエラーを設定する | [検証環境の説明](guide/environment.ja.md#設定) |
 | テストを動かす、回帰を動かしてカバレッジを見る | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#テストを実行する) |
+| 毎晩、新しいシードですべてを動かす | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#夜間回帰を実行する)、[講座の第 12 章](learn/12-regression.ja.md) |
+| サインオフを準備する、記録を読む | [サインオフ記録の手引き](signoff/README.ja.md) |
+| 状況報告を書き、数字を確かめる | [プロンプト](ai/PROMPT_REPORT.ja.md)、[ユーザーマニュアル](manual/USER_MANUAL.ja.md#報告書の数字を照合する) |
 | 実行が不合格になった理由を調べる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行が不合格のとき)、[検証環境の説明](guide/environment.ja.md#エラーの現れ方)、[講座の第 5 章](learn/05-scoreboard.ja.md) |
 | 性能を測る、上限を外れた理由を説明する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#性能を測る)、[講座の第 9 章](learn/09-performance.ja.md) |
 | 小さなブロックをフォーマルで検査する、フォーマルの対象を増やす | [フォーマル検査器の手引き](guide/formal-tools.ja.md)、[講座の第 10 章](learn/10-formal.ja.md) |
 | 取りこぼした点に届くことができるかを尋ねる | [どのテストも届かなかった点の手引き](guide/unr.ja.md)、[講座の第 11 章](learn/11-unr.ja.md) |
 | 部品をシミュレーションする、入れたバグで確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#部品をシミュレーションする) |
-| AI アシスタントに作業を頼む | [AI アシスタントの手引き](guide/ai.ja.md)、[検証項目](ai/PROMPT_ITEMS.ja.md)・[計画](ai/PROMPT_PLAN.ja.md)・[参照モデル](ai/PROMPT_MODEL.ja.md)・[エージェント](ai/PROMPT_AGENT.ja.md)・[テスト](ai/PROMPT_TESTS.ja.md)・[カバーグループ](ai/PROMPT_COVERAGE.ja.md)・[カバレッジの穴](ai/PROMPT_HOLES.ja.md)・[入れるバグ](ai/PROMPT_MUTANTS.ja.md)・[失敗の切り分け](ai/PROMPT_TRIAGE.ja.md)のプロンプト、[試行](ai/TRIALS.ja.md) |
+| AI アシスタントに作業を頼む | [AI アシスタントの手引き](guide/ai.ja.md)、[検証項目](ai/PROMPT_ITEMS.ja.md)・[計画](ai/PROMPT_PLAN.ja.md)・[参照モデル](ai/PROMPT_MODEL.ja.md)・[エージェント](ai/PROMPT_AGENT.ja.md)・[テスト](ai/PROMPT_TESTS.ja.md)・[カバーグループ](ai/PROMPT_COVERAGE.ja.md)・[カバレッジの穴](ai/PROMPT_HOLES.ja.md)・[入れるバグ](ai/PROMPT_MUTANTS.ja.md)・[失敗の切り分け](ai/PROMPT_TRIAGE.ja.md)・[状況報告](ai/PROMPT_REPORT.ja.md)のプロンプト、[試行](ai/TRIALS.ja.md) |
 | 実行の合否を決める | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行を判定する) |
 | プッシュの前にすべてのチェックを実行する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#すべてのチェックを実行する) |
 | 用語を調べる、似た言葉を区別する | [用語集](GLOSSARY.ja.md)と、その中の[混同しやすい言葉の表](GLOSSARY.ja.md#混同しやすい言葉) |
@@ -81,5 +84,4 @@
 
 | 文書 | マイルストーン |
 | --- | --- |
-| 初心者向けの講座の、最後の章 | M8 |
 | 新しい設計にテンプレートを使う方法 `ADAPTING.md` | M9 |

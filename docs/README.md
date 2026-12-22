@@ -41,12 +41,15 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Draft the methods for each block | [User manual](manual/USER_MANUAL.md#assess-the-blocks), [rules of the assessment](strategy/assessment-rules.md) |
 | Drive or watch a bus, set the delays and errors of the memory | [Description of the environment](guide/environment.md#the-settings) |
 | Run a test, or a regression with its coverage | [User manual](manual/USER_MANUAL.md#run-a-test) |
+| Run everything every night with new seeds | [User manual](manual/USER_MANUAL.md#run-the-nightly-regression), [chapter 12 of the course](learn/12-regression.md) |
+| Prepare the sign-off, or read a record | [Guide to sign-off records](signoff/README.md) |
+| Write a status report, and check its figures | [Prompt](ai/PROMPT_REPORT.md), [user manual](manual/USER_MANUAL.md#compare-the-figures-of-a-report) |
 | Understand why a run failed | [User manual](manual/USER_MANUAL.md#when-a-run-fails), [description of the environment](guide/environment.md#where-an-error-shows), [chapter 5 of the course](learn/05-scoreboard.md) |
 | Measure the performance, or explain a missed limit | [User manual](manual/USER_MANUAL.md#measure-the-performance), [chapter 9 of the course](learn/09-performance.md) |
 | Check a small block formally, or add a formal target | [Guide to the formal checkers](guide/formal-tools.md), [chapter 10 of the course](learn/10-formal.md) |
 | Ask whether a missed point can be reached | [Guide to points that no test reached](guide/unr.md), [chapter 11 of the course](learn/11-unr.md) |
 | Simulate a part, or check with planted bugs | [User manual](manual/USER_MANUAL.md#simulate-the-parts) |
-| Give work to an AI assistant | [Guide to AI assistants](guide/ai.md), the prompts for [items](ai/PROMPT_ITEMS.md), a [plan](ai/PROMPT_PLAN.md), a [reference model](ai/PROMPT_MODEL.md), an [agent](ai/PROMPT_AGENT.md), [tests](ai/PROMPT_TESTS.md), [covergroups](ai/PROMPT_COVERAGE.md), [coverage holes](ai/PROMPT_HOLES.md), [planted bugs](ai/PROMPT_MUTANTS.md) and [failures](ai/PROMPT_TRIAGE.md), the [trials](ai/TRIALS.md) |
+| Give work to an AI assistant | [Guide to AI assistants](guide/ai.md), the prompts for [items](ai/PROMPT_ITEMS.md), a [plan](ai/PROMPT_PLAN.md), a [reference model](ai/PROMPT_MODEL.md), an [agent](ai/PROMPT_AGENT.md), [tests](ai/PROMPT_TESTS.md), [covergroups](ai/PROMPT_COVERAGE.md), [coverage holes](ai/PROMPT_HOLES.md), [planted bugs](ai/PROMPT_MUTANTS.md), [failures](ai/PROMPT_TRIAGE.md) and [status reports](ai/PROMPT_REPORT.md), the [trials](ai/TRIALS.md) |
 | Decide whether a run passed | [User manual](manual/USER_MANUAL.md#judge-a-run) |
 | Run every check before a push | [User manual](manual/USER_MANUAL.md#run-every-check) |
 | Look up a term, or tell two terms apart | [Glossary](GLOSSARY.md), with its [table of words that are easily mixed up](GLOSSARY.md#words-that-are-easily-mixed-up) |
@@ -81,5 +84,4 @@ Some questions are answered faster by a figure:
 
 | Document | Milestone |
 | --- | --- |
-| The last chapter of the course for beginners | M8 |
 | How to use the template for a new design, `ADAPTING.md` | M9 |
