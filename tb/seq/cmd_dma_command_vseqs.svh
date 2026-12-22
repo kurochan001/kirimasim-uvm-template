@@ -105,8 +105,6 @@ class cmd_dma_limits_vseq extends cmd_dma_base_vseq;
     expect_status(INVALID_OPCODE, "OPCODE", 8'h80, 8, src, dst);
     expect_status(INVALID_OPCODE, "OPCODE", 8'hff, 8, src, dst);
     expect_status(OK, "NOP ignores the other fields", NOP, 0, src + 1, 32'hffff_ffff);
-    expect_status(OK, "NOP ignores LEN 4097 with bad addresses", NOP, 4097, src + 4, dst + 1);
-    expect_status(OK, "NOP ignores LEN 8191 with bad addresses", NOP, 8191, 32'hffff_ffff, dst + 7);
     for (int opcode = COPY; opcode <= CRC; opcode++) begin
       expect_status(INVALID_LENGTH, $sformatf("LEN at 0, operation %0d", opcode), 8'(opcode), 0, src, dst);
       expect_status(OK, $sformatf("LEN at 0, operation %0d", opcode), 8'(opcode), 1, src, dst);

@@ -15,7 +15,9 @@ class cmd_dma_host extends uvm_component;
   int           tail[4], cq_index, taken;
   bit           cq_phase;
   bit [127:0]   entries[$];            // every completion entry taken, as it was in memory
-  bit [31:0]    next_place = 32'h1000_0000;
+  int           next_place;
+  rand bit [10:0] area[240];           // of each place for data: the upper bits of its address. 0 before the first use
+  constraint c_area { foreach (area[n]) { area[n] inside {[1:2046]}; area[n] != cmd_dma_setup::NO_AREA; } }
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
@@ -65,11 +67,13 @@ class cmd_dma_host extends uvm_component;
     end
   endtask
 
-  // A place for data, 0 to 4088 bytes after the start of a block of 4 KiB. The last 256 places are all
-  // different, and then they come again: the more data a test keeps, the slower kirimasim runs it
+  // A place for data, 0 to 4088 bytes after the start of a block of 4 KiB. The last 240 places are all
+  // different, and then they come again: the more data a test keeps, the slower kirimasim runs it. Each one is in an
+  // area of 2 MiB of its own, below the queues of cmd_dma_setup
   function bit [31:0] place(int at = 0);
-    place = next_place + 32'(at);
-    next_place = next_place == 32'h101f_e000 ? 32'h1000_0000 : next_place + 32'h2000;
+    if (area[0] == 0 && !randomize()) `uvm_fatal("RANDOMIZE", "no areas for the data")
+    place = {area[next_place], 8'(next_place), 13'h0} + 32'(at);
+    next_place = (next_place + 1) % 240;
   endfunction
 
   // Writes the command and its source into memory and tells the scoreboard. The engine sees it after ring().

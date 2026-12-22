@@ -736,10 +736,11 @@ class cmd_dma_err_late_vseq extends cmd_dma_gate_vseq;
     restart();
   endtask
 
-  // Section 6.1: an invalid command stops nothing but itself. The next one is held already
-  task behind_invalid();
+  // Section 6.1: an invalid command stops nothing but itself. The next one is held already. A NOP does not use LEN, SRC
+  // and DST, so no value of them is wrong (section 5.4.3)
+  task behind_invalid(bit [7:0] opcode);
     int          n = $urandom_range(0, cfg.num_sq - 1), there = scoreboard.done.size();
-    cmd_dma_item t = command(n, COPY, $urandom_range(1, 200), host.place(), host.place());
+    cmd_dma_item t = opcode == NOP ? command(n, NOP, $urandom_range(4097, 8191), host.place(4), host.place(1)) : command(n, opcode, $urandom_range(1, 200), host.place(), host.place());
     cmd_dma_gate g = bus.gate(1'b1, next_entry());
     clear_log();
     submit(n, 8'h80);
@@ -754,18 +755,20 @@ class cmd_dma_err_late_vseq extends cmd_dma_gate_vseq;
     check_destination(t);
     ops.check(regs.ERR_INFO, 0, 32'h1);                      // the log is for errors of bursts
     check_registers();
-    goals.hit("a command held behind an invalid one", t.fetch_cycle < scoreboard.done[there].done_cycle);
+    goals.hit({opcode == NOP ? "a NOP with illegal values in unused fields" : "a COPY", " held behind an invalid command"}, t.fetch_cycle < scoreboard.done[there].done_cycle);
   endtask
 
   virtual task body();
     cfg.drops_allowed = 1'b1;                                // an error of a completion write drops its command
     foreach (places[k]) goals.need({"an error of ", places[k], " with CTRL.ENABLE 0"});
-    goals.need("an error of a fetch with SQ_CTRL.ENABLE 0"); goals.need("a command held behind an invalid one");
+    goals.need("an error of a fetch with SQ_CTRL.ENABLE 0"); goals.need("a COPY held behind an invalid command");
+    goals.need("a NOP with illegal values in unused fields held behind an invalid command");
     host.start(setup);
     repeat (3) begin
       foreach (places[k]) while_disabled(k);
       while_disabled(0, 1'b1);
-      behind_invalid();
+      behind_invalid(COPY);
+      behind_invalid(NOP);
     end
     same_state();
   endtask
