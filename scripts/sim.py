@@ -41,7 +41,7 @@ FAILED_PLACE = re.compile(r"^(\S+?):(\d+)(?::\d+)?: error: Assertion failed", re
 FAILED_MESSAGE = re.compile(r": error: (?:\S+: )?(\w+): ")
 COVERGROUPS = re.compile(r"^\s*covergroup\s+(\w+)", re.MULTILINE)
 
-BUILD_KEYS = {"name": str, "base": str, "top": str, "design": str, "files": list, "include": list, "defines": list, "dpi": list, "scope": str}
+BUILD_KEYS = {"name": str, "base": str, "top": str, "design": str, "files": list, "include": list, "defines": list, "dpi": list, "scope": str, "fails": str}
 TEST_KEYS = {"name": str, "build": str, "kind": str, "max_time": str}
 # What a run writes. They are taken away before it, so that an old file can never pass for a new one
 OUTPUTS = ("run.log", "result.json", "run.json", "coverage.json", "waves.fst", perf.PERF_FILE, perf.MEASUREMENTS_FILE)
@@ -57,6 +57,7 @@ class Build:
     defines: tuple[str, ...]
     dpi: tuple[str, ...]
     scope: str
+    fails: str = ""               # the error with which it has to stop, for a value that the design refuses
 
 
 @dataclass(frozen=True)
@@ -114,6 +115,8 @@ def load(path: Path = SIM_FILE, blocks: Path = BLOCKS_FILE) -> tuple[dict[str, B
                 raise ToolError(f"{path.name}: test {name} has no {key}")
         if entry["build"] not in builds:
             raise ToolError(f"{path.name}: test {name}: there is no build {entry['build']}")
+        if builds[entry["build"]].fails:
+            raise ToolError(f"{path.name}: test {name}: the build {entry['build']} has to fail, so no test runs on it")
         if entry["kind"] not in verdict.KINDS:
             raise ToolError(f"{path.name}: test {name}: the kind {entry['kind']} is none of {', '.join(verdict.KINDS)}")
         tests[name] = Test(name, entry["build"], entry["kind"], entry.get("max_time", MAX_TIME))
@@ -146,7 +149,7 @@ def _build(path: Path, entry: dict[str, Any], blocks: Path) -> Build:
     for directory in entry.get("include", []):
         if not (ROOT / directory).is_dir():
             raise ToolError(f"{path.name}: build {name}: there is no directory {directory}")
-    return Build(name, entry["top"], tuple(design), tuple(files), tuple(entry.get("include", [])), tuple(entry.get("defines", [])), tuple(entry.get("dpi", [])), entry.get("scope", entry["top"]))
+    return Build(name, entry["top"], tuple(design), tuple(files), tuple(entry.get("include", [])), tuple(entry.get("defines", [])), tuple(entry.get("dpi", [])), entry.get("scope", entry["top"]), entry.get("fails", ""))
 
 
 def _design(name: str, blocks: Path) -> list[str]:
@@ -230,6 +233,8 @@ def ready(build: Build, coverage: bool) -> Iterator[tuple[Path, str, bool]]:
     The build does not change inside the `with`: any number of runs share it, and a process that has to build
     waits until they have ended.
     """
+    if build.fails:
+        raise ToolError(f"the build {build.name} has to fail, so nothing runs on it")
     kirimasim, uvm = tools()
     directory = BUILDS / (build.name + ("-cov" if coverage else ""))
     directory.mkdir(parents=True, exist_ok=True)
@@ -246,6 +251,25 @@ def ready(build: Build, coverage: bool) -> Iterator[tuple[Path, str, bool]]:
                 _compile(build, coverage, directory, wanted, kirimasim, uvm)
                 made = True
         yield directory, wanted, made
+
+
+def refusal(build: Build, out: Path | None = None) -> list[str]:
+    """What is wrong with a build that has to fail: nothing when it stops in the elaboration with its error."""
+    kirimasim, uvm = tools()
+    out = (out or BUILDS / build.name).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "result.json").unlink(missing_ok=True)
+    # Not --dump-sir: without the error this command would simulate, and the result would say so
+    with open(out / "build.log", "wb") as log:
+        code = subprocess.run([str(kirimasim), *arguments(build, uvm), f"--max-time={MAX_TIME}", f"--result={out / 'result.json'}"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT).returncode
+    result = verdict.read_result(out / "result.json") or {}
+    errors = [line for line in (out / "build.log").read_text(encoding="utf-8", errors="replace").splitlines() if " error: " in line]
+    reasons = [] if code != 0 else ["the build did not fail"]
+    if result.get("stage") != "elaboration":
+        reasons.append(f"it ended in the stage {result.get('stage')}, and not in the elaboration")
+    if not any(build.fails in line for line in errors):       # a tool may report other errors of the same value before it
+        reasons.append(f"none of its {len(errors)} errors is {build.fails!r}")
+    return reasons
 
 
 def _compile(build: Build, coverage: bool, directory: Path, wanted: str, kirimasim: Path, uvm: Path) -> None:
@@ -334,17 +358,27 @@ def named(path: Path, entries: dict[str, Any], name: str) -> Any:
     return entries[name]
 
 
-def again(test: Test, seed: int, path: Path) -> str:
+def chosen(path: Path, builds: dict[str, Build], test: Test, name: str | None) -> Build:
+    """The build on which a test runs: its own one, or another one with the same top."""
+    build = named(path, builds, name or test.build)
+    if build.top != builds[test.build].top:
+        raise ToolError(f"the test {test.name} belongs to the top {builds[test.build].top}, and the build {build.name} has {build.top}")
+    return build
+
+
+def again(test: Test, seed: int, path: Path, build: str = "") -> str:
     """The command that repeats a run with waveforms."""
-    return f"python3 scripts/dv.py sim --test {test.name} --seed {seed} --waves" + ("" if path.resolve() == SIM_FILE else f" --file {_shown(path.resolve())}")
+    return (f"python3 scripts/dv.py sim --test {test.name} --seed {seed} --waves" + (f" --build {build}" if build not in ("", test.build) else "")
+            + ("" if path.resolve() == SIM_FILE else f" --file {_shown(path.resolve())}"))
 
 
-def describe(test: Test, seed: int, outcome: Outcome, path: Path = SIM_FILE) -> list[str]:
-    lines = [f"{'pass' if outcome.passed else 'FAIL'}  {test.name}  seed {seed}  {_shown(outcome.out)}"]
+def describe(test: Test, seed: int, outcome: Outcome, path: Path = SIM_FILE, build: str = "") -> list[str]:
+    place = f"  {build}" if build not in ("", test.build) else ""
+    lines = [f"{'pass' if outcome.passed else 'FAIL'}  {test.name}{place}  seed {seed}  {_shown(outcome.out)}"]
     if not outcome.passed:
-        lines += [f"  {reason}" for reason in outcome.reasons] + [f"  again with waveforms: {again(test, seed, path)}"]
+        lines += [f"  {reason}" for reason in outcome.reasons] + [f"  again with waveforms: {again(test, seed, path, build)}"]
     return lines
 
 
-def default_out(test: Test, seed: int) -> Path:
-    return ROOT / "work" / "sim" / f"{test.name}-{seed}"
+def default_out(test: Test, seed: int, build: str = "") -> Path:
+    return ROOT / "work" / "sim" / (f"{test.name}-{seed}" if build in ("", test.build) else f"{test.name}-{build}-{seed}")

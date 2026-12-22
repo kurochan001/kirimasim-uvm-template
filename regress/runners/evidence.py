@@ -4,6 +4,8 @@
 
     python3 regress/runners/evidence.py --assert ap_irq --cover cp_irq_cpl cp_irq_cmd_err --out work/one
 
+A cover in a generate loop has the name of the loop before its label: `last_strobes[1].cp`.
+
 It reads the summary of `dv.py cov-report`, so it runs after the simulations. The item passes when no run reported
 one of its assertions, every cover matched in a passing run, and every bin of its covergroups was hit in one build.
 The summary is named by DV_COVERAGE or --summary. Exit codes: 0 passed, 1 failed, 2 the command line is wrong.
@@ -34,7 +36,7 @@ def judge(summary: dict[str, Any], labels: sim.Labels, asserts: Sequence[str], c
             reasons.append(f"there is no assertion {label} in the sources")
         reasons += [f"{label} failed in {run['test']}, seed {run['seed']}" for run in summary["runs"] if label in run["assertions"]]
     for label in covers:
-        counts = [count for build in summary["builds"].values() for name, count in build["covers"].items() if name.rpartition(".")[2] == label]
+        counts = [count for build in summary["builds"].values() for name, count in build["covers"].items() if f".{name}".endswith(f".{label}")]
         if not counts:
             reasons.append(f"there is no cover {label} in the coverage")
         elif not any(counts):

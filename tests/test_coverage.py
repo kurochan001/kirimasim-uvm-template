@@ -157,6 +157,10 @@ class EvidenceTest(unittest.TestCase):
     def test_what_passes(self):
         # Every cover matched in one build, and one build alone reached every bin
         self.assertEqual(self.judge(["ap_x"], ["cp_a"], ["cg_len"]), [])
+        # In a generate loop the name has the scope, and only this one counts
+        builds = {"one": {"covers": {"tb.loop[1].cp": 3, "tb.loop[2].cp": 0}, "groups": {}}}
+        self.assertEqual(self.judge(covers=["loop[1].cp"], builds=builds), [])
+        self.assertEqual(self.judge(covers=["loop[2].cp"], builds=builds), ["loop[2].cp never matched"])
 
     def test_what_fails(self):
         for arguments, wanted in (((["ap_y"], ["cp_a"]), "ap_y failed in u, seed 2"), ((["ap_z"], ["cp_a"]), "there is no assertion ap_z in the sources"),

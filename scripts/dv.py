@@ -613,10 +613,16 @@ def run_build(names: list[str] | None, coverage: bool, path: Path = sim.SIM_FILE
     builds, _ = sim.load(path)
     if not builds:
         print(f"nothing to build: {path.name} names no testbench")
+    wrong = 0
     for build in [sim.named(path, builds, name) for name in names or builds]:
+        if build.fails:
+            reasons = sim.refusal(build)
+            print("\n  ".join([f"{'FAIL' if reasons else 'refused as it has to be'}  {build.name}", *reasons]))
+            wrong += bool(reasons)
+            continue
         with sim.ready(build, coverage) as (directory, _, made):
             print(f"{'built' if made else 'up to date'}  {build.name}  {directory.relative_to(toolchain.ROOT)}")
-    return 0
+    return 1 if wrong else 0
 
 
 def run_sim(options: argparse.Namespace) -> int:

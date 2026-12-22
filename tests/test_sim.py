@@ -92,6 +92,24 @@ class ListTest(Base):
         _, tests = self.load(LIST)
         self.assertEqual(sim.again(tests["t_a"], 7, sim.SIM_FILE), "python3 scripts/dv.py sim --test t_a --seed 7 --waves")
         self.assertIn("--file tests/reuse/sim.toml", sim.again(tests["t_a"], 7, ROOT / "tests/reuse/sim.toml"))
+        self.assertTrue(sim.again(tests["t_a"], 7, sim.SIM_FILE, "two").endswith("--waves --build two"))
+        self.assertNotIn("--build", sim.again(tests["t_a"], 7, sim.SIM_FILE, "one"))
+
+    def test_a_test_on_another_build(self):
+        builds, tests = self.load(LIST + '[[build]]\nname = "other"\ntop = "another_top"\n')
+        path = self.work / "sim.toml"
+        self.assertEqual([sim.chosen(path, builds, tests["t_a"], name).name for name in (None, "two")], ["one", "two"])
+        with self.assertRaisesRegex(ToolError, "belongs to the top tb, and the build other has another_top"):
+            sim.chosen(path, builds, tests["t_a"], "other")
+        self.assertEqual([sim.default_out(tests["t_a"], 3, name).name for name in ("", "one", "two")], ["t_a-3", "t_a-3", "t_a-two-3"])
+
+    def test_no_test_runs_on_a_build_that_has_to_fail(self):
+        refused = LIST.replace('defines = ["WIDE=1"]', 'defines = ["WIDE=1"]\nfails = "WIDE is too much"')
+        with self.assertRaisesRegex(ToolError, "test t_b: the build two has to fail"):
+            self.load(refused)
+        builds, _ = self.load(refused.replace('build = "two"', 'build = "one"'))
+        with self.assertRaisesRegex(ToolError, "nothing runs on it"), sim.ready(builds["two"], False):
+            pass
 
     def test_the_lists_of_this_repository(self):
         for path in (sim.SIM_FILE, ROOT / "tests/reuse/sim.toml"):
@@ -172,6 +190,28 @@ class BuildTest(Base):
         self.assertTrue(self.ready()[1])
 
 
+class RefusalTest(Base):
+    """A build that has to fail, with a simulator that writes what the test wants."""
+
+    def refusal(self, code, stage, errors):
+        def simulate(command, stdout, **_):
+            stdout.write("\n".join(f"tb/a.sv:1: error: {text}" for text in errors).encode())
+            result = next(word.partition("=")[2] for word in command if word.startswith("--result="))
+            Path(result).write_text(json.dumps({"schema": "kirimasim.result/1", "stage": stage, "exit_code": code}), encoding="utf-8")
+            return mock.Mock(returncode=code)
+        build = sim.Build("two", "tb", (), (), (), (), (), "tb", "WIDE is too much")
+        with mock.patch.object(sim, "tools", return_value=(Path("kirimasim"), Path("uvm"))), mock.patch.object(sim.subprocess, "run", side_effect=simulate):
+            return sim.refusal(build, self.work / "out")
+
+    def test_the_error_may_stand_behind_others(self):
+        self.assertEqual(self.refusal(2, "elaboration", ["another one", "top: WIDE is too much [tb.u_dut]"]), [])
+
+    def test_what_is_not_a_refusal(self):
+        self.assertIn("the build did not fail", self.refusal(0, "simulation", []))
+        self.assertEqual(self.refusal(2, "elaboration", ["another one"]), ["none of its 1 errors is 'WIDE is too much'"])
+        self.assertEqual(self.refusal(1, "simulation", ["WIDE is too much"]), ["it ended in the stage simulation, and not in the elaboration"])
+
+
 class JunitTest(Base):
     def test_a_pass_and_a_failure(self):
         case = ElementTree.parse(junit.write(self.work / "good", "one", "t_a seed 1", [])).getroot()
@@ -179,6 +219,10 @@ class JunitTest(Base):
         case = ElementTree.parse(junit.write(self.work / "bad", "one", "t_a seed 1", ["first \x1b[31m<&", "second"])).getroot()
         self.assertEqual((case.get("failures"), case.find("testcase/failure").get("message")), ("1", "first ?[31m<&"))
         self.assertEqual(case.find("testcase/failure").text, "first ?[31m<&\nsecond")
+
+    def test_several_cases(self):
+        suite = ElementTree.parse(junit.write_cases(self.work / "two", "one", {"t_a": [], "t_b": ["late"]})).getroot()
+        self.assertEqual((suite.get("tests"), suite.get("failures"), [case.get("name") for case in suite]), ("2", "1", ["t_a", "t_b"]))
 
 
 class RunnerTest(Base):
@@ -213,6 +257,13 @@ class RunnerTest(Base):
             self.assertIn("pass  t_b  seed 3" if not reasons else "a reason", said)
             self.assertEqual(ElementTree.parse(self.work / "out/junit.xml").getroot().get("failures"), str(wanted))
         self.assertEqual(self.run_it("--test", "t_c", *common)[0], 1)
+        # Several tests: each has a directory of its own, and one failure is enough
+        outcomes = [sim.Outcome(True, [], self.work / "out/t_a"), sim.Outcome(False, ["a reason"], self.work / "out/t_b")]
+        with mock.patch.object(sim, "run", side_effect=outcomes) as run:
+            code, said = self.run_it("--test", "t_a", "t_b", "--build", "two", *common)
+        self.assertEqual((code, [call.args[0].name for call in run.call_args_list], [call.args[3].name for call in run.call_args_list]), (1, ["two", "two"], ["t_a", "t_b"]))
+        self.assertIn("pass  t_a  two  seed 3", said)
+        self.assertEqual(ElementTree.parse(self.work / "out/junit.xml").getroot().get("failures"), "1")
         with mock.patch.object(sim, "run", side_effect=sim.NotRun("kirimasim is not found")):
             self.assertEqual(self.run_it("--test", "t_a", *common)[0], 3)
 
