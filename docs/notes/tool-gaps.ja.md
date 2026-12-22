@@ -32,9 +32,9 @@ G2 は macOS 用のアーカイブ、G5 は別の検査器、G18〜G22 は kirim
 | G20 最初のリセットより前の、レジスタの立ち下がり | kirimasim-unr `c29566a` | `INCONCLUSIVE` | [kirimasim-unr #5](https://github.com/kurochan001/kirimasim-unr/issues/5) 未解決 |
 | G21 生成ブロックの中のプロパティ | kirimasim-unr `c29566a`、kirimasim-formal `5cca453` | ブロック全体が `ERROR` | [kirimasim-unr #2](https://github.com/kurochan001/kirimasim-unr/issues/2)、[kirimasim-formal #8](https://github.com/kurochan001/kirimasim-formal/issues/8) 未解決 |
 | G22 証明された点のブロックにある、複数サイクルのアサーション | kirimasim-unr `c29566a` | `UNREACHABLE` だが、候補にならない | [kirimasim-unr #6](https://github.com/kurochan001/kirimasim-unr/issues/6) 未解決 |
-| G23 並行アサーションの中の、アンパック構造体のメンバー | kirimasim 0.7.1 | 未対応 | 未提出 |
+| G23 並行アサーションの中の、アンパック構造体のメンバー | kirimasim 0.7.1 | 未対応 | [kirimasim #345](https://github.com/kurochan001/kirimasim/issues/345) 未解決 |
 
-G1 の Issue は M0 以前、G4 の Issue は M2 以前からありました。G2 の Issue は 2026-12-19 に提出し、同日に解決しました。G3 と G5〜G17 の Issue は 2026-12-20 に、G18〜G22 の Issue は 2026-12-22 に提出しました。
+G1 の Issue は M0 以前、G4 の Issue は M2 以前からありました。G2 の Issue は 2026-12-19 に提出し、同日に解決しました。G3 と G5〜G17 の Issue は 2026-12-20 に、G18〜G22 の Issue は 2026-12-22 に、G23 の Issue は 2026-12-23 に提出しました。
 
 G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi_arrays`、G3、G4、G6〜G17、G23 は `python3 tests/sims/run.py --out work/gaps --only gaps` で再確認できます。新しい出力先を指定してください。G2 の確認には macOS arm64 で最初のコマンドを実行します。以下の追加確認では、再現例を一時的に変え、`--fail-on-error` を付けて実行しました。
 
@@ -254,5 +254,6 @@ G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi
 
 - 起きること：アサーションが、`entries[1].valid` のように、アンパック構造体のメンバーを読む場合です。kirimasim は終了値 2 で、`unsupported: nonintegral sampled operand` を出して終わります。定数の添字で選んだアンパック配列の要素でも、同じメッセージが出ます。要素が 1 ビットでも、パック構造体でも同じです。パック構造体の変数なら動きます。
 - 再現例：[struct_member_in_property.sv](tool-gaps/struct_member_in_property.sv)。
+- `main` の結果：2026-12-23 に、macOS arm64 で `ab81fb45836b` を試しました。配列の要素は、パック構造体のものも含めて動きます。アンパック構造体のメンバーは、まだ受け付けません。Issue で求めているのは、この形です。
 - 影響：チェッカは、自分の記録をプロパティの中で直接指せません。
 - 回避策：`assign` で専用の信号に値を渡し、プロパティではその信号を読みます。`cmd_dma_state_checker.sv` はこの方法を使っています。

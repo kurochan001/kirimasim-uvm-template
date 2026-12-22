@@ -126,7 +126,7 @@ M8 is written. The maintainer gave the go for it on 2026-12-23. It holds:
 - `dv.py regress --tag nightly`, which runs every row of the item table with new seeds and writes one summary, a JUnit file and the Excel reports (`scripts/regression.py`), and the workflows `nightly.yml` and `kirimasim-main.yml`;
 - `dv.py signoff` (`scripts/signoff.py`), which puts the results, the criteria and the open points into a [record](docs/signoff/README.md) on which a person decides;
 - `dv.py figures` (`scripts/figures.py`), which compares the figures of a report with their sources, the [prompt](docs/ai/PROMPT_REPORT.md) for a status report, and its [trial](docs/notes/m8-trials.md);
-- a [draft](docs/reviews/rtl-2026-12-23.md) of the reviews for PORT-02, CLK-01 and PAR-02, chapter 12 of the course, step 13 of the guide to building an environment, and the tool gap G23, which is not filed;
+- a [draft](docs/reviews/rtl-2026-12-23.md) of the reviews for PORT-02, CLK-01 and PAR-02, chapter 12 of the course, step 13 of the guide to building an environment, and the tool gap G23, which is the issue #345 of kirimasim, filed on 2026-12-23 with the maintainer's go;
 - the [record](docs/notes/m8-regression.md): three nightly runs in a row at `677c3e2` without a failure (C-03), then the regression with the seeds of the table, 321 simulations and 114 of the 117 items. It is the snapshot `m8-1` in the sheet `progress`. The other three items are the reviews, whose rows the maintainer accepted on the same day. `scripts/mutate.py` finds all 38 bugs;
 - the [sign-off record](docs/signoff/cmd_dma.md) of the example, which is not signed off. It has two open points: two rows of the review of the missed points, and the new text of C-06 and C-08. For C-08 most missed toggles have no reviewed reason yet.
 
@@ -168,7 +168,6 @@ M8 was pushed as `63202a3` on 2026-12-23. On the same day the maintainer approve
 - A save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - The approval of the new text of C-06 and C-08 of the plan workbook.
-- Whether the tool gap G23 may be filed as an issue of kirimasim.
 - Which new dependencies to admit, each just before use.
 
 ## Not confirmed

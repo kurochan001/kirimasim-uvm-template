@@ -32,9 +32,9 @@ G2 concerns the macOS archive. G5 belongs to a separate checker, and G18 to G22 
 | G20 The fall of a register before its first reset | kirimasim-unr `c29566a` | `INCONCLUSIVE` | [kirimasim-unr #5](https://github.com/kurochan001/kirimasim-unr/issues/5) open |
 | G21 A property in a generate block | kirimasim-unr `c29566a`, kirimasim-formal `5cca453` | `ERROR` for the whole block | [kirimasim-unr #2](https://github.com/kurochan001/kirimasim-unr/issues/2), [kirimasim-formal #8](https://github.com/kurochan001/kirimasim-formal/issues/8) open |
 | G22 An assertion of several cycles in the block of a proved point | kirimasim-unr `c29566a` | `UNREACHABLE`, but no candidate | [kirimasim-unr #6](https://github.com/kurochan001/kirimasim-unr/issues/6) open |
-| G23 A member of an unpacked structure in a concurrent assertion | kirimasim 0.7.1 | Refused | Not filed |
+| G23 A member of an unpacked structure in a concurrent assertion | kirimasim 0.7.1 | Refused | [kirimasim #345](https://github.com/kurochan001/kirimasim/issues/345) open |
 
-The issues for G1 and G4 were already open before M0 and M2 respectively. The issue for G2 was filed and closed on 2026-12-19. G3 and G5 to G17 were filed on 2026-12-20, and G18 to G22 on 2026-12-22.
+The issues for G1 and G4 were already open before M0 and M2 respectively. The issue for G2 was filed and closed on 2026-12-19. G3 and G5 to G17 were filed on 2026-12-20, G18 to G22 on 2026-12-22, and G23 on 2026-12-23.
 
 Run `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi_arrays` for G1 and G2, and `python3 tests/sims/run.py --out work/gaps --only gaps` for G3, G4, G6–G17 and G23. Use a fresh output directory. For G2 run the first command on macOS arm64. The extra checks below used temporary variants of the examples with `--fail-on-error`.
 
@@ -254,5 +254,6 @@ Found on 2026-12-23, with an assertion about the commands that the testbench hol
 
 - What happens: an assertion reads a member of an unpacked structure, such as `entries[1].valid`. kirimasim ends with exit code 2 and `unsupported: nonintegral sampled operand`. An element of an unpacked array with a constant index gives the same message, also when the element is one bit or a packed structure. A variable of a packed structure works.
 - Reproduction: [struct_member_in_property.sv](tool-gaps/struct_member_in_property.sv).
+- On `main`: at `ab81fb45836b`, tried on 2026-12-23 on macOS arm64, the elements of an array work, those of a packed structure too. A member of an unpacked structure is still refused, and the issue asks for this form.
 - Effect: a checker cannot name its own records in a property.
 - Workaround: give the value to a signal of its own with `assign`, and read this signal in the property. `cmd_dma_state_checker.sv` does so.
