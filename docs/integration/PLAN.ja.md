@@ -20,8 +20,8 @@ kirimasim-vscode の New UVM Project ボタンから、このテンプレート�
 | --- | --- | --- | --- | --- |
 | U0 | コマンドラインと JSON の取り決め | このリポジトリ | - | 完了。2026-12-20 に保守者が承認 |
 | U1 | `dv.py create` | このリポジトリ | U0 | 完了。2026-12-20 に保守者が承認 |
-| U2 | New UVM Project ボタン。フォーム、プレビュー、エラーの表示、案件を開くこと | kirimasim-vscode | U0 | 実装済み。2026-12-20 の [`3ad7f33`](https://github.com/kurochan001/kirimasim-vscode/commit/3ad7f330c5387dc7de5888b4f575700fa047e293) から。受け入れは未決 |
-| U3 | 本物のテンプレートを使う、両者の結合試験 | 両方 | U1、U2 | このリポジトリの担当分は完了。kirimasim-vscode の記録では、拡張機能の担当分も合格（[結果](acceptance.ja.md#結果)）。受け入れは未決 |
+| U2 | New UVM Project ボタン。フォーム、プレビュー、エラーの表示、案件を開くこと | kirimasim-vscode | U0 | 完了。2026-12-20 の [`3ad7f33`](https://github.com/kurochan001/kirimasim-vscode/commit/3ad7f330c5387dc7de5888b4f575700fa047e293) で実装。2026-12-23 に保守者が受け入れた |
+| U3 | 本物のテンプレートを使う、両者の結合試験 | 両方 | U1、U2 | 完了。2026-12-23 に、保守者が kirimasim-vscode の記録（[結果](acceptance.ja.md#結果)）を見て受け入れた |
 | U4 | テンプレートの版。固定した版の取得、更新、案件の元になった版の記録 | 両方 | U3、このリポジトリのリリース（M9） | 未着手 |
 | U5 | UVM Project Wizard。`project.toml` の決まりなど、フォームで選べるものを増やす | 両方 | U3 | 未着手 |
 | U6 | 与えられた設計のための UVM コード | このリポジトリ | M9。エージェントの骨組みを作る `new_agent.py` がある | 未着手 |
