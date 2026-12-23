@@ -183,6 +183,8 @@ pass  pair               8 samples  9 of 9 assertions hold, 9 of 9 covers are re
 
 `python3 tests/formal/run.py --out <ディレクトリ>` は、このバグとほかの 5 つの誤りを入れ、どれも見つかることを確かめます。
 
+題材では、バースト分割と 2 つの FIFO を中に持つ [cmd_dma_wr](../../rtl/cmd_dma_wr.sv) が、このような対象です（[記録](../notes/formal-files-proposal.ja.md#段階-f2cmd_dma_wr)）。
+
 ### 中に別のブロックを持つブロックを対象にする
 
 1. 中のブロックから始める。それぞれに、上で述べた `am_reset` か `am_first` と、ラベル付きの `am_` のプロパティで書いた契約が要る。

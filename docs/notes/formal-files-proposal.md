@@ -2,7 +2,7 @@
 
 [日本語](formal-files-proposal.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-23. State: the maintainer took the recommendation for all seven [questions](#questions-for-the-maintainer) on the same day. Step F1 is done: the [guide](../guide/formal-tools.md#a-block-with-other-blocks-inside) has the use, and [Decided while writing](#decided-while-writing) stands at the end. F2 to F4 are open. The text between is the proposal as it was approved, and "today" there is the time before F1.
+2026-12-23. State: the maintainer took the recommendation for all seven [questions](#questions-for-the-maintainer) on the same day. Step F1 is done: the [guide](../guide/formal-tools.md#a-block-with-other-blocks-inside) has the use, and [Decided while writing](#decided-while-writing) stands at the end. [F2](#step-f2-cmd_dma_wr) is done too. F3 and F4 are open. The text between is the proposal as it was approved, and "today" there is the time before F1.
 
 `dv.py formal` takes a block with one source file. So the checks end at the small blocks, and nothing shows formally that the design connects them in the way that they expect. This proposal takes blocks with other blocks inside, up to the top of the design. It is the second of the three steps towards formal checks of any circuit. The first one was the table and the waveform of a counterexample.
 
@@ -189,3 +189,35 @@ Tried on 2026-12-23 on macOS arm64:
 - `tests/formal/run.py`: the three targets pass, and the six planted faults are found. One of them comes from kirimasim-formal alone, so that its waveform is read too.
 - In a copy of this repository with the environment of the trial, `dv.py formal` gives the results of the trial: `cmd_dma_wr` with 16 samples in 1.1 s, and `cmd_dma_top` with 24 samples in 30.4 s. The bug `regs_enable_while_busy` breaks `u_cq.am_clear` at sample 14, and the replay confirms it.
 - The 12 targets of the repository and its 24 bugs with a line `Formal`: the same answers as before the change, for all 155 properties and pairs, and the same counterexamples.
+
+## Step F2: cmd_dma_wr
+
+Done on 2026-12-23. `cmd_dma_wr` is a formal target with the burst splitter and the two FIFOs inside. Its text has changed in the two places that the [table of the refused forms](#6-forms-that-kirimasim-formal-native-refuses) names, and the logic is the same.
+
+The block had no property. It has 14 now. They speak of the ports, so they follow the specification and not the code:
+
+| Section of the specification | Properties |
+| --- | --- |
+| 5.5 Data transfers | `ap_place`, `ap_form`, `ap_last`, `ap_strobes`, `ap_complete` |
+| 2.3 AXI4 | `ap_aw_stays`, `ap_w_stays`, `ap_address_first`, `ap_two`, `ap_idle` |
+| 6.2 Errors of data reads and data writes | `ap_data`, `ap_stop`, `ap_error` |
+| None. The head of the source states it, so that a burst can always end | `ap_reads_first` |
+
+Two assumptions stand for the outside. `am_start`: a transfer starts when the block is idle, with 1 to 4096 bytes. `am_response`: the memory answers a burst after it has taken its address and its last beat. Every simulation checks both.
+
+| Point | Choice | Reason |
+| --- | --- | --- |
+| The number of samples | 12, and not the 16 of the trial | At 12 kirimasim-formal-native has an answer for every property but one. At 14 it had none within a minute. 12 samples hold a transfer of one beat, and a second one up to its end |
+| `ap_reads_first` | kirimasim-formal alone answers it, in about 1 s. kirimasim-formal-native has no answer within 20 s | No other property finds a write that begins before its reads |
+| How the strobes are checked | No count of the beats: a beat with fewer than 8 bytes is the last one of a burst, none comes after it, and it has been there when the transfer is complete | A comparison of two sums of beats was the slowest question for both checkers |
+| `wr_half_rate` | Stays with the performance test PERF-02 | It breaks no rule of the specification |
+
+Results on macOS arm64:
+
+- 26 assertions hold and 12 covers are reached. kirimasim-formal takes 4 s, and kirimasim-formal-native 51 s.
+- Six of the assertions are contracts of the inner blocks. The case of each occurs.
+- `wr_data_before_address`, `wr_data_stops` and `wr_full_strobe` break a property at the samples 5, 4 and 6. Both checkers find them, and the replay confirms them. The proposal expected two of them.
+- Fourteen more faults, planted by hand in copies and tried with kirimasim-formal, are all found: among them a wrong address, a burst that is one beat too long, a third burst, an early `idle`, and data that waits for AWREADY. Each of the 14 properties breaks for at least one fault or bug.
+- The whole regression passes at `b8bf7a3` as before: 323 simulations and 114 of the 117 items, in 14 minutes. The other three are the reviews. The tests reach the six new covers. It is the snapshot `f2-1` in the sheet `progress`.
+
+What it does not show: 12 samples do not see the last beat of a burst of 16, a long transfer, or a third transfer. The values of WDATA are not compared. The simulation covers these, with the reference model.

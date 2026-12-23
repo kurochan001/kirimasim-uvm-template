@@ -64,7 +64,7 @@
 | テストベンチの最初のビルドと、テスト 1 本 | 1 分未満 |
 | `dv.py regress --tag smoke` | 16 秒 |
 | `tests/sims/run.py` | 12 秒 |
-| `dv.py formal`、12 の対象すべて | 2〜4 分 |
+| `dv.py formal`、13 の対象すべて | 3〜5 分 |
 | `dv.py regress --tag nightly`、10 か 12 並列 | 12〜26 分 |
 
 各コマンドの中で何が起きるか、つまり呼ぶスクリプト、起動するツール、読み書きするファイル、各終了値の出どころは、[dv.py の手引き](../guide/dv-py.ja.md)にあります。

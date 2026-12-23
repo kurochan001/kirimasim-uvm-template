@@ -399,8 +399,8 @@ A test shows what happened in one order of events. Some small blocks have to be 
 
 ### How it was checked
 
-- The 12 targets of the example pass. The [record](../notes/m6-formal.md) has the checker behind each answer.
-- 24 of the planted bugs name a property. Each gives a counterexample, and the simulation repeats each of them.
+- The 13 targets of the example pass. The [record](../notes/m6-formal.md) has the checker behind each answer of the first 12.
+- 27 of the planted bugs name a property. Each gives a counterexample, and the simulation repeats each of them.
 - Three planted bugs of the completion queue broke no property at first. The queue had none for the phase bit, for CQ_TAIL after an error, and for the full queue without a waiting entry. It has them now.
 - In 0.7.0 a property held on both checkers, but a ternary expression stopped the build with branch coverage. The [G14 example](../notes/tool-gaps.md) runs on 0.7.1. After a change to a property, run the regression with coverage too.
 

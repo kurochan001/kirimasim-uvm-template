@@ -6,7 +6,7 @@
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, plan 0.21 the results of M6, plan 0.22 the command `dv.py create`, and plan 0.23 the table of commands of section 12. Plan 0.24 updates the pinned simulator and the description of CI. Plan 0.25 records the results of M7, and plan 0.26 takes the runner for UNR out of M8. Plan 0.27 adds the commands `signoff` and `figures` and the option `--master-seed`, and plan 0.28 the results of M8. The maintainer approved both on 2026-12-23. Plan 0.29 records the checks on WSL2, as the maintainer asked on the same day. Plan 0.30 records the results of M9, plan 0.31 the formal targets with other blocks inside, and plan 0.32 the whole regression on WSL2.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, plan 0.21 the results of M6, plan 0.22 the command `dv.py create`, and plan 0.23 the table of commands of section 12. Plan 0.24 updates the pinned simulator and the description of CI. Plan 0.25 records the results of M7, and plan 0.26 takes the runner for UNR out of M8. Plan 0.27 adds the commands `signoff` and `figures` and the option `--master-seed`, and plan 0.28 the results of M8. The maintainer approved both on 2026-12-23. Plan 0.29 records the checks on WSL2, as the maintainer asked on the same day. Plan 0.30 records the results of M9, plan 0.31 the formal targets with other blocks inside, plan 0.32 the whole regression on WSL2, and plan 0.33 `cmd_dma_wr` as a formal target.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS only the original 0.6.2 archive needed a source build for the open array trial (G2).
 
@@ -114,9 +114,15 @@ That step has begun. On 2026-12-23 the maintainer took the recommendation for al
 
 - `scripts/joined.py` joins the sources of a target into one file. The input assumptions of the inner blocks are assertions there, so that a parent that breaks one shows. `blocks.toml` has the new keys `formal_wrapper` and `formal_assumed` ([guide](docs/guide/formal-tools.md#a-block-with-other-blocks-inside));
 - a small design in `tests/formal/`, with six planted faults that `tests/formal/run.py` finds. The check `formal` runs it;
-- the [tool gaps](docs/notes/tool-gaps.md) G26 to G29 of kirimasim-formal-native, filed on 2026-12-23 as its issues #16 to #19 with the maintainer's go. Their links to this repository work once F1 is pushed.
+- the [tool gaps](docs/notes/tool-gaps.md) G26 to G29 of kirimasim-formal-native, filed on 2026-12-23 as its issues #16 to #19 with the maintainer's go.
 
-No block of the example is such a target yet. The RTL and the two workbooks have not changed.
+The maintainer gave the go for the push of F1 and for F2 on the same day. F1 was pushed as `d50ef08`, and the workflow [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51304349672) passes there.
+
+F2 is done. `cmd_dma_wr` is a formal target with its inner blocks inside, 14 properties of its own and 12 samples ([record](docs/notes/formal-files-proposal.md#step-f2-cmd_dma_wr)). Its text changed at `b8bf7a3`, and its logic is the same. Three of its four planted bugs break a property. The regression passes there with 323 simulations and 114 of the 117 items, the snapshot `f2-1` in the sheet `progress`. These rows wait for the maintainer:
+
+- in the plan workbook, `cmd_dma_wr` of the sheet `strategy` and the risk R-03;
+- the last section of the reviews of the [RTL](docs/reviews/rtl-2026-12-23.md#after-the-change-of-cmd_dma_wr) and of the [missed code](docs/reviews/code-2026-12-23.md#after-the-change-of-cmd_dma_wr);
+- whether the criterion C-10, which names the formal targets, takes `cmd_dma_wr` too. The proposal is one change after F4, for all the new targets.
 
 On 2026-12-22 the simulator moved to [0.7.1](docs/notes/kirimasim-0.7.1.md). The `gaps` check now runs nine former failures as positive tests. The sixth progress snapshot, `full-071`, records 53 passing items from 94 functional runs, seven evidence items and eight formal items. The regression runner now respects the job limit in the item table. Check [the remaining gaps](docs/notes/tool-gaps.md) against a release before removing workarounds.
 
@@ -186,7 +192,7 @@ At the maintainer's request of 2026-12-23, version 0.0.0 is published as a [pre-
 6. Close M8: look at the first run of `kirimasim-main.yml` on GitHub, on a Saturday, and correct what it shows. When a nightly run fails, look at it first.
    A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
 7. Close M9: the points below that wait for the maintainer, then version 0.1.0. The pre-release 0.0.0 is no go for it. Do not tag or publish it without the maintainer's go.
-8. Go on with the formal targets of several files, as the [steps](docs/notes/formal-files-proposal.md#steps) say: F2 `cmd_dma_wr`, F3 `cmd_dma_top`, F4 `cmd_dma_rd`. Each ends with a report. F2 and F4 change the text of the RTL, so they need the whole regression. Each changes a row of the sheet `strategy`, which needs a new approval.
+8. Go on with the formal targets of several files, as the [steps](docs/notes/formal-files-proposal.md#steps) say: F3 `cmd_dma_top` and F4 `cmd_dma_rd`. F1 and F2 are done. Each ends with a report. F4 changes the text of the RTL, so it needs the whole regression. Each changes a row of the sheet `strategy`, which needs a new approval.
 9. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U0 to U3 are done, and U4 to U9 each need a proposal first. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
 
 ## Where the tools are
@@ -203,6 +209,7 @@ At the maintainer's request of 2026-12-23, version 0.0.0 is published as a [pre-
 - At the same time, small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - The go for version 0.1.0.
 - A comparison of the assertions of the APB and AXI4 agents with the text of Arm, by a person (section 18 of the plan). On 2026-12-23 the maintainer decided that it comes after version 0.1.0.
+- The rows that F2 changed, and the criterion C-10 (above).
 - Whether the assessment becomes a repository of its own (section 5.1 of the plan). It worked for another design without a change of its code.
 - Whether the template is registered in kirima-meta.
 - Which new dependencies to admit, each just before use.

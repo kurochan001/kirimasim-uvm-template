@@ -183,6 +183,8 @@ The notes say what the result rests on. `pair` moves a word on only when the sec
 
 `python3 tests/formal/run.py --out <directory>` plants this bug and five others, and sees that each is found.
 
+In the example, [cmd_dma_wr](../../rtl/cmd_dma_wr.sv) is such a target, with a burst splitter and two FIFOs inside ([record](../notes/formal-files-proposal.md#step-f2-cmd_dma_wr)).
+
 ### Make a block with others inside a target
 
 1. Begin with the inner blocks. Each of them needs `am_reset` or `am_first` as above, and its contract as `am_` properties with labels.

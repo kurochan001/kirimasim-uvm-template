@@ -64,7 +64,7 @@ How long the longer commands took on 2026-12-23, on a Mac with Apple silicon:
 | The first build of the testbench, with one test | Under a minute |
 | `dv.py regress --tag smoke` | 16 seconds |
 | `tests/sims/run.py` | 12 seconds |
-| `dv.py formal`, all 12 targets | 2 to 4 minutes |
+| `dv.py formal`, all 13 targets | 3 to 5 minutes |
 | `dv.py regress --tag nightly`, with 10 or 12 jobs | 12 to 26 minutes |
 
 The [guide to dv.py](../guide/dv-py.md) shows what each command does inside: the scripts it calls, the tools it starts, the files it reads and writes, and where each exit code comes from.
