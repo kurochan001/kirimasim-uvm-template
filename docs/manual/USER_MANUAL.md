@@ -741,7 +741,7 @@ The workflows `ci.yml` and `formal.yml` run different parts of this command with
 | Workflow | It starts | System, limit of time | What it runs |
 | --- | --- | --- | --- |
 | `ci.yml` | With each push to `main` and each pull request | `ubuntu-24.04` and `macos-26`, 40 minutes | Every check but `commits`, `formal` and `unr` |
-| `formal.yml` | With a push to `main` that changes the RTL, the block list, the planted bugs, the pinned tools or the scripts of these checks. By hand | `ubuntu-24.04`, 120 minutes | The checks `formal` and `unr` |
+| `formal.yml` | With a push to `main` that changes the RTL, a model in `tb/formal/`, the block list, the planted bugs, the pinned tools or the scripts of these checks. By hand | `ubuntu-24.04`, 120 minutes | The checks `formal` and `unr` |
 | `nightly.yml` | Every day at 17:23 UTC. By hand, also with a master seed | `ubuntu-24.04`, 300 minutes | `dv.py regress --tag nightly`, then `dv.py unr` with its coverage |
 | `kirimasim-main.yml` | On Saturdays at 15:47 UTC. By hand | `ubuntu-24.04`, 350 minutes | `dv.py regress --tag functional --evidence` with the latest state of kirimasim |
 

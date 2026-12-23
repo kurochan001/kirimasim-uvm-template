@@ -741,7 +741,7 @@ python3 tools/local_ci.py
 | ワークフロー | 始まるとき | OS と制限時間 | 実行するもの |
 | --- | --- | --- | --- |
 | `ci.yml` | `main` へのプッシュと、プルリクエストのたび | `ubuntu-24.04` と `macos-26`、40 分 | `commits`、`formal`、`unr` を除くすべての検査 |
-| `formal.yml` | RTL、ブロックの一覧、入れるバグ、ツールの版、この検査のスクリプトのどれかを変えた、`main` へのプッシュ。手動でも始められる | `ubuntu-24.04`、120 分 | 検査 `formal` と `unr` |
+| `formal.yml` | RTL、`tb/formal/` のモデル、ブロックの一覧、入れるバグ、ツールの版、この検査のスクリプトのどれかを変えた、`main` へのプッシュ。手動でも始められる | `ubuntu-24.04`、120 分 | 検査 `formal` と `unr` |
 | `nightly.yml` | 毎日 17:23（UTC）。手動でも始められ、マスターシードも渡せる | `ubuntu-24.04`、300 分 | `dv.py regress --tag nightly` と、そのカバレッジを使う `dv.py unr` |
 | `kirimasim-main.yml` | 毎週土曜 15:47（UTC）。手動でも始められる | `ubuntu-24.04`、350 分 | kirimasim の最新の状態での `dv.py regress --tag functional --evidence` |
 

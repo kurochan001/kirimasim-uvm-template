@@ -23,6 +23,7 @@ on:
       - "scripts/mutate.py"
       - "scripts/replay.py"
       - "scripts/unr.py"
+      - "tb/formal/**"
       - "tests/formal/**"
       - "tools.lock.json"
       - "unr/**"
