@@ -100,8 +100,8 @@ def find_proof() -> Path | None:
 # What the regression missed -------------------------------------------------------------------------------
 
 def read_summary(directory: Path) -> dict[str, Any]:
-    """The summary of dv.py cov-report, or that of a whole dv.py regress."""
-    for path in (directory / "summary.json", directory / "coverage" / "summary.json"):
+    """The coverage summary of dv.py cov-report, or that inside a whole dv.py regress, whose own summary.json is another file."""
+    for path in (directory / "coverage" / "summary.json", directory / "summary.json"):
         if path.is_file():
             return cov_report._read(path, cov_report.SCHEMA)
     raise ToolError(f"{directory} has no summary.json; dv.py cov-report writes one")

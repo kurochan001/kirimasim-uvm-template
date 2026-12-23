@@ -94,6 +94,7 @@ class PartsTest(unittest.TestCase):
                 unr.read_summary(Path(place))
             (Path(place) / "coverage").mkdir()
             (Path(place) / "coverage/summary.json").write_text(json.dumps(summary([])))
+            (Path(place) / "summary.json").write_text(json.dumps({"schema": "kirimasim-uvm-template.regression/1"}))
             self.assertEqual(unr.read_summary(Path(place)), summary([]))
 
     def test_the_steps_show_only_changes(self):
