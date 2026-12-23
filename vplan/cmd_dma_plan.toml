@@ -108,16 +108,14 @@ review_date = "2026-12-23"
 
 [[strategy]]
 block_or_feature = "cmd_dma_rd"
-methods = "simulation; assertion; covergroup"
-candidates = "simulation (S1); formal property (P2)"
+methods = "formal property; simulation; assertion; covergroup"
+candidates = "simulation (S1); formal property (P1)"
 open_facts = "accepts.unr; missed_covers"
-reason = "Follows the candidate. The block moves data and depends on delays, order and interleaving of the read data, which the AXI memory model can vary. The expected data and CRC come from the reference model. No formal property: it carries 64-bit data, and its FIFO holds 4096 bits. No UNR: the tool works on the cover properties in the source of one block, and only the formal targets have them."
-limits = "Only the delays, orders and data that ran are shown. The block arrives in W4. It contains a burst splitter, two FIFOs and cmd_dma_crc, which moves the bytes of a short last beat and has a row of its own."
+reason = "Follows the candidates. The block moves data and depends on delays, order and interleaving of the read data, which the AXI memory model can vary. The expected data and CRC come from the reference model. The formal properties show the bursts, the room for their data, where the CRC begins and which bytes it takes, and the behaviour after an error, for every wait and every order of events. They take the block with the burst splitter, the two FIFOs and the step of the CRC inside, and show that it keeps their assumptions. No item rests on them yet. No UNR: the tool reads the file of one block, and this one has others inside."
+limits = "The formal results begin in reset and end after 9 samples: a transfer of one beat and the next one, or four bursts of 16 beats without their ends. They do not see a burst that waited until the writes had taken data out, and they compare neither the data nor the value of the CRC. In simulation only the delays, orders and data that ran are shown. The block arrives in W4. cmd_dma_crc, which moves the bytes of a short last beat, has a row of its own."
 owner = "verification engineer 1"
-status = "reviewed"
-drafted_by = "Claude, claude-opus-5-5"
-reviewed_by = "maintainer"
-review_date = "2026-12-20"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-6"
 
 [[strategy]]
 block_or_feature = "cmd_dma_wr"
@@ -410,14 +408,12 @@ review_date = "2026-12-23"
 
 [[criteria]]
 id = "C-10"
-criterion = "No property of ACC-02, ARB-04, CMD-09, DATA-04, INT-08, LOG-06, STAT-04, cmd_dma_cq and sync_fifo fails, and each cover of these targets is reached"
+criterion = "No property of ACC-02, ARB-04, CMD-09, DATA-04, INT-08, LOG-06, STAT-04, cmd_dma_cq, sync_fifo, cmd_dma_rd, cmd_dma_wr and cmd_dma_top fails, and each cover of these targets is reached"
 measure = "formal"
 target = "0 failures"
 source = "Reports of kirimasim-formal and kirimasim-formal-native (T-48)"
-status = "reviewed"
-drafted_by = "Claude, claude-opus-5-5"
-reviewed_by = "maintainer"
-review_date = "2026-12-20"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-6"
 
 [[criteria]]
 id = "C-11"
@@ -533,15 +529,13 @@ review_date = "2026-12-20"
 
 [[risks]]
 id = "R-03"
-risk = "A result rests on one checker, or on none. kirimasim-formal-native refuses cmd_dma_regs, cmd_dma_fetch, cmd_dma_rd and cmd_dma_top. An answer also depends on the time that a checker gets"
+risk = "A result rests on one checker, or on none. kirimasim-formal-native refuses cmd_dma_regs, cmd_dma_fetch and cmd_dma_top. An answer also depends on the time that a checker gets"
 impact = "medium"
 likelihood = "high"
 mitigation = "T-02 measures each target again in W1 and W2, at the versions of the sheet environment. The report (T-48) marks each result that one checker alone gave. For ACC-02 the same rule also runs as a bound assertion in the simulation (T-08). Each refusal is recorded with its reason. The check formal runs when nothing else does, and a missing answer is never a pass."
 owner = "verification engineer 2"
 status = "open"
 drafted_by = "Claude, claude-opus-5-6"
-reviewed_by = "maintainer"
-review_date = "2026-12-23"
 
 [[risks]]
 id = "R-04"
@@ -1620,6 +1614,17 @@ open_failures = 0
 [[progress]]
 date = "2026-12-23"
 run = "f2-1"
+items_planned = 117
+items_with_a_test = 114
+items_passed = 114
+functional_coverage = "97.7 %"
+code_coverage = "line 99.8 %; branch 99.7 %; toggle 95.9 %"
+open_questions = 0
+open_failures = 0
+
+[[progress]]
+date = "2026-12-23"
+run = "f4-1"
 items_planned = 117
 items_with_a_test = 114
 items_passed = 114
