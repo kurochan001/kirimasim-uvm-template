@@ -2,7 +2,7 @@
 
 [日本語](m8-regression.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-23. State: the RTL and the tests of `677c3e2`
+2026-12-23. State: the RTL and the tests of `677c3e2`, and of `db035c2` in the section on the upper bits of the statistics
 
 M8 gives every item of the table something that judges it, runs all of it every night with new seeds, and puts the results into a record on which a person decides ([plan](../PLAN.md#10-regression-and-reports), section 10). The [manual](../manual/USER_MANUAL.md#run-the-nightly-regression) has the commands.
 
@@ -88,17 +88,34 @@ The same commit then ran with the fixed seeds of the item table. It is the snaps
 
 The builds other than the one with two queues run the tests of PAR-01 and those that need more queues. So their coverage is lower. The maintainer decided on 2026-12-23 that the criteria C-06 and C-08 ask for 100 % in the build with two queues alone.
 
-In that build 16 bins are missed: nine of `transfers`, two of `endings` and five of `cg_burst`. They are those of three groups in the [review of the missed points](../reviews/unr-2026-12-22.md#points-that-the-specification-speaks-against), whose reasons the maintainer has accepted. So no bin is open for C-06. The report still counts them as missed. For C-08 one line, one branch and 886 toggles are missed. A [draft of their review](../reviews/code-2026-12-23.md) has a reason for all but 190 toggles, which show a gap: no check looks at the upper bits of the statistics on their way to PRDATA.
+In that build 16 bins are missed: nine of `transfers`, two of `endings` and five of `cg_burst`. They are those of three groups in the [review of the missed points](../reviews/unr-2026-12-22.md#points-that-the-specification-speaks-against), whose reasons the maintainer has accepted. So no bin is open for C-06. The report still counts them as missed. For C-08 one line, one branch and 886 toggles are missed. Their [review](../reviews/code-2026-12-23.md) has a reason for all but 190 toggles, which showed a gap: no check looked at the upper bits of the statistics on their way to PRDATA. A test has [closed it](#the-upper-bits-of-the-statistics).
 
 ## The planted bugs
 
 `scripts/mutate.py` found all 38 bugs of `mutants/`, each with the check that its patch names, in one minute.
 
+## The upper bits of the statistics
+
+The maintainer decided on 2026-12-23 to close the gap with a test. `t_stat_wrap` puts values into the three counters, follows each bit to PRDATA, and lets the counters wrap. It passes with 30 seeds. The two bugs that had shown the gap are in `mutants/` now, and `scripts/mutate.py` finds all 40.
+
+The RTL is the same as before. A change of the tests needs the whole regression again, and the sign-off record counts only the nightly runs of its own commit, so all of it ran again at `db035c2`:
+
+| Run | Master seed | Simulations passed | Items passed | Time |
+| --- | ---: | ---: | ---: | ---: |
+| Nightly 1 | 297073910 | 323 of 323 | 114 of 117 | 19 minutes |
+| Nightly 2 | 765664788 | 323 of 323 | 114 of 117 | 19 minutes |
+| Nightly 3 | 2260277245 | 323 of 323 | 114 of 117 | 30 minutes |
+| With the seeds of the table | | 323 of 323 | 114 of 117 | 25 minutes |
+
+Other builds went on beside these runs. The last one is the snapshot `m8-2` in the sheet `progress`. In the build with two queues, 188 runs reach 11992 of the 12498 toggles (95.9 %) and 159 of the 219 cover statements. The lines, the branches and the bins are the same as in `m8-1`, and so are the other four builds. 508 points of the code are left, and the maintainer has accepted the reason of each.
+
 ## The sign-off record
 
 `dv.py signoff` wrote the [record of the example](../signoff/cmd_dma.md) from these runs. The first one named three open points: 12 rows of the two reviews without a decision, and 53 rows of the workbooks without an approval. On 2026-12-23 the maintainer accepted the nine rows of the review of the RTL and approved the 53 rows.
 
-The record was then written again at `677c3e2`, with the workbooks and the reviews of that day. The maintainer then accepted the last two rows of the review of the missed points and approved the new text of C-06 and C-08, so the scripts found no open point. The draft of the review of the missed code came after that. Its 17 rows without a decision are the one open point of the record now. The record is not signed off.
+The record was then written again at `677c3e2`, with the workbooks and the reviews of that day. The maintainer then accepted the last two rows of the review of the missed points and approved the new text of C-06 and C-08, so the scripts found no open point. The draft of the review of the missed code came after that. The maintainer accepted 16 of its rows, and decided to add a test for the last one.
+
+The record of now comes from the runs at `db035c2`. It has one open point: the row of the item STAT-04, which has the new test, waits for an approval. The record is not signed off.
 
 ## Not confirmed
 

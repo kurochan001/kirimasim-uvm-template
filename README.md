@@ -67,7 +67,7 @@ The [guide to building an environment](docs/guide/building.md) goes on from ther
 
 ## Status
 
-There are 90 [UVM tests](docs/guide/environment.md) on kirimasim 0.7.1. The last three nightly runs with new seeds and the regression with fixed seeds passed all of their 321 simulations and 114 of the 117 items, 27 of them judged from assertions and covers and eight from formal checks ([record](docs/notes/m8-regression.md)). The other three items are reviews of the RTL by a person, which the maintainer [accepted](docs/reviews/rtl-2026-12-23.md) on 2026-12-23. See [tool gaps](docs/notes/tool-gaps.md) for the workarounds that still apply.
+There are 91 [UVM tests](docs/guide/environment.md) on kirimasim 0.7.1. The last three nightly runs with new seeds and the regression with fixed seeds passed all of their 323 simulations and 114 of the 117 items, 27 of them judged from assertions and covers and eight from formal checks ([record](docs/notes/m8-regression.md)). The other three items are reviews of the RTL by a person, which the maintainer [accepted](docs/reviews/rtl-2026-12-23.md) on 2026-12-23. See [tool gaps](docs/notes/tool-gaps.md) for the workarounds that still apply.
 
 | Milestone | Content | State |
 | --- | --- | --- |

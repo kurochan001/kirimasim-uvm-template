@@ -122,19 +122,22 @@ M7 was pushed as `ae02b45` on 2026-12-22, and `16c6d68` on 2026-12-23. The commi
 
 M8 is written. The maintainer gave the go for it on 2026-12-23. It holds:
 
-- 39 new tests, 90 in all, two checkers, nine covergroups, and builds with each legal NUM_SQ and two that have to be refused. Every item has something that judges it now, but for the three reviews of the RTL;
+- 40 new tests, 91 in all, two checkers, nine covergroups, and builds with each legal NUM_SQ and two that have to be refused. Every item has something that judges it now, but for the three reviews of the RTL;
 - `dv.py regress --tag nightly`, which runs every row of the item table with new seeds and writes one summary, a JUnit file and the Excel reports (`scripts/regression.py`), and the workflows `nightly.yml` and `kirimasim-main.yml`;
 - `dv.py signoff` (`scripts/signoff.py`), which puts the results, the criteria and the open points into a [record](docs/signoff/README.md) on which a person decides;
 - `dv.py figures` (`scripts/figures.py`), which compares the figures of a report with their sources, the [prompt](docs/ai/PROMPT_REPORT.md) for a status report, and its [trial](docs/notes/m8-trials.md);
 - a [draft](docs/reviews/rtl-2026-12-23.md) of the reviews for PORT-02, CLK-01 and PAR-02, chapter 12 of the course, step 13 of the guide to building an environment, and the tool gap G23, which is the issue #345 of kirimasim, filed on 2026-12-23 with the maintainer's go;
-- the [record](docs/notes/m8-regression.md): three nightly runs in a row at `677c3e2` without a failure (C-03), then the regression with the seeds of the table, 321 simulations and 114 of the 117 items. It is the snapshot `m8-1` in the sheet `progress`. The other three items are the reviews, whose rows the maintainer accepted on the same day. `scripts/mutate.py` finds all 38 bugs;
-- the [sign-off record](docs/signoff/cmd_dma.md) of the example, which is not signed off. It has one open point, the draft of the [review of the missed code](docs/reviews/code-2026-12-23.md) for C-08. The draft found a gap: no check looks at the upper bits of the statistics on their way to PRDATA.
+- the [record](docs/notes/m8-regression.md): three nightly runs in a row at `db035c2` without a failure (C-03), then the regression with the seeds of the table, 323 simulations and 114 of the 117 items. It is the snapshot `m8-2` in the sheet `progress`. The other three items are the reviews, whose rows the maintainer accepted on the same day. `scripts/mutate.py` finds all 40 bugs;
+- the [sign-off record](docs/signoff/cmd_dma.md) of the example, which is not signed off. It has one open point: STAT-04 waits for a new approval;
+- the [review of the missed code](docs/reviews/code-2026-12-23.md) for C-08, with a decision in every row. Its draft found a gap: no check looked at the upper bits of the statistics on their way to PRDATA. The test `t_stat_wrap` closed it.
 
 The nightly runs before these found errors in six tests and one in the scoreboard, and none in the design. When a nightly run fails, look at the record first: it says how each of them was found.
 
 The first part of M8 was pushed as `6f8982f` on 2026-12-23. The checks pass in its runs of [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158327) on both systems and of the workflow [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158296). In the [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51133813842) for `c7ac6c6`, which changed this file alone, GitHub had no machine with macOS, and ubuntu-24.04 passed. `nightly.yml` and `kirimasim-main.yml` have not run on GitHub yet.
 
 M8 was pushed as `63202a3` on 2026-12-23. On the same day the maintainer approved the rows that M8 had changed, as committed there: 52 items, and C-06 of the plan workbook. They also decided that C-06 and C-08 ask for 100 % in the build with two queues alone. The two rows say so now. The maintainer approved their text, and accepted the last two rows of the review of the missed points, on the same day.
+
+The draft of the review of the missed code was pushed as `6e6f736` on 2026-12-23, and the checks pass in its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51195333582) on both systems. On the same day the maintainer accepted the 16 rows with that proposal and decided to add the test. The test changed the item STAT-04.
 
 ## First work
 
@@ -163,7 +166,7 @@ M8 was pushed as `63202a3` on 2026-12-23. On the same day the maintainer approve
 
 ## Open questions for the maintainer
 
-- The decisions in the [review of the missed code](docs/reviews/code-2026-12-23.md), and whether a test for the upper bits of the statistics may be added. It changes STAT-04 and needs the whole regression again.
+- The approval of the item STAT-04, which has the test `t_stat_wrap` beside its formal target now. After it, write the sign-off record again.
 - The go for U2 in kirimasim-vscode.
 - A save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.

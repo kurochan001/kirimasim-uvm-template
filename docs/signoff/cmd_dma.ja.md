@@ -8,15 +8,15 @@
 
 1 点が開いたままです。
 
-- code-2026-12-23.md の 17 行に判断がない
+- dv.py vplan check --signoff：1 × is not reviewed (STAT-04)
 
 ## 対象
 
 | 対象 | 版 |
 | --- | --- |
 | 仕様書 | docs/dut/cmd_dma_spec.docx, SHA-256 `e19dd71cd914b466` |
-| ソース | `677c3e2caf2b` |
-| 回帰 | m8-1, 2026-12-22 |
+| ソース | `db035c2a8103` |
+| 回帰 | m8-2, 2026-12-23 |
 | kirimasim | 0.7.1 e7a1e0c8ec14 |
 | kirimasim-regress | ee3f6afd4d00 |
 | kirimasim-formal-native | 1cecfc1441c5 |
@@ -29,23 +29,23 @@
 | pass | 114 |
 | review | 3 |
 
-321 回のシミュレーションのうち 321 回が合格しました。
+323 回のシミュレーションのうち 323 回が合格しました。
 
 | 測るもの | 結果 |
 | --- | --- |
 | functional coverage | cmd_dma 97.7 % (705 of 721); cmd_dma_4sq 89.1 % (795 of 892); cmd_dma_1sq 85.7 % (590 of 688); cmd_dma_3sq 89.2 % (696 of 780); cmd_dma_default 88.0 % (635 of 721) |
-| code coverage | cmd_dma: line 99.8 % (575 of 576), branch 99.7 % (434 of 435), toggle 92.9 % (11612 of 12498); cmd_dma_4sq: line 98.6 % (568 of 576), branch 97.7 % (425 of 435), toggle 93.7 % (12540 of 13374); cmd_dma_1sq: line 97.7 % (563 of 576), branch 96.7 % (421 of 435), toggle 91.7 % (11064 of 12060); cmd_dma_3sq: line 98.6 % (568 of 576), branch 97.9 % (426 of 435), toggle 93.1 % (12050 of 12936); cmd_dma_default: line 98.4 % (567 of 576), branch 97.7 % (425 of 435), toggle 92.5 % (11562 of 12498) |
+| code coverage | cmd_dma: line 99.8 % (575 of 576), branch 99.7 % (434 of 435), toggle 95.9 % (11992 of 12498); cmd_dma_4sq: line 98.6 % (568 of 576), branch 97.7 % (425 of 435), toggle 93.7 % (12540 of 13374); cmd_dma_1sq: line 97.7 % (563 of 576), branch 96.7 % (421 of 435), toggle 91.7 % (11064 of 12060); cmd_dma_3sq: line 98.6 % (568 of 576), branch 97.9 % (426 of 435), toggle 93.1 % (12050 of 12936); cmd_dma_default: line 98.4 % (567 of 576), branch 97.7 % (425 of 435), toggle 92.5 % (11562 of 12498) |
 | UNR | unr-2026-12-22.md：9 行のうち 9 行に判断あり |
 | formal | assert: 58 bounded; cover: 70 reached; equivalence: 3 bounded |
-| mutants | 38 個のうち 38 個を検出 |
-| review | code-2026-12-23.md：17 行のうち 0 行に判断あり; rtl-2026-12-23.md：9 行のうち 9 行に判断あり |
+| mutants | 40 個のうち 40 個を検出 |
+| review | code-2026-12-23.md：17 行のうち 17 行に判断あり; rtl-2026-12-23.md：9 行のうち 9 行に判断あり |
 | questions | 29 件のうち 0 件が未回答 |
 
 | 夜間回帰 | ソース | マスターシード | シミュレーション | 失敗 |
 | --- | --- | --- | --- | --- |
-| night1, 2026-12-22 | `677c3e2caf2b` | 2844748524 | 321 | 0 |
-| night2, 2026-12-22 | `677c3e2caf2b` | 4221497901 | 321 | 0 |
-| night3, 2026-12-22 | `677c3e2caf2b` | 4171166647 | 321 | 0 |
+| night1, 2026-12-22 | `db035c2a8103` | 297073910 | 323 | 0 |
+| night2, 2026-12-23 | `db035c2a8103` | 765664788 | 323 | 0 |
+| night3, 2026-12-23 | `db035c2a8103` | 2260277245 | 323 | 0 |
 
 ## 完了基準
 
@@ -58,14 +58,14 @@
 | C-05 | The three limits of section 7.2 hold with the conditions of section 7.1: 40, 640 and 7168 cycles (PERF-01 to PERF-03) | 3 of 3 limits met | PERF-01 pass; PERF-02 pass; PERF-03 pass | | | |
 | C-06 | Every bin of the 25 covergroups is hit in the build with two queues, or is excluded with a reason that a person has reviewed | 100 % | cmd_dma 97.7 % (705 of 721); cmd_dma_4sq 89.1 % (795 of 892); cmd_dma_1sq 85.7 % (590 of 688); cmd_dma_3sq 89.2 % (696 of 780); cmd_dma_default 88.0 % (635 of 721) | | | |
 | C-07 | What the column To cover of the item table asks for has happened in at least one passing run of each item with the method simulation or assertion | 98 of 98 items | cmd_dma 97.7 % (705 of 721); cmd_dma_4sq 89.1 % (795 of 892); cmd_dma_1sq 85.7 % (590 of 688); cmd_dma_3sq 89.2 % (696 of 780); cmd_dma_default 88.0 % (635 of 721) | | | |
-| C-08 | Line, branch and toggle coverage of the blocks that cmd_dma_top contains, in the build with two queues, after the exclusions that a person has reviewed | 100 % | cmd_dma: line 99.8 % (575 of 576), branch 99.7 % (434 of 435), toggle 92.9 % (11612 of 12498); cmd_dma_4sq: line 98.6 % (568 of 576), branch 97.7 % (425 of 435), toggle 93.7 % (12540 of 13374); cmd_dma_1sq: line 97.7 % (563 of 576), branch 96.7 % (421 of 435), toggle 91.7 % (11064 of 12060); cmd_dma_3sq: line 98.6 % (568 of 576), branch 97.9 % (426 of 435), toggle 93.1 % (12050 of 12936); cmd_dma_default: line 98.4 % (567 of 576), branch 97.7 % (425 of 435), toggle 92.5 % (11562 of 12498) | | | |
+| C-08 | Line, branch and toggle coverage of the blocks that cmd_dma_top contains, in the build with two queues, after the exclusions that a person has reviewed | 100 % | cmd_dma: line 99.8 % (575 of 576), branch 99.7 % (434 of 435), toggle 95.9 % (11992 of 12498); cmd_dma_4sq: line 98.6 % (568 of 576), branch 97.7 % (425 of 435), toggle 93.7 % (12540 of 13374); cmd_dma_1sq: line 97.7 % (563 of 576), branch 96.7 % (421 of 435), toggle 91.7 % (11064 of 12060); cmd_dma_3sq: line 98.6 % (568 of 576), branch 97.9 % (426 of 435), toggle 93.1 % (12050 of 12936); cmd_dma_default: line 98.4 % (567 of 576), branch 97.7 % (425 of 435), toggle 92.5 % (11562 of 12498) | | | |
 | C-09 | Each missed cover property of the nine formal targets is hit, shown as not reachable, or accepted by a person with a reason. An answer "not known" of the tool leaves the point open | 0 open points | unr-2026-12-22.md：9 行のうち 9 行に判断あり | | | |
 | C-10 | No property of ACC-02, ARB-04, CMD-09, DATA-04, INT-08, LOG-06, STAT-04, cmd_dma_cq and sync_fifo fails, and each cover of these targets is reached | 0 failures | ACC-02 pass; ARB-04 pass; CMD-09 pass; DATA-04 pass; INT-08 pass; LOG-06 pass; STAT-04 pass; assert: 58 bounded; cover: 70 reached; equivalence: 3 bounded | | | |
 | C-11 | For each of these properties the report gives the depth of the result and the checkers that gave it, and a person has accepted the reason why the depth is enough. Both checkers give bounded results, which are no proof | 0 open properties | assert: 58 bounded; cover: 70 reached; equivalence: 3 bounded | | | |
 | C-12 | CRC-03, by a checker: the two forms of the CRC are equal for every input at 16 bits of data, the widest of 8, 16, 32 and 64 that both complete, and the step of the design equals the step bit by bit on single bits, for each number of bytes | 2 of 2 checkers | CRC-03 pass; assert: 58 bounded; cover: 70 reached; equivalence: 3 bounded | | | |
-| C-13 | Each planted bug of mutants/ makes the check fail that its patch names. This shows that the checks can fail, not that they find every error | 0 missed | 38 個のうち 38 個を検出 | | | |
-| C-14 | The three reviews of the RTL, PORT-02, CLK-01 and PAR-02, are done, and repeated for the files that changed after them | 3 of 3 items passed | PORT-02 review; CLK-01 review; PAR-02 review; code-2026-12-23.md：17 行のうち 0 行に判断あり; rtl-2026-12-23.md：9 行のうち 9 行に判断あり | | | |
-| C-15 | Every row of the sheets strategy, criteria, risks and schedule is approved by a person | 0 rows without a review | code-2026-12-23.md：17 行のうち 0 行に判断あり; rtl-2026-12-23.md：9 行のうち 9 行に判断あり | | | |
+| C-13 | Each planted bug of mutants/ makes the check fail that its patch names. This shows that the checks can fail, not that they find every error | 0 missed | 40 個のうち 40 個を検出 | | | |
+| C-14 | The three reviews of the RTL, PORT-02, CLK-01 and PAR-02, are done, and repeated for the files that changed after them | 3 of 3 items passed | PORT-02 review; CLK-01 review; PAR-02 review; code-2026-12-23.md：17 行のうち 17 行に判断あり; rtl-2026-12-23.md：9 行のうち 9 行に判断あり | | | |
+| C-15 | Every row of the sheets strategy, criteria, risks and schedule is approved by a person | 0 rows without a review | code-2026-12-23.md：17 行のうち 17 行に判断あり; rtl-2026-12-23.md：9 行のうち 9 行に判断あり | | | |
 | C-16 | No question on the specification is open in the item table | 0 open | 29 件のうち 0 件が未回答 | | | |
 | C-17 | No risk with the impact high is open in the sheet risks: each is closed, or accepted by the maintainer. No tool reports this | 0 open | ツールは報告しない | | | |
 | C-18 | CRC-03, at the 64 bits of the design: for each number of bytes from 1 to 8 the logic gives the result of the bitwise description on zero and on each of the 96 input bits alone. As the logic is XOR alone, this covers all inputs | 8 of 8 numbers of bytes | CRC-03 pass | | | |
