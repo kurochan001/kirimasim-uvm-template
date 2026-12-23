@@ -305,6 +305,27 @@ def names(blocks_file: Path) -> list[str]:
     return [block["name"] for block in blocks if "formal" in block] + [pair["name"] for pair in pairs]
 
 
+def labels(blocks_file: Path, root: Path) -> tuple[set[str], set[str]]:
+    """The assertions and the covers of the formal targets, without the paths of inner blocks. The contract of an inner block
+    is an assertion in the block around it, and its case is a cover (scripts/joined.py)."""
+    asserts: set[str] = set()
+    covers: set[str] = set()
+    for block in _read(blocks_file)[0]:
+        if "formal" not in block:
+            continue
+        files = [*block["sources"], *([block["formal_wrapper"]] if "formal_wrapper" in block else [])]
+        for name in files:
+            for label, kind, body in joined.STATEMENT.findall(joined.bare((root / name).read_text(encoding="utf-8"))):
+                if kind == "cover":
+                    covers.add(label)
+                elif kind == "assert":
+                    asserts.add(label)
+                elif name != files[-1] and not joined.is_first(joined.case_of(body)):  # the last file has the top
+                    asserts.add(label)
+                    covers.add(joined.CASE + label)
+    return asserts, covers
+
+
 def targets(blocks_file: Path, wanted: Iterable[str] | None, root: Path, out: Path) -> list[Target]:
     """The targets with these names, or all. A pair of an [[equivalence]] is made here, in `out`."""
     blocks, pairs = _read(blocks_file)

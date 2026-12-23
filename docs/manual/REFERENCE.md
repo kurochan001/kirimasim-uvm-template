@@ -431,7 +431,7 @@ A label in a loop that generates hardware carries its scope, such as `last_strob
 | Option | Content |
 | --- | --- |
 | `--block <target> ...` | The targets: a block with the key `formal`, or an equivalence. Every property of a target has to pass, also one that the item does not name |
-| `--assert <label> ...` | The assertions that the item rests on. It needs a `--cover` beside it. Not for an equivalence |
+| `--assert <label> ...` | The assertions that the item rests on. It needs a `--cover` beside it. Not for an equivalence. In a target with other blocks inside, a label stands after the path that `dv.py formal` prints, as in `u_fifo.am_push` for a contract |
 | `--cover <label> ...` | The covers that have to be reached. A label in a generate loop has its scope before it, as in `bursts[2].cp` |
 | `--depth <n>` | The least number of samples that the item asks for |
 

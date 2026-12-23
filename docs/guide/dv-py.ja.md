@@ -150,7 +150,7 @@ dv.py: vplan/ has 0 files *_items.xlsx. Name the item table with --workbook
 | `assess` | `work/assess/assess.json` | シート `strategy` の候補と未確定の事実 | - |
 | `progress <ディレクトリ>` | 回帰の出力と、カバレッジのまとめ | シート `progress` の 1 行 | `report` |
 
-`check` は、ブックを、仕様書の文章、`tb/sim.toml` のテストとビルドの名前、`blocks.toml` のフォーマルの対象と比べます。シート `about` が、取り出した文章と違う版の仕様書を指していれば、それも誤りとします。`export` は、検証項目表の写しを 2 つ書きます。`<名前>_items.toml` は kirimasim-regress が実行のために書くもの、`<名前>_items.sheets.toml` は git と `restore` のための全シートの写しです。各段階をいつ実行するかは、[検証項目表の手引き](vplan.ja.md)と[ユーザーマニュアル](../manual/USER_MANUAL.ja.md#検証項目表を管理する)にあります。
+`check` は、ブックを、仕様書の文章、`tb/sim.toml` のテストとビルドの名前、`blocks.toml` のフォーマルの対象と、そのプロパティのラベルと比べます。シート `about` が、取り出した文章と違う版の仕様書を指していれば、それも誤りとします。`export` は、検証項目表の写しを 2 つ書きます。`<名前>_items.toml` は kirimasim-regress が実行のために書くもの、`<名前>_items.sheets.toml` は git と `restore` のための全シートの写しです。各段階をいつ実行するかは、[検証項目表の手引き](vplan.ja.md)と[ユーザーマニュアル](../manual/USER_MANUAL.ja.md#検証項目表を管理する)にあります。
 
 ### ブロックの事実
 

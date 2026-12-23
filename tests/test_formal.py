@@ -403,6 +403,12 @@ class BlocksTest(unittest.TestCase):
             assess.read_blocks(path)
             assess.read_pairs(path)
 
+    def test_the_labels_that_an_item_may_name(self) -> None:
+        """The small design of tests/formal/. am_reset speaks of the first sample alone, so it stays an assumption."""
+        asserts, covers = formal.labels(ROOT / "tests/formal/blocks.toml", ROOT)
+        self.assertEqual(asserts, {"am_cancel", "am_drop", "am_pop", "am_push", "am_word", "ap_held", "ap_kept", "ap_room", "ap_words"})
+        self.assertEqual(covers, {"case_am_cancel", "case_am_drop", "case_am_pop", "case_am_push", "case_am_word", "cp_both", "cp_swap", "cp_through"})
+
     def test_the_keys_of_a_formal_target(self) -> None:
         block = '[[block]]\nname = "a"\ntop = "a"\nsources = ["a.sv"]\nclock = "clk"\n'
         pair = '[[equivalence]]\nname = "p"\nscript = ["s.py"]\nsources = ["x.v"]\ntops = ["x", "y"]\n'

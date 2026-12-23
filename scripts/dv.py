@@ -369,7 +369,9 @@ def _items_report(workbook: Path, spec_file: Path, open_is_error: bool) -> tuple
     if sim.SIM_FILE.is_file():
         builds, tests = sim.load()
         blocks = toolchain.ROOT / "docs/strategy/blocks.toml"
-        items_check.check_names(book, tests, sim.labels(builds.values()), toolchain.ROOT, report, formal.names(blocks) if blocks.is_file() else (), builds)
+        names, proved = (formal.names(blocks), formal.labels(blocks, toolchain.ROOT)) if blocks.is_file() else ([], ((), ()))
+        items_check.check_names(book, tests, sim.labels(builds.values()), toolchain.ROOT, report, names, builds,
+                                sim.Labels(frozenset(proved[0]), frozenset(proved[1]), frozenset()))
     not_run = "" if registers else "the registers were not compared: about has no source.registers"
     try:
         _check_regress(workbook, report)

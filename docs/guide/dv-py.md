@@ -150,7 +150,7 @@ The commands of `dv.py vplan` keep the [verification item table](../GLOSSARY.md#
 | `assess` | `work/assess/assess.json` | Candidates and open facts in the sheet `strategy` | - |
 | `progress <dirs>` | The outputs of a regression, and a coverage summary | One row of the sheet `progress` | `report` |
 
-`check` compares the workbooks with the text of the specification, with the names of the tests and builds of `tb/sim.toml` and with the formal targets of `blocks.toml`. It also refuses a workbook whose sheet `about` names another version of the specification than the extracted one. `export` writes two copies of the item table: `<name>_items.toml`, written by kirimasim-regress for its runs, and `<name>_items.sheets.toml`, every sheet for git and for `restore`. The [guide to the item table](vplan.md) and the [user manual](../manual/USER_MANUAL.md#keep-the-verification-item-table) say when to run each step.
+`check` compares the workbooks with the text of the specification, with the names of the tests and builds of `tb/sim.toml` and with the formal targets of `blocks.toml` and the labels of their properties. It also refuses a workbook whose sheet `about` names another version of the specification than the extracted one. `export` writes two copies of the item table: `<name>_items.toml`, written by kirimasim-regress for its runs, and `<name>_items.sheets.toml`, every sheet for git and for `restore`. The [guide to the item table](vplan.md) and the [user manual](../manual/USER_MANUAL.md#keep-the-verification-item-table) say when to run each step.
 
 ### The facts of the blocks
 

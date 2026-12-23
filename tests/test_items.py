@@ -309,18 +309,23 @@ class CheckTest(Base):
 
     def test_the_names_of_tests_and_properties(self):
         labels = sim.Labels(frozenset({"ap_x"}), frozenset({"cp_x"}), frozenset({"cg_x"}))
-        runner, evidence = "regress/runners/sim.py", "regress/runners/evidence.py"
+        proved = sim.Labels(frozenset({"ap_f", "am_inner"}), frozenset({"cp_f", "case_am_inner"}), frozenset())
+        runner, evidence, checker = "regress/runners/sim.py", "regress/runners/evidence.py", "regress/runners/formal.py"
         for script, args, wanted in (
                 (runner, "--test t_a", None), (runner, "--test t_b", "there is no test t_b"), (runner, '--test "t_a', "the arguments cannot be split"),
                 (evidence, "--assert ap_x --cover cp_x --group cg_x", None), (evidence, "--assert ap_x ap_y --cover cp_x", "there is no assertion ap_y"),
                 (evidence, "--cover ap_x", "there is no cover ap_x"), (evidence, "--group cg_y", "there is no covergroup cg_y"),
                 (runner, "--test t_a t_b --build one", "there is no test t_b"), (runner, "--test t_a --build two", "there is no build two"),
                 ("regress/runners/build.py", "--build one", None), ("regress/runners/build.py", "--build one two", "there is no build two"),
+                (checker, "--block b_a --assert ap_f u_a.u_b.am_inner gen[0].ap_f --cover cp_f u_a.u_b.case_am_inner", None),
+                (checker, "--block b_a --assert ap_x --cover cp_f", "there is no assertion ap_x in a formal target"),
+                (checker, "--block b_a --assert ap_f --cover u_a.cp_x", "there is no cover u_a.cp_x in a formal target"),
+                (checker, "--block b_b --assert ap_f --cover cp_f", "there is no formal target b_b"),
                 ("regress/none.py", "--test t_b", "there is no file regress/none.py"), ("scripts/dv.py", "--test t_b", None)):
             with self.subTest(args=args, script=script):
                 self.book()
                 report = items_check.Report()
-                items_check.check_names(self.change("plan", "Q-ORDER", test="one", script=script, args=args), ["t_a"], labels, ROOT, report, builds=["one"])
+                items_check.check_names(self.change("plan", "Q-ORDER", test="one", script=script, args=args), ["t_a"], labels, ROOT, report, ["b_a"], ["one"], proved)
                 self.assertEqual(len(report.problems), int(wanted is not None), report.problems)
                 if wanted:
                     self.assertIn(wanted, report.problems[0][2])
