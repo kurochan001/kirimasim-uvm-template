@@ -94,6 +94,7 @@ class ListTest(Base):
         self.assertIn("--file tests/reuse/sim.toml", sim.again(tests["t_a"], 7, ROOT / "tests/reuse/sim.toml"))
         self.assertTrue(sim.again(tests["t_a"], 7, sim.SIM_FILE, "two").endswith("--waves --build two"))
         self.assertNotIn("--build", sim.again(tests["t_a"], 7, sim.SIM_FILE, "one"))
+        self.assertTrue(sim.again(tests["t_a"], 7, sim.SIM_FILE, timeout=9).endswith("--waves --timeout 9"))
 
     def test_a_test_on_another_build(self):
         builds, tests = self.load(LIST + '[[build]]\nname = "other"\ntop = "another_top"\n')

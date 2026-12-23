@@ -38,6 +38,7 @@ class Inputs:
     reviews: dict[str, tuple[int, int]] = field(default_factory=dict)  # rows with a decision and all rows, by the file
     problems: list[str] = field(default_factory=list)                  # the errors of dv.py vplan check --signoff
     commit: str | None = None                                          # the sources that are signed off
+    planted: int = 0                                                   # the patches in mutants/, or 0 when nobody counted
 
 
 def read_mutants(path: Path) -> dict[str, Any]:
@@ -131,6 +132,8 @@ def open_points(inputs: Inputs, japanese: bool = False) -> list[str]:
         found.append(say("No result of the mutants was given", "ミュータントの結果が渡されていない"))
     elif missed := [mutant["name"] for mutant in inputs.mutants["mutants"] if mutant["state"] != "detected"]:
         found.append(say(f"{len(missed)} mutants are not detected ({_some(missed)})", f"{len(missed)} 個のミュータントが見つかっていない（{_some(missed)}）"))
+    if inputs.mutants is not None and len(inputs.mutants["mutants"]) < inputs.planted:
+        found.append(say(f"Only {len(inputs.mutants['mutants'])} of the {inputs.planted} mutants ran", f"{inputs.planted} 個のミュータントのうち {len(inputs.mutants['mutants'])} 個しか実行していない"))
     for name, (decided, rows) in inputs.reviews.items():
         if decided < rows:
             found.append(say(f"{rows - decided} rows of {name} have no decision", f"{name} の {rows - decided} 行に判断がない"))

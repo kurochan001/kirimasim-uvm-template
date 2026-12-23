@@ -62,6 +62,7 @@ class RecordTest(unittest.TestCase):
                 ({"commit": "fedcba9876543210"}, "The regression ran on 0123456789ab, and the sources are now at fedcba987654"),
                 ({"mutants": None}, "No result of the mutants was given"),
                 ({"mutants": {"mutants": [{"name": "m", "state": "missed"}]}}, "1 mutants are not detected (m)"),
+                ({"planted": 3}, "Only 1 of the 3 mutants ran"),
                 ({"reviews": {"rtl.md": (1, 3)}}, "2 rows of rtl.md have no decision"),
                 ({"problems": ["A-01 is not reviewed", "A-02 is not reviewed", "the note is not reviewed"]}, "dv.py vplan check --signoff: 2 × is not reviewed (A-01, A-02)")):
             with self.subTest(wanted):

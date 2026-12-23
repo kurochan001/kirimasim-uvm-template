@@ -33,6 +33,7 @@ BUILDS = ROOT / "work" / "build"
 CODE_COVERAGE = "--code-coverage=line,branch,toggle"
 MAX_TIME = "50ms"               # of simulated time, for a test that names no other limit
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+TIMEOUT = 600                   # seconds for a run by itself
 RECIPE = 2                      # raise it when the way of building changes, so that older builds are made again
 STATEMENT = re.compile(r"^\s*(\w+)\s*:\s*(assert|assume|cover)\b")
 LABELS = re.compile(r"^\s*(\w+)\s*:\s*(assert|cover)\b", re.MULTILINE)
@@ -202,7 +203,7 @@ def tools() -> tuple[Path, Path]:
         raise NotRun("kirimasim is not found. Put it on PATH or name it in KIRIMASIM")
     uvm = toolchain.find_uvm(toolchain.load_lock())
     if uvm is None:
-        raise NotRun("the UVM release is not here. Run dv.py fetch-uvm")
+        raise NotRun(f"the UVM release is not here: {toolchain.no_uvm()}")
     return kirimasim, uvm
 
 
@@ -314,7 +315,7 @@ def _shown(path: Path) -> str:
 # Runs ------------------------------------------------------------------------------------------------------------
 
 
-def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = False, waves: bool = False, timeout: int | None = 600) -> Outcome:
+def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = False, waves: bool = False, timeout: int | None = TIMEOUT) -> Outcome:
     """Run one test with one seed and judge it. The directory `out` gets the log, the results and the coverage."""
     kirimasim, _ = tools()
     out = out.resolve()
@@ -366,17 +367,17 @@ def chosen(path: Path, builds: dict[str, Build], test: Test, name: str | None) -
     return build
 
 
-def again(test: Test, seed: int, path: Path, build: str = "") -> str:
+def again(test: Test, seed: int, path: Path, build: str = "", timeout: int = TIMEOUT) -> str:
     """The command that repeats a run with waveforms."""
     return (f"python3 scripts/dv.py sim --test {test.name} --seed {seed} --waves" + (f" --build {build}" if build not in ("", test.build) else "")
-            + ("" if path.resolve() == SIM_FILE else f" --file {_shown(path.resolve())}"))
+            + ("" if path.resolve() == SIM_FILE else f" --file {_shown(path.resolve())}") + ("" if timeout == TIMEOUT else f" --timeout {timeout}"))
 
 
-def describe(test: Test, seed: int, outcome: Outcome, path: Path = SIM_FILE, build: str = "") -> list[str]:
+def describe(test: Test, seed: int, outcome: Outcome, path: Path = SIM_FILE, build: str = "", timeout: int = TIMEOUT) -> list[str]:
     place = f"  {build}" if build not in ("", test.build) else ""
     lines = [f"{'pass' if outcome.passed else 'FAIL'}  {test.name}{place}  seed {seed}  {_shown(outcome.out)}"]
     if not outcome.passed:
-        lines += [f"  {reason}" for reason in outcome.reasons] + [f"  again with waveforms: {again(test, seed, path, build)}"]
+        lines += [f"  {reason}" for reason in outcome.reasons] + [f"  again with waveforms: {again(test, seed, path, build, timeout)}"]
     return lines
 
 

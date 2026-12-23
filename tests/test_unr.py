@@ -241,6 +241,8 @@ class AskTest(unittest.TestCase):
     def test_answers_that_do_not_count(self):
         result, _, _ = self.run_it(summary(["cp_missed"], ["cp_hit"]), {"cp_missed": "DISAGREEMENT"})
         self.assertEqual(unr.broken(result), ["toy.cp_missed: DISAGREEMENT (WHY)"])
+        result["blocks"][0]["points"][0].update(verdict="ERROR", reason="REPLAY_SIGNAL_MISSING")
+        self.assertEqual((unr.broken(result), unr.outline(result)[-1]), ([], "no answer because of the tool gap G19 (docs/notes/tool-gaps.md), so still open: toy.cp_missed"))
         result, _, _ = self.run_it(summary(["cp_missed"], ["cp_hit"]), {"refuse": "no such label"})
         self.assertEqual(unr.broken(result), ["toy: refused: no such label"])
 

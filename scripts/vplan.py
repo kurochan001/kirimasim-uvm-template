@@ -97,7 +97,7 @@ def _parse(data: bytes, name: str) -> ElementTree.Element:
 class Package:
     def __init__(self, path: Path) -> None:
         if not path.is_file():
-            raise SpecError(f"there is no file {path.name}")
+            raise SpecError(f"there is no file {path}")
         try:
             self.archive = zipfile.ZipFile(path)
         except zipfile.BadZipFile as error:

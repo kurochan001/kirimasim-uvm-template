@@ -264,7 +264,7 @@ def try_tests(chosen: list[Mutant], out: Path, tests: list[str], seeds: int, job
         found = {mutant.name: pool.submit(run_tests, out / mutant.name, tests, seeds, mutant.path) for mutant in chosen}
         for mutant in chosen:
             state, detail = found[mutant.name].result()
-            print(f"{('missed', 'detected', 'NOT RUN', 'not run')[state]:<9} {mutant.name:<24} {detail.splitlines()[0][:170]}", flush=True)
+            print(f"{('MISSED', 'detected', 'NOT RUN', 'not run')[state]:<9} {mutant.name:<24} {detail.splitlines()[0][:170]}", flush=True)
         state, detail = good.result()
     states = [entry.result()[0] for entry in found.values()]
     if state != 0:

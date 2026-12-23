@@ -67,7 +67,7 @@ def gather(out: Path, verdicts: progress.Regression, source: dict[str, Any], too
             failed = [{"run": f"{run['test']}, {run['build']}, seed {run['seed']}", "reason": _telling(run["reasons"]), "again": again(run)}
                       for run in runs if not run["passed"]]
             failures.append({"part": name, "item": job["item"], "test": job["test"], "seed": job["seed"], "result": job["class"], "known_issue": job.get("known_issue"),
-                             "reason": _plain(job.get("reason") or job.get("first_error") or ""), "runs": [entry | {"reason": _plain(entry["reason"])} for entry in failed]})
+                             "reason": _plain(_cause(job)), "log": "" if failed else f"{name}/{job['directory']}/output.log", "runs": [entry | {"reason": _plain(entry["reason"])} for entry in failed]})
     summary = out / "coverage" / "summary.json"
     return {"schema": SCHEMA, "run": out.name, "date": verdicts.day.isoformat(), "source": source, "tools": tools, "master_seed": master, "parts": parts,
             "partial": verdicts.partial, "items": verdicts.items, "simulations": {"runs": len(simulations), "passed": sum(simulations)},
@@ -78,6 +78,12 @@ def gather(out: Path, verdicts: progress.Regression, source: dict[str, Any], too
 
 def again(run: dict[str, Any]) -> str:
     return " ".join(["python3 scripts/dv.py sim", "--test", run["test"], "--build", run["build"], "--seed", str(run["seed"]), "--waves"])
+
+
+def _cause(job: dict[str, Any]) -> str:
+    """The reason of kirimasim-regress. For an exit code, which says little, the first error of the runner, without the list of labels before it."""
+    reason, first = job.get("reason") or "", job.get("first_error") or ""
+    return reason if reason and not (first and reason.startswith("exit code")) else first.partition(": ")[2] or first
 
 
 def _telling(reasons: list[str]) -> str:
@@ -141,7 +147,7 @@ def markdown(data: dict[str, Any]) -> str:
         lines += ["None.", ""]
     for failure in data["failures"]:
         lines.append(f"- {failure['item']}, {failure['test']}{'' if failure['seed'] is None else ', seed ' + str(failure['seed'])}: {failure['result']}"
-                     f"{', known issue ' + failure['known_issue'] if failure['known_issue'] else ''}. {failure['reason']}")
+                     f"{', known issue ' + failure['known_issue'] if failure['known_issue'] else ''}. {failure['reason']}{f". Log: `{failure['log']}`" if failure.get('log') else ''}")
         lines += [f"  - {run['run']}: {run['reason']}. Again: `{run['again']}`" for run in failure["runs"]]
     lines += [""] if data["failures"] else []
     lines += ["## Tools", "", *(f"- {name}: {version}" for name, version in data["tools"].items()), ""]

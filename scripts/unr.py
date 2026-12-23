@@ -48,6 +48,7 @@ STATEMENT = re.compile(r"^\s*(\w+)\s*:\s*(assume|cover)\s+property\b(.*?);", re.
 SIMPLE = re.compile(r"\w+")
 PROOF_TOOLS = ("certifaiger/bin/certifaiger", "aiger/aigsim", "aiger/aigsplit", "aiger/aigtocnf", "kissat/build/kissat")
 IDLE = 4            # the cycles after the reset
+GAPS = {"REPLAY_SIGNAL_MISSING": "G19"}                               # a reason that stands for a known gap of the tool: the point stays open
 BROKEN = ("ERROR", "DISAGREEMENT", "INCONSISTENT", "MAPPING_ERROR")     # something has to be repaired before the answer counts
 UNGIVEN = "NOT_GIVEN"                                                   # our own word: kirimasim-unr was not asked
 MEANING = {
@@ -381,7 +382,7 @@ def facts(directory: Path) -> dict[str, dict[str, assess.Fact]]:
 def broken(result: dict[str, Any]) -> list[str]:
     """The blocks and points whose answer does not count."""
     return [f"{entry['name']}: {entry['state']}: {entry['detail']}" for entry in result["blocks"] if entry["state"] in ("refused", "error")] \
-        + [f"{entry['name']}.{point['id']}: {point['verdict']} ({point['reason']})" for entry in result["blocks"] for point in entry["points"] if point.get("verdict") in BROKEN]
+        + [f"{entry['name']}.{point['id']}: {point['verdict']} ({point['reason']})" for entry in result["blocks"] for point in entry["points"] if point.get("verdict") in BROKEN and point["reason"] not in GAPS]
 
 
 def outline(result: dict[str, Any]) -> list[str]:
@@ -391,7 +392,11 @@ def outline(result: dict[str, Any]) -> list[str]:
         said = ", ".join(f"{count} {verdict}" for verdict, count in counts.items())
         lines.append(f"{entry['name']:<16} {said or entry['detail'] or entry['state']}")
     candidates = [f"{entry['name']}.{point['id']}" for entry in result["blocks"] for point in entry["points"] if point.get("candidate")]
-    return lines + ([f"for a person to review: {', '.join(candidates)}"] if candidates else [])
+    lines += [f"for a person to review: {', '.join(candidates)}"] if candidates else []
+    for reason, gap in GAPS.items():
+        if open_points := [f"{entry['name']}.{point['id']}" for entry in result["blocks"] for point in entry["points"] if point.get("verdict") in BROKEN and point["reason"] == reason]:
+            lines.append(f"no answer because of the tool gap {gap} (docs/notes/tool-gaps.md), so still open: {', '.join(open_points)}")
+    return lines
 
 
 def _review(point: dict[str, Any]) -> str:

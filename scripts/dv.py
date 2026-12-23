@@ -132,7 +132,7 @@ def check_uvm(lock: dict[str, Any]) -> Finding:
     pinned = lock["uvm"]["version"]
     home = toolchain.find_uvm(lock)
     if home is None:
-        return Finding("uvm", pinned, "run dv.py fetch-uvm", MISSING)
+        return Finding("uvm", pinned, toolchain.no_uvm(), MISSING)
     if toolchain.sha256_tree(home) != lock["uvm"]["tree_sha256"]:
         return Finding("uvm", pinned, "its files differ from the release", DIFFERS)
     return Finding("uvm", pinned, pinned, OK)
@@ -143,7 +143,7 @@ def check_package(name: str, entry: dict[str, Any]) -> Finding:
     try:
         found = metadata.version(name)
     except metadata.PackageNotFoundError:
-        return Finding(name, entry["version"], f"needed from {entry['needed_from']}", _absent(entry))
+        return Finding(name, entry["version"], "run python3 -m pip install --require-hashes -r requirements.txt", _absent(entry))
     return Finding(name, entry["version"], found, OK if found == entry["version"] else DIFFERS)
 
 
@@ -151,8 +151,7 @@ def check_repository(name: str, entry: dict[str, Any]) -> Finding:
     pinned = entry["commit"][:12]
     path = toolchain.find_repository(name)
     if path is None:
-        where = "not in KIRIMA_TOOLS" if os.environ.get("KIRIMA_TOOLS") else "set KIRIMA_TOOLS"
-        return Finding(name, pinned, f"needed from {entry['needed_from']}; {where}", LATER)
+        return Finding(name, pinned, "not in KIRIMA_TOOLS" if os.environ.get("KIRIMA_TOOLS") else "set KIRIMA_TOOLS", LATER)
     try:
         commit = toolchain.repository_commit(path)
     except ToolError as error:
@@ -626,7 +625,7 @@ def run_unr(options: argparse.Namespace) -> int:
     problems = unr.broken(result)
     print("\n".join([*unr.outline(result), *(f"error: {problem}" for problem in problems), f"{options.out / 'unr.md'} and {options.out / 'unr.json'} written"]))
     if tools.proof is None:
-        print("no proof was tried: the checkers of certificates are not found; docs/guide/formal-tools.md has the steps")
+        print("no proof was tried: the checkers of certificates are not found; docs/guide/unr.md has the steps")
     return 1 if problems else 0
 
 
@@ -652,7 +651,7 @@ def run_sim(options: argparse.Namespace) -> int:
     build = sim.chosen(options.file, builds, test, options.build)
     outcome = sim.run(build, test, options.seed, options.out or sim.default_out(test, options.seed, build.name),
                       coverage=options.cov, waves=options.waves, timeout=options.timeout)
-    print("\n".join(sim.describe(test, options.seed, outcome, options.file, build.name)))
+    print("\n".join(sim.describe(test, options.seed, outcome, options.file, build.name, options.timeout)))
     return 0 if outcome.passed else 1
 
 
@@ -691,6 +690,7 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
     done = toolchain.run_regress(["plan", "check", str(workbook), str(copy)])
     if done.returncode != 0:
         raise ToolError(f"{copy} is not the copy of {workbook}. Run dv.py vplan export")
+    _known_tags(copy, tags)
     source = regression.source_state(toolchain.ROOT)
     run_build(_builds_for(copy, tags), True)
     common = ["run", str(copy), "--root", str(toolchain.ROOT), *(["--jobs", str(jobs)] if jobs else [])]
@@ -706,6 +706,13 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
         states.append(toolchain.run_regress([*common[:4], "--jobs", "1", "--out", str(out / "formal"), "--tag", "formal"], shown=True).returncode)
     _summarize(out, source)
     return 1 if any(states) else 0
+
+
+def _known_tags(copy: Path, tags: list[str]) -> None:
+    """Refuse a tag that no row carries, before anything is built."""
+    known = {tag for item in tomllib.loads(copy.read_text(encoding="utf-8")).get("item", []) for row in item.get("test", []) for tag in row.get("tags", [])}
+    if unknown := [tag for tag in tags if tag not in known]:
+        raise ToolError(f"no row of the item table has the tag {', '.join(unknown)}. It has: {', '.join(sorted(known)) or 'none'}")
 
 
 def _builds_for(copy: Path, tags: list[str]) -> list[str] | None:
@@ -751,7 +758,7 @@ def run_signoff(options: argparse.Namespace) -> int:
     inputs = signoff.Inputs(items.Book(workbook), plan.Plan(book_file) if book_file else None, regression.read(options.regression / "summary.json"),
                             [regression.read(directory / "summary.json") for directory in options.nightly], signoff.read_mutants(options.mutants) if options.mutants else None,
                             signoff.read_reviews(Path("docs/reviews")), [text for report in reports for level, _, text in report.problems if level == "error"],
-                            regression.source_state(toolchain.ROOT)["commit"])
+                            regression.source_state(toolchain.ROOT)["commit"], len(list(Path("mutants").glob("*.patch"))))
     for path, language in zip(places, ("en", "ja")):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(signoff.record(inputs, options.out.stem, language), encoding="utf-8")

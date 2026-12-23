@@ -78,6 +78,13 @@ class SummaryTest(Case):
         for wanted in ("sources that are not in git", "This regression is partial", "- A, t_a, seed 7: fail. exit code 1 in out"):
             self.assertIn(wanted, text)
 
+    def test_a_failure_without_a_simulation_names_the_error_and_the_log(self):
+        self.part("sim", [("A", "t_a", "pass", [(True, "")], {})])
+        self.part("evidence", [("B", "e_b", "fail", [], {"seed": None, "reason": "exit code 1", "first_error": "ap_a cp_a: cp_a never matched"})])
+        found = self.gather({"A": "pass", "B": "fail"})["failures"][0]
+        self.assertEqual((found["reason"], found["log"].startswith("evidence/"), found["log"].endswith("/output.log")), ("cp_a never matched", True, True))
+        self.assertEqual([regression._cause(job) for job in ({"reason": "exit code 1"}, {"reason": "timeout", "first_error": "x: y"}, {"first_error": "y"}, {})], ["exit code 1", "timeout", "y", ""])
+
     def test_the_reason_says_what_went_wrong(self):
         counts = ["the exit code is 1", "the result file counts 40 of assertion_failures"]
         self.assertEqual(regression._telling([*counts, "1 UVM_ERROR or UVM_FATAL message(s), the first: x"]), "1 UVM_ERROR or UVM_FATAL message(s), the first: x")
@@ -120,7 +127,8 @@ class CommandTest(Case):
             return subprocess.CompletedProcess(words, 0, "", "")
 
         find = mock.Mock(side_effect=NotRun("kirimasim-formal is not found")) if missing else mock.Mock()
-        with mock.patch.object(dv.toolchain, "run_regress", run), mock.patch.object(dv, "run_build"), mock.patch.object(dv, "_builds_for"), mock.patch.object(dv, "run_cov_report"), \
+        with mock.patch.object(dv.toolchain, "run_regress", run), mock.patch.object(dv, "run_build"), mock.patch.object(dv, "_builds_for"), mock.patch.object(dv, "_known_tags"), \
+                mock.patch.object(dv, "run_cov_report"), \
                 mock.patch.object(dv, "_summarize"), mock.patch.object(dv.formal, "find", find), mock.patch.object(dv.items, "find_workbook", return_value=Path("vplan/x.xlsx")), \
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             code = dv.main(["regress", *arguments, "--out", str(self.out)])
@@ -156,6 +164,13 @@ test = [{ args = ["--build", "refused"], tags = ["long"] }, { args = ["--cover",
             for tag, builds in (("short", ["one", "two"]), ("long", ["one", "two", "three"]), ("evidence", None)):
                 with self.subTest(tag):
                     self.assertEqual(dv._builds_for(self.out.with_suffix(".toml"), [tag]), builds)
+
+    def test_a_tag_that_no_row_carries(self):
+        copy = self.out.with_suffix(".toml")
+        copy.write_text('[[item]]\ntest = [{ args = [], tags = ["short", "long"] }]\n', encoding="utf-8")
+        dv._known_tags(copy, ["long"])
+        with self.assertRaisesRegex(dv.ToolError, "no row of the item table has the tag shrt. It has: long, short"):
+            dv._known_tags(copy, ["long", "shrt"])
 
     def test_the_seeds_of_the_table(self):
         self.assertNotIn("--random-seeds", self.regress("--tag", "functional")[1][0])

@@ -89,6 +89,9 @@ class FetchUvmTest(unittest.TestCase):
         with mock.patch.dict(os.environ):
             os.environ.pop("UVM_HOME", None)
             self.assertEqual(dv.check_uvm({"uvm": self.entry}).state, dv.DIFFERS)
+        for named, wanted in (("/nowhere", "UVM_HOME names /nowhere"), ("", "run dv.py fetch-uvm")):
+            with mock.patch.dict(os.environ, {"UVM_HOME": named}):
+                self.assertIn(wanted, toolchain.no_uvm())
 
 
 class DoctorTest(unittest.TestCase):
@@ -122,7 +125,8 @@ class DoctorTest(unittest.TestCase):
             self.assertIn("set KIRIMA_TOOLS", dv.check_repository("kirimasim-regress", {"commit": "0" * 40, "needed_from": "M4"}).found)
             os.environ["KIRIMA_TOOLS"] = "/nowhere"
             self.assertIn("not in KIRIMA_TOOLS", dv.check_repository("kirimasim-regress", {"commit": "0" * 40, "needed_from": "M4"}).found)
-        self.assertEqual(dv.check_package("no-such-package", {"version": "1", "needed_from": "M9"}).state, dv.LATER)
+        found = dv.check_package("no-such-package", {"version": "1", "needed_from": "M9"})
+        self.assertEqual((found.state, "requirements.txt" in found.found), (dv.LATER, True))
         self.assertEqual(dv.check_package("no-such-package", {"version": "1", "needed_from": "M1b"}).state, dv.MISSING)
 
     def test_the_lock_file_is_complete(self):

@@ -88,6 +88,12 @@ def find_uvm(lock: dict[str, Any]) -> Path | None:
     return home if (home / "src" / "uvm_pkg.sv").is_file() else None
 
 
+def no_uvm() -> str:
+    """What to do when find_uvm finds nothing."""
+    named = os.environ.get("UVM_HOME")
+    return f"UVM_HOME names {named}, which has no src/uvm_pkg.sv. Correct it, or unset it" if named else "run dv.py fetch-uvm"
+
+
 def find_repository(name: str) -> Path | None:
     tools = os.environ.get("KIRIMA_TOOLS")
     path = Path(tools).resolve() / name if tools else None

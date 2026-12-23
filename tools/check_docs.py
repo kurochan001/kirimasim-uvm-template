@@ -156,7 +156,7 @@ def stale(paths: Sequence[Path], root: Path, versions: dict[str, str]) -> list[s
                 tool, _, version = item.rpartition(" ")
                 pinned = versions.get(tool.lower())
                 if pinned is None or not (pinned == version or (COMMIT.fullmatch(pinned) and len(version) >= 7 and pinned.startswith(version))):
-                    found.append(f"{path.relative_to(root)}: checked with {item}, tools.lock.json has {pinned}")
+                    found.append(f"{path.relative_to(root)}: checked with {item}, {f'tools.lock.json has {pinned}' if pinned else 'which is not in tools.lock.json'}")
     return found
 
 
