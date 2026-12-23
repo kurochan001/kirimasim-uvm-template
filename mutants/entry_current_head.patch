@@ -2,6 +2,7 @@ What: SQ_HEAD of an entry is the present head of the queue, not the index after 
 Block: cmd_dma_top
 Check: dma_2
 Expects: word 2 of the entry
+Formal: ap_w_stays
 --- a/rtl/cmd_dma_top.sv
 +++ b/rtl/cmd_dma_top.sv
 @@ -277,7 +277,7 @@

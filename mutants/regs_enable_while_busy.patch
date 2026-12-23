@@ -2,6 +2,7 @@ What: CTRL.ENABLE can be set while the engine is still busy
 Block: cmd_dma_regs
 Check: regs_access
 Expects: ENABLE while busy
+Formal: cmd_dma_top/u_dut.u_cq.am_clear
 --- a/rtl/regs/cmd_dma_regs.sv
 +++ b/rtl/regs/cmd_dma_regs.sv
 @@ -188,7 +188,6 @@

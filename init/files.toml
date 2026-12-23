@@ -154,6 +154,7 @@ example = [
   "tb/env/cmd_dma_perf_monitor.svh",
   "tb/env/cmd_dma_scoreboard.svh",
   "tb/env/cmd_dma_vsequencer.svh",
+  "tb/formal/cmd_dma_top_env.sv",
   "tb/num_sq_top.sv",
   "tb/ral/cmd_dma_reg_pkg.sv",
   "tb/refmodel/cmd_dma_dpi.cpp",

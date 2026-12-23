@@ -2,6 +2,7 @@ What: The limit of 4 outstanding reads leaves out the fetch
 Block: cmd_dma_top
 Check: dma_2
 Expects: are outstanding
+Formal: ap_four_reads
 --- a/rtl/cmd_dma_top.sv
 +++ b/rtl/cmd_dma_top.sv
 @@ -164,7 +164,7 @@

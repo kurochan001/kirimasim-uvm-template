@@ -38,6 +38,10 @@ sources = [
 ]
 clock = "clk"
 reset = "rst_n"
+formal = 24   # from a reset to the end of a command, with the accesses that start it
+formal_wrapper = "tb/formal/cmd_dma_top_env.sv"
+formal_assumed = ["u_cq.am_head"]   # section 9.2: software moves the head only over entries that the engine has written
+refused_by = ["native"]             # the ports of cmd_dma_regs with a copy for each queue have two dimensions
 
 [[block]]
 name = "cmd_dma_regs"

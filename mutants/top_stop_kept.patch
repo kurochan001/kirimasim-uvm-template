@@ -2,6 +2,7 @@ What: The flag of an error is still 1 when the next command begins, whose transf
 Block: cmd_dma_top
 Check: dma_2
 Expects: am_start
+Formal: u_dut.u_wr.am_start
 --- a/rtl/cmd_dma_top.sv
 +++ b/rtl/cmd_dma_top.sv
 @@ -228,6 +228,8 @@
