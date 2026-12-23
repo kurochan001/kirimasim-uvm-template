@@ -137,7 +137,7 @@ M8 は書き終えました。保守者は 2026-12-23 に開始を認めまし�
 
 それより前の夜間回帰では、6 つのテストとスコアボードに誤りが見つかり、設計の誤りはありませんでした。夜間回帰が不合格になったら、まず記録を見てください。それぞれをどう見つけたかを書いてあります。
 
-M8 の最初の部分は、2026-12-23 に `6f8982f` としてプッシュしました。検査は、両方のシステムの [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158327) と、ワークフロー [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158296) で合格しました。このファイルだけを変えた `c7ac6c6` の[実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51133813842)では、GitHub に macOS のマシンの空きがなく、ubuntu-24.04 だけが合格しました。`nightly.yml` と `kirimasim-main.yml` は、まだ GitHub で動いていません。
+M8 の最初の部分は、2026-12-23 に `6f8982f` としてプッシュしました。検査は、両方のシステムの [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158327) と、ワークフロー [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158296) で合格しました。このファイルだけを変えた `c7ac6c6` の[実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51133813842)では、GitHub に macOS のマシンの空きがなく、ubuntu-24.04 だけが合格しました。`nightly.yml` の最初の[実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51235899899)は、同じ日に `33d0495` で手動で始め、合格しました。シミュレーション 323 回と、117 項目のうち 114 が合格し、50 分かかりました。小さなブロックで届かなかった点は、すべて受け入れ済みのレビューにあります。`kirimasim-main.yml` は、まだ GitHub で動いていません。
 
 M8 は、2026-12-23 に `63202a3` としてプッシュしました。保守者は同じ日に、M8 が変えた行を、そのコミットの内容で承認しました。52 項目と、計画のブックの C-06 です。また、C-06 と C-08 が 100 % を求めるのは、キュー 2 本のビルドだけだと決めました。2 つの行にそう書きました。保守者は、同じ日にその文を承認し、届かなかった点のレビューの最後の 2 行を受け入れました。
 
@@ -145,7 +145,7 @@ M8 は、2026-12-23 に `63202a3` としてプッシュしました。保守者�
 
 2026-12-23 に、`tools/local_ci.py` のすべての検査が、WSL2 でも合格しました。x86-64 の Ubuntu 24.04.4 と、固定した版のツールを使いました（[計画](docs/PLAN.ja.md)の 17 節）。回帰の全体は、WSL2 ではまだ動かしていません。
 
-M9 は書き終えました。保守者は 2026-12-23 に、`nightly.yml` の最初の実行が終わる前に、開始を認めました。できているものは次のとおりです。
+M9 は書き終えました。保守者は 2026-12-23 に、開始を認めました。できているものは次のとおりです。
 
 - 作業用のディレクトリに作った [2 つ目の設計](docs/notes/m9-second-design.ja.md) `pkt_sum`。共有の部品の誤りが 6 つ見つかり、直した。新しい設計のためにスクリプトや共有のエージェントを変える必要は、もうない。
 - テスト付きのエージェントのスケルトンを書く `scripts/new_agent.py`。
@@ -154,7 +154,7 @@ M9 は書き終えました。保守者は 2026-12-23 に、`nightly.yml` の最
 - [読者テスト](docs/notes/m9-reader-test.ja.md)。この作業を見ていない 4 つのセッションが、コース、マニュアル、ADAPTING.ja.md をたどった。117 か所の指摘があり、文書とスクリプトを直した。4 人目は、自分の設計 `evt_count` を作った。
 - 版 0.1.0 の[変更履歴](CHANGELOG.ja.md)。まだ公開していない。
 - 新しい[ツールの不足](docs/notes/tool-gaps.ja.md) 2 つ。kirimasim-formal-native の G24 と、kirimasim の G25 である。Issue にはまだしていない。
-- シート `progress` の回帰 `m9-1`。シミュレーション 323 回と、117 項目のうち 114 が合格した。M8 の後と同じである。
+- シート `progress` の回帰 `m9-1`。シミュレーション 323 回と、117 項目のうち 114 が合格した。M8 の後と同じである。スクリプトを最後に変えた後の `72e81ec` でも、同じ数になった。
 
 M9 は、承認済みの検証項目表の行を 1 つ変えました。REG-REFUSED の To cover にある "a queue" が、"a copy of a register" になりました。生成する行は、どの設計にも合う必要があるためです。状態は `changed` なので、新しい承認が要ります。
 
@@ -173,7 +173,7 @@ M9 はまだプッシュしていません。`tools/local_ci.py` の検査は、
 4. 計画のブックを正しく保ちます。承認の後に変わった行には、新しい承認が要ります。計画のブックを変えるたびに `dv.py vplan check` と `dv.py vplan export` を動かし、TOML の写しと一緒にコミットします。検証項目表や仕様書を変えた後は、先に `dv.py vplan sources` を動かします。RTL を変えた後は、`mutants/` のパッチがまだ当たることを確かめます。当たらないものは `scripts/mutate.py` が拒否します。
 5. M3b を閉じます。保守者は、M9 のプッシュの後に 1 回、「Use this template」で作ったリポジトリで README の手順を試します。
    新しいファイルには、`init/files.toml` の行が要ります。題材のファイルは分類 `example` に入れます。共通のファイルがそれを必要としてはいけません。
-6. M8 を閉じます。GitHub での `nightly.yml` と `kirimasim-main.yml` の最初の実行を見て、そこで分かったことを直します。`nightly.yml` の最初の[実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51235899899)は、2026-12-23 に `33d0495` で手動で始めました。
+6. M8 を閉じます。GitHub での `kirimasim-main.yml` の最初の実行（土曜日）を見て、そこで分かったことを直します。夜間回帰が不合格になったら、先にそれを見ます。
    テストか環境か RTL を変えたら、回帰の全体をもう一度動かします。`dv.py regress --tag functional --evidence --formal` の後に `dv.py vplan progress` です。フォーマルの検査と同時に、ほかのものを動かしてはいけません。
 7. M9 を閉じます。下にある、保守者を待つ点を済ませ、その後で版 0.1.0 を用意します。保守者の了承なしに、タグを付けたり公開したりしてはいけません。
 8. M9 の後は、複数のファイルでできたフォーマルの対象です。提案から始めます。

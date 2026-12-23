@@ -137,7 +137,7 @@ M8 is written. The maintainer gave the go for it on 2026-12-23. It holds:
 
 The nightly runs before these found errors in six tests and one in the scoreboard, and none in the design. When a nightly run fails, look at the record first: it says how each of them was found.
 
-The first part of M8 was pushed as `6f8982f` on 2026-12-23. The checks pass in its runs of [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158327) on both systems and of the workflow [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158296). In the [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51133813842) for `c7ac6c6`, which changed this file alone, GitHub had no machine with macOS, and ubuntu-24.04 passed. `nightly.yml` and `kirimasim-main.yml` have not run on GitHub yet.
+The first part of M8 was pushed as `6f8982f` on 2026-12-23. The checks pass in its runs of [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158327) on both systems and of the workflow [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51125158296). In the [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51133813842) for `c7ac6c6`, which changed this file alone, GitHub had no machine with macOS, and ubuntu-24.04 passed. The first [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51235899899) of `nightly.yml`, started by hand at `33d0495` on the same day, passed: 323 simulations, 114 of the 117 items, 50 minutes. The points of the small blocks that it missed are all in the accepted review. `kirimasim-main.yml` has not run on GitHub yet.
 
 M8 was pushed as `63202a3` on 2026-12-23. On the same day the maintainer approved the rows that M8 had changed, as committed there: 52 items, and C-06 of the plan workbook. They also decided that C-06 and C-08 ask for 100 % in the build with two queues alone. The two rows say so now. The maintainer approved their text, and accepted the last two rows of the review of the missed points, on the same day.
 
@@ -145,7 +145,7 @@ The draft of the review of the missed code was pushed as `6e6f736` on 2026-12-23
 
 On 2026-12-23 every check of `tools/local_ci.py` passed on WSL2 too, with Ubuntu 24.04.4 for x86-64 and the pinned tools ([plan](docs/PLAN.md#17-confirmed-trials-of-2026-12-19), section 17). The whole regression has not run there.
 
-M9 is written. The maintainer gave the go for it on 2026-12-23, while the first run of `nightly.yml` was still going. It holds:
+M9 is written. The maintainer gave the go for it on 2026-12-23. It holds:
 
 - a [second design](docs/notes/m9-second-design.md), `pkt_sum`, made in a working directory. It found six errors of the shared parts, which are corrected. No script and no shared agent has to change for a new design now;
 - `scripts/new_agent.py`, which writes the skeleton of an agent with its tests;
@@ -154,7 +154,7 @@ M9 is written. The maintainer gave the go for it on 2026-12-23, while the first 
 - the [reader test](docs/notes/m9-reader-test.md): four sessions that had not seen the work followed the course, the manual and ADAPTING.md. They wrote down 117 places, and the documents and the scripts are corrected. The fourth one made a design of its own, `evt_count`;
 - the [changelog](CHANGELOG.md) of version 0.1.0, which is not released;
 - two new [tool gaps](docs/notes/tool-gaps.md), G24 of kirimasim-formal-native and G25 of kirimasim. They are not filed as issues yet;
-- the regression `m9-1` in the sheet `progress`: 323 simulations and 114 of the 117 items pass, as after M8.
+- the regression `m9-1` in the sheet `progress`: 323 simulations and 114 of the 117 items pass, as after M8. The same numbers came out at `72e81ec`, after the last change of the scripts.
 
 M9 changed one approved row of the item table: To cover of REG-REFUSED says "a copy of a register" in place of "a queue", because the generated rows have to fit any design. Its status is `changed`, so it needs a new approval.
 
@@ -173,7 +173,7 @@ M9 is not pushed. The checks of `tools/local_ci.py` pass on macOS arm64.
 4. Keep the plan workbook right. A row that changes after the approval needs a new one. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
 5. Close M3b. The maintainer tries the README on a repository made with "Use this template", once, after the push of M9.
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
-6. Close M8: look at the first runs of `nightly.yml` and `kirimasim-main.yml` on GitHub, and correct what they show. The first [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51235899899) of `nightly.yml` was started by hand at `33d0495` on 2026-12-23.
+6. Close M8: look at the first run of `kirimasim-main.yml` on GitHub, on a Saturday, and correct what it shows. When a nightly run fails, look at it first.
    A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
 7. Close M9: the points below that wait for the maintainer, then version 0.1.0. Do not tag or publish it without the maintainer's go.
 8. After M9, formal targets of several files. Begin with a proposal.

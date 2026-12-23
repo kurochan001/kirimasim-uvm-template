@@ -73,6 +73,8 @@ After the second pair every pair of test and build ran with eight new seeds, 171
 
 Three runs without a failure show that failures have become rare, and prove nothing more.
 
+The first run of `nightly.yml` on GitHub ([run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51235899899)) passed on 2026-12-23, at `33d0495` on ubuntu-24.04, with the master seed 2232627743: 323 of 323 simulations and 114 of 117 items. The regression took 50 minutes there. The points of the small blocks that it missed are all in the [review](../reviews/unr-2026-12-22.md), where the maintainer has accepted them.
+
 ## The regression with the seeds of the table
 
 The same commit then ran with the fixed seeds of the item table. It is the snapshot `m8-1` in the sheet `progress`: 321 of 321 simulations and 114 of the 117 items pass.
@@ -119,4 +121,4 @@ The record of now comes from the runs at `db035c2`. The maintainer approved the 
 
 ## Not confirmed
 
-- The time of `nightly.yml` and `kirimasim-main.yml` on the machines of GitHub. Neither has run there yet.
+- The time of `kirimasim-main.yml` on the machines of GitHub. It has not run there yet.

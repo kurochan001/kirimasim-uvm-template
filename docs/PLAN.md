@@ -880,7 +880,7 @@ M8 ran in the same way, on 2026-12-23 ([record](notes/m8-regression.md)):
 | Trial of M8 | Result |
 | --- | --- |
 | New seeds | The first four nightly runs showed errors in six tests and in one count of the scoreboard. None of the failures was one of the design. Then three runs in a row passed, with 321 simulations each |
-| The time of a nightly run | 12 to 26 minutes with 10 or 12 jobs on macOS arm64, 3 to 4 of them for the formal targets |
+| The time of a nightly run | 12 to 26 minutes with 10 or 12 jobs on macOS arm64, 3 to 4 of them for the formal targets. 50 minutes on ubuntu-24.04 at GitHub, where the first [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51235899899) of `nightly.yml` passed |
 | The planted bugs | All 38 are found, in one minute |
 | A status report written by an assistant | 27 figures are those of their source. `dv.py figures` found the one wrong figure of the draft, and finds each figure that is changed by one afterwards ([record](notes/m8-trials.md)) |
 
@@ -918,7 +918,7 @@ The checks ran on WSL2 on 2026-12-23, at `8c6c966`. The system there is Ubuntu 2
 | How ChatGPT and Microsoft 365 Copilot handle the example specification and the prompt | The maintainer repeats the trial of section 6.5 | M1b or later |
 | Whether the whole regression passes on WSL2. The checks of `tools/local_ci.py` pass there (section 17) | Run `dv.py regress --tag functional --evidence --formal` there | M9 or later |
 | Whether the steps for a copy hold for a repository that GitHub makes with "Use this template". The check `init` makes its copy from the files of the working tree | The maintainer makes a trial repository and follows the README | After the push of M3b |
-| The time of the nightly runs in CI, and whether both new workflows pass there. Section 17 has the times of the workflow `formal` and of a nightly run on macOS arm64 | Look at the first runs of `nightly.yml` and `kirimasim-main.yml` | After their first runs |
+| Whether `kirimasim-main.yml` passes in CI, and its time. `nightly.yml` passes there (section 17) | Look at the first run of `kirimasim-main.yml` | After its first run, on a Saturday |
 
 ## 19. Out of scope
 
