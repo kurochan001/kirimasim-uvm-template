@@ -128,7 +128,7 @@ M8 is written. The maintainer gave the go for it on 2026-12-23. It holds:
 - `dv.py figures` (`scripts/figures.py`), which compares the figures of a report with their sources, the [prompt](docs/ai/PROMPT_REPORT.md) for a status report, and its [trial](docs/notes/m8-trials.md);
 - a [draft](docs/reviews/rtl-2026-12-23.md) of the reviews for PORT-02, CLK-01 and PAR-02, chapter 12 of the course, step 13 of the guide to building an environment, and the tool gap G23, which is the issue #345 of kirimasim, filed on 2026-12-23 with the maintainer's go;
 - the [record](docs/notes/m8-regression.md): three nightly runs in a row at `db035c2` without a failure (C-03), then the regression with the seeds of the table, 323 simulations and 114 of the 117 items. It is the snapshot `m8-2` in the sheet `progress`. The other three items are the reviews, whose rows the maintainer accepted on the same day. `scripts/mutate.py` finds all 40 bugs;
-- the [sign-off record](docs/signoff/cmd_dma.md) of the example, which is not signed off. The scripts find no open point in it, and the decision is that of a person;
+- the [sign-off record](docs/signoff/cmd_dma.md) of the example, which is not signed off. The maintainer decided on 2026-12-23 to keep it as an example with an empty decision, and M8 needs no more than this. The [reasons](docs/signoff/README.md#the-example) are there, C-17 first;
 - the [review of the missed code](docs/reviews/code-2026-12-23.md) for C-08, with a decision in every row. Its draft found a gap: no check looked at the upper bits of the statistics on their way to PRDATA. The test `t_stat_wrap` closed it.
 
 The nightly runs before these found errors in six tests and one in the scoreboard, and none in the design. When a nightly run fails, look at the record first: it says how each of them was found.
@@ -152,9 +152,9 @@ On 2026-12-23 every check of `tools/local_ci.py` passed on WSL2 too, with Ubuntu
    Never fill Reviewed by, Review date, Answer or Answered by for the maintainer without a clear word. A row that changes after the approval needs a new one. Write to the workbook only while Excel has it closed.
    After each change of the workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit the three files together.
 4. Keep the plan workbook right. A row that changes after the approval needs a new one. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
-5. Close M3b. The maintainer tries the README on a repository made with "Use this template".
+5. Close M3b. The maintainer tries the README on a repository made with "Use this template", once, after M9 has tidied the README.
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
-6. Close M8: look at the first runs of `nightly.yml` and `kirimasim-main.yml` on GitHub, and take in what the maintainer decides on the questions below. M9 begins when the maintainer says so.
+6. Close M8: look at the first runs of `nightly.yml` and `kirimasim-main.yml` on GitHub, and correct what they show. M9 begins when the first run of `nightly.yml` has been looked at and shows no problem. The maintainer gave the go for this on 2026-12-23. The files saved by Word do not hold it up.
    A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
 7. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U0 to U3 are done, and U4 to U9 each need a proposal first. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
 
@@ -168,9 +168,8 @@ On 2026-12-23 every check of `tools/local_ci.py` passed on WSL2 too, with Ubuntu
 
 ## Open questions for the maintainer
 
-- The decision on the [sign-off record](docs/signoff/cmd_dma.md) of the example. No tool reports C-17, the open risks with the impact high.
-- A save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
-- Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
+- By the end of M9, a save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
+- At the same time, small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.
 
 ## Not confirmed
