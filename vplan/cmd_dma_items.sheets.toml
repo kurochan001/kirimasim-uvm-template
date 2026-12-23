@@ -5071,7 +5071,7 @@ value = "docs/dut/cmd_dma_spec.docx"
 
 [[about]]
 field = "source.spec_sha256"
-value = "e19dd71cd914b4668b270b08253b5949d8bd5654110873692c7af350485ccdad"
+value = "910bbc1425401c2321650d4f4e07f3c9e710806a436f44172e72d4b703e5f5d1"
 
 [[about]]
 field = "source.registers"

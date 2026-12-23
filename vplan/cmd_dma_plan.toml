@@ -19,7 +19,7 @@ value = "docs/dut/cmd_dma_spec.docx"
 
 [[overview]]
 field = "source.spec_sha256"
-value = "e19dd71cd914b4668b270b08253b5949d8bd5654110873692c7af350485ccdad"
+value = "910bbc1425401c2321650d4f4e07f3c9e710806a436f44172e72d4b703e5f5d1"
 
 [[overview]]
 field = "source.items"
@@ -27,7 +27,7 @@ value = "vplan/cmd_dma_items.xlsx"
 
 [[overview]]
 field = "source.items_sha256"
-value = "a005ef0315ced07d8cccbb084e9e744bb6816cd47d94170c59127c2373c3e39d"
+value = "dfbe514557be7b729002361ddfce73ffb0c5892f1578f26ac8a90434f13c1202"
 
 [[overview]]
 field = "scope.in"

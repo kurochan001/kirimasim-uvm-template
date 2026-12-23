@@ -1,7 +1,7 @@
 {
  "schema": "kirimasim-uvm-template.spec/1",
  "source": "docs/dut/cmd_dma_spec.docx",
- "source_sha256": "e19dd71cd914b4668b270b08253b5949d8bd5654110873692c7af350485ccdad",
+ "source_sha256": "910bbc1425401c2321650d4f4e07f3c9e710806a436f44172e72d4b703e5f5d1",
  "sections": [
   {
    "number": "1",
