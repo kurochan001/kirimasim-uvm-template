@@ -6,7 +6,7 @@
 
 2026-12-22 に [Linux x86-64 用の 0.7.1](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1)（`e7a1e0c8ec14`）で再確認しました。0.7.0 で失敗した再現例のうち、G8 と G10〜G17 の 9 件が動きました。残る 6 件は、いずれも終了値 2 で、下記の診断が出ます。このうち 5 件は Issue に `main` での修正が報告されています。G23 は 0.7.1 で新しく見つけました。固定版で再現例が動くまでは回避策を使います。
 
-G2 は macOS 用のアーカイブ、G5 は別の検査器、G18〜G22 は kirimasim-unr、G24 はもう 1 つの検査器の制約です。表では[固定版](../../tools.lock.json)での結果と、2026-12-22 時点の Issue の状態を分けました。表の後に発見時の症状と回避策を残しています（[計画](../PLAN.ja.md)の原則 6）。ほかのリポジトリへの Issue は保守者の承認後に提出します。
+G2 は macOS 用のアーカイブ、G5 は別の検査器、G18〜G22 は kirimasim-unr、G24 と G26〜G29 はもう 1 つの検査器の制約です。表では[固定版](../../tools.lock.json)での結果と、2026-12-22 時点の Issue の状態を分けました。表の後に発見時の症状と回避策を残しています（[計画](../PLAN.ja.md)の原則 6）。ほかのリポジトリへの Issue は保守者の承認後に提出します。
 
 | 不足 | 初めて確認した版 | 固定版での結果 | Issue |
 | --- | --- | --- | --- |
@@ -35,8 +35,12 @@ G2 は macOS 用のアーカイブ、G5 は別の検査器、G18〜G22 は kirim
 | G23 並行アサーションの中の、アンパック構造体のメンバー | kirimasim 0.7.1 | 未対応 | [kirimasim #345](https://github.com/kurochan001/kirimasim/issues/345) 未解決 |
 | G24 組み合わせ回路での、ベクタの一部への代入 | kirimasim-formal-native `1cecfc1` | 未対応（README に記載あり） | [kirimasim-formal-native #14](https://github.com/kurochan001/kirimasim-formal-native/issues/14) 未解決 |
 | G25 64 ビットを超える乱数変数と `default` の bin | kirimasim 0.7.1 | 未対応 | [kirimasim #349](https://github.com/kurochan001/kirimasim/issues/349) 未解決 |
+| G26 つながないままのインスタンスの出力 | kirimasim-formal-native `1cecfc1` | 未対応（README に記載あり） | [kirimasim-formal-native #16](https://github.com/kurochan001/kirimasim-formal-native/issues/16) 未解決 |
+| G27 複数の信号につないだインスタンスの出力 | kirimasim-formal-native `1cecfc1` | 未対応（README に記載あり） | [kirimasim-formal-native #17](https://github.com/kurochan001/kirimasim-formal-native/issues/17) 未解決 |
+| G28 モジュールの中の `import` と、package の列挙型の値 | kirimasim-formal-native `1cecfc1` | 未対応 | [kirimasim-formal-native #18](https://github.com/kurochan001/kirimasim-formal-native/issues/18) 未解決 |
+| G29 再生での、列挙型のレジスタの初期値 | kirimasim-formal-native `1cecfc1` | テストベンチがコンパイルできない | [kirimasim-formal-native #19](https://github.com/kurochan001/kirimasim-formal-native/issues/19) 未解決 |
 
-G1 の Issue は M0 以前、G4 の Issue は M2 以前からありました。G2 の Issue は 2026-12-19 に提出し、同日に解決しました。G3 と G5〜G17 の Issue は 2026-12-20 に、G18〜G22 の Issue は 2026-12-22 に、G23〜G25 の Issue は 2026-12-23 に提出しました。
+G1 の Issue は M0 以前、G4 の Issue は M2 以前からありました。G2 の Issue は 2026-12-19 に提出し、同日に解決しました。G3 と G5〜G17 の Issue は 2026-12-20 に、G18〜G22 の Issue は 2026-12-22 に、G23〜G29 の Issue は 2026-12-23 に提出しました。
 
 G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi_arrays`、G3、G4、G6〜G17、G23、G25 は `python3 tests/sims/run.py --out work/gaps --only gaps` で再確認できます。新しい出力先を指定してください。G2 の確認には macOS arm64 で最初のコマンドを実行します。以下の追加確認では、再現例を一時的に変え、`--fail-on-error` を付けて実行しました。
 
@@ -279,3 +283,43 @@ G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi
 - `main` での確認：2026-12-23 に macOS arm64 で `ab81fb45836b` を試しました。どちらも、まだ断られます。
 - 影響：`scripts/new_agent.py` は、64 ビットを超える信号を受け付けません。
 - 回避策：`rand bit [63:0] data[2]` のように、64 ビット以下のワードの乱数の配列にして、ドライバでつなぎます。2026-12-23 に 0.7.1 で試しました。
+
+## G26 つながないままのインスタンスの出力
+
+2026-12-23、[複数ファイルのフォーマル対象](formal-files-proposal.ja.md)の試行で見つけました。
+
+- 起きること：`.spare()` のように出力をつながないままにすると、終了値 2 で、`invalid or unsupported: unconnected port: spare` を出して終わります。ポートの並びから省いても同じです。kirimasim-formal-native の README に書かれた制限です。kirimasim-formal は受け付けます。
+- 再現例：[open_output.sv](tool-gaps/open_output.sv)。`kirimasim-formal-native open_output 3 docs/notes/tool-gaps/open_output.sv <新しいディレクトリ>` で確かめます。
+- `main` での確認：2026-12-23 に macOS arm64 で `9c8b877` を試しました。まだ断られます。
+- 影響：`cmd_dma_wr` と `cmd_dma_rd` は、中のブロックの出力をそれぞれ 4 つ、つながないままにしています。`cmd_dma_top` には 8 つあります。
+- 回避策：名前を付けた信号につなぎ、誰も読まないようにします。または、[ブロックの一覧](../strategy/blocks.toml)に `refused_by = ["native"]` と書きます。
+
+## G27 複数の信号につないだインスタンスの出力
+
+2026-12-23、同じ試行で見つけました。
+
+- 起きること：出力を `.q({high, low})` や `.q(bus[1:0])` のようにつなぐと、終了値 2 で、`invalid or unsupported: child output requires a matching whole signal` を出して終わります。README に書かれた制限です。kirimasim-formal は、どちらの形も受け付けます。メッセージには、ポートの名前もインスタンスの名前もありません。
+- 再現例：[split_output.sv](tool-gaps/split_output.sv)。`kirimasim-formal-native split_output 3 docs/notes/tool-gaps/split_output.sv <新しいディレクトリ>` で確かめます。
+- `main` での確認：2026-12-23 に macOS arm64 で `9c8b877` を試しました。どちらの形も、まだ断られます。
+- 影響：`cmd_dma_wr` は、FIFO の 2 つのフィールドをこの形で分けています。`cmd_dma_top` も同じです。
+- 回避策：1 つの信号につなぎ、`assign` で分けます。
+
+## G28 モジュールの中の import と、package の列挙型の値
+
+2026-12-23、同じ試行で見つけました。
+
+- 起きること：モジュールの先頭か中に `import p::*;` があると、終了値 2 で、`invalid or unsupported: unsupported module member:` を出して終わります。式の中で列挙型の値 `p::RUN` を使うと、`expected an enum in the top module` になります。kirimasim-formal は、どちらも受け付けます。
+- 再現例：[package_import.sv](tool-gaps/package_import.sv)。`kirimasim-formal-native package_import 3 docs/notes/tool-gaps/package_import.sv <新しいディレクトリ>` で確かめます。
+- `main` での確認：2026-12-23 に macOS arm64 で `9c8b877` を試しました。まだ断られます。
+- 影響：題材の RTL には package がないので、影響はありません。package を使う設計は多くあります。
+- 回避策：型は `p::word_t`、定数は `p::N` と書くか、`import p::*;` をモジュールの外に置きます。3 つとも受け付けます。列挙型は、使うモジュールの中で宣言します。
+
+## G29 再生での、列挙型のレジスタの初期値
+
+2026-12-23、同じ試行で見つけました。
+
+- 起きること：kirimasim-formal-native の `tools/replay.py` は、列挙型のレジスタを `--deposit` に渡すと、テストベンチに `force dut.state_q = 2'b00;` と書きます。キャストがないので型が合いません。kirimasim がテストベンチを断り、再生は確認されずに終わります。検査器の答えには影響しません。
+- 再現例：[enum_start.sv](tool-gaps/enum_start.sv)。まず `kirimasim-formal-native --details enum_start 3 docs/notes/tool-gaps/enum_start.sv <ディレクトリ>` を動かします。次に `tools/replay.py <ディレクトリ>/report.json ap_go <新しいディレクトリ> --source docs/notes/tool-gaps/enum_start.sv --sim <kirimasim> --deposit state_q` を動かします。
+- `main` での確認：2026-12-23 に macOS arm64 で `9c8b877` を試しました。同じ結果です。
+- 影響：`cmd_dma_top` にこのようなレジスタがあります。1 ファイルの対象にはありません。
+- 回避策：中に別のブロックを持ち、リセットから始まる対象は、入力だけを与えて再生します。1 ファイルの対象では、列挙型の代わりに `logic` と定数を使います。

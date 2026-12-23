@@ -6,7 +6,7 @@ Checked with: kirimasim 0.7.1.
 
 On 2026-12-22, the [Linux x86-64 release](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1) (`e7a1e0c8ec14`) ran nine examples that failed on 0.7.0 (G8 and G10–G17). Six of the gaps found before remain in this release, and G23 was found with it. Each still gives exit code 2 and the diagnostic recorded below. Five of these have fixes on `main` reported in the linked issues. Keep the workarounds until the pinned release runs the examples.
 
-G2 concerns the macOS archive. G5 belongs to a separate checker, G18 to G22 to kirimasim-unr, and G24 to the other checker. The table distinguishes the result with the [pinned tools](../../tools.lock.json) from the state of each issue on 2026-12-22. The original symptoms and workarounds follow the table ([principle 6](../PLAN.md#3-principles)). Filing an issue in another repository requires the maintainer's approval.
+G2 concerns the macOS archive. G5 belongs to a separate checker, G18 to G22 to kirimasim-unr, and G24 and G26 to G29 to the other checker. The table distinguishes the result with the [pinned tools](../../tools.lock.json) from the state of each issue on 2026-12-22. The original symptoms and workarounds follow the table ([principle 6](../PLAN.md#3-principles)). Filing an issue in another repository requires the maintainer's approval.
 
 | Gap | First seen with | Result with pinned tools | Issue |
 | --- | --- | --- | --- |
@@ -35,8 +35,12 @@ G2 concerns the macOS archive. G5 belongs to a separate checker, G18 to G22 to k
 | G23 A member of an unpacked structure in a concurrent assertion | kirimasim 0.7.1 | Refused | [kirimasim #345](https://github.com/kurochan001/kirimasim/issues/345) open |
 | G24 An assignment to a part of a vector in combinational logic | kirimasim-formal-native `1cecfc1` | Refused, as its README says | [kirimasim-formal-native #14](https://github.com/kurochan001/kirimasim-formal-native/issues/14) open |
 | G25 A random variable, or a `default` bin, of more than 64 bits | kirimasim 0.7.1 | Refused | [kirimasim #349](https://github.com/kurochan001/kirimasim/issues/349) open |
+| G26 An open output of an instance | kirimasim-formal-native `1cecfc1` | Refused, as its README says | [kirimasim-formal-native #16](https://github.com/kurochan001/kirimasim-formal-native/issues/16) open |
+| G27 An output of an instance connected to several signals | kirimasim-formal-native `1cecfc1` | Refused, as its README says | [kirimasim-formal-native #17](https://github.com/kurochan001/kirimasim-formal-native/issues/17) open |
+| G28 `import` inside a module, and an enumeration value of a package | kirimasim-formal-native `1cecfc1` | Refused | [kirimasim-formal-native #18](https://github.com/kurochan001/kirimasim-formal-native/issues/18) open |
+| G29 The start value of a register of an enumeration type in the replay | kirimasim-formal-native `1cecfc1` | The testbench does not compile | [kirimasim-formal-native #19](https://github.com/kurochan001/kirimasim-formal-native/issues/19) open |
 
-The issues for G1 and G4 were already open before M0 and M2 respectively. The issue for G2 was filed and closed on 2026-12-19. G3 and G5 to G17 were filed on 2026-12-20, G18 to G22 on 2026-12-22, and G23 to G25 on 2026-12-23.
+The issues for G1 and G4 were already open before M0 and M2 respectively. The issue for G2 was filed and closed on 2026-12-19. G3 and G5 to G17 were filed on 2026-12-20, G18 to G22 on 2026-12-22, and G23 to G29 on 2026-12-23.
 
 Run `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi_arrays` for G1 and G2, and `python3 tests/sims/run.py --out work/gaps --only gaps` for G3, G4, G6–G17, G23 and G25. Use a fresh output directory. For G2 run the first command on macOS arm64. The extra checks below used temporary variants of the examples with `--fail-on-error`.
 
@@ -279,3 +283,43 @@ Found on 2026-12-23, with an agent for a bus with 128 bits of data.
 - On `main`: at `ab81fb45836b`, tried on 2026-12-23 on macOS arm64, both are still refused.
 - Effect: `scripts/new_agent.py` takes no signal of more than 64 bits.
 - Workaround: an array of random words of up to 64 bits, such as `rand bit [63:0] data[2]`, which the driver puts together. Tried on 2026-12-23 with 0.7.1.
+
+## G26 An open output of an instance
+
+Found on 2026-12-23, in the trial for [formal targets of several files](formal-files-proposal.md).
+
+- What happens: an instance with an output that nobody connects, `.spare()`, ends with exit code 2 and `invalid or unsupported: unconnected port: spare`. Leaving the port out of the list gives the same. The README of kirimasim-formal-native names this limit. kirimasim-formal accepts the form.
+- Reproduction: [open_output.sv](tool-gaps/open_output.sv), with `kirimasim-formal-native open_output 3 docs/notes/tool-gaps/open_output.sv <new directory>`.
+- On `main`: at `9c8b877`, tried on 2026-12-23 on macOS arm64, the form is still refused.
+- Effect: `cmd_dma_wr` and `cmd_dma_rd` each leave four outputs of their inner blocks open, and `cmd_dma_top` leaves eight.
+- Workaround: a signal with a name, which nobody reads. Or `refused_by = ["native"]` in the [block list](../strategy/blocks.toml).
+
+## G27 An output of an instance connected to several signals
+
+Found on 2026-12-23, in the same trial.
+
+- What happens: `.q({high, low})` or `.q(bus[1:0])` at an output ends with exit code 2 and `invalid or unsupported: child output requires a matching whole signal`. The README names this limit. kirimasim-formal accepts both forms. The message has neither the port nor the instance.
+- Reproduction: [split_output.sv](tool-gaps/split_output.sv), with `kirimasim-formal-native split_output 3 docs/notes/tool-gaps/split_output.sv <new directory>`.
+- On `main`: at `9c8b877`, tried on 2026-12-23 on macOS arm64, both forms are still refused.
+- Effect: `cmd_dma_wr` takes the two fields of a FIFO apart in this way, and so does `cmd_dma_top`.
+- Workaround: connect one signal, and take it apart with `assign`.
+
+## G28 import inside a module, and an enumeration value of a package
+
+Found on 2026-12-23, in the same trial.
+
+- What happens: `import p::*;` in the head or in the body of a module ends with exit code 2 and `invalid or unsupported: unsupported module member:`. A value of an enumeration in an expression, `p::RUN`, gives `expected an enum in the top module`. kirimasim-formal accepts both.
+- Reproduction: [package_import.sv](tool-gaps/package_import.sv), with `kirimasim-formal-native package_import 3 docs/notes/tool-gaps/package_import.sv <new directory>`.
+- On `main`: at `9c8b877`, tried on 2026-12-23 on macOS arm64, they are still refused.
+- Effect: none on the example, whose RTL has no package. Many designs have one.
+- Workaround: `p::word_t` for a type and `p::N` for a constant, or `import p::*;` outside of the modules. All three are accepted. An enumeration goes into the module that uses it.
+
+## G29 The start value of a register of an enumeration type in the replay
+
+Found on 2026-12-23, in the same trial.
+
+- What happens: `tools/replay.py` of kirimasim-formal-native with `--deposit` for a register of an enumeration type writes `force dut.state_q = 2'b00;` into its testbench. The types do not fit without a cast, so kirimasim refuses the testbench, and the replay is not verified. The answer of the checker is not affected.
+- Reproduction: [enum_start.sv](tool-gaps/enum_start.sv). Run `kirimasim-formal-native --details enum_start 3 docs/notes/tool-gaps/enum_start.sv <directory>`, and then `tools/replay.py <directory>/report.json ap_go <new directory> --source docs/notes/tool-gaps/enum_start.sv --sim <kirimasim> --deposit state_q`.
+- On `main`: at `9c8b877`, tried on 2026-12-23 on macOS arm64, it is the same.
+- Effect: `cmd_dma_top` has such a register. No target of one file has one.
+- Workaround: a target with other blocks inside that begins in reset is replayed with its inputs alone. For a target of one file, use `logic` with constants in place of the enumeration.
