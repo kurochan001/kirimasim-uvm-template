@@ -106,6 +106,8 @@ Two more [tool gaps](docs/notes/tool-gaps.md), G16 and G17, caused kirimasim 0.7
 
 The [guide to dv.py](docs/guide/dv-py.md), with two figures, says what each command does inside: the scripts it calls, the tools it starts, the files it reads and writes, and where each exit code comes from. It was written at the maintainer's request on 2026-12-21. When a command of `dv.py` changes, change the guide in the same commit.
 
+[Step 10 of the tutorial](docs/learn/00-run-template.md#10-find-which-property-a-missed-case-breaks) was added at the maintainer's request on 2026-12-23. It takes a missed cover that UNR can reach, finds the inputs, the sample and the property that breaks, replays the counterexample and opens it in Surfer. It uses kirimasim-formal-tests at `73d3581` and Surfer 0.7.0. Neither is in `tools.lock.json`, because only the tutorial needs them. The step ran on macOS arm64. Surfer loaded both waveforms without an error, but nobody has compared its windows with the text yet.
+
 On 2026-12-22 the simulator moved to [0.7.1](docs/notes/kirimasim-0.7.1.md). The `gaps` check now runs nine former failures as positive tests. The sixth progress snapshot, `full-071`, records 53 passing items from 94 functional runs, seven evidence items and eight formal items. The regression runner now respects the job limit in the item table. Check [the remaining gaps](docs/notes/tool-gaps.md) against a release before removing workarounds.
 
 M7 is done. The maintainer gave the go for it on 2026-12-22, and admitted the checkers of certificates (AIGER, Certifaiger and Kissat) on the same day. It holds:

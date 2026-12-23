@@ -2,9 +2,9 @@
 
 [English](00-run-template.md) · [講座の目次](README.ja.md) · [マニュアル](../manual/USER_MANUAL.ja.md)
 
-確認した版：kirimasim 0.7.1、UVM 2020.3.2、kirimasim-regress ee3f6af、kirimasim-formal-native 1cecfc1、kirimasim-formal 5cca453、kirimasim-unr c29566a。
+確認した版：kirimasim 0.7.1、UVM 2020.3.2、kirimasim-regress ee3f6af、kirimasim-formal-native 1cecfc1、kirimasim-formal 5cca453、kirimasim-unr c29566a、kirimasim-formal-tests 73d3581、Surfer 0.7.0。
 
-テンプレートに付属する [DMA エンジン cmd_dma](../dut/overview.ja.md) に、64 バイトの COPY コマンドを 1 つ送ります。手順 1〜4 で、UVM のスコアボードが期待した完了と実際の完了が一致するところまで確認できます。手順 5 と 6 ではカバレッジの集計とスモーク回帰を試せます。割り込み回路を調べる場合は手順 4 から[手順 7 のフォーマル検証](#7-フォーマル検証)に進めます。[手順 8](#8-unr-で未達の原因を調べて検証パターンを追加する) では、未達のカバーを UNR で調べて UVM に検証パターンを追加します。[手順 9 の制約付きランダム検証](#9-制約付きランダム検証)は手順 4 の直後から試せます。
+テンプレートに付属する [DMA エンジン cmd_dma](../dut/overview.ja.md) に、64 バイトの COPY コマンドを 1 つ送ります。手順 1〜4 で、UVM のスコアボードが期待した完了と実際の完了が一致するところまで確認できます。手順 5 と 6 ではカバレッジの集計とスモーク回帰を試せます。割り込み回路を調べる場合は手順 4 から[手順 7 のフォーマル検証](#7-フォーマル検証)に進めます。[手順 8](#8-unr-で未達の原因を調べて検証パターンを追加する) では、未達のカバーを UNR で調べて UVM に検証パターンを追加します。[手順 9 の制約付きランダム検証](#9-制約付きランダム検証)は手順 4 の直後から試せます。[手順 10](#10-未達の場合がどのプロパティを破るかを調べる) では、到達できる未達の場合について、プロパティが破れる入力とサンプルを調べ、波形を Surfer で表示します。
 
 「Use this template」や `dv.py create` は使いません。`dv.py init --apply` を実行すると、演習で使う RTL とテストベンチが削除されます。クローンはテンプレートのまま残してください。
 
@@ -518,9 +518,227 @@ LEN 9 SRC d7808ff8 DST 18c0ae98
 
 ここだけは終了コード 1 の `FAIL` が期待結果です。両方を満たす長さがないので、`randomize()` が 0 を返し、`UVM_FATAL` に `[RANDOMIZE]` が出ます。`$lab/conflict/run.log` を確認してください。追加した 1 行を消すと手順 9.3 の制約に戻ります。
 
+## 10. 未達の場合がどのプロパティを破るかを調べる
+
+手順 8 では、UNR が未達のカバーに到達し、設計は正しく動きました。しかしバグは、まさにそのような場合に隠れていることがあります。どのテストも試していないので、どのテストも不合格になりません。この手順では、到達できる未達の場合について 3 つのことを調べます。どの入力でそこに届くのか、どのサンプルでおかしくなるのか、どのプロパティが破れるのかです。
+
+[kirimasim-formal-tests](https://github.com/kurochan001/kirimasim-formal-tests) は、付属の小さな回路について同じことを調べ、2 つの検査器の答えを Python の参照モデルと比べる試験集です。自分の設計は読み込めません。手順 10.2 では、これを使って反例の読み方を覚えます。その後、同じことを cmd_dma のレジスタブロックで調べ、反例を kirimasim で再生し、Surfer で波形を見て、UVM のテストにします。
+
+題材は競合です。ソフトウェアが `INT_STATUS.CMD_ERR` に 1 を書いてクリアするのと同じサイクルに、次のエラーが届きます。[仕様書](../dut/cmd_dma_spec.ja.docx)の 4.1 節では、このときビットは 1 になります。0 になると、2 つ目のエラーがこのビットに残りません。
+
+![サンプル 1 で未達だった場合に届き、サンプル 2 でプロパティが破れる。正しい設計とバグのある設計のビットを並べた波形](../diagrams/missed_tutorial.ja.svg)
+
+### 10.1 到達できる未達のカバーを見つける
+
+手順 4 の環境、手順 5 の集計用ソース、手順 7.1 の検査器、手順 8.1 の kirimasim-unr を使います。テンプレートのルートから始め、手順 10 の終わりまで同じシェルで進めてください。再実行時は `miss-01` を未使用の名前に変えます。
+
+```sh
+lab="$PWD/work/miss-01"
+mkdir "$lab"
+python3 scripts/dv.py sim --test t_bad_cmd --seed 1 --cov --out "$lab/before"
+python3 scripts/dv.py cov-report "$lab/before" --out "$lab/before-report"
+python3 scripts/dv.py unr --block cmd_dma_regs --coverage "$lab/before-report" --out "$lab/unr"
+grep -F 'cp_int_status_cmd_err_both":' "$lab/before-report/summary.json"
+grep -F 'cp_int_status_cmd_err_both:' "$lab/unr/unr.md"
+```
+
+`t_bad_cmd` は合格しますが、カバー `cp_int_status_cmd_err_both` の成立回数は 0 です。`dv.py unr` は、このブロックにある同じ種類の 6 件のカバーに `6 REACHABLE` と答えます。`unr.md` の行には入力が書かれています。サンプル 1 で `paddr` が 0x10（`INT_STATUS`）、`pwdata` が 0x2（ビット `CMD_ERR`）、`int_status_cmd_err_set_i` が 1 です。
+
+つまり、このカバーは未達ですが、到達不能ではありません。除外してはいけません。`REACHABLE` は、その場合が起こり得ることを示します。起きたときに設計が正しく動くことは示しません。
+
+この場合を確かめるテスト `t_w1c_race` は、すでに回帰に入っています。手順 10.5 までは、まだ誰も書いていないものとして読んでください。
+
+### 10.2 小さな回路で反例の読み方を覚える
+
+試験集を 1 回だけ取得します。
+
+```sh
+git clone https://github.com/kurochan001/kirimasim-formal-tests.git \
+  "$KIRIMA_TOOLS/kirimasim-formal-tests"
+git -C "$KIRIMA_TOOLS/kirimasim-formal-tests" checkout --detach 73d35811f56f106fc073ca4b3f0bcadf8b6dc090
+```
+
+付属の回路 [irq.sv](https://github.com/kurochan001/kirimasim-formal-tests/blob/73d35811f56f106fc073ca4b3f0bcadf8b6dc090/rtl/irq.sv) には、同じ競合が入力 3 本と 1 ビットの大きさで入っています。`irq_ok` は正しい回路です。`irq_bug` では、クリアがイベントに勝ちます。次の最初のコマンドは、検査器を使わずに参照モデルの期待値を表示します。2 つ目は両方の検査器を動かし、反例を 1 つずつ kirimasim で再生します。3 つ目は保存した結果を検査し直します。
+
+```sh
+(
+  set -e
+  export INFORMAL="$KIRIMA_TOOLS/kirimasim-formal/target/release/kirimasim-formal"
+  export NATIVE="$KIRIMA_TOOLS/kirimasim-formal-native/build/kirimasim-formal-native"
+  cd "$KIRIMA_TOOLS/kirimasim-formal-tests"
+  python3 run.py --depths 2..3 --plan | grep -E '^(case|irq_ok|irq_bug) '
+  ./check.sh "$lab/suite"
+  python3 audit_results.py initial "$lab/suite"
+)
+```
+
+```text
+case            depth  status          first sample per property
+irq_ok            2    BOUNDED_SAFE    cp_both=1
+irq_ok            3    BOUNDED_SAFE    cp_both=1
+irq_bug           2    BOUNDED_SAFE    cp_both=1
+irq_bug           3    FAILED          ap_set=2 cp_both=1
+```
+
+最後に `42/42 expectations met` と `"replay_pairs": 6` が出れば成功です。参照モデルが期待した `FAILED` は、期待どおりの結果として数えます。
+
+| 表の値 | この例で分かること |
+| --- | --- |
+| `cp_both=1` | カバーは、正しい回路でもバグのある回路でもサンプル 1 で成立します。到達しただけでは、バグは見えません。 |
+| `ap_set=2` | プロパティ `ap_set` は、1 つ後のサンプル 2 で破れます。 |
+| `irq_bug` の深さ 2 が `BOUNDED_SAFE` | サンプル 0 と 1 だけでは、バグは現れません。結果が成り立つのは、調べた深さまでです。 |
+
+サンプルは 0 から数えるので、サンプル 2 はクロックの 3 回目の立ち上がりです。次に、反例の入力を表示します。[trace.py](missed/trace.py) は再生の波形とログを読み、各立ち上がりの直前の値を並べます。
+
+```sh
+python3 docs/learn/missed/trace.py "$lab/suite/irq_bug-d3/native/mutant" rst_n event_i w1c pending
+python3 docs/learn/missed/trace.py "$lab/suite/irq_bug-d3/native/control" rst_n event_i w1c pending
+```
+
+```text
+sample     ns  rst_n  event_i  w1c  pending  breaks
+     0      5      0        0    0        x  -
+     1     15      1        1    1        0  -
+     2     25      0        0    0        0  ap_set
+```
+
+`mutant` はバグのある回路、`control` は同じ入力を与えた正しい回路です。`control` ではサンプル 2 の `pending` が 1 になり、何も破れません。最初の立ち上がりより前はまだリセットが効いていないので、`pending` は `x` です。
+
+### 10.3 同じことをレジスタブロックで調べる
+
+レジスタブロックには、同じ役割のものが別の名前で入っています。
+
+| `irq.sv` | [cmd_dma_regs.sv](../../rtl/regs/cmd_dma_regs.sv) |
+| --- | --- |
+| `event_i` | `int_status_cmd_err_set_i` |
+| `w1c` | `paddr` が 0x10、`pwdata[1]` が 1 の書き込み |
+| `pending` | `int_status_cmd_err_q` |
+| `cp_both` | `cp_int_status_cmd_err_both` |
+| `ap_set` | `ap_int_status_cmd_err_set` |
+| `irq_bug` | [regs_write_wins.patch](../../mutants/regs_write_wins.patch) |
+
+まず、このバグを入れたコピーで手順 10.1 のテストを実行します。
+
+```sh
+(
+  set -e
+  git clone --local . "$lab/bug"
+  export UVM_HOME="$PWD/third_party/uvm/2020.3.2"
+  cd "$lab/bug"
+  git apply mutants/regs_write_wins.patch
+  python3 scripts/dv.py sim --test t_bad_cmd --seed 1 --out "$lab/bug-bad-cmd"
+)
+```
+
+テストは合格します。この場合に届かないので、バグが見えません。次に、検査器にバグを探させます。
+
+```sh
+python3 scripts/mutate.py --formal --only regs_write_wins --out "$lab/formal"
+replay="$lab/formal/regs_write_wins/out/cmd_dma_regs/replay_ap_int_status_cmd_err_set"
+python3 docs/learn/missed/trace.py "$replay" \
+  rst_n int_status_cmd_err_set_i pwrite paddr pwdata int_status_cmd_err_q
+```
+
+```text
+detected  regs_write_wins          ap_int_status_cmd_err_set at sample 2 with kirimasim-formal, and in the replay
+1 of 1 mutants give a counterexample that the simulation confirms
+sample     ns  rst_n  int_status_cmd_err_set_i  pwrite  paddr  pwdata  int_status_cmd_err_q  breaks
+     0      5      0                         0       0      0       0                     0  -
+     1     15      1                         1       1     10       2                     0  -
+     2     25      1                         0       0      0       0                     0  ap_int_status_cmd_err_set
+```
+
+`paddr` と `pwdata` は 16 進数です。この表が 3 つの問いの答えです。
+
+| 問い | 答え |
+| --- | --- |
+| どの入力で | サンプル 1 で、ソフトウェアがアドレス 0x10 に 0x2 を書くのと同時に、エラーが届く |
+| 何サイクル目に | サンプル 2。3 回目の立ち上がりで、時刻は 25 ns |
+| どのプロパティが | `ap_int_status_cmd_err_set`（エラーが届いた後、ビットは 1 になる） |
+
+kirimasim-formal-native はこのブロックを受け付けないので、検査器の名前は kirimasim-formal だけです。2 つ目の確認は、kirimasim での再生が受け持ちます。結果に関係しない入力の値は、検査器によって変わることがあります。
+
+### 10.4 kirimasim で再生し、Surfer で波形を見る
+
+`mutate.py` は反例をすでに再生しています。ここでは、バグのあるブロックと正しいブロックの両方を自分で再生します。`stimulus.sv` が反例の入力を与え、`design.sv` がブロックです。
+
+```sh
+(
+  set -e
+  mkdir "$lab/wave" "$lab/wave/bug" "$lab/wave/right"
+  cp "$replay/design.sv" "$replay/stimulus.sv" "$lab/wave/bug/"
+  cp "$replay/stimulus.sv" "$lab/wave/right/"
+  cp rtl/regs/cmd_dma_regs.sv "$lab/wave/right/design.sv"
+  for design in bug right; do
+    cd "$lab/wave/$design"
+    code=0
+    "$KIRIMASIM" --timescale=1ns/1ps --state=4 --top=kf_tb --fail-on-error \
+      -Wno-unconnected-output-port --wave=replay.vcd design.sv stimulus.sv > sim.log 2>&1 || code=$?
+    echo "$design: exit code $code"
+    grep 'Assertion failed' sim.log || true
+  done
+)
+```
+
+```text
+bug: exit code 1
+design.sv:356: error: Assertion failed [kf_tb.dut @ 25000ps]
+right: exit code 0
+```
+
+`bug` は終了コード 1 が期待結果です。`design.sv` の 356 行目が `ap_int_status_cmd_err_set` です。
+
+[Surfer](https://surfer-project.org/) はオープンソースの波形ビューアです（EUPL-1.2）。macOS では `brew install surfer` で導入します。Linux では[配布ページ](https://gitlab.com/surfer-project/surfer/-/releases)から実行ファイルを取得します。ここでは 0.7.0 を使いました。VCD を読めるビューアならほかのものでも構いませんが、次のコマンドファイルは Surfer 用です。
+
+```sh
+surfer --version
+surfer -c docs/learn/missed/regs.sucl "$lab/wave/bug/replay.vcd"
+surfer -c docs/learn/missed/regs.sucl "$lab/wave/right/replay.vcd"
+```
+
+コマンドごとにウィンドウが開き、閉じると次に進みます。[コマンドファイル](missed/regs.sucl)は 9 本の信号を並べ、全体を表示し、3 回目の立ち上がりの直前の 24 ns にカーソルを置きます。2 つのウィンドウを、手順 10 の最初の図と見比べてください。
+
+| 時刻 | 見るところ | `bug` | `right` |
+| --- | --- | --- | --- |
+| 10〜20 ns | `int_status_cmd_err_set_i`、`psel`、`penable`、`pwrite` が 1、`paddr` が 0x10、`pwdata` が 0x2 | 同じ | 同じ |
+| 15 ns | 2 回目の立ち上がりでの `int_status_cmd_err_q` | 0 のまま | 1 になる |
+| 24 ns（カーソル） | `int_status_cmd_err_q` | 0 | 1 |
+
+アサーションの成否は、波形の信号には出ません。時刻は `sim.log` で確認します。25000 ps は 3 回目の立ち上がりで、カーソルの位置の値を読み取ります。SSH など画面のない環境では、代わりに `trace.py` を使ってください。
+
+### 10.5 反例を UVM のテストにする
+
+反例が動かしたのは、ブロック 1 つだけです。未達を解消するには、設計全体でこの場合に届き、テストがビットを確かめる必要があります。`t_w1c_race` は両方を行います。この[シーケンス](../../tb/seq/cmd_dma_race_vseqs.svh)は、バスの応答を待たせて、エラーが届くサイクルと `INT_STATUS` への書き込みを重ねます。バグのあるコピーと元の設計の両方で実行します。
+
+```sh
+(
+  export UVM_HOME="$PWD/third_party/uvm/2020.3.2"
+  cd "$lab/bug" || exit 1
+  python3 scripts/dv.py sim --test t_w1c_race --seed 1 --out "$lab/bug-race"
+)
+python3 scripts/dv.py sim --test t_w1c_race --seed 1 --cov --out "$lab/after"
+python3 scripts/dv.py cov-report "$lab/after" --out "$lab/after-report"
+grep -m 1 'Assertion failed' "$lab/bug-race/run.log"
+grep -m 1 'REG_VALUE' "$lab/bug-race/run.log"
+grep -F 'cp_int_status_cmd_err_both":' "$lab/before-report/summary.json" "$lab/after-report/summary.json"
+git status --short
+```
+
+最初の実行は `FAIL`、次の実行は `pass` が期待結果です。不合格のログで最初に出るのは `cmd_dma_regs.sv` の 356 行目です。手順 10.3 と同じプロパティが、今度は設計全体の中で破れました。続いてレジスタの検査が、`INT_STATUS` に 0x2 のビットがないことを知らせます。バグはコピーにしか入れていないので、`git status --short` は空のままです。
+
+| シード 1 | `t_bad_cmd` | `t_w1c_race` |
+| --- | --- | --- |
+| 元の設計での `cp_int_status_cmd_err_both` の成立回数 | 0 | 2 |
+| 元の設計での結果 | 合格 | 合格 |
+| バグを入れた設計での結果 | 合格 | 不合格 |
+
+成立回数が 0 から 2 になったので、この場合に届いたことが分かります。バグを入れると不合格になるので、届いた先を確かめていることも分かります。必要なのは両方です。
+
+自分の設計で行うときは、先にプロパティを書きます。未達の場合に何が正しいかを決めるのがプロパティです。それを破る入力は、`dv.py formal` が探します。[UNR の手引き](../guide/unr.ja.md)と[第 10 章](10-formal.ja.md)も参照してください。
+
 ## 別のターミナルで再開する
 
-`kirima-lab/kirimasim-uvm-template` に移動して次を実行し、手順 4、7、8、9 のいずれかに戻ります。クローンやダウンロードを繰り返す必要はありません。
+`kirima-lab/kirimasim-uvm-template` に移動して次を実行し、手順 4、7、8、9、10 のいずれかに戻ります。クローンやダウンロードを繰り返す必要はありません。
 
 ```sh
 . .venv/bin/activate
@@ -544,6 +762,10 @@ python3 scripts/dv.py doctor
 | `no C++ compiler` | `c++ --version` を確認します。別名のコンパイラを使うときは `CXX` にその実行ファイルを指定します。 |
 | `the sources of kirimasim are not found` | 手順 5 のクローン先と `KIRIMA_TOOLS` を確認します。配布アーカイブとソースは別のディレクトリです。 |
 | UNR が測定点を照合できない | 8.2 と 8.3 のファイル順とオプションを確認します。`plan.json` の `source` は `coverage.json` の `sources` の添字、行、列です。UVM の統合結果は使いません。 |
+| 手順 10.2 の `informal.log` に `unrecognized subcommand` と出る | `INFORMAL` には `informal` ではなく `kirimasim-formal` を指定します。手順 7.1 のビルドで、両方が `target/release` にできます。 |
+| Surfer に信号が並ばない | コマンドファイルが `docs/learn/missed/regs.sucl` で、波形が手順 10.4 で作ったものかを確認します。ファイル内の信号名は `kf_tb.dut` で始まります。 |
 | 回帰やフォーマル検証で `exists already` | `--out` に未使用の名前を指定します。続く `grep` や `replay` のパスも同じ名前に変えてください。 |
 
 2026-12-22 に Linux x86-64 で新しいクローンから実行しました。手順 7 と 8 では、固定したコミットからビルド済みの検査器を再利用しました。macOS の手順は、この確認では未実行です。
+
+手順 10 は、2026-12-23 に macOS arm64 で新しいクローンから実行しました。それより前の手順のツールは、用意済みのものを使いました。Linux では未実行です。

@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# Step 10.4 of the tutorial, for Surfer 0.7.0: the inputs of the counterexample, and the bit that gets lost.
+# The waveform counts in ps. The cursor stands 1 ns before the rising edge of sample 2.
+variable_add kf_tb.dut.clk
+variable_add kf_tb.dut.rst_n
+variable_add kf_tb.dut.int_status_cmd_err_set_i
+variable_add kf_tb.dut.psel
+variable_add kf_tb.dut.penable
+variable_add kf_tb.dut.pwrite
+variable_add kf_tb.dut.paddr
+variable_add kf_tb.dut.pwdata
+variable_add kf_tb.dut.int_status_cmd_err_q
+zoom_fit
+cursor_set 24000

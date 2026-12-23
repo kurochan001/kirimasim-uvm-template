@@ -59,7 +59,7 @@ export INFORMAL_CADICAL_DIR="$PWD/cadical"
 
 ## 検査を走らせる
 
-このリポジトリのルートに戻ります。[準備編の手順 7](../learn/00-run-template.ja.md#7-フォーマル検証)では、割り込み回路の検査から反例の再現までを試せます。
+このリポジトリのルートに戻ります。[準備編の手順 7](../learn/00-run-template.ja.md#7-フォーマル検証)では、割り込み回路の検査から反例の再現までを試せます。[手順 10](../learn/00-run-template.ja.md#10-未達の場合がどのプロパティを破るかを調べる) では、反例の波形を Surfer で表示します。
 
 ```sh
 python3 scripts/dv.py formal --out work/formal

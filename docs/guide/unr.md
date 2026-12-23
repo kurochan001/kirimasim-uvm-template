@@ -2,7 +2,7 @@
 
 [日本語](unr.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-How to ask kirimasim-unr whether a missed point can be reached at all, read its answers, and decide what to do with each point. For the idea, see the [plan](../PLAN.md#9-coverage-closure-and-unr), section 9. [Step 8 of the tutorial](../learn/00-run-template.md#8-use-unr-to-cover-a-missed-condition) does the same by hand for one point.
+How to ask kirimasim-unr whether a missed point can be reached at all, read its answers, and decide what to do with each point. For the idea, see the [plan](../PLAN.md#9-coverage-closure-and-unr), section 9. [Step 8 of the tutorial](../learn/00-run-template.md#8-use-unr-to-cover-a-missed-condition) does the same by hand for one point. [Step 10](../learn/00-run-template.md#10-find-which-property-a-missed-case-breaks) goes on from the answer `REACHABLE`: it looks for a property that breaks in the case that was missed.
 
 ## What you need
 

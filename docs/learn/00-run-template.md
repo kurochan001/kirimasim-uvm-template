@@ -2,9 +2,9 @@
 
 [日本語](00-run-template.ja.md) · [Course](README.md) · [User manual](../manual/USER_MANUAL.md)
 
-Checked with: kirimasim 0.7.1, UVM 2020.3.2, kirimasim-regress ee3f6af, kirimasim-formal-native 1cecfc1, kirimasim-formal 5cca453, kirimasim-unr c29566a.
+Checked with: kirimasim 0.7.1, UVM 2020.3.2, kirimasim-regress ee3f6af, kirimasim-formal-native 1cecfc1, kirimasim-formal 5cca453, kirimasim-unr c29566a, kirimasim-formal-tests 73d3581, Surfer 0.7.0.
 
-Send a single 64-byte COPY command to the [cmd_dma engine](../dut/overview.md) supplied with the template. Steps 1–4 take you from an empty directory to a UVM scoreboard that compares the expected completion with the actual one. Steps 5 and 6 add a coverage report and a short regression. To check the interrupt logic, you can go straight from step 4 to [formal verification in step 7](#7-formal-verification). [Step 8](#8-use-unr-to-cover-a-missed-condition) uses UNR to find a missed case and add it to a UVM test. You can try [constrained random verification in step 9](#9-constrained-random-verification) immediately after step 4.
+Send a single 64-byte COPY command to the [cmd_dma engine](../dut/overview.md) supplied with the template. Steps 1–4 take you from an empty directory to a UVM scoreboard that compares the expected completion with the actual one. Steps 5 and 6 add a coverage report and a short regression. To check the interrupt logic, you can go straight from step 4 to [formal verification in step 7](#7-formal-verification). [Step 8](#8-use-unr-to-cover-a-missed-condition) uses UNR to find a missed case and add it to a UVM test. You can try [constrained random verification in step 9](#9-constrained-random-verification) immediately after step 4. [Step 10](#10-find-which-property-a-missed-case-breaks) takes a missed case that can be reached, finds the inputs and the sample at which a property breaks, and shows the waveform in Surfer.
 
 Keep the clone in template form. Skip "Use this template" and `dv.py create`. Running `dv.py init --apply` would remove the example RTL and testbench that this tutorial uses.
 
@@ -518,9 +518,227 @@ In the exercise copy, open `$lab/uvm/tb/seq/cmd_dma_command_vseqs.svh`. Add `len
 
 This step alone should report `FAIL` with exit code 1. No length satisfies both constraints, so `randomize()` returns 0 and the log shows a `UVM_FATAL` with ID `[RANDOMIZE]`. Inspect `$lab/conflict/run.log`. Remove the added line to restore the constraints from step 9.3.
 
+## 10. Find which property a missed case breaks
+
+In step 8, UNR reached a missed cover and the design was right. A bug can hide in exactly such a case: no test tried it, so no test failed. This step answers three questions about a missed case that can be reached. Which inputs lead to it, at which sample does something go wrong, and which property breaks?
+
+[kirimasim-formal-tests](https://github.com/kurochan001/kirimasim-formal-tests) asks these questions about small circuits of its own and compares both checkers with a reference model in Python. It does not read your design. Use it in step 10.2 to learn how to read a counterexample. Then ask the same of the register block of cmd_dma, replay the answer in kirimasim, look at it in Surfer and turn it into a UVM test.
+
+The case here is a race. Software writes 1 to clear `INT_STATUS.CMD_ERR`, and the next error arrives in the same cycle. The [specification](../dut/cmd_dma_spec.docx), section 4.1, wants the bit to be 1 afterwards. With a 0, the second error leaves no trace in this bit.
+
+![The missed case at sample 1 and the broken property at sample 2, with the bit in the right design and with the bug](../diagrams/missed_tutorial.svg)
+
+### 10.1 Find a missed cover that can be reached
+
+You need the environment from step 4, the sources from step 5, the checkers from step 7.1 and kirimasim-unr from step 8.1. Start at the root of the template and use one shell for the whole step. For another run, replace `miss-01` with an unused name.
+
+```sh
+lab="$PWD/work/miss-01"
+mkdir "$lab"
+python3 scripts/dv.py sim --test t_bad_cmd --seed 1 --cov --out "$lab/before"
+python3 scripts/dv.py cov-report "$lab/before" --out "$lab/before-report"
+python3 scripts/dv.py unr --block cmd_dma_regs --coverage "$lab/before-report" --out "$lab/unr"
+grep -F 'cp_int_status_cmd_err_both":' "$lab/before-report/summary.json"
+grep -F 'cp_int_status_cmd_err_both:' "$lab/unr/unr.md"
+```
+
+`t_bad_cmd` passes, and its report counts 0 for the cover `cp_int_status_cmd_err_both`. `dv.py unr` answers `6 REACHABLE` for the six covers of this kind in the block. The line in `unr.md` gives the inputs: at sample 1 `paddr` is 0x10 (`INT_STATUS`), `pwdata` is 0x2 (the bit `CMD_ERR`), and `int_status_cmd_err_set_i` is 1.
+
+So the cover is missed but not unreachable, and you must not exclude it. `REACHABLE` says that the case can happen. It does not say that the design does the right thing when it happens.
+
+The regression has a test for this case, `t_w1c_race`. Until step 10.5, imagine that nobody has written it yet.
+
+### 10.2 Read a counterexample on a small circuit
+
+Fetch the suite once.
+
+```sh
+git clone https://github.com/kurochan001/kirimasim-formal-tests.git \
+  "$KIRIMA_TOOLS/kirimasim-formal-tests"
+git -C "$KIRIMA_TOOLS/kirimasim-formal-tests" checkout --detach 73d35811f56f106fc073ca4b3f0bcadf8b6dc090
+```
+
+Its circuit [irq.sv](https://github.com/kurochan001/kirimasim-formal-tests/blob/73d35811f56f106fc073ca4b3f0bcadf8b6dc090/rtl/irq.sv) has the same race in three inputs and one bit. `irq_ok` is the right circuit. In `irq_bug` the clear wins over the event. The first command prints what the reference model expects, without a checker. The second runs both checkers and replays each counterexample in kirimasim. The third checks the saved results once more.
+
+```sh
+(
+  set -e
+  export INFORMAL="$KIRIMA_TOOLS/kirimasim-formal/target/release/kirimasim-formal"
+  export NATIVE="$KIRIMA_TOOLS/kirimasim-formal-native/build/kirimasim-formal-native"
+  cd "$KIRIMA_TOOLS/kirimasim-formal-tests"
+  python3 run.py --depths 2..3 --plan | grep -E '^(case|irq_ok|irq_bug) '
+  ./check.sh "$lab/suite"
+  python3 audit_results.py initial "$lab/suite"
+)
+```
+
+```text
+case            depth  status          first sample per property
+irq_ok            2    BOUNDED_SAFE    cp_both=1
+irq_ok            3    BOUNDED_SAFE    cp_both=1
+irq_bug           2    BOUNDED_SAFE    cp_both=1
+irq_bug           3    FAILED          ap_set=2 cp_both=1
+```
+
+The last lines should say `42/42 expectations met` and `"replay_pairs": 6`. A `FAILED` that the model expects counts as met.
+
+| In the table | What it tells you |
+| --- | --- |
+| `cp_both=1` | The cover is reached at sample 1, in the right circuit and in the faulty one. Reaching it does not show the bug. |
+| `ap_set=2` | The property `ap_set` breaks at sample 2, one sample later. |
+| `irq_bug` with depth 2 is `BOUNDED_SAFE` | Samples 0 and 1 alone do not show the bug. The result holds for the depth that was searched, and no further. |
+
+Samples count from 0, so sample 2 is the third rising edge of the clock. Now print the inputs of the counterexample. [trace.py](missed/trace.py) reads the waveform and the log of a replay, and shows the values just before each rising edge.
+
+```sh
+python3 docs/learn/missed/trace.py "$lab/suite/irq_bug-d3/native/mutant" rst_n event_i w1c pending
+python3 docs/learn/missed/trace.py "$lab/suite/irq_bug-d3/native/control" rst_n event_i w1c pending
+```
+
+```text
+sample     ns  rst_n  event_i  w1c  pending  breaks
+     0      5      0        0    0        x  -
+     1     15      1        1    1        0  -
+     2     25      0        0    0        0  ap_set
+```
+
+`mutant` is the faulty circuit and `control` the right one with the same inputs. There `pending` is 1 at sample 2 and nothing breaks. Before the first edge the replay has not reset the bit yet, hence the `x`.
+
+### 10.3 Ask the same of the register block
+
+The register block has the same parts under other names.
+
+| In `irq.sv` | In [cmd_dma_regs.sv](../../rtl/regs/cmd_dma_regs.sv) |
+| --- | --- |
+| `event_i` | `int_status_cmd_err_set_i` |
+| `w1c` | A write with `paddr` = 0x10 and `pwdata[1]` = 1 |
+| `pending` | `int_status_cmd_err_q` |
+| `cp_both` | `cp_int_status_cmd_err_both` |
+| `ap_set` | `ap_int_status_cmd_err_set` |
+| `irq_bug` | [regs_write_wins.patch](../../mutants/regs_write_wins.patch) |
+
+First run the test of step 10.1 on a copy with this bug.
+
+```sh
+(
+  set -e
+  git clone --local . "$lab/bug"
+  export UVM_HOME="$PWD/third_party/uvm/2020.3.2"
+  cd "$lab/bug"
+  git apply mutants/regs_write_wins.patch
+  python3 scripts/dv.py sim --test t_bad_cmd --seed 1 --out "$lab/bug-bad-cmd"
+)
+```
+
+It passes. The test does not reach the case, so it cannot see the bug. Now let the checkers look for it.
+
+```sh
+python3 scripts/mutate.py --formal --only regs_write_wins --out "$lab/formal"
+replay="$lab/formal/regs_write_wins/out/cmd_dma_regs/replay_ap_int_status_cmd_err_set"
+python3 docs/learn/missed/trace.py "$replay" \
+  rst_n int_status_cmd_err_set_i pwrite paddr pwdata int_status_cmd_err_q
+```
+
+```text
+detected  regs_write_wins          ap_int_status_cmd_err_set at sample 2 with kirimasim-formal, and in the replay
+1 of 1 mutants give a counterexample that the simulation confirms
+sample     ns  rst_n  int_status_cmd_err_set_i  pwrite  paddr  pwdata  int_status_cmd_err_q  breaks
+     0      5      0                         0       0      0       0                     0  -
+     1     15      1                         1       1     10       2                     0  -
+     2     25      1                         0       0      0       0                     0  ap_int_status_cmd_err_set
+```
+
+`paddr` and `pwdata` are hexadecimal. This table answers the three questions.
+
+| Question | Answer |
+| --- | --- |
+| Which inputs? | At sample 1 an error arrives while software writes 0x2 to address 0x10. |
+| At which sample? | Sample 2, the third rising edge, at 25 ns. |
+| Which property? | `ap_int_status_cmd_err_set`: after an error, the bit is 1. |
+
+Only kirimasim-formal is named, because kirimasim-formal-native does not accept this block. The replay in kirimasim is the second opinion. The checker may choose other values for the inputs that do not matter.
+
+### 10.4 Replay it in kirimasim and open the waveform in Surfer
+
+`mutate.py` has replayed the counterexample already. Do it once by hand, with the faulty block and with the right one. `stimulus.sv` drives the inputs of the counterexample, and `design.sv` is the block.
+
+```sh
+(
+  set -e
+  mkdir "$lab/wave" "$lab/wave/bug" "$lab/wave/right"
+  cp "$replay/design.sv" "$replay/stimulus.sv" "$lab/wave/bug/"
+  cp "$replay/stimulus.sv" "$lab/wave/right/"
+  cp rtl/regs/cmd_dma_regs.sv "$lab/wave/right/design.sv"
+  for design in bug right; do
+    cd "$lab/wave/$design"
+    code=0
+    "$KIRIMASIM" --timescale=1ns/1ps --state=4 --top=kf_tb --fail-on-error \
+      -Wno-unconnected-output-port --wave=replay.vcd design.sv stimulus.sv > sim.log 2>&1 || code=$?
+    echo "$design: exit code $code"
+    grep 'Assertion failed' sim.log || true
+  done
+)
+```
+
+```text
+bug: exit code 1
+design.sv:356: error: Assertion failed [kf_tb.dut @ 25000ps]
+right: exit code 0
+```
+
+Exit code 1 is the expected result for `bug`. Line 356 of `design.sv` is `ap_int_status_cmd_err_set`.
+
+[Surfer](https://surfer-project.org/) is an open-source waveform viewer (EUPL-1.2). On macOS, install it with `brew install surfer`. For Linux, take the program from its [releases](https://gitlab.com/surfer-project/surfer/-/releases). We used version 0.7.0. Any other viewer that reads VCD will do, but the command file below is for Surfer.
+
+```sh
+surfer --version
+surfer -c docs/learn/missed/regs.sucl "$lab/wave/bug/replay.vcd"
+surfer -c docs/learn/missed/regs.sucl "$lab/wave/right/replay.vcd"
+```
+
+Each command opens a window and returns when you close it. The [command file](missed/regs.sucl) adds nine signals, shows the whole run and puts the cursor at 24 ns, just before the third rising edge. Compare the two windows with the figure at the start of this step.
+
+| Time | What to look at | `bug` | `right` |
+| --- | --- | --- | --- |
+| 10 to 20 ns | `int_status_cmd_err_set_i`, `psel`, `penable` and `pwrite` are 1, `paddr` is 0x10, `pwdata` is 0x2 | The same | The same |
+| 15 ns | `int_status_cmd_err_q` at the second rising edge | Stays 0 | Becomes 1 |
+| 24 ns, the cursor | `int_status_cmd_err_q` | 0 | 1 |
+
+The waveform has no signal for the assertion. Its time is in `sim.log`: 25000 ps is the third rising edge, which reads the value at the cursor. Without a display, for example over SSH, use `trace.py` instead.
+
+### 10.5 Turn the counterexample into a UVM test
+
+The counterexample drives one block alone. To close the hole, the whole design has to reach the case, and the test has to check the bit. `t_w1c_race` does both: its [sequence](../../tb/seq/cmd_dma_race_vseqs.svh) holds an answer of the bus back until the error and the write to `INT_STATUS` meet in one cycle. Run it on the copy with the bug and on the original.
+
+```sh
+(
+  export UVM_HOME="$PWD/third_party/uvm/2020.3.2"
+  cd "$lab/bug" || exit 1
+  python3 scripts/dv.py sim --test t_w1c_race --seed 1 --out "$lab/bug-race"
+)
+python3 scripts/dv.py sim --test t_w1c_race --seed 1 --cov --out "$lab/after"
+python3 scripts/dv.py cov-report "$lab/after" --out "$lab/after-report"
+grep -m 1 'Assertion failed' "$lab/bug-race/run.log"
+grep -m 1 'REG_VALUE' "$lab/bug-race/run.log"
+grep -F 'cp_int_status_cmd_err_both":' "$lab/before-report/summary.json" "$lab/after-report/summary.json"
+git status --short
+```
+
+The first run has to report `FAIL`, and the second `pass`. The first message in the log of the failing run names line 356 of `cmd_dma_regs.sv`. This is the property of step 10.3, now broken in the whole design. The check of the register follows: `INT_STATUS` lacks the bit 0x2. `git status --short` prints nothing, because the bug is only in the copy.
+
+| Seed 1 | `t_bad_cmd` | `t_w1c_race` |
+| --- | --- | --- |
+| Samples of `cp_int_status_cmd_err_both` in the original | 0 | 2 |
+| Result on the original | Pass | Pass |
+| Result with the bug | Pass | Fail |
+
+A cover that goes from 0 to 2 shows that the case was reached. That the test fails with the bug shows that it was checked as well. You want both.
+
+For your own design, write the property first: it says what is right in the missed case. Then `dv.py formal` looks for inputs that break it. See the [guide to UNR](../guide/unr.md) and [chapter 10](10-formal.md).
+
 ## Resume in a new terminal
 
-Return to `kirima-lab/kirimasim-uvm-template` and run this block before returning to step 4, 7, 8 or 9. You can reuse the clone and the downloads.
+Return to `kirima-lab/kirimasim-uvm-template` and run this block before returning to step 4, 7, 8, 9 or 10. You can reuse the clone and the downloads.
 
 ```sh
 . .venv/bin/activate
@@ -544,6 +762,10 @@ python3 scripts/dv.py doctor
 | `no C++ compiler` | Check `c++ --version`. For a compiler with another name, set `CXX` to its executable. |
 | `the sources of kirimasim are not found` | Check the clone in step 5 and `KIRIMA_TOOLS`. The archive and the source go in separate directories. |
 | UNR cannot match the target | Check file order and options in steps 8.2 and 8.3. The `source` in `plan.json` gives the index into `sources` in `coverage.json`, then the line and column. Use the single block run here. |
+| `unrecognized subcommand` in the `informal.log` files of step 10.2 | `INFORMAL` has to name the program `kirimasim-formal`, not `informal`. The build in step 7.1 makes both in `target/release`. |
+| Surfer opens without signals | Check that the command file is `docs/learn/missed/regs.sucl` and the waveform is the one from step 10.4. The names in the file start with `kf_tb.dut`. |
 | A regression or formal check says `exists already` | Choose an unused name for `--out`. Update the paths in subsequent commands, including `grep` and `replay`, to match. |
 
 We ran these steps from a fresh clone on Linux x86-64 on 2026-12-22. Steps 7 and 8 reused checkers built from the pinned commits. The macOS instructions were not run in this check.
+
+Step 10 was run from a fresh clone on macOS arm64 on 2026-12-23, with the tools of the earlier steps already built. It has not been run on Linux.

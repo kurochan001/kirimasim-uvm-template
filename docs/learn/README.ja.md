@@ -8,7 +8,7 @@
 
 | 章 | 内容 | 状態 |
 | --- | --- | --- |
-| [0](00-run-template.ja.md) | 準備編。git clone から UVM テスト、[制約付きランダム検証](00-run-template.ja.md#9-制約付きランダム検証)、[フォーマル検証](00-run-template.ja.md#7-フォーマル検証)、[UNR と検証パターンの追加](00-run-template.ja.md#8-unr-で未達の原因を調べて検証パターンを追加する)を試す | 公開 |
+| [0](00-run-template.ja.md) | 準備編。git clone から UVM テスト、[制約付きランダム検証](00-run-template.ja.md#9-制約付きランダム検証)、[フォーマル検証](00-run-template.ja.md#7-フォーマル検証)、[UNR と検証パターンの追加](00-run-template.ja.md#8-unr-で未達の原因を調べて検証パターンを追加する)、[未達の場合に破れるプロパティの調査](00-run-template.ja.md#10-未達の場合がどのプロパティを破るかを調べる)を試す | 公開 |
 | [1](01-verification.ja.md) | 検証とは何か | 公開 |
 | [2](02-first-test.ja.md) | 最初のテストを動かし、ログを読む | 公開 |
 | [3](03-uvm-blocks.ja.md) | UVM の部品 | 公開 |

@@ -32,7 +32,7 @@ The example design is a small DMA engine with command queues, a kind of block fo
 | See what a UVM environment looks like | The [description of the environment](docs/guide/environment.md) |
 | Run the example as supplied | [From git clone to the first UVM test, a waveform and a smoke regression](docs/learn/00-run-template.md) · [Formal checks and counterexample replay](docs/learn/00-run-template.md#7-formal-verification) |
 | Try constrained random verification | [Randomize COPY lengths near a 4 KiB boundary, check coverage and reproduce a run](docs/learn/00-run-template.md#9-constrained-random-verification) |
-| Investigate a missed cover | [Use a kirimasim-unr witness to add a UVM case and confirm coverage](docs/learn/00-run-template.md#8-use-unr-to-cover-a-missed-condition) |
+| Investigate a missed cover | [Use a kirimasim-unr witness to add a UVM case and confirm coverage](docs/learn/00-run-template.md#8-use-unr-to-cover-a-missed-condition) · [Find the inputs, the sample and the property that breaks, and see the waveform in Surfer](docs/learn/00-run-template.md#10-find-which-property-a-missed-case-breaks) |
 | Understand what `scripts/dv.py` does with a command | The [guide to dv.py](docs/guide/dv-py.md) |
 | Learn verification from the beginning | The [course for beginners](docs/learn/README.md) |
 | Start your own design | [Start your own project](#start-your-own-project), then the [guide to building an environment](docs/guide/building.md) |

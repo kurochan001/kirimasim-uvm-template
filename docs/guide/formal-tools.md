@@ -59,7 +59,7 @@ These steps were run on macOS arm64. The workflow `.github/workflows/formal.yml`
 
 ## Run the checks
 
-Return to the root of this repository. [Step 7 of the tutorial](../learn/00-run-template.md#7-formal-verification) walks through checking the interrupt block and replaying a counterexample.
+Return to the root of this repository. [Step 7 of the tutorial](../learn/00-run-template.md#7-formal-verification) walks through checking the interrupt block and replaying a counterexample. [Step 10](../learn/00-run-template.md#10-find-which-property-a-missed-case-breaks) opens one in Surfer.
 
 ```sh
 python3 scripts/dv.py formal --out work/formal

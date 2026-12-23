@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" fill="#152e51">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<title id="title">A bug in a case that no test tried</title>
+<desc id="desc">Three samples at 5, 15 and 25 ns. At sample 1 an error arrives in the cycle in which software writes 1 to clear CMD_ERR, so the missed cover is reached. At sample 2 CMD_ERR is 1 in the right design. With the bug it is 0, and the property breaks.</desc>
+<rect width="960" height="560" fill="white"/>
+<text x="480" y="36" font-size="22" fill="#1f497d" text-anchor="middle">cmd_dma_regs   ·   An error arrives while software clears the last one</text>
+<rect x="562" y="58" width="106" height="360" rx="8" fill="#fff8e9" stroke="#c5964d" stroke-width="1.5"/>
+<rect x="752" y="58" width="106" height="360" rx="8" fill="#fdf0ee" stroke="#b5473a" stroke-width="1.5"/>
+<text x="425" y="82" font-size="17" fill="#1f497d" text-anchor="middle">Sample 0</text><text x="425" y="103" font-size="15" text-anchor="middle">5 ns</text>
+<path d="M425 112 V410" stroke="#8eaadb" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+<text x="615" y="82" font-size="17" fill="#1f497d" text-anchor="middle">Sample 1</text><text x="615" y="103" font-size="15" text-anchor="middle">15 ns</text>
+<path d="M615 112 V410" stroke="#8eaadb" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+<text x="805" y="82" font-size="17" fill="#1f497d" text-anchor="middle">Sample 2</text><text x="805" y="103" font-size="15" text-anchor="middle">25 ns</text>
+<path d="M805 112 V410" stroke="#8eaadb" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+<path d="M330 150 H425 V124 H520 V150 H615 V124 H710 V150 H805 V124 H900 V150 H919" stroke="#1f497d" stroke-width="2.5" fill="none"/>
+<text x="312" y="143" font-size="16" fill="#1f497d" text-anchor="end">clk</text>
+<path d="M330 200 H520 V174 H919" stroke="#1f497d" stroke-width="2.5" fill="none"/>
+<text x="312" y="193" font-size="16" fill="#1f497d" text-anchor="end">rst_n</text>
+<path d="M330 250 H520 V224 H710 V250 H919" stroke="#1f497d" stroke-width="2.5" fill="none"/>
+<text x="312" y="236" font-size="16" fill="#1f497d" text-anchor="end">An error arrives</text>
+<text x="312" y="254" font-size="13" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="end">int_status_cmd_err_set_i</text>
+<path d="M330 300 H520 V274 H710 V300 H919" stroke="#1f497d" stroke-width="2.5" fill="none"/>
+<text x="312" y="286" font-size="16" fill="#1f497d" text-anchor="end">Write of 1 to CMD_ERR</text>
+<text x="312" y="304" font-size="13" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="end">paddr 0x10, pwdata 0x2</text>
+<path d="M330 350 H615 V324 H919" stroke="#15685e" stroke-width="2.5" fill="none"/>
+<text x="312" y="336" font-size="16" fill="#15685e" text-anchor="end">CMD_ERR, right design</text>
+<text x="312" y="354" font-size="13" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="end">int_status_cmd_err_q</text>
+<path d="M330 400 H919" stroke="#b5473a" stroke-width="2.5" fill="none"/>
+<text x="312" y="386" font-size="16" fill="#b5473a" text-anchor="end">CMD_ERR, with the bug</text>
+<text x="312" y="404" font-size="13" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="end">int_status_cmd_err_q</text>
+<path d="M615 418 V438" stroke="#754710" stroke-width="2" fill="none"/><rect x="360" y="438" width="290" height="66" rx="8" fill="#fff8e9" stroke="#754710" stroke-width="1.5"/>
+<text x="505" y="464" font-size="17" fill="#754710" text-anchor="middle">The missed case</text><text x="505" y="489" font-size="14" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">cp_int_status_cmd_err_both</text>
+<path d="M805 418 V438" stroke="#8f3428" stroke-width="2" fill="none"/><rect x="680" y="438" width="290" height="66" rx="8" fill="#fdf0ee" stroke="#8f3428" stroke-width="1.5"/>
+<text x="825" y="464" font-size="17" fill="#8f3428" text-anchor="middle">The new error is lost</text><text x="825" y="489" font-size="14" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">ap_int_status_cmd_err_set breaks</text>
+<text x="480" y="538" font-size="16" fill="#1f497d" text-anchor="middle">The inputs of sample 1 show their effect at sample 2. A search over two samples would reach the cover and miss the bug.</text></svg>
