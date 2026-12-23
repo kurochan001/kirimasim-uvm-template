@@ -2,7 +2,7 @@
 
 [日本語](formal-files-proposal.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-23. State: a proposal. Nothing of it is in the scripts yet. The maintainer decides on the [questions](#questions-for-the-maintainer) at the end.
+2026-12-23. State: the maintainer took the recommendation for all seven [questions](#questions-for-the-maintainer) on the same day. Step F1 is done: the [guide](../guide/formal-tools.md#a-block-with-other-blocks-inside) has the use, and [Decided while writing](#decided-while-writing) stands at the end. F2 to F4 are open. The text between is the proposal as it was approved, and "today" there is the time before F1.
 
 `dv.py formal` takes a block with one source file. So the checks end at the small blocks, and nothing shows formally that the design connects them in the way that they expect. This proposal takes blocks with other blocks inside, up to the top of the design. It is the second of the three steps towards formal checks of any circuit. The first one was the table and the waveform of a counterexample.
 
@@ -168,3 +168,24 @@ The check `formal` of `tools/local_ci.py` takes three to five minutes today. F2 
 - Whether kirimasim-formal-native answers every property of `cmd_dma_wr` in time. With the two properties of the block itself, one of 16 assertions had no answer within 20 s for a question.
 - How much of the properties of a parent can be written with little work. The trial wrote two for `cmd_dma_wr`.
 - A design of another project. The trial used the example alone.
+
+## Decided while writing
+
+Step F1, 2026-12-23:
+
+| Point | Choice | Reason |
+| --- | --- | --- |
+| Where the script stands | `scripts/joined.py` joins and changes the text, without a tool. `scripts/formal.py` asks `kirimasim inspect` for the instances and their parameters | A unit test can look at every rule without a checker |
+| An assertion of an inner block that stays, and whose case does not occur | A note, and no problem | The parent may never bring the block into this case. It is no contract |
+| A target with a wrapper | Its assertions are not left out in another parent | They hold under the rules of the wrapper alone |
+| Two instances of one module, and a contract of one of them in `formal_assumed` | Refused with a message, unless every instance is named | The instances share one text |
+| An assumption that a macro writes, or one without a label | The first makes the target fail, the second is refused | The script cannot change what it cannot read, and a report has to name what is assumed |
+| The table of a counterexample | The block of the property and the one around it. More than 40 signals stay in `counterexample.txt` alone | In the trial the table at the top of the design had 191 rows |
+| An input that is tied to a constant | The case of a contract on it cannot occur, so the target fails. There is no key for this | No contract of the example is in this place. It needs a decision when the first one is |
+| The small design | `tests/formal/`, with `tests/formal/run.py`. The check `formal` runs it | It works in a project too, which has none of the blocks of the example |
+
+Tried on 2026-12-23 on macOS arm64:
+
+- `tests/formal/run.py`: the three targets pass, and the six planted faults are found. One of them comes from kirimasim-formal alone, so that its waveform is read too.
+- In a copy of this repository with the environment of the trial, `dv.py formal` gives the results of the trial: `cmd_dma_wr` with 16 samples in 1.1 s, and `cmd_dma_top` with 24 samples in 30.4 s. The bug `regs_enable_while_busy` breaks `u_cq.am_clear` at sample 14, and the replay confirms it.
+- The 12 targets of the repository and its 24 bugs with a line `Formal`: the same answers as before the change, for all 155 properties and pairs, and the same counterexamples.
