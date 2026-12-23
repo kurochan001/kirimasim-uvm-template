@@ -57,15 +57,16 @@ The scripts without a directory are in `scripts/`. `dv.py` and `local_ci.py` use
 | 3 | A part was not run, because a tool is missing. This is not a pass | - |
 | 4 | `dv.py formal` alone: no block has the key `formal`, so there is nothing to check | - |
 
-How long the longer commands took on 2026-12-23, on a Mac with Apple silicon:
+How long the longer commands took on 2026-12-23. The Mac has Apple silicon. The PC has 16 cores and runs Ubuntu 24.04 under WSL 2, and other programs were busy there at the same time. A dash means not measured:
 
-| Command | Time |
-| --- | --- |
-| The first build of the testbench, with one test | Under a minute |
-| `dv.py regress --tag smoke` | 16 seconds |
-| `tests/sims/run.py` | 12 seconds |
-| `dv.py formal`, all 14 targets | 3 to 5 minutes |
-| `dv.py regress --tag nightly`, with 10 or 12 jobs | 12 to 26 minutes |
+| Command | Mac | PC with WSL 2 |
+| --- | --- | --- |
+| The first build of the testbench, with one test | Under a minute | 10 seconds |
+| `dv.py regress --tag smoke` | 16 seconds | 26 seconds |
+| `tests/sims/run.py` | 12 seconds | 24 seconds |
+| `dv.py formal`, all 14 targets | 3 to 5 minutes | 3 minutes 5 seconds |
+| `dv.py regress --tag functional --evidence --formal`, with 10 jobs | - | 32 minutes |
+| `dv.py regress --tag nightly`, with 10 or 12 jobs | 12 to 26 minutes | - |
 
 The [guide to dv.py](../guide/dv-py.md) shows what each command does inside: the scripts it calls, the tools it starts, the files it reads and writes, and where each exit code comes from.
 
@@ -79,6 +80,23 @@ The [guide to dv.py](../guide/dv-py.md) shows what each command does inside: the
 - A C++ compiler named `c++`, or one named by the environment variable `CXX`. It builds the [DPI-C](../GLOSSARY.md#dpi-c) libraries.
 
 [tools.lock.json](../../tools.lock.json) has the version of every tool.
+
+You do not need all of it at once. This table says what each kind of work needs beside Python, so that you can begin with the first rows:
+
+| Work | openpyxl | kirimasim | UVM and C++ | kirimasim-regress | Sources of kirimasim | Formal checkers | kirimasim-unr |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Generate the register files, extract a specification | - | - | - | - | - | - | - |
+| Fill in the workbooks | yes | - | - | - | - | - | - |
+| Check and export the workbooks, write a sign-off record | yes | - | - | yes | - | - | - |
+| Assess the blocks | - | yes | - | - | - | - | - |
+| Run a test | - | yes | yes | - | - | - | - |
+| Run a regression | yes | yes | yes | yes | yes | - | - |
+| Run the nightly regression | yes | yes | yes | yes | yes | yes | - |
+| Check the formal targets | - | yes | - | - | - | yes | - |
+| Ask about the missed points | - | yes | - | - | - | yes | yes |
+| Run all checks before a push | yes | yes | yes | yes | yes | yes | yes |
+
+A tool that is missing stops no other work, and `tools/local_ci.py` names what it did not run. `dv.py regress` uses openpyxl only at its end, for the summary. Install it before, or the runs are done and the summary is not.
 
 The variables that the next steps set, and the Python environment, are gone in a new terminal. The tutorial has a block that [sets them again](../learn/00-run-template.md#resume-in-a-new-terminal), for tools in the places that it uses.
 
@@ -719,6 +737,15 @@ python3 tools/local_ci.py
 ![Which checks run on each system](../diagrams/ci_checks.svg)
 
 The workflows `ci.yml` and `formal.yml` run different parts of this command with `--strict`. The CI workflow runs the smoke set. All other tests run in the [nightly regression](#run-the-nightly-regression). The local `commits` check needs an upstream branch.
+
+| Workflow | It starts | System, limit of time | What it runs |
+| --- | --- | --- | --- |
+| `ci.yml` | With each push to `main` and each pull request | `ubuntu-24.04` and `macos-26`, 40 minutes | Every check but `commits`, `formal` and `unr` |
+| `formal.yml` | With a push to `main` that changes the RTL, the block list, the planted bugs, the pinned tools or the scripts of these checks. By hand | `ubuntu-24.04`, 120 minutes | The checks `formal` and `unr` |
+| `nightly.yml` | Every day at 17:23 UTC. By hand, also with a master seed | `ubuntu-24.04`, 300 minutes | `dv.py regress --tag nightly`, then `dv.py unr` with its coverage |
+| `kirimasim-main.yml` | On Saturdays at 15:47 UTC. By hand | `ubuntu-24.04`, 350 minutes | `dv.py regress --tag functional --evidence` with the latest state of kirimasim |
+
+In a project made from the template the last two start by themselves only when a [variable of the repository](#run-the-nightly-regression) says so.
 
 | Check | What it does |
 | --- | --- |
