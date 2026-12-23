@@ -4,9 +4,9 @@ Check: PERF-02
 Expects: copy_4096
 --- a/rtl/cmd_dma_wr.sv
 +++ b/rtl/cmd_dma_wr.sv
-@@ -96,7 +96,7 @@
-     .clk, .rst_n, .clear(1'b0), .push(go), .wdata({burst_last, burst_beats}), .pop(send && ends),
-     .rdata({final_burst, beats}), .count(), .empty(none), .full());
+@@ -104,7 +104,7 @@
+   assign final_burst = entry[5];
+   assign beats       = entry[4:0];
  
 -  assign send     = !none && (!wvalid || wready) && (fill_q || data_valid);
 +  assign send     = !none && !wvalid && (fill_q || data_valid);

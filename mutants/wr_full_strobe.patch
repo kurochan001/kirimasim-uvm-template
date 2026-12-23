@@ -2,9 +2,10 @@ What: A last beat of 7 bytes is written with all strobes
 Block: cmd_dma_wr
 Check: dma_2
 Expects: that no command writes
+Formal: ap_complete
 --- a/rtl/cmd_dma_wr.sv
 +++ b/rtl/cmd_dma_wr.sv
-@@ -108,7 +108,7 @@
+@@ -116,7 +116,7 @@
        3'd4:    lanes = 8'h0f;
        3'd5:    lanes = 8'h1f;
        3'd6:    lanes = 8'h3f;

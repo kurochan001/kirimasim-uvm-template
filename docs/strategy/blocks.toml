@@ -86,6 +86,7 @@ top = "cmd_dma_wr"
 sources = ["rtl/common/sync_fifo.sv", "rtl/cmd_dma_burst.sv", "rtl/cmd_dma_wr.sv"]
 clock = "clk"
 reset = "rst_n"
+formal = 12   # a transfer, and the next one up to its end
 
 [[block]]
 name = "crc32c_ref"

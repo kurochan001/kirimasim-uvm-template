@@ -2,17 +2,19 @@ What: The data of the next burst begins before its address is announced
 Block: cmd_dma_wr
 Check: dma_2
 Expects: WVALID before the AWVALID
+Formal: ap_address_first
 --- a/rtl/cmd_dma_wr.sv
 +++ b/rtl/cmd_dma_wr.sv
 @@ -55,8 +55,11 @@
    logic [2:0] rest_q;        // the bytes of the last beat, 0 for all 8
    logic [9:0] covered_q;     // the beats whose reads have been asked for, and that no burst has taken
    logic [1:0] bursts;        // outstanding
+-
+-  assign go     = burst_valid && !stop && (!awvalid || awready) && bursts < 2'd2 && (fill_q || covered_q >= {5'd0, burst_beats});
 +  logic later_q;             // an address waits behind the one on the bus
 +  logic [31:0] later_addr_q;
 +  logic [7:0] later_len_q;
- 
--  assign go     = burst_valid && !stop && (!awvalid || awready) && bursts < 2'd2 && (fill_q || covered_q >= {5'd0, burst_beats});
++
 +  assign go     = burst_valid && !stop && bursts < 2'd2 && (fill_q || covered_q >= {5'd0, burst_beats});
    assign active = bursts != 2'd0;
    assign idle   = !burst_valid && !active;
