@@ -83,6 +83,7 @@ top = "cmd_dma_rd"
 sources = ["rtl/common/sync_fifo.sv", "rtl/crc/crc32c_x64.v", "rtl/cmd_dma_crc.sv", "rtl/cmd_dma_burst.sv", "rtl/cmd_dma_rd.sv"]
 clock = "clk"
 reset = "rst_n"
+formal = 9   # a transfer and the next one, or four bursts that take all the room
 
 [[block]]
 name = "cmd_dma_wr"

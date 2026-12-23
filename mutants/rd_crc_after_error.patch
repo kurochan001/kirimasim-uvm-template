@@ -2,18 +2,25 @@ What: The CRC does not start again after a command with an error
 Block: cmd_dma_rd
 Check: dma_2
 Expects: word 0 of the entry
+Formal: ap_crc_start
 --- a/rtl/cmd_dma_rd.sv
 +++ b/rtl/cmd_dma_rd.sv
-@@ -96,8 +96,11 @@
+@@ -94,6 +94,7 @@
+   // CRC --------------------------------------------------------------------------------------------
  
+   logic [31:0] crc_q, crc_next;
++  logic spoiled_q;
+   logic [2:0] bytes;   // of this beat, 0 for 8
+ 
+   assign bytes = left_q == 10'd1 ? rest_q : 3'd0;
+@@ -101,7 +102,9 @@
    cmd_dma_crc u_crc (.register(crc_q), .data(rdata), .bytes(bytes), .result(crc_next));
  
-+  logic failed_q;
    always_ff @(posedge clk) begin
 -    if (start) crc_q <= 32'hffff_ffff;
-+    if (!rst_n || start) failed_q <= 1'b0;
-+    else if (stop) failed_q <= 1'b1;
-+    if (start && !failed_q) crc_q <= 32'hffff_ffff;
++    if (!rst_n || start) spoiled_q <= 1'b0;
++    else if (stop) spoiled_q <= 1'b1;
++    if (start && !spoiled_q) crc_q <= 32'hffff_ffff;
      else if (rvalid) crc_q <= crc_next;
    end
    assign crc = ~crc_q;
