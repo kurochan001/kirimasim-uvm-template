@@ -192,7 +192,7 @@ M9 was pushed as `5d3c40b` on 2026-12-23. All 15 checks of `tools/local_ci.py` p
 - By the end of M9, a save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - At the same time, small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - The go for version 0.1.0.
-- A comparison of the assertions of the APB and AXI4 agents with the text of Arm, by a person (section 18 of the plan). It was due by the end of M9.
+- A comparison of the assertions of the APB and AXI4 agents with the text of Arm, by a person (section 18 of the plan). On 2026-12-23 the maintainer decided that it comes after version 0.1.0.
 - Whether the assessment becomes a repository of its own (section 5.1 of the plan). It worked for another design without a change of its code.
 - Whether the template is registered in kirima-meta.
 - Which new dependencies to admit, each just before use.
