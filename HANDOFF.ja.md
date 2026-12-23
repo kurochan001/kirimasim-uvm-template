@@ -152,13 +152,15 @@ M9 は書き終えました。保守者は 2026-12-23 に、開始を認めま�
 - [ADAPTING.ja.md](docs/ADAPTING.ja.md) と、環境構築の手引きの段階 14。
 - 整えた README、FAQ と用語集のレビュー、すべての図の確認。
 - [読者テスト](docs/notes/m9-reader-test.ja.md)。この作業を見ていない 4 つのセッションが、コース、マニュアル、ADAPTING.ja.md をたどった。117 か所の指摘があり、文書とスクリプトを直した。4 人目は、自分の設計 `evt_count` を作った。
-- 版 0.1.0 の[変更履歴](CHANGELOG.ja.md)。まだ公開していない。
+- [変更履歴](CHANGELOG.ja.md)。版 0.0.0 が入っている。
 - 新しい[ツールの不足](docs/notes/tool-gaps.ja.md) 2 つ。kirimasim-formal-native の G24 と、kirimasim の G25 である。保守者の了承を得て、2026-12-23 に kirimasim-formal-native の Issue #14 と kirimasim の Issue #349 として提出した。
 - シート `progress` の回帰 `m9-1`。シミュレーション 323 回と、117 項目のうち 114 が合格した。M8 の後と同じである。スクリプトを最後に変えた後の `72e81ec` でも、同じ数になった。
 
 M9 は、承認済みの検証項目表の行を 1 つ変えました。REG-REFUSED の To cover にある "a queue" が、"a copy of a register" になりました。生成する行は、どの設計にも合う必要があるためです。保守者は 2026-12-23 に、`784e6dd` の内容でこの行を承認しました。
 
-M9 は、2026-12-23 に `5d3c40b` としてプッシュしました。`tools/local_ci.py` の 15 の検査は、このコミットの macOS arm64 ですべて合格しました。[CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51258485719) とワークフロー [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51258485707) の実行は、これを書いた時点でまだマシンの空きを待っています。先にその結果を見てください。
+M9 は、2026-12-23 に `5d3c40b` としてプッシュしました。`tools/local_ci.py` の 15 の検査は、このコミットの macOS arm64 ですべて合格しました。その [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51258485719) の ubuntu-24.04 と、ワークフロー [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51258485707) は合格しています。macOS の分は、プレリリースをプッシュするまでに、GitHub のマシンが空きませんでした。
+
+保守者の 2026-12-23 の依頼で、版 0.0.0 を[プレリリース](https://github.com/kurochan001/kirimasim-uvm-template/releases/tag/v0.0.0)として公開しました。タグは `v0.0.0` です。このコミットの CI と formal の実行を見てください。
 
 ## 最初の作業
 
@@ -175,7 +177,7 @@ M9 は、2026-12-23 に `5d3c40b` としてプッシュしました。`tools/loc
    新しいファイルには、`init/files.toml` の行が要ります。題材のファイルは分類 `example` に入れます。共通のファイルがそれを必要としてはいけません。
 6. M8 を閉じます。GitHub での `kirimasim-main.yml` の最初の実行（土曜日）を見て、そこで分かったことを直します。夜間回帰が不合格になったら、先にそれを見ます。
    テストか環境か RTL を変えたら、回帰の全体をもう一度動かします。`dv.py regress --tag functional --evidence --formal` の後に `dv.py vplan progress` です。フォーマルの検査と同時に、ほかのものを動かしてはいけません。
-7. M9 を閉じます。下にある、保守者を待つ点を済ませ、その後で版 0.1.0 を用意します。保守者の了承なしに、タグを付けたり公開したりしてはいけません。
+7. M9 を閉じます。下にある、保守者を待つ点を済ませ、その後で版 0.1.0 を用意します。プレリリース 0.0.0 の依頼は、0.1.0 の了承ではありません。保守者の了承なしに、タグを付けたり公開したりしてはいけません。
 8. M9 の後は、複数のファイルでできたフォーマルの対象です。提案から始めます。
 9. 連携は、その[計画](docs/integration/PLAN.ja.md)のとおりに進めます。U0 から U3 は完了で、U4 から U9 は、それぞれ先に提案が要ります。オプション、コード、JSON の項目を変えるときは、コマンド、スキーマ、サンプル、試験、`docs/integration/` の日英の文書を一緒に変えます。意味を変えるなら、取り決めの第 2 版が要ります。
 

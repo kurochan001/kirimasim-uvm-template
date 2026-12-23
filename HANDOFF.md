@@ -152,13 +152,15 @@ M9 is written. The maintainer gave the go for it on 2026-12-23. It holds:
 - [ADAPTING.md](docs/ADAPTING.md) and step 14 of the guide to building an environment;
 - a tidier README, the review of the FAQ and the glossary, and a check of every figure;
 - the [reader test](docs/notes/m9-reader-test.md): four sessions that had not seen the work followed the course, the manual and ADAPTING.md. They wrote down 117 places, and the documents and the scripts are corrected. The fourth one made a design of its own, `evt_count`;
-- the [changelog](CHANGELOG.md) of version 0.1.0, which is not released;
+- the [changelog](CHANGELOG.md), with version 0.0.0;
 - two new [tool gaps](docs/notes/tool-gaps.md), G24 of kirimasim-formal-native and G25 of kirimasim. They are the issues #14 of kirimasim-formal-native and #349 of kirimasim, filed on 2026-12-23 with the maintainer's go;
 - the regression `m9-1` in the sheet `progress`: 323 simulations and 114 of the 117 items pass, as after M8. The same numbers came out at `72e81ec`, after the last change of the scripts.
 
 M9 changed one approved row of the item table: To cover of REG-REFUSED says "a copy of a register" in place of "a queue", because the generated rows have to fit any design. The maintainer approved the row on 2026-12-23, as committed in `784e6dd`.
 
-M9 was pushed as `5d3c40b` on 2026-12-23. All 15 checks of `tools/local_ci.py` passed at that commit on macOS arm64. Its runs of [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51258485719) and of the workflow [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51258485707) were still waiting for a machine when this was written, so look at them first.
+M9 was pushed as `5d3c40b` on 2026-12-23. All 15 checks of `tools/local_ci.py` passed at that commit on macOS arm64. The checks pass in its runs of [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51258485719) on ubuntu-24.04 and of the workflow [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51258485707). GitHub had no machine with macOS for it before the push of the pre-release.
+
+At the maintainer's request of 2026-12-23, version 0.0.0 is published as a [pre-release](https://github.com/kurochan001/kirimasim-uvm-template/releases/tag/v0.0.0), with the tag `v0.0.0`. Look at the runs of CI and formal for its commit.
 
 ## First work
 
@@ -175,7 +177,7 @@ M9 was pushed as `5d3c40b` on 2026-12-23. All 15 checks of `tools/local_ci.py` p
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
 6. Close M8: look at the first run of `kirimasim-main.yml` on GitHub, on a Saturday, and correct what it shows. When a nightly run fails, look at it first.
    A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
-7. Close M9: the points below that wait for the maintainer, then version 0.1.0. Do not tag or publish it without the maintainer's go.
+7. Close M9: the points below that wait for the maintainer, then version 0.1.0. The pre-release 0.0.0 is no go for it. Do not tag or publish it without the maintainer's go.
 8. After M9, formal targets of several files. Begin with a proposal.
 9. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U0 to U3 are done, and U4 to U9 each need a proposal first. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
 

@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md) · [Run from a clone](docs/learn/00-run-template.md) · [Documents](docs/README.md) · [Development plan](docs/PLAN.md) · [Handoff](HANDOFF.md) · [User manual](docs/manual/USER_MANUAL.md) · [Course](docs/learn/README.md) · [FAQ](docs/FAQ.md) · [Glossary](docs/GLOSSARY.md)
 
-[![Status: M9 template](https://img.shields.io/badge/status-M9%20template-875400)](docs/PLAN.md#15-milestones)
+[![Version: 0.0.0 pre-release](https://img.shields.io/badge/version-0.0.0%20pre--release-875400)](CHANGELOG.md)
 [![kirimasim 0.7.1](https://img.shields.io/badge/kirimasim-0.7.1-1f497d)](docs/notes/kirimasim-0.7.1.md)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
@@ -79,7 +79,7 @@ Programs can call it too, and get an answer in JSON. The source of kirimasim-vsc
 
 There are 91 [UVM tests](docs/guide/environment.md) on kirimasim 0.7.1. The last three nightly runs with new seeds and the regression with fixed seeds passed all of their 323 simulations and 114 of the 117 items, 27 of them judged from assertions and covers and eight from formal checks ([record](docs/notes/m8-regression.md)). The other three items are reviews of the RTL by a person, which the maintainer [accepted](docs/reviews/rtl-2026-12-23.md) on 2026-12-23. See [tool gaps](docs/notes/tool-gaps.md) for the workarounds that still apply.
 
-The milestones M0 to M8 of the [plan](docs/PLAN.md#15-milestones) are done, but for two trials on GitHub: the nightly workflow, and a project made with "Use this template". M9 is under way: the template has been [tried on a second design](docs/notes/m9-second-design.md), and the first release comes at its end. The example is [not signed off](docs/signoff/README.md#the-example), on purpose: its record shows how the open points look.
+The milestones M0 to M8 of the [plan](docs/PLAN.md#15-milestones) are done, but for two trials on GitHub: the weekly run with the `main` of kirimasim, and a project made with "Use this template". M9 has [tried the template on a second design](docs/notes/m9-second-design.md). Version 0.0.0 is a [pre-release](CHANGELOG.md), and 0.1.0 comes at the end of M9. The example is [not signed off](docs/signoff/README.md#the-example), on purpose: its record shows how the open points look.
 
 The commands that you will use most:
 

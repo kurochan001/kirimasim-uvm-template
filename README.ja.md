@@ -2,7 +2,7 @@
 
 [English](README.md) · [クローンからの実行](docs/learn/00-run-template.ja.md) · [文書](docs/README.ja.md) · [開発計画](docs/PLAN.ja.md) · [引き継ぎ](HANDOFF.ja.md) · [マニュアル](docs/manual/USER_MANUAL.ja.md) · [初心者向け講座](docs/learn/README.ja.md) · [FAQ](docs/FAQ.ja.md) · [用語集](docs/GLOSSARY.ja.md)
 
-[![Status: M9 template](https://img.shields.io/badge/status-M9%20template-875400)](docs/PLAN.ja.md#15-マイルストーン)
+[![Version: 0.0.0 pre-release](https://img.shields.io/badge/version-0.0.0%20pre--release-875400)](CHANGELOG.ja.md)
 [![kirimasim 0.7.1](https://img.shields.io/badge/kirimasim-0.7.1-1f497d)](docs/notes/kirimasim-0.7.1.ja.md)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
@@ -79,7 +79,7 @@ python3 scripts/dv.py create --name my_block --output ../my_block --git-init --a
 
 kirimasim 0.7.1 で動く[UVM テスト](docs/guide/environment.ja.md)は 91 本です。新しいシードでの最新の 3 回の夜間回帰と、決まったシードでの回帰では、どれもシミュレーション 323 回すべてと、検証項目 117 のうち 114 が合格しました（[記録](docs/notes/m8-regression.ja.md)）。114 のうち 27 はアサーションと cover 文で、8 はフォーマルで判定しています。残る 3 項目は、人による RTL のレビューで、保守者が 2026-12-23 に[受け入れました](docs/reviews/rtl-2026-12-23.ja.md)。引き続き回避策が必要な書き方は[ツールの制限](docs/notes/tool-gaps.ja.md)で確認できます。
 
-[計画](docs/PLAN.ja.md#15-マイルストーン)のマイルストーン M0 から M8 は、GitHub での 2 つの試行を除いて終わりました。残る試行は、夜間のワークフローと、「Use this template」で作った案件です。いまは M9 です。[2 つ目の設計での試行](docs/notes/m9-second-design.ja.md)は済み、M9 の終わりに最初のリリースをします。題材は、[サインオフしていません](docs/signoff/README.ja.md#例)。未解決の点が記録にどう並ぶかを見せるため、わざとそのままにしています。
+[計画](docs/PLAN.ja.md#15-マイルストーン)のマイルストーン M0 から M8 は、GitHub での 2 つの試行を除いて終わりました。残る試行は、kirimasim の `main` を使う週に 1 回の実行と、「Use this template」で作った案件です。M9 では、[2 つ目の設計での試行](docs/notes/m9-second-design.ja.md)が済みました。版 0.0.0 は[プレリリース](CHANGELOG.ja.md)で、M9 の終わりに 0.1.0 をリリースします。題材は、[サインオフしていません](docs/signoff/README.ja.md#例)。未解決の点が記録にどう並ぶかを見せるため、わざとそのままにしています。
 
 よく使うコマンドは次のとおりです。
 

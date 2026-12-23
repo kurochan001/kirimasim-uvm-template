@@ -4,9 +4,9 @@
 
 The versions of the template. A project made from it keeps the scripts that it was made with ([how to take in a later version](docs/ADAPTING.md#take-in-a-later-version-of-the-template)).
 
-## 0.1.0 (not released yet)
+## 0.0.0 (pre-release, 2026-12-23)
 
-The first version: a verification environment in UVM that runs on open-source tools alone, with a small DMA engine as its example.
+A pre-release, to try the template before version 0.1.0: a verification environment in UVM that runs on open-source tools alone, with a small DMA engine as its example.
 
 Tested with kirimasim 0.7.1 and UVM 2020.3.2, on Ubuntu 24.04 and on macOS with Apple silicon. [tools.lock.json](tools.lock.json) has the version of each tool.
 
@@ -24,6 +24,8 @@ What it holds:
 
 What to know before you use it:
 
+- Anything may still change before 0.1.0.
+- "Use this template" on GitHub copies the newest state of `main`, not this version. Nobody has followed the [steps of the README](README.md#start-your-own-project) on such a copy yet.
 - It fits designs with one clock and a synchronous reset, active low. A formal target has one source file.
 - The [tool gaps](docs/notes/tool-gaps.md) list what the tools do not take, each with a way around it.
 - It has been used for two small designs beside the example. The documents were tested with sessions of an AI assistant ([record](docs/notes/m9-reader-test.md)). A test by a person is still open. The assertions of the APB and AXI4 agents have not been compared with the text of the specifications of Arm.
