@@ -96,7 +96,7 @@ You do not need all of it at once. This table says what each kind of work needs 
 | Ask about the missed points | - | yes | - | - | - | yes | yes |
 | Run all checks before a push | yes | yes | yes | yes | yes | yes | yes |
 
-A tool that is missing stops no other work, and `tools/local_ci.py` names what it did not run. `dv.py regress` uses openpyxl only at its end, for the summary. Install it before, or the runs are done and the summary is not.
+A tool that is missing stops no other work, and `tools/local_ci.py` names what it did not run.
 
 The variables that the next steps set, and the Python environment, are gone in a new terminal. The tutorial has a block that [sets them again](../learn/00-run-template.md#resume-in-a-new-terminal), for tools in the places that it uses.
 

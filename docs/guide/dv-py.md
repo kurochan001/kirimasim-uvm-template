@@ -102,7 +102,7 @@ dv.py: not run: the UVM release is not here: run dv.py fetch-uvm
 | kirimasim-regress, kirimasim-unr, the formal checkers, the sources of kirimasim | A directory of that name below `KIRIMA_TOOLS` | `NotRun`: set `KIRIMA_TOOLS` |
 | The checkers of certificates | `PROOF_TOOLS`, else `proof-tools` below `KIRIMA_TOOLS`, when all five programs are there | `unr` tries no proof and says so |
 | A C++ compiler | `CXX`, else `c++` | `NotRun`: the DPI-C library cannot be built |
-| openpyxl | An import, the first time a workbook is opened | `NotRun`, with the command that installs it |
+| openpyxl | An import, the first time a workbook is opened. `regress` tries it before it builds | `NotRun`, with the command that installs it |
 
 kirimasim-regress is not installed as a package. `toolchain.run_regress` starts it from its clone, as `python -m kirimasim_regress` with the same Python as `dv.py`, and with the `src/` of the clone on `PYTHONPATH`. `cov-report` refuses the sources of kirimasim at another commit than that of `tools.lock.json`, because it runs their `tools/merge_coverage.py`.
 

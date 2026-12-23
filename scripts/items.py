@@ -159,7 +159,8 @@ def split_list(text: str) -> list[str]:
     return [part.strip() for part in text.replace("\n", ";").split(";") if part.strip()]
 
 
-def _openpyxl() -> Any:
+def load_openpyxl() -> Any:
+    """The package that reads and writes the workbooks, or the command that installs it."""
     try:
         import openpyxl
     except ImportError as error:
@@ -190,7 +191,7 @@ class Book:
     marker = ("requirements", "section")  # the column whose heading tells the language
 
     def __init__(self, path: Path) -> None:
-        openpyxl = _openpyxl()
+        openpyxl = load_openpyxl()
         self.path = path
         if not path.is_file():
             raise ToolError(f"there is no workbook {path}")
@@ -359,7 +360,7 @@ def new_workbook(japanese: bool, name: str, about: dict[str, str] | None = None)
 def empty_workbook(layout: dict[str, tuple[Column, ...]], guide: Sequence[tuple[str, str, str, str]],
                    rows: dict[str, Sequence[Sequence[Any]]], japanese: bool, wide: Sequence[str]) -> Any:
     """A workbook of a layout with its guide and the given rows. In a `wide` sheet the first two columns stay in view."""
-    openpyxl = _openpyxl()
+    openpyxl = load_openpyxl()
     from openpyxl.utils import get_column_letter
     from openpyxl.worksheet.datavalidation import DataValidation
     from openpyxl.worksheet.table import Table, TableStyleInfo
@@ -405,7 +406,7 @@ def template_differs(path: Path, workbook: Any, seen: Callable[[Any], dict[str, 
     """Where a committed template is not what new_workbook() gives. `seen` says what to compare."""
     if not path.is_file():
         return [f"there is no file {path.name}"]
-    old, new = seen(_openpyxl().load_workbook(path)), seen(workbook)
+    old, new = seen(load_openpyxl().load_workbook(path)), seen(workbook)
     lines = [] if list(old) == list(new) else [f"the sheets are {', '.join(old)}"]
     for title in new:
         for part, value in new[title].items():
