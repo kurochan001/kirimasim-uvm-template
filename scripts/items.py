@@ -127,7 +127,7 @@ GUIDE: tuple[tuple[str, str, str, str], ...] = (
     ("drafting", "date", "One row for each session that drafted rows", "下書きをした回ごとに 1 行"),
     ("drafting", "sections", "The sections that the session drafted, such as 1 to 10", "その回に下書きした節。例：1 から 10"),
     ("builds", "name", "One row for each build of the design and its environment. Empty in a draft", "設計と環境のビルドごとに 1 行。下書きでは空"),
-    ("defaults", "field", "What every test takes unless its row says otherwise. Empty in a draft", "行に書かれていないとき、すべてのテストが使う値。下書きでは空"),
+    ("defaults", "field", "What every test takes unless its row says otherwise. The runners of regress/runners need out_arg, seed_arg and junit as they are. Change timeout as you like", "行に書かれていないとき、すべてのテストが使う値。regress/runners のランナーには out_arg、seed_arg、junit がこのまま要る。timeout は変えてよい"),
     ("about", "field", "name, source.spec, source.spec_sha256 and source.registers. The commands fill them", "name、source.spec、source.spec_sha256、source.registers。コマンドが書く"),
 )
 
@@ -347,9 +347,13 @@ def _fit_table(sheet: Any, last: int) -> None:
 
 # The empty workbook -----------------------------------------------------------------------------------------
 
+# What the runners of regress/runners/ need. Without out_arg and seed_arg kirimasim-regress gives them no directory and no seed.
+DEFAULTS = (("timeout", "25m"), ("out_arg", "--out"), ("junit", "junit.xml"), ("seed_arg", "--seed={seed}"))
+
+
 def new_workbook(japanese: bool, name: str, about: dict[str, str] | None = None) -> Any:
     fields = [("name", name), *{"source.spec": "", "source.spec_sha256": "", "source.registers": "", **(about or {})}.items()]
-    return empty_workbook(SHEETS, GUIDE, {"about": fields}, japanese, ("requirements", "plan"))
+    return empty_workbook(SHEETS, GUIDE, {"about": fields, "defaults": DEFAULTS}, japanese, ("requirements", "plan"))
 
 
 def empty_workbook(layout: dict[str, tuple[Column, ...]], guide: Sequence[tuple[str, str, str, str]],
@@ -434,7 +438,7 @@ REGISTER_ITEMS: tuple[tuple[str, str, dict[str, tuple[str, str]]], ...] = (
         "title": ("Refused accesses", "拒否されるアクセス"),
         "scenario": ("Read and write offsets without a register, and write with each PSTRB other than 0xF.", "レジスタのないオフセットを読み書きする。0xF 以外の各 PSTRB で書く。"),
         "check": ("The access ends with PSLVERR, a read returns 0, and no register changes.", "アクセスは PSLVERR で終わり、読み出しは 0 を返し、どのレジスタも変わらない。"),
-        "cover": ("Offsets between the registers, after the last one, and of a queue that is left out.", "レジスタの間、最後のレジスタの後、使わないキューのオフセット。")}),
+        "cover": ("Offsets between the registers, after the last one, and of a copy of a register that is left out.", "レジスタの間、最後のレジスタの後、使わない組のレジスタのオフセット。")}),
 )
 
 

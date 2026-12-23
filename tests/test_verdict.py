@@ -37,7 +37,7 @@ def summary(errors=0, fatals=0):
 
 
 class VerdictTest(unittest.TestCase):
-    def judge(self, log, kind="dma", result=GOOD_RESULT, exit_code=0, test="t_copy"):
+    def judge(self, log, kind="scoreboard", result=GOOD_RESULT, exit_code=0, test="t_copy"):
         return verdict.judge(log, result, exit_code, test, kind)
 
     def assertFails(self, found, *fragments):

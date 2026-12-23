@@ -38,7 +38,7 @@ kind = "register"
 [[test]]
 name = "t_b"
 build = "two"
-kind = "dma"
+kind = "scoreboard"
 max_time = "1ms"
 """
 
@@ -75,8 +75,8 @@ class ListTest(Base):
                 ('name = "two"', 'name = "one"', "two entries of build have the name one"),
                 ('name = "t_b"', 'name = "t-b"', "use letters, digits and _"),
                 ('build = "two"', 'build = "three"', "there is no build three"),
-                ('kind = "dma"', 'kind = "other"', "the kind other is none of"),
-                ('kind = "dma"\n', "", "has no kind"),
+                ('kind = "scoreboard"', 'kind = "other"', "the kind other is none of"),
+                ('kind = "scoreboard"\n', "", "has no kind"),
                 ("[[test]]", "[other]\n[[test]]", "unknown: other"),
                 ("schema =", "schema", "sim.toml")):
             with self.subTest(message), self.assertRaisesRegex(ToolError, message):

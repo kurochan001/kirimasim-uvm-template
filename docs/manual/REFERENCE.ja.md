@@ -63,7 +63,8 @@ Excel のブックです。空のブックは `dv.py vplan template --kind items
 | `spec_notes` | 要求を述べていない文章 | `dv.py` |
 | `questions` | 仕様書が決めていない点 | `dv.py` |
 | `drafting` | 行を下書きした回 | `dv.py` |
-| `builds`、`defaults` | kirimasim-regress の形 | kirimasim-regress |
+| `builds` | kirimasim-regress の形。このテンプレートのランナーには要らない | kirimasim-regress |
+| `defaults` | 項目：`timeout`（`25m`）、`out_arg`（`--out`）、`junit`（`junit.xml`）、`seed_arg`（`--seed={seed}`）。行に別の値がないテストすべてに効く。後の 3 つは、ランナーにこのまま要る | kirimasim-regress |
 | `about` | 項目：`name`、`source.spec`、`source.spec_sha256`、`source.registers` | `dv.py` と kirimasim-regress |
 
 ### requirements の列
@@ -278,7 +279,7 @@ git とスクリプトのためのものです。正本はブックです。初�
 | --- | --- |
 | `name` | テストのクラス |
 | `build` | テストベンチ |
-| `kind` | `uvm`、`register`、`dma` のどれか。必要な[ログの行](#ログの行)が決まる |
+| `kind` | `uvm`、`register`、`scoreboard` のどれか。必要な[ログの行](#ログの行)が決まる |
 | `max_time` | シミュレーション時間の上限。既定は `50ms` |
 
 回帰は、ジョブごとに `regress/runners/` のスクリプトを起動します。検証項目表の Script の列がスクリプトを、Args の列がオプションを決めます。
@@ -296,7 +297,7 @@ git とスクリプトのためのものです。正本はブックです。初�
 
 | 行 | 種類 | 合格の条件 |
 | --- | --- | --- |
-| `SCOREBOARD: expected <n> completed <n> extra <n> missing <n> duplicate <n>` | `dma` | 期待するコマンドが 1 つ以上あり、すべて完了し、残りの 3 つが 0 |
+| `SCOREBOARD: expected <n> completed <n> extra <n> missing <n> duplicate <n>` | `scoreboard` | 期待するトランザクションが 1 つ以上あり、すべて完了し、残りの 3 つが 0 |
 | `REGISTERS: operations <n> failed <n>` | `register` | 操作が 1 回以上あり、失敗が 0 |
 
 `GOALS: named <n> reached <n>` は、人が読むための行です。達しなかった目標は UVM のエラーにもなるので、実行は不合格になります。
@@ -351,7 +352,8 @@ git とスクリプトのためのものです。正本はブックです。初�
 | キー | 内容 |
 | --- | --- |
 | `values` | `name`、`unit`、`value` を文字列で持つオブジェクトの並び。値は符号のない十進数。同じ名前は 1 度だけ |
-| `commands` | 完了したコマンドごとに 1 つのオブジェクト。`sq`、`opcode`、`len`、`status` と、クロックのエッジ `ring`、`fetch`、`first_read`、`last_write`、`done`、`notice`。そのコマンドにない段階は 0 |
+| `stages` | 段階の名前を順に並べたもの。最初が起点。例では `ring`、`fetch`、`first_read`、`last_write`、`done`、`notice`。`commands` があるときに要る |
+| `commands` | 完了した仕事（コマンドやパケット）ごとに 1 つのオブジェクト。各段階のクロックのエッジを持つ。ない段階は 0。`len` のような整数を並べて置いてもよい |
 
 この形でないファイルがあると、実行は不合格です。`dv.py sim` とランナーは、この値から `measurements.json` を書きます。スキーマは `kirimasim-regress.measurements/1` です。kirimasim-regress が「測定値」の列と比べます。
 

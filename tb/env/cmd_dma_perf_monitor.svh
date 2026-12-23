@@ -282,7 +282,7 @@ class cmd_dma_perf_monitor extends uvm_component;
     $fdisplay(file, "{\"schema\": \"kirimasim-uvm-template.perf/1\",");
     $fdisplay(file, " \"values\": [");
     foreach (values[n]) $fdisplay(file, "  {\"name\": \"%0s\", \"unit\": \"%0s\", \"value\": \"%0s\"}%0s", values[n].name, values[n].unit, values[n].value, n + 1 < values.size() ? "," : "");
-    $fdisplay(file, " ],\n \"commands\": [");
+    $fdisplay(file, " ],\n \"stages\": [\"ring\", \"fetch\", \"first_read\", \"last_write\", \"done\", \"notice\"],\n \"commands\": [");
     foreach (times[n]) $fdisplay(file, "  {\"sq\": %0d, \"opcode\": %0d, \"len\": %0d, \"status\": %0d, \"ring\": %0d, \"fetch\": %0d, \"first_read\": %0d, \"last_write\": %0d, \"done\": %0d, \"notice\": %0d}%0s",
       times[n].command.sq, times[n].command.opcode, times[n].command.len, times[n].command.status, times[n].ring, times[n].fetch, times[n].first_read, times[n].last_write, times[n].done, times[n].notice,
       n + 1 < times.size() ? "," : "");

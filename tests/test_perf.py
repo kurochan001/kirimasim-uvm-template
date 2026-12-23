@@ -18,7 +18,7 @@ import perf  # noqa: E402
 from toolchain import ToolError  # noqa: E402
 
 COMMAND = {"sq": 0, "opcode": 1, "len": 64, "status": 0, "ring": 100, "fetch": 103, "first_read": 108, "last_write": 121, "done": 125, "notice": 0}
-GOOD = {"schema": perf.SCHEMA, "values": [{"name": "copy", "unit": "cycles", "value": "25"}, {"name": "rate", "unit": "bytes/cycle", "value": "2.5600"}], "commands": [COMMAND]}
+GOOD = {"schema": perf.SCHEMA, "values": [{"name": "copy", "unit": "cycles", "value": "25"}, {"name": "rate", "unit": "bytes/cycle", "value": "2.5600"}], "stages": ["ring", "fetch", "first_read", "last_write", "done", "notice"], "commands": [COMMAND]}
 
 
 class PerfTest(unittest.TestCase):
@@ -45,7 +45,8 @@ class PerfTest(unittest.TestCase):
                              ({**GOOD, "values": []}, "at least one value"), ({**GOOD, "values": [value, value]}, "copy is there twice"),
                              ({**GOOD, "values": [{**value, "value": 25}]}, "each a text"), ({**GOOD, "values": [{**value, "unit": ""}]}, "each a text"),
                              ({**GOOD, "values": [{**value, "value": "nan"}]}, "not a decimal number"), ({**GOOD, "values": [{**value, "value": "-1"}]}, "not a decimal number"),
-                             ({**GOOD, "commands": [{**COMMAND, "done": "x"}]}, "a command needs"), ({**GOOD, "commands": [{"ring": 1}]}, "a command needs")):
+                             ({**GOOD, "commands": [{**COMMAND, "done": "x"}]}, "a command needs"), ({**GOOD, "commands": [{"ring": 1}]}, "a command needs"),
+                             ({**GOOD, "stages": ["ring"]}, "at least two stages"), ({**GOOD, "stages": ["ring", "ring"]}, "different names"), ({**GOOD, "stages": "ring"}, "different names")):
             self.write(data)
             with self.subTest(wanted=wanted, data=data), self.assertRaisesRegex(ToolError, wanted):
                 perf.hand_over(self.out)
@@ -55,8 +56,15 @@ class PerfTest(unittest.TestCase):
         self.write({**GOOD, "commands": [COMMAND] * 3})
         lines = perf.describe(perf.read(self.out / perf.PERF_FILE), 2)
         self.assertEqual(lines[0].split(), ["copy", "25", "cycles"])
+        self.assertEqual(lines[3:5], ["The cycles of each command, from ring:", "command   fetch  first_read  last_write    done  notice"])
         self.assertEqual(lines[5].split(), ["0", "3", "8", "21", "25", "-"])
         self.assertEqual(lines[-1], "1 more in the file")
+
+    def test_the_stages_of_another_design(self):
+        self.write({**GOOD, "stages": ["first_byte", "result"], "commands": [{"first_byte": 7, "result": 12, "bytes": 4}]})
+        self.assertEqual(perf.describe(perf.read(self.out / perf.PERF_FILE))[-2:], ["command  result", "      0       5"])
+        self.write({key: GOOD[key] for key in ("schema", "values")})
+        self.assertEqual(len(perf.describe(perf.read(self.out / perf.PERF_FILE))), 2)
 
     def test_the_command(self):
         self.write(GOOD)

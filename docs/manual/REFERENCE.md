@@ -63,7 +63,8 @@ An Excel workbook. An empty one comes from `dv.py vplan template --kind items`, 
 | `spec_notes` | Text that states no requirement | `dv.py` |
 | `questions` | Point that the specification leaves open | `dv.py` |
 | `drafting` | Session that drafted rows | `dv.py` |
-| `builds`, `defaults` | As kirimasim-regress has them | kirimasim-regress |
+| `builds` | As kirimasim-regress has it. The runners of this template do not need it | kirimasim-regress |
+| `defaults` | Field: `timeout` (`25m`), `out_arg` (`--out`), `junit` (`junit.xml`), `seed_arg` (`--seed={seed}`). They hold for every test whose row says nothing else. The runners need the last three as they are | kirimasim-regress |
 | `about` | Field: `name`, `source.spec`, `source.spec_sha256`, `source.registers` | `dv.py` and kirimasim-regress |
 
 ### Columns of requirements
@@ -278,7 +279,7 @@ Each `[[test]]` is a test of UVM:
 | --- | --- |
 | `name` | The class of the test |
 | `build` | The testbench |
-| `kind` | `uvm`, `register` or `dma`: which [lines of the log](#lines-of-a-log) it needs |
+| `kind` | `uvm`, `register` or `scoreboard`: which [lines of the log](#lines-of-a-log) it needs |
 | `max_time` | The limit of simulated time. The default is `50ms` |
 
 The regression starts a script of `regress/runners/` for each job. The column Script of the item table names it, and Args has its options:
@@ -296,7 +297,7 @@ The test prints them in its report phase, and `scripts/verdict.py` reads them. A
 
 | Line | Kind | A pass needs |
 | --- | --- | --- |
-| `SCOREBOARD: expected <n> completed <n> extra <n> missing <n> duplicate <n>` | `dma` | At least one expected command, all completed, and 0 for the other three |
+| `SCOREBOARD: expected <n> completed <n> extra <n> missing <n> duplicate <n>` | `scoreboard` | At least one expected transaction, all completed, and 0 for the other three |
 | `REGISTERS: operations <n> failed <n>` | `register` | At least one operation, and none failed |
 
 `GOALS: named <n> reached <n>` is for people. A goal that was not reached is an error of UVM too, which fails the run.
@@ -351,7 +352,8 @@ A testbench gets the plusarg `+PERF_FILE=<file>`, and may write there what it me
 | Key | Content |
 | --- | --- |
 | `values` | A list of objects with `name`, `unit` and `value`, each a text. The value is a decimal number without a sign. A name stands there once |
-| `commands` | A list with one object for each completed command: `sq`, `opcode`, `len`, `status`, and the edges of the clock `ring`, `fetch`, `first_read`, `last_write`, `done` and `notice`. 0 stands for a stage that the command does not have |
+| `stages` | The names of the stages in their order. The first one is the start. In the example they are `ring`, `fetch`, `first_read`, `last_write`, `done` and `notice`. Needed with `commands` |
+| `commands` | A list with one object for each completed unit of work, such as a command or a packet. It has the edge of the clock of each stage, or 0 for a stage that it does not have. Other whole numbers may stand beside them, such as `len` |
 
 A file that does not have this form fails the run. From the values `dv.py sim` and the runner write `measurements.json`, with the schema `kirimasim-regress.measurements/1`. kirimasim-regress compares it with the column Measurements.
 

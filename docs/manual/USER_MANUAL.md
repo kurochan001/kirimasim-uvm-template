@@ -245,7 +245,7 @@ python3 scripts/verdict.py --test t_regs --kind register --log run.log --result 
 | Option | Value |
 | --- | --- |
 | `--test` | The test that you asked for. The log must name it |
-| `--kind` | `uvm` for the common criteria, `register` and `dma` for those and the line of the register test or of the [scoreboard](../GLOSSARY.md#scoreboard) |
+| `--kind` | `uvm` for the common criteria, `register` and `scoreboard` for those and the line of the register test or of the [scoreboard](../GLOSSARY.md#scoreboard) |
 | `--log`, `--result` | The output and the result file |
 | `--exit-code` | The exit code of kirimasim |
 
@@ -337,7 +337,7 @@ The [item table](../guide/vplan.md) says which tests belong to an item, with the
 
 The current `functional` set has 112 rows. With their seeds they are 217 jobs. A job usually runs one test. The jobs of the item PAR-01 repeat many tests on the other [builds](../guide/environment.md#the-builds). `--jobs` limits parallelism. `--evidence` adds 27 checks. With both checkers installed, `--formal` adds eight formal items. These counts refer to different units.
 
-For a regression, set the wall time per job with `timeout` in the item table. The example allows 25 minutes. A new project without either a default or a test limit has no wall time limit in a regression. Run alone, `dv.py sim` and `regress/runners/sim.py` default to 600 seconds. An explicit `--timeout` on the runner limits the simulator even in a regression, where the job limit still applies. The limit on simulated time defaults to 50 ms. Set `max_time` in `tb/sim.toml` to change it for a test.
+For a regression, set the wall time per job with `timeout` in the item table. The example allows 25 minutes. A new table has this value in its sheet `defaults`. A table without either a default or a test limit has no wall time limit in a regression. Run alone, `dv.py sim` and `regress/runners/sim.py` default to 600 seconds. An explicit `--timeout` on the runner limits the simulator even in a regression, where the job limit still applies. The limit on simulated time defaults to 50 ms. Set `max_time` in `tb/sim.toml` to change it for a test.
 
 Read `summary.md` in the directory of `--out` first. It has the verdicts of all steps together, the coverage of each build, the failures with the command that repeats each, and the versions of the tools. `junit.xml` beside it is for a CI system. Each step also has an Excel file, `report.xlsx`, with a sheet for its tests.
 
@@ -552,7 +552,7 @@ python3 scripts/dv.py vplan template --kind items --name my_block --out vplan/my
 python3 scripts/dv.py vplan registers --registers rtl/regs/my_block_regs.toml
 ```
 
-The first command writes an empty workbook. `--headings ja` gives Japanese headings. The second one writes a requirement for each register and the items that check them all, from the [register description](#generate-the-register-files). Run it again after a change of the registers: it corrects its own rows and keeps the references that you added.
+The first command writes an empty workbook. `--headings ja` gives Japanese headings. Only the sheet `defaults` has values, which the runners of the regression need ([reference](REFERENCE.md#sheets)). A table from before this version has to get them by hand. The second one writes a requirement for each register and the items that check them all, from the [register description](#generate-the-register-files). Run it again after a change of the registers: it corrects its own rows and keeps the references that you added.
 
 The other rows come from you, or from an AI assistant with the [prompt](../ai/PROMPT_ITEMS.md).
 

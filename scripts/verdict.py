@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 RESULT_SCHEMA = "kirimasim.result/1"
-KINDS = ("uvm", "dma", "register")
+KINDS = ("uvm", "scoreboard", "register")
 
 RUNNING = re.compile(r"\[RNTST\] Running test (\S+?)\.\.\.")
 SUMMARY = re.compile(r"^--- UVM Report Summary ---\s*$", re.MULTILINE)
@@ -51,7 +51,7 @@ def judge(log: str, result: Any, exit_code: int, test: str, kind: str = "uvm") -
     verdict = Verdict()
     _judge_result(verdict.reasons, result, exit_code)
     _judge_uvm(verdict, log, test)
-    if kind == "dma":
+    if kind == "scoreboard":
         _judge_scoreboard(verdict.reasons, log)
     elif kind == "register":
         _judge_registers(verdict.reasons, log)

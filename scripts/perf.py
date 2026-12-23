@@ -3,7 +3,7 @@
 """What a performance monitor measured in one run.
 
 A testbench that gets +PERF_FILE=<file> may write a file of the schema kirimasim-uvm-template.perf/1: named values,
-and the edges of clk at which the stages of each command ended. docs/manual/REFERENCE.md describes it.
+and the edges of clk at which each unit of work, a command or a packet, reached the stages that the file names. docs/manual/REFERENCE.md describes it.
 
 sim.py hands the values on to kirimasim-regress as measurements.json. The limits stand in the item table, in the
 column Measurements, and kirimasim-regress compares them. Nothing here knows a limit.
@@ -23,7 +23,6 @@ SCHEMA = "kirimasim-uvm-template.perf/1"
 MEASUREMENTS_SCHEMA = "kirimasim-regress.measurements/1"
 PERF_FILE, MEASUREMENTS_FILE = "perf.json", "measurements.json"
 DECIMAL = re.compile(r"[0-9]+(\.[0-9]+)?")
-STAGES = ("ring", "fetch", "first_read", "last_write", "done", "notice")
 
 
 @dataclass(frozen=True)
@@ -36,6 +35,7 @@ class Value:
 @dataclass(frozen=True)
 class Performance:
     values: list[Value]
+    stages: list[str]   # in their order. The first one is the start
     commands: list[dict[str, int]]
 
 
@@ -47,17 +47,21 @@ def read(path: Path) -> Performance:
         raise ToolError(f"{path.name} cannot be read: {error}") from error
     if not isinstance(data, dict) or data.get("schema") != SCHEMA:
         raise ToolError(f"{path.name}: the schema is not {SCHEMA}")
-    values, commands = data.get("values"), data.get("commands", [])
+    values, stages, commands = data.get("values"), data.get("stages", []), data.get("commands", [])
     if not isinstance(values, list) or not values or not isinstance(commands, list):
         raise ToolError(f"{path.name}: it needs the lists values and commands, and at least one value")
     found = [_value(path, entry) for entry in values]
     names = [value.name for value in found]
     if len(set(names)) != len(names):
         raise ToolError(f"{path.name}: {next(name for name in names if names.count(name) > 1)} is there twice")
+    if not isinstance(stages, list) or not all(isinstance(stage, str) and stage for stage in stages) or len(set(stages)) != len(stages):
+        raise ToolError(f"{path.name}: stages is a list of different names")
+    if commands and len(stages) < 2:
+        raise ToolError(f"{path.name}: commands need the names of at least two stages")
     for entry in commands:
-        if not isinstance(entry, dict) or any(type(number) is not int for number in entry.values()) or not set(STAGES) <= entry.keys():
-            raise ToolError(f"{path.name}: a command needs whole numbers for {', '.join(STAGES)}")
-    return Performance(found, commands)
+        if not isinstance(entry, dict) or any(type(number) is not int for number in entry.values()) or not set(stages) <= entry.keys():
+            raise ToolError(f"{path.name}: a command needs whole numbers for {', '.join(stages)}")
+    return Performance(found, stages, commands)
 
 
 def _value(path: Path, entry: Any) -> Value:
@@ -82,10 +86,12 @@ def describe(found: Performance, most: int = 20) -> list[str]:
     """The values, and the stages of the first commands in cycles."""
     lines = [f"{value.name:<16} {value.value:>12} {value.unit}" for value in found.values]
     if found.commands:
-        lines += ["", "The cycles of each command, from its doorbell:", "command   fetch  data read  data written  entry done   irq"]
-    for number, entry in enumerate(found.commands[:most]):
-        cells = [str(entry[stage] - entry["ring"]) if entry[stage] else "-" for stage in STAGES[1:]]
-        lines.append(f"{number:>7} {cells[0]:>7} {cells[1]:>10} {cells[2]:>13} {cells[3]:>11} {cells[4]:>5}")
+        start, *stages = found.stages
+        widths = [max(len(stage), 6) for stage in stages]
+        lines += ["", f"The cycles of each command, from {start}:", "command" + "".join(f"  {stage:>{width}}" for stage, width in zip(stages, widths))]
+        for number, entry in enumerate(found.commands[:most]):
+            cells = [str(entry[stage] - entry[start]) if entry[stage] else "-" for stage in stages]
+            lines.append(f"{number:>7}" + "".join(f"  {cell:>{width}}" for cell, width in zip(cells, widths)))
     if len(found.commands) > most:
         lines.append(f"{len(found.commands) - most} more in the file")
     return lines

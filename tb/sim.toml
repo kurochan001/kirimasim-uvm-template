@@ -64,67 +64,67 @@ defines = ["CMD_DMA_NUM_SQ=5"]
 [[test]]
 name = "t_smoke"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_commands"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_copy_rand"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_bad_cmd"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_4k_boundary"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_strobe"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_crc_check"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_sq_wrap"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_sq_wrap_4sq"
 build = "cmd_dma_4sq"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_multi_sq"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_cq_wrap"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_cq_full"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_backpressure"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_reg_reset"
@@ -144,374 +144,374 @@ kind = "register"
 [[test]]
 name = "t_reset"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_enable"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_disable"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_arb_rr"
 build = "cmd_dma_4sq"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_arb_wrr"
 build = "cmd_dma_4sq"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_irq_sources"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_irq_coalesce"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_irq_timeout"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_stats"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_err_read"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_err_write"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_err_fetch"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_err_entry"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_axi_error"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_w1c_race"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_read_order"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_enable_busy"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_err_both"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_log_clear"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_timer_enable"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_perf_nop"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_perf_copy"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_perf_stream"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_stat_cycles"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_stat_clear"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_stat_wrap"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_reset_hit"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_reg_limits"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_axi_resp"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_irq_mix"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_irq_race"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_log_race"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_split_fast"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_arb_sets"
 build = "cmd_dma_4sq"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_err_late"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_err_halt"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_reserved"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_refused_actions"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_reset_work"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_enable_pending"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_enable_keeps"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_axi_ids"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_sq_full"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_sq_reuse"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_fetch_form"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_queues"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_arb_turns"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_byte_order"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_unused_fields"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_cid"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_fill"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_check_order"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_order"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_chain"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_overlap"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_crc_rand"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_irq_stopped"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_err_recover"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_err_restart"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_apb_timing"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_whole_write"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_sq_off"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_arb_race"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_cq_delay"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_cq_edge"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_w_first"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_err_open"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_err_enable"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_err_held"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_log_full"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_log_keep"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_err_burst"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_fetch_waits"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_turn_ends"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
 
 [[test]]
 name = "t_irq_set"
 build = "cmd_dma"
-kind = "dma"
+kind = "scoreboard"
