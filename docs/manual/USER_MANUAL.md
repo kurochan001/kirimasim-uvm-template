@@ -163,7 +163,7 @@ ok         kirimasim-unr            pinned c29566a78510; found c29566a78510
 ok         kirimasim-formal         pinned 5cca4536bf33; found 5cca4536bf33
 ok         kirimasim-formal-native  pinned 1cecfc1441c5; found 1cecfc1441c5
 ok         kirimasim-regress        pinned ee3f6afd4d00; found ee3f6afd4d00
-not found  kirimasim-vscode         pinned 19292db81765; needed from M7; set KIRIMA_TOOLS
+not found  kirimasim-vscode         pinned 19292db81765; needed from M7; not in KIRIMA_TOOLS
 0 problem(s)
 ```
 

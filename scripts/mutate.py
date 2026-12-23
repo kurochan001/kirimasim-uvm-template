@@ -278,7 +278,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     mutants = {path.stem: path for path in sorted((ROOT / "mutants").glob("*.patch"))}
     parser = argparse.ArgumentParser(description="Plant each bug of mutants/ and see that its check finds it.")
     parser.add_argument("--out", type=Path, help="a new directory for the copies and the logs")
-    parser.add_argument("--only", nargs="+", choices=list(mutants), default=list(mutants), help="the mutants to run")
+    parser.add_argument("--only", nargs="+", choices=list(mutants), default=list(mutants), metavar="MUTANT", help="the mutants to run; --list names them")
     parser.add_argument("--tests", nargs="+", metavar="TEST", help="run these tests of tb/sim.toml instead of the check that each patch names")
     parser.add_argument("--formal", action="store_true", help="let the formal checkers break the assertion that the line Formal names, and replay it")
     parser.add_argument("--seeds", type=int, default=1, help="with --tests: the seeds 1 to this number (default: 1)")

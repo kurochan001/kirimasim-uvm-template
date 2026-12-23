@@ -37,6 +37,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import os
 import platform
 import shutil
 import sys
@@ -150,7 +151,8 @@ def check_repository(name: str, entry: dict[str, Any]) -> Finding:
     pinned = entry["commit"][:12]
     path = toolchain.find_repository(name)
     if path is None:
-        return Finding(name, pinned, f"needed from {entry['needed_from']}; set KIRIMA_TOOLS", LATER)
+        where = "not in KIRIMA_TOOLS" if os.environ.get("KIRIMA_TOOLS") else "set KIRIMA_TOOLS"
+        return Finding(name, pinned, f"needed from {entry['needed_from']}; {where}", LATER)
     try:
         commit = toolchain.repository_commit(path)
     except ToolError as error:
