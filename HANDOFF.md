@@ -178,7 +178,7 @@ At the maintainer's request of 2026-12-23, version 0.0.0 is published as a [pre-
 6. Close M8: look at the first run of `kirimasim-main.yml` on GitHub, on a Saturday, and correct what it shows. When a nightly run fails, look at it first.
    A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
 7. Close M9: the points below that wait for the maintainer, then version 0.1.0. The pre-release 0.0.0 is no go for it. Do not tag or publish it without the maintainer's go.
-8. After M9, formal targets of several files. Begin with a proposal.
+8. Formal targets of several files. The [proposal](docs/notes/formal-files-proposal.md) of 2026-12-23 rests on a trial with both checkers and has seven questions for the maintainer. Do not begin its step F1 before they are answered.
 9. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U0 to U3 are done, and U4 to U9 each need a proposal first. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
 
 ## Where the tools are
@@ -191,6 +191,7 @@ At the maintainer's request of 2026-12-23, version 0.0.0 is published as a [pre-
 
 ## Open questions for the maintainer
 
+- The seven [questions](docs/notes/formal-files-proposal.md#questions-for-the-maintainer) of the proposal for formal targets of several files.
 - By the end of M9, a save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - At the same time, small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - The go for version 0.1.0.
