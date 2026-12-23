@@ -435,13 +435,16 @@ def _export(book: items.Book, check: bool) -> bool:
 
 def vplan_export(workbook: Path, check: bool) -> int:
     """Write the TOML copies: every sheet, and the plan as kirimasim-regress reads it."""
-    same, regress = _export(items.Book(workbook), check), workbook.with_suffix(".toml")
+    book, regress = items.Book(workbook), workbook.with_suffix(".toml")
     done = toolchain.run_regress(["plan", "check", str(workbook), str(regress)] if check else ["plan", "export", str(workbook), "--out", str(regress)])
     if done.returncode != 0:
         print("\n".join(line for line in (done.stdout + done.stderr).splitlines() if ": warning: " not in line))
+        if not check:   # the copies of one commit belong together
+            print("nothing is written: correct the item table first (dv.py vplan check)")
+            return 1
     else:
         print(f"{regress}: as the workbook" if check else f"wrote {regress}")
-    return 1 if done.returncode != 0 or not same else 0
+    return 0 if _export(book, check) and done.returncode == 0 else 1
 
 
 def vplan_restore(copy: Path, out: Path) -> int:
@@ -745,7 +748,7 @@ def _summarize(out: Path, source: dict[str, Any]) -> None:
 
 
 def run_signoff(options: argparse.Namespace) -> int:
-    """Write the record in both languages. It is there to be read and decided on, so an open point is no failure."""
+    """Write the record, in both languages where the project keeps them. It is there to be read and decided on, so an open point is no failure."""
     places = [options.out, options.out.with_suffix(".ja.md")] if project.load().checks["language_pairs"] else [options.out]
     if options.out.suffix != ".md" or options.out.name.endswith(".ja.md"):
         raise ToolError("--out names the record in English, such as docs/signoff/my_block.md")
@@ -761,7 +764,7 @@ def run_signoff(options: argparse.Namespace) -> int:
                             regression.source_state(toolchain.ROOT)["commit"], len(list(Path("mutants").glob("*.patch"))))
     for path, language in zip(places, ("en", "ja")):
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(signoff.record(inputs, options.out.stem, language), encoding="utf-8")
+        path.write_text(signoff.record(inputs, options.out.stem, language, len(places) > 1), encoding="utf-8")
         print(path)
     waiting = signoff.open_points(inputs)
     print("\n".join([*waiting, f"{len(waiting)} open point(s). A person decides"]))
@@ -981,13 +984,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         if options.step == "diff":
             return vplan_diff(options.docx, workbook, options.spec, options.mark)
         states = [vplan_export(workbook, options.check)]
-        if book_file is not None:
+        if book_file is not None and (options.check or states == [0]):
             states.append(plan_export(book_file, options.check))
         return max(states)
     except NotRun as error:
         print(f"dv.py: not run: {error}", file=sys.stderr)
         return 3
-    except (ToolError, vplan.SpecError) as error:
+    except (ToolError, vplan.SpecError, gen_regs.DescriptionError) as error:
         print(f"dv.py: {error}", file=sys.stderr)
         return 1
 

@@ -23,6 +23,8 @@ import regression
 from toolchain import ToolError
 
 ID = re.compile(r"\b[A-Z][A-Z0-9]*-[A-Z0-9]+\b")
+# The names at the head of a message: an item, a requirement such as RQ-REG-INT_STATUS, or a block such as sync_fifo
+NAMED = re.compile(r"[A-Z][A-Z0-9_]*(?:-[A-Z0-9_]+)+|[a-z0-9]+(?:_[a-z0-9]+)+")
 RANGE = re.compile(r"\b([A-Z][A-Z0-9]*-)(\d+) to \1(\d+)\b")
 SEPARATOR = re.compile(r"^\|(\s*:?-+:?\s*\|)+\s*$")
 DECISION = ("Decision", "By", "Date")
@@ -142,11 +144,11 @@ def open_points(inputs: Inputs, japanese: bool = False) -> list[str]:
 
 
 def _grouped(problems: list[str]) -> list[str]:
-    """Messages that differ in the ID alone, as one line."""
+    """Messages that differ in the name at their head alone, as one line."""
     groups: dict[str, list[str]] = {}
     for text in problems:
         first, _, rest = text.partition(" ")
-        key, name = (rest, first) if ID.fullmatch(first) else (text, "")
+        key, name = (rest, first) if NAMED.fullmatch(first) else (text, "")
         groups.setdefault(key, []).append(name)
     return [f"{len(names)} × {key} ({_some(names)})" if names[0] else key + (f" ({len(names)} ×)" if len(names) > 1 else "") for key, names in groups.items()]
 
@@ -186,8 +188,8 @@ def found_for(measure: str, inputs: Inputs, japanese: bool) -> str:
     return ""
 
 
-def record(inputs: Inputs, name: str, language: str = "en") -> str:
-    """The text of the record in one language. Both have the same headings, tables and figures."""
+def record(inputs: Inputs, name: str, language: str = "en", both: bool = True) -> str:
+    """The text of the record in one language. Both have the same headings, tables and figures. `both` says that the other one is there."""
     japanese = language == "ja"
     say = lambda english, translated: translated if japanese else english  # noqa: E731
     final, states, about = inputs.final, verdicts(inputs), inputs.table.about
@@ -195,8 +197,8 @@ def record(inputs: Inputs, name: str, language: str = "en") -> str:
     waiting = open_points(inputs, japanese)
     none = say("None.", "なし。")
     lines = [f"# {say('Sign-off record of', 'サインオフ記録：')} {about.get('name', '')}".replace("： ", "："), "",
-             say(f"[日本語]({name}.ja.md) · This English text is the main version; where the two differ, this text holds.",
-                 f"[English]({name}.md) · 英語版が正本です。日英が食い違うときは英語版に従います。"), "",
+             *([say(f"[日本語]({name}.ja.md) · This English text is the main version; where the two differ, this text holds.",
+                    f"[English]({name}.md) · 英語版が正本です。日英が食い違うときは英語版に従います。"), ""] if both else []),
              say("`dv.py signoff` wrote this record from the outputs of the tools. The cells Met, Decision, By and Date are for the person who decides.",
                  "この記録は、`dv.py signoff` がツールの出力から書きました。「達成」「判断」「判断した人」「日付」の欄は、判断する人が書きます。"), "",
              f"## {say('State', '状態')}", ""]

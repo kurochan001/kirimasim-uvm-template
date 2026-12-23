@@ -92,6 +92,12 @@ class RecordTest(unittest.TestCase):
             self.assertEqual(len(re.findall(pattern, english, re.MULTILINE)), len(re.findall(pattern, japanese, re.MULTILINE)))
         self.assertEqual(re.findall(r"\d+\.\d %", english), re.findall(r"\d+\.\d %", japanese))
         self.assertTrue(japanese.startswith("# サインオフ記録：one\n\n[English](one.md)"))
+        self.assertIn("[日本語](one.ja.md)", english)
+        self.assertNotIn(".ja.md", signoff.record(inputs, "one", both=False))   # a project may keep English alone
+
+    def test_the_names_of_one_message_stand_together(self):
+        texts = ["RQ-REG-INT_STATUS is not reviewed", "A-01 is not reviewed", "sync_fifo is not reviewed", "the note is not reviewed"]
+        self.assertEqual(signoff._grouped(texts), ["3 × is not reviewed (RQ-REG-INT_STATUS, A-01, sync_fifo)", "the note is not reviewed"])
 
 
 class ReadingTest(unittest.TestCase):

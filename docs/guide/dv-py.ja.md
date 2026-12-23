@@ -44,7 +44,7 @@
 | `cov-report` | `run_cov_report` | `cov_report.py` | kirimasim のソース | `work/coverage/` |
 | `perf` | `run_perf` | `perf.py` | - | なし |
 | `figures` | `run_figures` | `figures.py`。Word の報告書では `vplan.py` も | - | なし |
-| `signoff` | `run_signoff` | `signoff.py`、`regression.py`、`items_check.py`、`plan_check.py` | openpyxl、kirimasim-regress | 日英の記録 |
+| `signoff` | `run_signoff` | `signoff.py`、`regression.py`、`items_check.py`、`plan_check.py` | openpyxl、kirimasim-regress | 記録。日英をそろえる案件では日本語版も |
 | `regress` | `run_regress` | `sim.py`、`cov_report.py`、`regression.py` | kirimasim-regress と、`sim` と `cov-report` のツール。`--formal` ではフォーマル検査器も | 新しいディレクトリ |
 
 <!-- run -->
@@ -73,7 +73,7 @@ python3 scripts/dv.py --help
 | 3 | ツールがないため、一部を実行しなかった。合格ではない | 例外 `NotRun`。`vplan check` は、kirimasim-regress がないときやレジスタを比べなかったときにも返す |
 | 4 | 調べるものがない。キー `formal` を持つブロックがない | `dv.py formal` だけ。`tools/local_ci.py` は `none` と表示する |
 
-`vplan check` と `vplan export` は、検証項目表と計画を 1 度に扱います。その終了値は 2 つのうち悪いほうです。どちらかに問題があれば 1、そうでなければ大きいほうの値です。
+`vplan check` と `vplan export` は、検証項目表と計画を 1 度に扱います。その終了値は 2 つのうち悪いほうです。どちらかに問題があれば 1、そうでなければ大きいほうの値です。kirimasim-regress が検証項目表を受け付けないとき、`export` は写しを 1 つも書きません。
 
 ### メッセージ
 
@@ -88,7 +88,7 @@ python3 scripts/dv.py --help
 たとえば UVM がないと、`dv.py sim --test t_smoke` は終了値 3 で終わります。
 
 ```text
-dv.py: not run: the UVM release is not here. Run dv.py fetch-uvm
+dv.py: not run: the UVM release is not here: run dv.py fetch-uvm
 ```
 
 ## ツールの見つけ方
@@ -101,7 +101,7 @@ dv.py: not run: the UVM release is not here. Run dv.py fetch-uvm
 | UVM | `UVM_HOME`。なければ `third_party/uvm/2020.3.2/`。どちらも `src/uvm_pkg.sv` があるとき | `NotRun`。`dv.py fetch-uvm` を実行する |
 | kirimasim-regress、kirimasim-unr、フォーマル検査器、kirimasim のソース | `KIRIMA_TOOLS` の下にある、同じ名前のディレクトリ | `NotRun`。`KIRIMA_TOOLS` を設定する |
 | 証明書の検査器 | `PROOF_TOOLS`。なければ `KIRIMA_TOOLS` の下の `proof-tools`。5 つのプログラムがすべてあるとき | `unr` は証明を試さず、その旨を表示する |
-| C++ コンパイラ | `CXX`。なければ `c++` | `ToolError`。DPI-C のライブラリをビルドできない |
+| C++ コンパイラ | `CXX`。なければ `c++` | `NotRun`。DPI-C のライブラリをビルドできない |
 | openpyxl | 初めてブックを開くときの import | `NotRun`。入れるためのコマンドを示す |
 
 kirimasim-regress はパッケージとしては入れません。`toolchain.run_regress` が、そのクローンから `python -m kirimasim_regress` として、`dv.py` と同じ Python で起動します。そのとき、クローンの `src/` を `PYTHONPATH` に置きます。`cov-report` は、`tools.lock.json` と違うコミットの kirimasim のソースを受け付けません。そのソースの `tools/merge_coverage.py` を実行するからです。
@@ -129,7 +129,7 @@ dv.py: vplan/ has 0 files *_items.xlsx. Name the item table with --workbook
 
 ### リポジトリを始める
 
-- `doctor` は、各ツールにその版、またはクローンのコミットを問い合わせ、`tools.lock.json` と比べます。UVM は、全ファイルにわたる 1 つの SHA-256 で比べます。後のマイルストーンで要るツールはなくても構いません。それは `not found` と表示し、終了値を 1 にするのは `DIFFERS` と `MISSING` だけです。出力は[ユーザーマニュアル](../manual/USER_MANUAL.ja.md#版を確かめる)にあります。
+- `doctor` は、各ツールにその版、またはクローンのコミットを問い合わせ、`tools.lock.json` と比べます。UVM は、全ファイルにわたる 1 つの SHA-256 で比べます。一部の作業だけに要るツールは、なくても構いません。それは `not found` か `not in KIRIMA_TOOLS` と表示し、終了値を 1 にするのは `DIFFERS` と `MISSING` だけです。出力は[ユーザーマニュアル](../manual/USER_MANUAL.ja.md#版を確かめる)にあります。
 - `fetch-uvm` は、`tools.lock.json` のアーカイブをダウンロードするか、`--archive` のファイルを使い、その SHA-256 を確かめます。アーカイブを置き場所の隣の一時ディレクトリに展開し、展開したファイル全体の SHA-256 を確かめてから、初めてディレクトリに名前を付けます。途中で失敗しても、ライブラリが半分だけ残ることはありません。置き場所に正しいファイルがすでにあれば、何もしません。違うファイルがあれば、何も変えずに断ります。
 - `init` と `create` は案件を作ります。`init` はこのテンプレートの複製を変え、`create` はテンプレートの最後のコミットから新しいディレクトリを書きます。どちらも、することを表示するだけで、書くのは `--apply` を付けたときだけです。手順は[ユーザーマニュアル](../manual/USER_MANUAL.ja.md#複製から案件を作る)にあります。案件には `scripts/init.py` も `scripts/create.py` もないので、どちらのコマンドも断ります。
 
@@ -165,10 +165,10 @@ dv.py: vplan/ has 0 files *_items.xlsx. Name the item table with --workbook
 - `cov-report` は、渡したディレクトリの下にある、合格した実行のカバレッジを足し合わせ、どのビルドのどの実行も届かなかった点を並べます。
 - `perf` は、実行の性能モニタが測った値を表示します。
 - `regress` は[回帰](../GLOSSARY.ja.md#regression)を実行します。その図は[ユーザーマニュアル](../manual/USER_MANUAL.ja.md#回帰を実行する)にあります。
-  1. すでにある `--out` と、検証項目表の写しになっていない TOML の写し（`plan check`）を断ります。
+  1. すでにある `--out`、検証項目表と違う TOML の写し（`plan check`）、どの行にもないタグを断ります。
   2. `--tag nightly` のときは、先に 2 つの検査器を探し、マスターシードを引きます。`--master-seed` を使うと、どのタグでも指定できます。
   3. 選んだ行に要るテストベンチを、カバレッジ付きでビルドします。
-  4. kirimasim-regress が、`--tag` のタグを持つテストを `<out>/sim` に実行します。実行ごとに `regress/runners/` の[ランナー](../GLOSSARY.ja.md#runner)を起動し、ランナーが `sim.py` を呼びます。 回帰ツールが環境変数 `KIRIMASIM_REGRESS_JOB` を付けたジョブでは、項目表の `timeout` が実時間の上限です。ランナーに `--timeout` を明示した場合だけ、シミュレータにも別の上限を設けます。
+  4. kirimasim-regress が、`--tag` のタグを持つテストを `<out>/sim` に実行します。実行ごとに `regress/runners/` の[ランナー](../GLOSSARY.ja.md#runner)を起動し、ランナーが `sim.py` を呼びます。回帰ツールが環境変数 `KIRIMASIM_REGRESS_JOB` を付けたジョブでは、項目表の `timeout` が実時間の上限です。ランナーに `--timeout` を明示した場合だけ、シミュレータにも別の上限を設けます。
   5. `cov-report` が、それらのカバレッジを `<out>/coverage` に足し合わせます。
   6. `--evidence` を付けると、kirimasim-regress が、アサーションとカバーに基づく項目を `<out>/evidence` に判定します。ランナーは足し合わせたカバレッジを読みます。
   7. `--formal` を付けると、フォーマルの対象に基づく項目を `<out>/formal` に判定します。検査器の答えは与えられた時間で変わるので、これは最後に、1 つずつ実行します。

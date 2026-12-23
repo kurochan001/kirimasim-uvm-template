@@ -226,6 +226,18 @@ class RegistersTest(Base):
                 for line in row["quote"].splitlines():
                     self.assertEqual(len(text.find(items_check.squash(line), "2")), 1, line)
 
+    def test_the_rows_speak_only_of_what_the_registers_have(self):
+        everything = gen_regs.read_description((ROOT / "tests/reuse/timer_regs.toml").read_text(encoding="utf-8"))
+        for japanese, time, copy in ((False, "is accepted", "copy of a register"), (True, "書ける時", "使わない組")):
+            _, checks = items.register_rows(BLOCK, specification(japanese))
+            said = " ".join(text for row in checks for text in row.values())
+            self.assertNotIn(copy, said)
+            self.assertNotIn(time, said)
+            self.assertIn(time, items._fitting(items.REGISTER_ITEMS[2][2]["scenario"][japanese], everything))
+            for part, pairs in items.ONLY_WITH.items():   # each part stands in one of the texts
+                old, _ = pairs[japanese]
+                self.assertEqual(sum(old in texts[japanese] for _, _, fields in items.REGISTER_ITEMS for texts in fields.values()), 1, part)
+
     def test_a_second_run_changes_nothing_and_a_wrong_row_is_corrected(self):
         self.book()
         book = self.change("requirements", "RQ-REG-CTRL", quote="edited", status="reviewed", reviewed_by="maintainer", review_date="2026-12-19")
@@ -454,6 +466,13 @@ class CommandTest(Base):
         with mock.patch.object(toolchain, "run_regress", lambda arguments: done):
             dv._check_regress(self.path, report)
         self.assertEqual(report.problems, [("error", "plan!O2", "kirimasim-regress: the build 'b' is not defined")])
+
+    def test_a_table_with_an_error_writes_no_copy(self):
+        self.book()
+        done = mock.Mock(returncode=1, stdout="toy_items.xlsx:plan!O2: error: wrong\n", stderr="")
+        with mock.patch.object(toolchain, "run_regress", lambda arguments: done):
+            code, said = self.command("export", "--workbook", self.path)
+        self.assertEqual((code, "nothing is written" in said, self.path.with_suffix(".sheets.toml").exists()), (1, True, False), said)
 
     def test_the_copy_of_every_sheet(self):
         self.book()

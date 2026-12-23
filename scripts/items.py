@@ -442,6 +442,22 @@ REGISTER_ITEMS: tuple[tuple[str, str, dict[str, tuple[str, str]]], ...] = (
 )
 
 
+# The parts of these texts for a description that has a condition or a register with several copies, and what stands there without
+ONLY_WITH: dict[str, tuple[tuple[str, str], ...]] = {
+    "conditions": ((", in and out of the time in which a write is accepted.", "."), ("を、書ける時とそうでない時に書く。", "を書く。")),
+    "copies": ((", after the last one, and of a copy of a register that is left out.", " and after the last one."), ("、最後のレジスタの後、使わない組のレジスタの", "と、最後のレジスタの後の")),
+}
+
+
+def _fitting(text: str, block: gen_regs.Block) -> str:
+    """The text without what the registers of this block do not have."""
+    there = {"conditions": bool(block.conditions), "copies": any(register.count for register in block.registers)}
+    for part, pairs in ONLY_WITH.items():
+        for old, new in pairs if not there[part] else ():
+            text = text.replace(old, new)
+    return text
+
+
 def register_tables(spec: dict[str, Any]) -> tuple[bool, dict[str, list[dict[str, Any]]]]:
     """Whether the tables have Japanese headings, and the rows of the register table and of the limits."""
     for japanese, heads in ((False, gen_regs.HEADS), (True, gen_regs.HEADS_JA)):
@@ -476,7 +492,7 @@ def register_rows(block: gen_regs.Block, spec: dict[str, Any]) -> tuple[list[dic
                      "A write outside these values and times ends with PSLVERR and changes nothing.")
         requirements.append({"id": "RQ-REG-LIMITS", "section": where("limits"), "quote": "\n".join(limits), "statement": statement, "kind": "register"})
     refs = {"registers": registers, "limits": ["RQ-REG-LIMITS"] if limits else []}
-    items = [{"id": name, "refs": "; ".join(refs[table]), "method": "simulation", **{key: text[japanese] for key, text in texts.items()}}
+    items = [{"id": name, "refs": "; ".join(refs[table]), "method": "simulation", **{key: _fitting(text[japanese], block) for key, text in texts.items()}}
              for name, table, texts in REGISTER_ITEMS if refs[table]]
     return requirements, items
 

@@ -168,6 +168,20 @@ class GenerateTest(unittest.TestCase):
                  "| CTRL.LEVEL | 2 to 200 | While CTRL.ON is 0 |", "| BELL[n].I | 0 to SIZE[n].N - 1 | Always |")
         self.has("registers.ja.md", "| CTRL.LEVEL | 2 から 200 | CTRL.ON が 0 の間 |", "| BELL[n].I | 0 以上 SIZE[n].N 未満 | いつでも |")
 
+    def test_a_description_without_japanese(self):
+        english = re.sub(r', text_ja = "[^"]*"|^text_ja = .*\n', "", SMALL, flags=re.MULTILINE)
+        self.assertNotIn("text_ja", english)
+        with self.assertRaisesRegex(gen_regs.DescriptionError, "text_ja is missing"):
+            gen_regs.read_description(english)
+        block = gen_regs.read_description(english.replace('document_ja = "registers.ja.md"\n', ""))
+        files = gen_regs.generate(block, "toy.toml")
+        self.assertEqual(set(self.files) - set(files), {"registers.ja.md"})
+        self.assertNotIn("日本語", files["registers.md"])
+        self.assertEqual({name: text for name, text in files.items() if name != "registers.md"},
+                         {name: text for name, text in self.files.items() if not name.startswith("registers")})
+        with self.assertRaisesRegex(gen_regs.DescriptionError, "document_ja"):
+            gen_regs.register_rows(block, True)
+
 
 class CommandTest(unittest.TestCase):
     def test_write_then_check(self):

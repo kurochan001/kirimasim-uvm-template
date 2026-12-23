@@ -6,7 +6,7 @@
     python3 scripts/gen_regs.py rtl/regs/<name>_regs.toml --check    compare them, write nothing
 
 It writes the RTL register block, the UVM register model, a C header and the register table in
-English and Japanese. docs/manual/REFERENCE.md explains the description. Each file starts with the
+English, and in Japanese where [outputs] names document_ja. docs/manual/REFERENCE.md explains the description. Each file starts with the
 lines of [licence] in project.toml.
 
 Exit codes: 0 done, 1 the description is wrong or a file differs, 2 the command line is wrong.
@@ -140,7 +140,12 @@ def _need(entry: dict[str, Any], key: str, kind: type, where: str) -> Any:
     return value
 
 
-def _field(entry: dict[str, Any], where: str) -> Field:
+def _japanese(entry: dict[str, Any], where: str, needed: bool) -> str:
+    """The text in Japanese. Without the output document_ja it may be left out."""
+    return _need(entry, "text_ja", str, where) if needed or "text_ja" in entry else ""
+
+
+def _field(entry: dict[str, Any], where: str, japanese: bool) -> Field:
     name = _need(entry, "name", str, where)
     where = f"{where}.{name}"
     _known(entry, FIELD_KEYS, where)
@@ -183,10 +188,10 @@ def _field(entry: dict[str, Any], where: str) -> Field:
         raise DescriptionError(f"{where}: the reset value is outside min and max")
     return Field(name, msb, lsb, access, reset, bool(entry.get("constant")), minimum, maximum, entry.get("less_than"),
                  entry.get("writable"), entry.get("set_when"), "rise" in entry, _need(entry, "text", str, where),
-                 _need(entry, "text_ja", str, where))
+                 _japanese(entry, where, japanese))
 
 
-def _register(entry: dict[str, Any], parameters: dict[str, dict[str, int]]) -> Register:
+def _register(entry: dict[str, Any], parameters: dict[str, dict[str, int]], japanese: bool) -> Register:
     name = _need(entry, "name", str, "a register")
     _known(entry, REGISTER_KEYS, name)
     if not NAME.fullmatch(name):
@@ -199,7 +204,7 @@ def _register(entry: dict[str, Any], parameters: dict[str, dict[str, int]]) -> R
         raise DescriptionError(f"{name}: there is no parameter {count}")
     if offset % 4 or stride % 4 or (count is not None and stride <= 0):
         raise DescriptionError(f"{name}: the offset and the stride are multiples of 4")
-    fields = tuple(_field(item, name) for item in _need(entry, "field", list, name))
+    fields = tuple(_field(item, name, japanese) for item in _need(entry, "field", list, name))
     taken = 0
     for field in fields:
         mask = ((1 << field.width) - 1) << field.lsb
@@ -256,7 +261,7 @@ def read_description(text: str) -> Block:
     name, width = _need(head, "name", str, "block"), _need(head, "address_width", int, "block")
     if not re.fullmatch(r"[a-z][a-z0-9_]*", name) or not 3 <= width <= 32:
         raise DescriptionError("block: the name has lower-case letters, digits and underscores, and the address 3 to 32 bits")
-    parameters = data.get("parameters", {})
+    parameters, japanese = data.get("parameters", {}), "document_ja" in data.get("outputs", {})
     for key, value in parameters.items():
         if not all(type(value.get(item)) is int for item in ("default", "min", "max")) or \
                 not 1 <= value["min"] <= value["default"] <= value["max"]:
@@ -265,8 +270,8 @@ def read_description(text: str) -> Block:
     for key, value in data.get("conditions", {}).items():
         _known(value, {"all_zero", "any_one", "text", "text_ja"}, f"condition {key}")
         conditions[key] = Condition(key, tuple(value.get("all_zero", ())), tuple(value.get("any_one", ())),
-                                    _need(value, "text", str, f"condition {key}"), _need(value, "text_ja", str, f"condition {key}"))
-    registers = tuple(_register(entry, parameters) for entry in _need(data, "register", list, "the description"))
+                                    _need(value, "text", str, f"condition {key}"), _japanese(value, f"condition {key}", japanese))
+    registers = tuple(_register(entry, parameters, japanese) for entry in _need(data, "register", list, "the description"))
     if not registers or len({item.name for item in registers}) != len(registers):
         raise DescriptionError("no register, or two registers of one name")
     block = Block(name, width, data.get("outputs", {}), parameters, conditions, registers)
@@ -579,6 +584,8 @@ def reset_text(field: Field) -> str:
 
 def register_rows(block: Block, japanese: bool = False) -> list[tuple[str, ...]]:
     """Offset, Register, Field, Bits, Access, Reset, Description: the columns of the specification."""
+    if japanese and any(not field.text_ja for register in block.registers for field in register.fields):
+        raise DescriptionError("text_ja is missing. A table in Japanese needs it for every field: name the output document_ja, and add the texts")
     return [(offset_text(register), register.name + ("[n]" if register.count else ""), field.name, field.bits, field.access,
              reset_text(field), field.text_ja if japanese else field.text)
             for register in block.registers for field in register.fields]
@@ -621,7 +628,7 @@ def _table(head: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
 
 
 def document(block: Block, source: str, japanese: bool = False) -> str:
-    english, translated = (Path(block.outputs[key]).name for key in ("document", "document_ja"))
+    english, translated = (Path(block.outputs.get(key, "")).name for key in ("document", "document_ja"))
     ranges = [f"{name} {'は' if japanese else 'is'} {value['min']} {'から' if japanese else 'to'} {value['max']}"
               + (f"、既定は {value['default']}" if japanese else f", {value['default']} by default") for name, value in block.parameters.items()]
     if japanese:
@@ -633,8 +640,8 @@ def document(block: Block, source: str, japanese: bool = False) -> str:
                 "", "## 書き込みの制限", "", "制限に合わない書き込みは PSLVERR で終わり、何も変えません。", "",
                 *_table(HEADS_JA["limits"], limit_rows(block, True))]
     else:
-        out = [f"# Registers of {block.prefix}", "",
-               f"[日本語]({translated}) · This English text is the main version; where the two differ, this text holds.", "",
+        other = [f"[日本語]({translated}) · This English text is the main version; where the two differ, this text holds.", ""] if translated else []
+        out = [f"# Registers of {block.prefix}", "", *other,
                f"Generated from `{source}` by `scripts/gen_regs.py`. Do not edit. The specification has the meaning and the behaviour."]
         if ranges:
             out += ["", f"n is a number from 0. {'. '.join(ranges)}."]
@@ -650,10 +657,10 @@ def generate(block: Block, source: str) -> dict[str, str]:
     """The path of each output and its text."""
     makers = {"rtl": rtl, "uvm": uvm, "header": header, "document": document,
               "document_ja": lambda block, source: document(block, source, japanese=True)}
-    missing = sorted(set(makers) ^ set(block.outputs))
+    missing = sorted((set(makers) ^ set(block.outputs)) - {"document_ja"})
     if missing:
         raise DescriptionError(f"outputs: {', '.join(missing)} missing or unknown")
-    return {block.outputs[kind]: make(block, source) for kind, make in makers.items()}
+    return {block.outputs[kind]: make(block, source) for kind, make in makers.items() if kind in block.outputs}
 
 
 def main(argv: Sequence[str] | None = None) -> int:

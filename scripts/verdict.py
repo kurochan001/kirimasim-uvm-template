@@ -119,9 +119,9 @@ def _judge_scoreboard(reasons: list[str], log: str) -> None:
         return
     expected, completed, extra, missing, duplicate = map(int, lines[0])
     if expected == 0:
-        reasons.append("the scoreboard expected no command")
+        reasons.append("the scoreboard expected nothing")
     if completed != expected:
-        reasons.append(f"the scoreboard expected {expected} commands and {completed} completed")
+        reasons.append(f"the scoreboard expected {expected}, and {completed} completed")
     for name, count in (("extra", extra), ("missing", missing), ("duplicate", duplicate)):
         if count:
             reasons.append(f"the scoreboard counts {count} {name}")

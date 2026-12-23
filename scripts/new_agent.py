@@ -133,7 +133,8 @@ def write(root: Path, texts: dict[str, str]) -> None:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Write the skeleton of a UVM agent for a new protocol, with its tests.")
     parser.add_argument("name", help="the name of the agent, such as stream")
-    parser.add_argument("--payload", nargs="+", default=["data:32"], metavar="SIGNAL:WIDTH", help="what a transfer carries (default: data:32)")
+    parser.add_argument("--payload", nargs="+", default=["data:32"], metavar="SIGNAL:WIDTH", help="what a transfer carries (default: data:32). Not a word of SystemVerilog, and none of the names that the agent uses itself: "
+                        + ", ".join(sorted(TAKEN)))
     options = parser.parse_args(argv)
     try:
         texts = files(options.name, signals(options.payload), project.load().header)

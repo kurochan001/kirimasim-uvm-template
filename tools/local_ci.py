@@ -296,9 +296,10 @@ ALONE = ("formal", "unr")
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run every check before a push.")
-    parser.add_argument("--only", nargs="+", choices=list(CHECKS), default=list(CHECKS), help="the checks to run")
+    parser.add_argument("--only", nargs="+", action="extend", choices=list(CHECKS), help="the checks to run (default: all)")
     parser.add_argument("--strict", action="store_true", help="count a check that was not run as a failure")
     options = parser.parse_args(argv)
+    options.only = list(dict.fromkeys(options.only or CHECKS))
     try:
         project.load()
     except project.ProjectError as error:

@@ -44,7 +44,7 @@ Each command is a function of `dv.py`. The function calls the scripts in the sec
 | `cov-report` | `run_cov_report` | `cov_report.py` | The sources of kirimasim | `work/coverage/` |
 | `perf` | `run_perf` | `perf.py` | - | Nothing |
 | `figures` | `run_figures` | `figures.py`, `vplan.py` for a report in Word | - | Nothing |
-| `signoff` | `run_signoff` | `signoff.py`, `regression.py`, `items_check.py`, `plan_check.py` | openpyxl, kirimasim-regress | The record in both languages |
+| `signoff` | `run_signoff` | `signoff.py`, `regression.py`, `items_check.py`, `plan_check.py` | openpyxl, kirimasim-regress | The record, in Japanese too where the project keeps both languages |
 | `regress` | `run_regress` | `sim.py`, `cov_report.py`, `regression.py` | kirimasim-regress and the tools of `sim` and `cov-report`. The formal checkers with `--formal` | A new directory |
 
 <!-- run -->
@@ -73,7 +73,7 @@ python3 scripts/dv.py --help
 | 3 | A part was not run, because a tool is missing. This is no pass | The exception `NotRun`. `vplan check` returns it when kirimasim-regress is missing or the registers were not compared |
 | 4 | Nothing to check: no block has the key `formal` | `dv.py formal` alone. `tools/local_ci.py` shows it as `none` |
 
-`vplan check` and `vplan export` handle the item table and the plan in one run. Their exit code is the worst of the two: 1 when either has a problem, else the larger code.
+`vplan check` and `vplan export` handle the item table and the plan in one run. Their exit code is the worst of the two: 1 when either has a problem, else the larger code. When kirimasim-regress refuses the item table, `export` writes none of the copies.
 
 ### Messages
 
@@ -88,7 +88,7 @@ python3 scripts/dv.py --help
 For example, `dv.py sim --test t_smoke` without UVM ends with exit code 3:
 
 ```text
-dv.py: not run: the UVM release is not here. Run dv.py fetch-uvm
+dv.py: not run: the UVM release is not here: run dv.py fetch-uvm
 ```
 
 ## Where the tools come from
@@ -101,7 +101,7 @@ dv.py: not run: the UVM release is not here. Run dv.py fetch-uvm
 | UVM | `UVM_HOME`, else `third_party/uvm/2020.3.2/`, when it holds `src/uvm_pkg.sv` | `NotRun`: run `dv.py fetch-uvm` |
 | kirimasim-regress, kirimasim-unr, the formal checkers, the sources of kirimasim | A directory of that name below `KIRIMA_TOOLS` | `NotRun`: set `KIRIMA_TOOLS` |
 | The checkers of certificates | `PROOF_TOOLS`, else `proof-tools` below `KIRIMA_TOOLS`, when all five programs are there | `unr` tries no proof and says so |
-| A C++ compiler | `CXX`, else `c++` | `ToolError`: the DPI-C library cannot be built |
+| A C++ compiler | `CXX`, else `c++` | `NotRun`: the DPI-C library cannot be built |
 | openpyxl | An import, the first time a workbook is opened | `NotRun`, with the command that installs it |
 
 kirimasim-regress is not installed as a package. `toolchain.run_regress` starts it from its clone, as `python -m kirimasim_regress` with the same Python as `dv.py`, and with the `src/` of the clone on `PYTHONPATH`. `cov-report` refuses the sources of kirimasim at another commit than that of `tools.lock.json`, because it runs their `tools/merge_coverage.py`.
@@ -129,7 +129,7 @@ A file written for others names its source by its path below the top of the repo
 
 ### Start a repository
 
-- `doctor` asks each tool for its version, or the commit of its clone, and compares it with `tools.lock.json`. UVM is compared by one SHA-256 over all its files. A tool that a later milestone needs may be missing: it is reported as `not found`, and only `DIFFERS` and `MISSING` make exit code 1. The [user manual](../manual/USER_MANUAL.md#check-the-versions) shows its output.
+- `doctor` asks each tool for its version, or the commit of its clone, and compares it with `tools.lock.json`. UVM is compared by one SHA-256 over all its files. A tool that only a part of the work needs may be missing: it is reported as `not found` or `not in KIRIMA_TOOLS`, and only `DIFFERS` and `MISSING` make exit code 1. The [user manual](../manual/USER_MANUAL.md#check-the-versions) shows its output.
 - `fetch-uvm` downloads the archive of `tools.lock.json`, or takes the file of `--archive`, and checks its SHA-256. It unpacks the archive into a temporary directory beside the target, checks the SHA-256 over the unpacked files, and only then gives the directory its name. A broken run leaves no half of a library. When the target is there already with the right files, it does nothing; with other files, it refuses and changes nothing.
 - `init` and `create` make a project. `init` changes this copy of the template, and `create` writes a new directory from the last commit of the template. Both show what they would do and write only with `--apply`. [The user manual](../manual/USER_MANUAL.md#make-a-project-from-a-copy) has the steps. A project has neither `scripts/init.py` nor `scripts/create.py`, and both commands then refuse.
 
@@ -165,7 +165,7 @@ The commands of `dv.py vplan` keep the [verification item table](../GLOSSARY.md#
 - `cov-report` merges the coverage of the passing runs below the directories it gets, and lists the points that no run of any build reached.
 - `perf` prints what the performance monitor of a run measured.
 - `regress` runs a [regression](../GLOSSARY.md#regression). The [user manual](../manual/USER_MANUAL.md#run-a-regression) has a figure of it:
-  1. It refuses an `--out` that exists, and a TOML copy that is not that of the item table (`plan check`).
+  1. It refuses an `--out` that exists, a TOML copy that is not that of the item table (`plan check`), and a tag that no row has.
   2. With `--tag nightly` it looks for both checkers first, and draws a master seed. `--master-seed` gives one for any tag.
   3. It builds the testbenches of the selected rows, with coverage.
   4. kirimasim-regress runs the tests with the tags of `--tag` into `<out>/sim`. For each run it starts a [runner](../GLOSSARY.md#runner) of `regress/runners/`, which calls `sim.py`. When kirimasim-regress marks a job with `KIRIMASIM_REGRESS_JOB`, the item table's `timeout` limits the job. The runner sets a separate simulator limit only for an explicit `--timeout`.

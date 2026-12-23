@@ -85,7 +85,7 @@ class VerdictTest(unittest.TestCase):
         for old, new, expected in (("missing 0", "missing 1", "1 missing"), ("extra 0", "extra 2", "2 extra"),
                                    ("duplicate 0", "duplicate 3", "3 duplicate"),
                                    ("completed 4", "completed 3", "3 completed"),
-                                   ("expected 4 completed 4", "expected 0 completed 0", "expected no command")):
+                                   ("expected 4 completed 4", "expected 0 completed 0", "the scoreboard expected nothing")):
             self.assertFails(self.judge(START + SCOREBOARD.replace(old, new) + summary()), expected)
         self.assertFails(self.judge(START + summary()), "0 scoreboard lines")
         self.assertFails(self.judge(START + SCOREBOARD * 2 + summary()), "2 scoreboard lines")
