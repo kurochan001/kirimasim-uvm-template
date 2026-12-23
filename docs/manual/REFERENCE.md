@@ -472,7 +472,7 @@ A file `mutants/<name>.patch` starts with four lines, each with one key, or five
 | `Block` | The block of `blocks.toml` that it changes |
 | `Check` | The simulation of `tests/sims/run.py` that must fail. Or the ID of an item, whose tests kirimasim-regress must judge as failed, with their limits. The formal targets of the item do not run |
 | `Expects` | The label of the property, or a part of the message, that must report it. A label counts in a simulation and in the tests of an item |
-| `Formal` | Not in every patch: the assertion for which `mutate.py --formal` must find a counterexample. `<target>/<label>` names a target other than the block, such as the pair of an equivalence |
+| `Formal` | Not in every patch: the assertion for which `mutate.py --formal` must find a counterexample. `<target>/<label>` names a target other than the block, such as the pair of an equivalence. The label of an inner block has its path, such as `my_top/u_fifo.am_push` |
 
 `mutate.py` writes `mutants.json` into the directory of `--out`, with the schema `kirimasim-uvm-template.mutants/1`: `source` as in the [summary of a regression](#summary-of-a-regression), and in `mutants` the name, the bug, the check and the state of each mutant. The state is `detected`, `missed` or `not run`.
 

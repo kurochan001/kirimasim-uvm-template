@@ -7,7 +7,8 @@ counterexample, and confirms that the same property fails at the same sample. Th
 lacks for the blocks here (docs/notes/m6-formal.md):
 
 * a counterexample of kirimasim-formal comes as a VCD file, which is turned into a report of the form that the tool reads;
-* the registers get the start values of the counterexample, as a checker starts from any state. Memories get none;
+* the registers get the start values of the counterexample, as a checker starts from any state. Memories get none. A target
+  with other blocks inside (scripts/joined.py) that begins in reset gets its inputs alone: the reset sets the registers;
 * `show` writes what the simulation did, sample by sample, into counterexample.txt, and view.sucl, which sets up the
   waveform in Surfer.
 
@@ -24,6 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
+from joined import Joined
 from toolchain import ToolError
 
 # The period of the clock in the VCD files of kirimasim-formal. The values at 10 * n are those of sample n.
@@ -32,16 +34,26 @@ VARIABLE = re.compile(r"\$var \w+ (\d+) (\S+) (\S+)(?: \[(\d+):(\d+)\])? \$end")
 # The testbench of tools/replay.py, its clock and its instance of the block
 BENCH, CLOCK, BLOCK = "kf_tb", "clock", "dut"
 TABLE, VIEW, WAVES = "counterexample.txt", "view.sucl", "replay.vcd"
+MOST = 40        # more rows than this in the group `others` stay in the file, and the output has their number
 
 
 def read_vcd(text: str, top: str, samples: int) -> tuple[dict[str, int], list[dict[str, str]]]:
-    """The width of each signal of the module, and its value in each sample."""
+    """The width of each signal of the module and of the instances in it, by its path, and its value in each sample.
+
+    A signal without a value in some sample is left out."""
     head, found, body = text.partition("$enddefinitions $end")
-    scope = re.search(rf"\$scope module {re.escape(top)} \$end(.*?)\$upscope \$end", head, re.DOTALL)
-    if not found or scope is None:
+    scope: list[str] = []
+    codes: dict[str, tuple[list[str], int]] = {}
+    for line in head.splitlines():
+        if line.startswith("$scope"):
+            scope.append(line.split()[2])
+        elif line.startswith("$upscope"):
+            scope.pop()
+        elif scope[:1] == [top] and (match := VARIABLE.match(line)):
+            codes.setdefault(match[2], ([], int(match[1])))[0].append(".".join([*scope[1:], match[3]]))
+    if not found or not codes:
         raise ToolError(f"the waveform has no module {top}")
-    codes = {code: (name, int(width)) for width, code, name, *_ in VARIABLE.findall(scope[1])}
-    widths = {name: width for name, width in codes.values() if name != "clk"}
+    widths = {name: width for names, width in codes.values() for name in names if name.rpartition(".")[2] != "clk"}
     now: dict[str, str] = {}
     rows: list[dict[str, str]] = []
     time = 0
@@ -55,16 +67,14 @@ def read_vcd(text: str, top: str, samples: int) -> tuple[dict[str, int], list[di
             time = int(line[1:])
             close(time)
         elif line[:1] in "01xz" and line[1:] in codes:
-            name, _ = codes[line[1:]]
-            now[name] = line[0]
+            now.update(dict.fromkeys(codes[line[1:]][0], line[0]))
         elif line.startswith("b"):
             value, _, code = line[1:].partition(" ")
             if code in codes:
-                name, width = codes[code]
-                now[name] = value.rjust(width, "0")
+                names, width = codes[code]
+                now.update(dict.fromkeys(names, value.rjust(width, "0")))
     close(time + PERIOD * samples)
-    if any(set(row) < set(widths) for row in rows):
-        raise ToolError("the waveform has a signal without a value")
+    widths = {name: width for name, width in widths.items() if all(set(row.get(name, "x")) <= {"0", "1"} for row in rows)}
     return widths, [{name: row[name] for name in widths} for row in rows]
 
 
@@ -80,18 +90,24 @@ def as_report(vcd: str, top: str, label: str, sample: int, inputs: set[str]) -> 
             "properties": [{"id": label, "kind": "assert", "status": "FAILED", "sample": sample, "trace": trace}]}
 
 
-def replay(tool: Path, kirimasim: Path, report: Path, label: str, source: Path, out: Path) -> tuple[bool, str]:
-    """Whether the property fails at the same sample in the simulation, and what the tool said."""
+def replay(tool: Path, kirimasim: Path, report: Path, label: str, source: Path, out: Path, reset: str = "") -> tuple[bool, str]:
+    """Whether the property fails at the same sample in the simulation, and what the tool said.
+
+    With the name of the reset input, and a counterexample that begins in reset, the inputs alone are driven. The registers
+    start as X, as in every simulation. The tool cannot set those of an enumeration type, and one without a reset may take
+    its value from a memory, which nobody can set."""
     data = json.loads(report.read_text(encoding="utf-8"))
     # kirimasim runs no design in which always_ff and a start value both write a memory. So the words of a memory are X until
     # the design writes them, and they are not compared. The registers are, and the property has to fail at the same sample.
-    words = {name for name in data["signals"] if name.endswith("]")}
+    begins = next(entry["trace"][0] for entry in data["properties"] if entry["id"] == label)
+    inputs_alone = bool(reset) and int(begins[reset]) == 0
+    words = {name for name, signal in data["signals"].items() if (signal["kind"] == "state" if inputs_alone else name.endswith("]"))}
     if words:
         data["signals"] = {name: signal for name, signal in data["signals"].items() if name not in words}
         for entry in data["properties"]:
             if "trace" in entry:
                 entry["trace"] = [{name: value for name, value in row.items() if name not in words} for row in entry["trace"]]
-        report = out.with_name(out.name + "_registers.json")
+        report = out.with_name(out.name + ("_inputs.json" if inputs_alone else "_registers.json"))
         report.write_text(json.dumps(data), encoding="utf-8")
     states = [name for name, signal in data["signals"].items() if signal["kind"] == "state"]
     command = [sys.executable, str(tool / "tools/replay.py"), str(report), label, str(out), "--source", str(source), "--sim", str(kirimasim)]
@@ -111,7 +127,7 @@ class Shown:
     """The counterexample of one property, for people."""
     label: str
     sample: int
-    table: str
+    table: str                   # for the output. The file TABLE has every row
     place: Path                  # the directory with TABLE, VIEW and WAVES
 
 
@@ -172,13 +188,20 @@ def statement(design: str, label: str) -> tuple[int, str]:
     return 0, ""
 
 
-def choose(values: dict[str, list[str]], text: str, inputs: Iterable[str], states: Iterable[str]) -> list[tuple[str, list[str]]]:
+def choose(values: dict[str, list[str]], text: str, inputs: Iterable[str], states: Iterable[str], scope: str = "", owner: str = "") -> list[tuple[str, list[str]]]:
     """The signals for the table in three groups: those that the property names, the other inputs, and the others.
 
     The others are the registers. In a report of kirimasim-formal they are all signals that are no input. A signal outside
-    the property that never changes is left out when there is more than one sample, and one that is 0 when there is one."""
+    the property that never changes is left out when there is more than one sample, and one that is 0 when there is one.
+    `scope` is where the property stands: the instance `owner`, with the generate blocks after it. A name is looked up from
+    there outwards, as far as the instance."""
+    scopes, least = [], owner.count(".") + 1 if owner else 0
+    parts = scope.split(".") if scope else []
+    for count in range(len(parts), least - 1, -1):
+        scopes.append("".join(f"{part}." for part in parts[:count]))
     named = re.sub(r'@\s*\([^)]*\)|"(?:\\.|[^"\\])*"', " ", text.partition(":")[2])
-    first = list(dict.fromkeys(name for name in re.findall(r"(?<![\w$'.])[A-Za-z_]\w*", named) if name in values))
+    known = (next((place + name for place in scopes if place + name in values), "") for name in re.findall(r"(?<![\w$'.])[A-Za-z_]\w*", named))
+    first = list(dict.fromkeys(name for name in known if name))
     groups = [("property", first)]
     for title, names in (("inputs", inputs), ("others", states)):
         groups.append((title, [name for name in names if name in values and name not in first
@@ -186,7 +209,7 @@ def choose(values: dict[str, list[str]], text: str, inputs: Iterable[str], state
     return [(title, names) for title, names in groups if names]
 
 
-def show(report: Path, label: str, place: Path) -> Shown:
+def show(report: Path, label: str, place: Path, made: Joined | None = None) -> Shown:
     """Write TABLE and VIEW into the directory of a replay that confirmed the counterexample."""
     data = json.loads(report.read_text(encoding="utf-8"))
     sample = next(entry["sample"] for entry in data["properties"] if entry["id"] == label)
@@ -195,8 +218,17 @@ def show(report: Path, label: str, place: Path) -> Shown:
         raise ToolError(f"the waveform of the replay ends before sample {sample}")
     times, values = times[:sample + 1], {name: row[:sample + 1] for name, row in values.items()}
     kinds = {kind: [name for name, signal in data["signals"].items() if signal["kind"] == kind] for kind in ("input", "state")}
-    line, text = statement((place / "design.sv").read_text(encoding="utf-8"), label)
-    groups = choose(values, text, kinds["input"], kinds["state"])
+    found, owner, far = made.find(label) if made else None, "", []
+    if found:
+        at, text = found.place, found.text
+        # The signals of a whole design are too many for a table. Those of the block with the property and of the one around it stay.
+        owner = made.instance(label)
+        near = {owner, made.instance(owner)}
+        far = [name for name in kinds["state"] if name in values and made.instance(name) not in near]
+    else:
+        line, text = statement((place / "design.sv").read_text(encoding="utf-8"), label)
+        at = f"design.sv:{line}"
+    groups = choose(values, text, kinds["input"], [name for name in kinds["state"] if name not in far], label.rpartition(".")[0], owner)
     rows = [("sample", [str(number) for number in range(sample + 1)]), ("ns", [f"{time / 1000:g}" for time in times])]
     for title, names in groups:
         rows += [(title, []), *((f"  {name}", [as_hex(value) for value in values[name]]) for name in names)]
@@ -205,17 +237,23 @@ def show(report: Path, label: str, place: Path) -> Shown:
     lines = [f"{label} breaks at sample {sample}: rising edge {sample + 1} of the clock, at {times[-1] / 1000:g} ns.",
              "Values are hexadecimal, read just before the edge."]
     if text:
-        lines.append(f"design.sv:{line}: {text}")
-    lines += ["", *("  ".join([name.ljust(left), *(cell.rjust(width) for cell, width in zip(cells, widths))]).rstrip() for name, cells in rows)]
-    used = {name for _, names in groups for name in names}
+        lines.append(f"{at}: {text}")
+    if found and found.contract:
+        lines.append(f"This is a contract of {found.module}: the block around {owner} has to keep it.")
+    drawn = ["  ".join([name.ljust(left), *(cell.rjust(width) for cell, width in zip(cells, widths))]).rstrip() for name, cells in rows]
+    used = {name for _, names in groups for name in names} | set(far)
     still = [f"{name} {as_hex(values[name][0])}" for name in [*kinds["input"], *kinds["state"]] if name in values and name not in used]
     unseen = [name for name in kinds["state"] if name not in values]
-    table = "\n".join(lines)
+    table = short = "\n".join([*lines, "", *drawn])
+    count = len(dict(groups).get("others", []))
+    if count > MOST:
+        short = "\n".join([*lines, "", *drawn[:-count], f"  {count} signals, in {TABLE}"])
     (place / TABLE).write_text("\n".join([table, *(["", "The same in every sample: " + ", ".join(still)] if still else []),
-                                          *(["", "Not in the waveform: " + ", ".join(unseen)] if unseen else [])]) + "\n", encoding="utf-8")
+                                          *(["", "Not in the waveform: " + ", ".join(unseen)] if unseen else []),
+                                          *(["", f"Signals of the other blocks, in the waveform alone: {len(far)}"] if far else [])]) + "\n", encoding="utf-8")
     view = [f"# {label} breaks at sample {sample}. The cursor stands 1 ns before that edge. In this directory:", f"#   surfer -c {VIEW} ./{WAVES}",
             f"variable_add {BENCH}.{CLOCK}"]
     for title, names in groups:
         view += [f"divider_add {title}", *(f"variable_add {BENCH}.{BLOCK}.{name}" for name in names)]
     (place / VIEW).write_text("\n".join([*view, "zoom_fit", f"cursor_set {times[-1] - 1000}"]) + "\n", encoding="utf-8")
-    return Shown(label, sample, table, place)
+    return Shown(label, sample, short, place)

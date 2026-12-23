@@ -145,6 +145,78 @@ ap_sound: assert property (@(posedge clk) rst_n && started_q |-> sound);
 
 `cmd_dma_arb`, `cmd_dma_burst` and `cmd_dma_irq` are written in this way.
 
+## A block with other blocks inside
+
+The checkers take one file. When a block in [blocks.toml](../strategy/blocks.toml) has several sources, `dv.py formal` joins them in their order into `<out>/<target>/made/design.sv`. The RTL stays as it is, and the joined file is not committed.
+
+A small block assumes something about its inputs. This is its [contract](../GLOSSARY.md#contract). In a check of the block alone the contract has to be taken as given. Inside a parent it would be taken as given too, and a parent that breaks it would look right. So the properties of the inner blocks change in the joined file:
+
+| In a module below the top | In the joined file |
+| --- | --- |
+| An assumption on an input | An assertion, and a cover `case_<label>` for the case that it speaks of |
+| An assumption on the first sample, which begins with `!started_q \|->` | Stays |
+| A cover | Left out. The target of the block itself answers it |
+| An assertion, when the module is a target itself and has the same parameters there | Left out |
+| Every other assertion | Stays |
+
+[tests/formal/](../../tests/formal/pair.sv) has a small example: `pair` holds two instances of `slot`, which has room for one word.
+
+```sh
+python3 scripts/dv.py formal --blocks tests/formal/blocks.toml --block pair --out work/formal_pair
+```
+
+```text
+pass  pair               8 samples  9 of 9 assertions hold, 9 of 9 covers are reached  (kirimasim-formal-native 0.0 s, kirimasim-formal 0.2 s)
+      note: contracts of inner blocks checked as assertions: 8
+      note: assumed of the outside: am_cancel, am_word
+      note: left to targets of their own: slot
+```
+
+The notes say what the result rests on. `pair` moves a word on only when the second slot has room. Without this condition the contract of the second slot breaks, and the table names the place in the source:
+
+```text
+      u_second.am_push breaks at sample 3: rising edge 4 of the clock, at 35 ns.
+      Values are hexadecimal, read just before the edge.
+      tests/formal/slot.sv:27: am_push: assume property (@(posedge clk) rst_n && push |-> !full || pop);
+      This is a contract of slot: the block around u_second has to keep it.
+```
+
+`python3 tests/formal/run.py --out <directory>` plants this bug and five others, and sees that each is found.
+
+### Make a block with others inside a target
+
+1. Begin with the inner blocks. Each of them needs `am_reset` or `am_first` as above, and its contract as `am_` properties with labels.
+2. Give the parent the key `formal`. The number of samples has to reach the case of every contract, from the reset on.
+3. Write what the outside does as `am_` properties in the parent, as for any other block.
+4. Run it, and look at each contract that breaks:
+
+| The reason | What to do |
+| --- | --- |
+| The parent connects or controls the block wrongly | Correct the design |
+| The outside does something in the counterexample that it never does | Write this rule as an assumption in the parent, or into the wrapper below. The simulation then checks it too |
+| Only the outside can keep the contract, and a rule for it would need too much, such as what software may write | Name it in `formal_assumed`, with the reason beside it. It stays an assumption, and every report lists it |
+
+The instances of one module share its text. So a contract in `formal_assumed` has to be named for every instance of the module, or the command refuses it.
+
+### A model of the outside
+
+A memory that answers in order is a short model, but the memory of the simulation does not answer in order. Such a simplification does not belong in the RTL, where the simulation would break it. Put it into a wrapper: a module with the block, the model, and properties on the ports of the block. Name its file in `formal_wrapper`. The module has the name of the file, and the clock and the reset have the names that they have in the block.
+
+[pair_env.sv](../../tests/formal/pair_env.sv) is an example. The assumptions of the block itself are contracts in this target, so a model that breaks one of them shows. Say in the head of the file what the model leaves out. The path in `formal_assumed` begins below the block, not below the wrapper.
+
+### What a run says here
+
+| It says | It means |
+| --- | --- |
+| `the case of a contract does not occur within 8 samples` | The contract holds because nobody asked for it. The depth is too small, or the assumptions are too strict. An input that is tied to a constant gives this too, and there is no way around it yet |
+| `an assumption of an inner block that hides what breaks it` | A checker used an assumption that the joined file should not have, for example one that a macro writes. Write it out |
+| `the case of these assertions of inner blocks does not occur` | A note. The parent never brings the inner block into this case |
+| `contracts that stay assumptions, as blocks.toml says` | A note. Nothing here shows them |
+
+The replay drives the inputs alone when the counterexample begins in reset, and the reset sets the registers, as in every simulation. In the table the names have their path, and `others` has the block of the property and the one around it. The waveform has everything.
+
+The result is bounded: it says nothing beyond its number of samples after the reset. `dv.py unr` leaves these blocks out.
+
 ## Compare two modules
 
 An `[[equivalence]]` in `blocks.toml` names two modules with the same ports, and the script that writes them. The checkers see both on the same inputs, with one assertion for each output. The pair may have no state, so that one sample shows every case.

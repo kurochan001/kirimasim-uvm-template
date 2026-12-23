@@ -19,9 +19,11 @@ on:
       - "scripts/assess.py"
       - "scripts/formal.py"
       - "scripts/gen_*.py"
+      - "scripts/joined.py"
       - "scripts/mutate.py"
       - "scripts/replay.py"
       - "scripts/unr.py"
+      - "tests/formal/**"
       - "tools.lock.json"
       - "unr/**"
 

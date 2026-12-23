@@ -145,6 +145,78 @@ ap_sound: assert property (@(posedge clk) rst_n && started_q |-> sound);
 
 `cmd_dma_arb`、`cmd_dma_burst`、`cmd_dma_irq` は、この方法で書いてあります。
 
+## 中に別のブロックを持つブロック
+
+検査器が受け取るのは 1 つのファイルです。[blocks.toml](../strategy/blocks.toml) のブロックにソースがいくつもあるとき、`dv.py formal` はそれらを順につなぎ、`<out>/<対象>/made/design.sv` に書きます。RTL は変えません。つないだファイルはコミットしません。
+
+小さなブロックは、入力について何かを仮定しています。これがブロックの[契約](../GLOSSARY.ja.md#contract)です。ブロックを単独で調べるときは、契約を前提とするしかありません。ところが、親の中でも同じように前提とされるので、契約を破る親でも正しく見えてしまいます。そこで、中のブロックのプロパティを、つないだファイルの中で次のように変えます。
+
+| 最上位より下のモジュールにあるもの | つないだファイルでは |
+| --- | --- |
+| 入力についての仮定 | アサーションにする。それが述べる場合が起きるかを問う cover `case_<ラベル>` を足す |
+| 最初のサンプルについての仮定（`!started_q \|->` で始まる） | 残す |
+| cover | 外す。ブロック自身の対象が答える |
+| アサーション。モジュール自体が対象で、パラメータも同じとき | 外す |
+| そのほかのアサーション | 残す |
+
+[tests/formal/](../../tests/formal/pair.sv) に小さな例があります。`pair` は、1 ワードを入れる `slot` を 2 つ持ちます。
+
+```sh
+python3 scripts/dv.py formal --blocks tests/formal/blocks.toml --block pair --out work/formal_pair
+```
+
+```text
+pass  pair               8 samples  9 of 9 assertions hold, 9 of 9 covers are reached  (kirimasim-formal-native 0.0 s, kirimasim-formal 0.2 s)
+      note: contracts of inner blocks checked as assertions: 8
+      note: assumed of the outside: am_cancel, am_word
+      note: left to targets of their own: slot
+```
+
+注記は、結果が何に基づくかを示します。上から、アサーションとして調べた契約の数、外側について仮定したこと、ブロック自身の対象に任せたものです。`pair` は、2 つ目の slot に空きがあるときだけワードを送ります。この条件を外すと 2 つ目の slot の契約が破れ、表が元のソースの場所を示します。
+
+```text
+      u_second.am_push breaks at sample 3: rising edge 4 of the clock, at 35 ns.
+      Values are hexadecimal, read just before the edge.
+      tests/formal/slot.sv:27: am_push: assume property (@(posedge clk) rst_n && push |-> !full || pop);
+      This is a contract of slot: the block around u_second has to keep it.
+```
+
+`python3 tests/formal/run.py --out <ディレクトリ>` は、このバグとほかの 5 つの誤りを入れ、どれも見つかることを確かめます。
+
+### 中に別のブロックを持つブロックを対象にする
+
+1. 中のブロックから始める。それぞれに、上で述べた `am_reset` か `am_first` と、ラベル付きの `am_` のプロパティで書いた契約が要る。
+2. 親にキー `formal` を書く。サンプル数は、リセットから数えて、どの契約の場合にも届く大きさにする。
+3. 外側の動きを、ほかのブロックと同じように、親の中に `am_` のプロパティで書く。
+4. 走らせて、破れた契約を 1 つずつ見る。
+
+| 理由 | すること |
+| --- | --- |
+| 親のつなぎ方か制御が誤っている | 設計を直す |
+| 反例の中で、外側が、実際には決してしない動きをしている | その規則を、親の仮定か、次に述べる包みに書く。親に書けば、シミュレーションでも確かめられる |
+| 外側だけが守れる契約で、規則を書くと大がかりになる。ソフトウェアが何を書いてよいか、など | `formal_assumed` に名前を書き、隣に理由を書く。仮定のまま残り、毎回の報告に名前が出る |
+
+同じモジュールのインスタンスは、1 つの文を共有します。そのため、`formal_assumed` に書く契約は、そのモジュールのすべてのインスタンスについて書きます。足りなければ、コマンドが断ります。
+
+### 外側のモデル
+
+順番どおりに答えるメモリは、短いモデルで書けます。しかし、シミュレーションのメモリは順番どおりに答えません。このような単純化を RTL に書くと、シミュレーションで破れます。そこで、包みに入れます。包みは、ブロック、モデル、ブロックのポートについてのプロパティを持つモジュールです。そのファイルを `formal_wrapper` に書きます。モジュールの名前はファイルの名前と同じにし、クロックとリセットの名前はブロックと同じにします。
+
+[pair_env.sv](../../tests/formal/pair_env.sv) が例です。この対象では、ブロック自身の仮定も契約として調べるので、それを破るモデルは見つかります。モデルが何を省いたかは、ファイルの先頭に書きます。`formal_assumed` のパスは、包みからではなく、ブロックから数えます。
+
+### ここでだけ出る表示
+
+| 表示 | 意味 |
+| --- | --- |
+| `the case of a contract does not occur within 8 samples` | 契約が成り立つのは、当てはまる場合が一度も起きないからである。深さが足りないか、仮定が厳しすぎる。入力を定数につないだときにも出る。この場合の回避策は、まだない |
+| `an assumption of an inner block that hides what breaks it` | つないだファイルにないはずの仮定を、検査器が使った。マクロが書く仮定などで起きる。マクロを使わずに書く |
+| `the case of these assertions of inner blocks does not occur` | 注記。親は、中のブロックをこの場合にしない |
+| `contracts that stay assumptions, as blocks.toml says` | 注記。ここでは、何もこれを示さない |
+
+反例がリセットから始まるときは、入力だけを与えて再生します。レジスタは、どのシミュレーションとも同じく、リセットで値が決まります。表の信号にはパスが付きます。`others` に入るのは、プロパティのあるブロックと、そのすぐ外側のブロックの信号です。波形にはすべてあります。
+
+結果には深さの限りがあり、リセットからそのサンプル数より先のことは何も言いません。`dv.py unr` は、このようなブロックを外します。
+
 ## 2 つのモジュールを比べる
 
 `blocks.toml` の `[[equivalence]]` は、同じポートを持つ 2 つのモジュールと、それを書き出すスクリプトを指定します。検査器は両方に同じ入力を与え、出力ごとに 1 つの assertion を調べます。組は状態を持てません。そのため 1 サンプルですべての場合が分かります。

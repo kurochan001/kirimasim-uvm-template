@@ -3,8 +3,9 @@
 """Check the properties of the formal targets with both checkers, and compare their answers.
 
 docs/strategy/blocks.toml names the targets: a block with the key `formal`, which is the number of samples to
-look at, and each [[equivalence]]. One file is the source of a target. kirimasim-formal-native and kirimasim-formal
-get the same file and the same depth. They share neither their reader of SystemVerilog nor their solver.
+look at, and each [[equivalence]]. The checkers take one file, so scripts/joined.py joins the sources of a target that has
+other blocks inside. kirimasim-formal-native and kirimasim-formal get the same file and the same depth. They share neither
+their reader of SystemVerilog nor their solver.
 
 A target passes when every assertion holds up to the depth, every cover is reached, the case of every implication
 occurs, and the two checkers do not contradict each other. A bounded result is no proof, except for a pair without
@@ -27,6 +28,7 @@ from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 import assess
+import joined
 import replay
 import toolchain
 from toolchain import NotRun, ToolError
@@ -68,6 +70,8 @@ class Target:
     refused_by: tuple[str, ...] = ()
     equivalence: bool = False
     cover_depth: int = 0         # a second run looks this far for the covers that the first does not reach
+    joined: joined.Joined | None = None   # for a target with other blocks inside
+    reset: str = ""              # the reset input, active low. A joined target that begins in reset is replayed with its inputs alone
 
     def depth_of(self, kind: str) -> int:
         return max(self.depth, self.cover_depth) if kind == "cover" else self.depth
@@ -249,6 +253,52 @@ def _read(blocks_file: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]
         raise ToolError(str(error)) from error
 
 
+def target_of(block: dict[str, Any], blocks: Sequence[dict[str, Any]], root: Path, out: Path, kirimasim: Path | None) -> Target:
+    """The target of a block with the key formal. The joined file of a block with other blocks inside goes into `out`."""
+    name, refused_by, cover_depth = block["name"], tuple(block.get("refused_by", ())), block.get("formal_covers", 0)
+    if not assess.is_joined(block):
+        return Target(name, block["top"], (root / block["sources"][0]).resolve(), block["formal"], refused_by, cover_depth=cover_depth)
+    if kirimasim is None:
+        raise NotRun("kirimasim is not found; it names the instances of a formal target of several files")
+    wrapper = block.get("formal_wrapper")
+    top, sources = Path(wrapper).stem if wrapper else block["top"], [*block["sources"], *([wrapper] if wrapper else [])]
+    absent = [source for source in sources if not (root / source).is_file()]
+    if absent:
+        raise ToolError(f"{name}: there is no file {', '.join(absent)}")
+
+    def inner(module: str, files: Sequence[str]) -> dict[str, tuple[str, dict[str, str]]]:
+        said = assess.inspect(kirimasim, {"top": module, "sources": files}, root, 60, lambda text: {"inner": assess.inner(text), "parameters": assess.from_inspect(text, "")["parameters"]})
+        if "inner" not in said:
+            raise ToolError(f"{name}: kirimasim does not read {module}: {said['ports']['detail']}")
+        defaults[module] = {item["name"]: item["value"] for item in said["parameters"]["value"]}
+        return said["inner"]
+    defaults: dict[str, dict[str, str]] = {}
+    found = inner(top, sources)
+    prefix = ""
+    if wrapper:
+        places = [path for path, (module, _) in found.items() if module == block["top"]]
+        if len(places) != 1:
+            raise ToolError(f"{name}: {wrapper} has {len(places)} instances of {block['top']}, and a wrapper has one")
+        prefix = places[0] + "."
+    # What a target shows under the rules of a wrapper holds under these rules alone, so such a target does not count here.
+    own = {other["top"]: other for other in blocks if "formal" in other and "formal_wrapper" not in other and other["name"] != name}
+    shown = set()
+    for module in {module for module, _ in found.values()} & set(own) - {block["top"]}:
+        used = [parameters for of, parameters in found.values() if of == module]
+        if any(used):
+            inner(module, own[module]["sources"])
+        if all(parameters == defaults.get(module, {}) for parameters in used):
+            shown.add(module)
+    try:
+        made = joined.join([(source, (root / source).read_text(encoding="utf-8")) for source in sources], top, {path: module for path, (module, _) in found.items()},
+                           whole=(block["top"],), shown=shown, assumed=[prefix + path for path in block.get("formal_assumed", ())])
+    except ToolError as error:
+        raise ToolError(f"{name}: {error}") from error
+    out.mkdir(parents=True, exist_ok=True)
+    (out / joined.NAME).write_text(made.text, encoding="utf-8")
+    return Target(name, top, out / joined.NAME, block["formal"], refused_by, cover_depth=cover_depth, joined=made, reset=block.get("reset", ""))
+
+
 def names(blocks_file: Path) -> list[str]:
     """Every block with the key formal, and every equivalence."""
     blocks, pairs = _read(blocks_file)
@@ -269,9 +319,7 @@ def targets(blocks_file: Path, wanted: Iterable[str] | None, root: Path, out: Pa
     found = []
     for name in dict.fromkeys(wanted or chosen):
         if name in by_name and "formal" in by_name[name]:
-            block = by_name[name]
-            found.append(Target(name, block["top"], (root / block["sources"][0]).resolve(), block["formal"], tuple(block.get("refused_by", ())),
-                                cover_depth=block.get("formal_covers", 0)))
+            found.append(target_of(by_name[name], blocks, root, (out / name / "made").resolve(), kirimasim))
             continue
         if kirimasim is None:
             raise NotRun("kirimasim is not found; it reads the ports of the two modules of an equivalence")
@@ -307,10 +355,11 @@ def probe(block: dict[str, Any], ports: list[dict[str, Any]], root: Path) -> tup
     return text + "\n".join(lines), "probe_top"
 
 
-def facts(block: dict[str, Any], ports: assess.Fact, root: Path, out: Path, executables: dict[str, Path], seconds: int, max_depth: int | None) -> dict[str, assess.Fact]:
+def facts(block: dict[str, Any], ports: assess.Fact, root: Path, out: Path, executables: dict[str, Path], seconds: int, max_depth: int | None,
+          target: Target | None = None) -> dict[str, assess.Fact]:
     """Which checkers take the block, its bits of state, and the greatest of the depths 4, 8, 16 and so on at which
     each has an answer for every assertion.
-    A depth depends on the machine and on what else it does, so it is measured only when a greatest depth is given."""
+    A depth depends on the machine and on what else it does, so it is measured only when a greatest depth is given, for `target`."""
     found: dict[str, assess.Fact] = {}
     if ports["state"] != "measured":
         return found
@@ -326,12 +375,12 @@ def facts(block: dict[str, Any], ports: assess.Fact, root: Path, out: Path, exec
             continue
         found[f"accepts.{checker}"] = assess.measured(True, name)
         sizes[name] = (answer.state_bits, answer.memory_bits)
-        if max_depth is None or "formal" not in block:
+        if max_depth is None or target is None:
             found[f"depth.{checker}"] = {"state": "not_run", "detail": "no greatest depth was given" if "formal" in block else "the block has no properties for a checker"}
             continue
         depth, reached = 4, 0
         while depth <= max_depth:
-            answer = RUN[checker](executable, Target(block["name"], block["top"], (root / block["sources"][0]).resolve(), depth), out / f"{checker}_{depth}", limits)
+            answer = RUN[checker](executable, changed(target, depth=depth), out / f"{checker}_{depth}", limits)
             # Covers say nothing here: kirimasim-formal has one word for a cover that it does not reach and for no answer in time.
             if answer.state != "done" or any(item.status == UNKNOWN for item in answer.properties.values() if item.kind == "assert"):
                 break
@@ -361,6 +410,13 @@ def combine(known: dict[str, Property]) -> tuple[Property | None, tuple[str, ...
     return best, tuple(answers), ""
 
 
+def _basis(made: joined.Joined, assumed: Iterable[str]) -> list[str]:
+    """What the result of a joined target rests on."""
+    lists = {"assumed of the outside": made.outside(assumed), "contracts that stay assumptions, as blocks.toml says": sorted(made.assumed),
+             "left to targets of their own": made.left}
+    return [f"contracts of inner blocks checked as assertions: {made.contracts()}", *(f"{title}: {', '.join(names)}" for title, names in lists.items() if names)]
+
+
 def judge(target: Target, answers: dict[str, Answer], out: Path) -> Result:
     """Compare the answers, and say what keeps the target from passing."""
     result = Result(target, answers)
@@ -377,9 +433,14 @@ def judge(target: Target, answers: dict[str, Answer], out: Path) -> Result:
     lists = {(frozenset((name, item.kind) for name, item in answer.properties.items()), answer.assumptions) for answer in done.values()}
     if len(lists) > 1:
         result.problems.append("the checkers do not see the same properties and assumptions")
+    if target.joined:
+        assumed = frozenset(name for answer in done.values() for name in answer.assumptions)
+        result.problems += [f"{name}: an assumption of an inner block that hides what breaks it. Name it in formal_assumed of blocks.toml with the reason, or write it "
+                            "as a property that scripts/joined.py can read" for name in target.joined.unexpected(assumed)]
+        result.notes += _basis(target.joined, assumed)
     if target.equivalence and any(answer.state_bits or answer.memory_bits for answer in done.values()):
         result.problems.append("the pair has state, so a bounded result does not show that both are equal")
-    alone, silent = [], []
+    alone, silent, idle = [], [], []
     for name in dict.fromkeys(name for answer in done.values() for name in answer.properties):
         known = {checker: answer.properties[name] for checker, answer in done.items() if name in answer.properties}
         item, by, contradiction = combine(known)
@@ -395,14 +456,24 @@ def judge(target: Target, answers: dict[str, Answer], out: Path) -> Result:
         result.checks.append(check)
         if contradiction:
             result.problems.append(f"{name}: the checkers contradict each other: {contradiction}")
+        elif status == UNKNOWN and kind == "cover" and "native" not in done:
+            # kirimasim-formal has one word for a cover that it does not reach and for no answer in time
+            result.problems.append(f"{name}: not reached within {target.depth_of(kind)} samples, or no answer within the limit of time")
         elif status == UNKNOWN:
             result.problems.append(f"{name}: no answer within the limit of time")
+        elif status == "unreached" and target.joined and target.joined.is_case(name):
+            result.problems.append(f"{name}: the case of a contract does not occur within {target.depth_of(kind)} samples, so the contract says nothing")
         elif status != GOOD[kind]:
             result.problems.append(f"{name}: {status}" + (f" within {target.depth_of(kind)} samples" if item.sample is None else f" at sample {item.sample}"))
         elif len(by) < len(done):
             alone.append(f"{name} ({REPOSITORIES[by[0]]})")
         trigger = next((entry.trigger for entry in known.values() if entry.trigger), None)
-        if trigger == "unreached":
+        inner = target.joined.find(name) if target.joined and target.joined.instance(name) else None
+        if inner and inner.case:
+            pass    # the cover of the case answers this, for both checkers
+        elif trigger == "unreached" and inner and inner.module not in target.joined.whole:
+            idle.append(name)
+        elif trigger == "unreached":
             result.problems.append(f"{name}: its case does not occur within {target.depth} samples, so it says nothing")
         elif trigger == UNKNOWN:
             silent.append(name)
@@ -410,6 +481,8 @@ def judge(target: Target, answers: dict[str, Answer], out: Path) -> Result:
         result.problems.append("there is no property")
     if alone:
         result.notes.append(f"the answer of one checker alone: {', '.join(alone)}")
+    if idle:
+        result.notes.append(f"the case of these assertions of inner blocks does not occur within {target.depth} samples: {', '.join(idle)}")
     if silent:
         result.notes.append(f"no answer whether the case occurs: {', '.join(silent)}")
     return result
@@ -417,7 +490,7 @@ def judge(target: Target, answers: dict[str, Answer], out: Path) -> Result:
 
 def replay_failures(result: Result, root: Path, out: Path, kirimasim: Path | None) -> None:
     """Replay each counterexample, and add to the problem what the simulation says."""
-    tool = toolchain.find_repository(REPOSITORIES["native"])
+    tool, made = toolchain.find_repository(REPOSITORIES["native"]), result.target.joined
     for check in result.checks:
         if check["status"] != "violated":
             continue
@@ -437,14 +510,15 @@ def replay_failures(result: Result, root: Path, out: Path, kirimasim: Path | Non
                 inputs = {port["name"] for port in ports["value"] if port["direction"] == "input"}
                 report = place.with_name(place.name + ".json")
                 report.write_text(json.dumps(replay.as_report(item.trace.read_text(encoding="utf-8"), result.target.top, label, item.sample, inputs)), encoding="utf-8")
-            good, said = replay.replay(tool, kirimasim, report, label, result.target.source, place)
+            good, said = replay.replay(tool, kirimasim, report, label, result.target.source, place, result.target.reset if made else "")
         except (ToolError, KeyError, AttributeError) as error:
             good, said = False, str(error)
+        said = made.translate(said) if made else said
         check["replayed"] = good
         result.problems[index] += ", and in the replay with kirimasim too" if good else f". The replay does not confirm it: {said}"
         if good:
             try:
-                result.shown.append(replay.show(report, label, place))
+                result.shown.append(replay.show(report, label, place, made))
             except (ToolError, OSError, ValueError, KeyError) as error:
                 result.notes.append(f"{label}: no table of the counterexample: {error}")
 
@@ -481,6 +555,8 @@ def run(chosen: Sequence[Target], checkers: Sequence[str], out: Path, root: Path
             for checker in checkers:
                 if (target.name, checker) in further:
                     answers[checker] = deeper(answers[checker], further[target.name, checker].result())
+            if target.joined:
+                answers = {checker: changed(answer, detail=target.joined.translate(answer.detail)) for checker, answer in answers.items()}
             result = judge(target, answers, out)
             replay_failures(result, root, out, kirimasim)
             results.append(result)

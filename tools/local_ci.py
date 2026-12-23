@@ -245,9 +245,11 @@ def mutants(work: Path) -> Outcome:
 
 
 def properties(work: Path) -> Outcome:
-    """The properties and the equivalences on both checkers, and the counterexample of each mutant that breaks one."""
+    """The properties and the equivalences on both checkers, the counterexample of each mutant that breaks one, and the
+    small design of several files with its planted faults."""
     return _together([_command(["scripts/dv.py", "formal", "--out", str(work / "formal")]),
-                      _command(["scripts/mutate.py", "--formal", "--out", str(work / "formal_mutants")])])
+                      _command(["scripts/mutate.py", "--formal", "--out", str(work / "formal_mutants")]),
+                      _command(["tests/formal/run.py", "--out", str(work / "formal_small")])])
 
 
 def missed_points(work: Path) -> Outcome:

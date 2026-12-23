@@ -586,7 +586,9 @@ def run_assess(names: list[str] | None, blocks_file: Path, out: Path, seconds: i
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="checkers-", dir=out) as place:
         def checked(block: dict[str, Any], gathered: dict[str, assess.Fact]) -> dict[str, assess.Fact]:
-            found = formal.facts(block, gathered["ports"], toolchain.ROOT, Path(place).resolve() / block["name"], executables, seconds, max_depth) if executables else {}
+            work = Path(place).resolve() / block["name"]
+            target = formal.target_of(block, blocks, toolchain.ROOT, work.with_name(f"{block['name']}_made"), kirimasim) if max_depth is not None and "formal" in block else None
+            found = formal.facts(block, gathered["ports"], toolchain.ROOT, work, executables, seconds, max_depth, target) if executables else {}
             return found | asked.get(block["name"], {})
         data = assess.assess(blocks, list(dict.fromkeys(names or known)), toolchain.ROOT, kirimasim, tools, seconds, checked, max_depth)
     (out / "assess.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")

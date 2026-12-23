@@ -127,6 +127,10 @@ Stimulus that a solver chooses at random among the values that the constraints a
 
 A condition that random values have to meet. `dist` gives some values more weight than others, and a `soft` constraint gives way to another one. Explained in [chapter 7 of the course](learn/07-random.md). IEEE 1800-2023, 18.5.
 
+## Contract
+
+The [assumptions](#assumption) of a block on its inputs: what it asks of the blocks around it, such as no push into a full FIFO. A check of the block alone takes them as given. Inside another block they are checked as assertions ([guide](guide/formal-tools.md#a-block-with-other-blocks-inside)).
+
 ## Counterexample
 
 A sequence of inputs, found by a formal check, that makes a property fail. Used in section 8.3 of the plan.

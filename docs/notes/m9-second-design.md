@@ -83,7 +83,7 @@ The holes in the coverage of the agents were not closed, because the trial is ab
 
 - [G24](tool-gaps.md#g24-an-assignment-to-a-part-of-a-vector-in-combinational-logic): one of the two checkers refuses each generated register block.
 - [G25](tool-gaps.md#g25-a-random-variable-or-a-default-bin-of-more-than-64-bits): `new_agent.py` takes no signal of more than 64 bits.
-- A formal target has one source file. The top of the design cannot be one. This comes after M9.
+- A formal target had one source file, so the top of the design could not be one. This has [changed](formal-files-proposal.md) since. Nobody has tried it on this design.
 - `new_agent.py` writes one agent for each set of signals. Two streams with different widths are two agents.
 
 ## Not confirmed

@@ -708,7 +708,7 @@ python3 tools/local_ci.py
 | `smoke` | `dv.py regress --tag smoke`: 検証項目表の短いテストと、そのカバレッジ |
 | `assess` | `dv.py assess`: ブロックの一覧の各ブロックを kirimasim が読めること |
 | `mutants` | `scripts/mutate.py`: 入れたバグを、それぞれを狙った検査が見つけること |
-| `formal` | `dv.py formal` と `scripts/mutate.py --formal`。ほかのチェックが終わってから始まる。CI では、調べるファイルが変わったときにワークフロー `formal.yml` が実行する |
+| `formal` | `dv.py formal` と `scripts/mutate.py --formal`、それに、複数ファイルの小さな設計にわざと誤りを入れて試す `tests/formal/run.py`。ほかのチェックが終わってから始まる。CI では、調べるファイルが変わったときにワークフロー `formal.yml` が実行する |
 | `unr` | 表 `unr/<ブロック>/toggles.toml` のあるブロックで `dv.py unr` を実行する。RTL の変更で、表の条件が正しくなくなることがあるため。`formal` の後に始まり、`formal.yml` も実行する |
 | `trials` | kirimasim での [M0 の試行](../notes/m0-probes.ja.md) |
 | `init` | テンプレートだけの検査。複製が `dv.py init` で案件になり、その案件が自分の検査に通ること |

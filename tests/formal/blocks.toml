@@ -1,0 +1,34 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# A small design for the formal targets of several files. tests/formal/run.py runs it, and a bug in it. The keys are
+# those of docs/strategy/blocks.toml.
+
+schema = "kirimasim-uvm-template.blocks/1"
+
+[[block]]
+name = "slot"
+top = "slot"
+sources = ["tests/formal/slot.sv"]
+clock = "clk"
+reset = "rst_n"
+formal = 8
+
+[[block]]
+name = "pair"
+top = "pair"
+sources = ["tests/formal/slot.sv", "tests/formal/pair.sv"]
+clock = "clk"
+reset = "rst_n"
+formal = 8
+
+# The same block with a model of the receiver around it
+[[block]]
+name = "pair_env"
+top = "pair"
+sources = ["tests/formal/slot.sv", "tests/formal/pair.sv"]
+clock = "clk"
+reset = "rst_n"
+formal = 8
+formal_wrapper = "tests/formal/pair_env.sv"
+formal_assumed = ["am_word"]   # only the sender can keep it: all ones is no word

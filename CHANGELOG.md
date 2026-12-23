@@ -4,6 +4,10 @@
 
 The versions of the template. A project made from it keeps the scripts that it was made with ([how to take in a later version](docs/ADAPTING.md#take-in-a-later-version-of-the-template)).
 
+## Unreleased
+
+- `dv.py formal` takes a block with other blocks inside. The assumptions of the inner blocks on their inputs become assertions there, so that a wrong connection shows ([guide](docs/guide/formal-tools.md#a-block-with-other-blocks-inside)). [blocks.toml](docs/strategy/blocks.toml) has two new keys, `formal_wrapper` and `formal_assumed`.
+
 ## 0.0.0 (pre-release, 2026-12-23)
 
 A pre-release, to try the template before version 0.1.0: a verification environment in UVM that runs on open-source tools alone, with a small DMA engine as its example.

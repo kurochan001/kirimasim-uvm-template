@@ -23,7 +23,7 @@ from typing import Any, Callable, Iterable
 SCHEMA = "kirimasim-assess/1"
 BLOCKS_SCHEMA = "kirimasim-uvm-template.blocks/1"
 INSPECT_SCHEMA = "kirimasim.introspect/1"
-BLOCK_KEYS = {"name", "top", "sources", "clock", "reset", "same_as", "formal", "formal_covers", "refused_by"}
+BLOCK_KEYS = {"name", "top", "sources", "clock", "reset", "same_as", "formal", "formal_covers", "formal_wrapper", "formal_assumed", "refused_by"}
 PAIR_KEYS = {"name", "script", "sources", "tops"}
 STATES = ("measured", "refused", "timeout", "error", "not_reported", "not_run")
 FACTS = ("ports", "parameters", "instances", "state_bits", "memory_bits", "accepts.native", "accepts.fork", "accepts.unr",
@@ -52,11 +52,16 @@ def read_blocks(path: Path) -> list[dict[str, Any]]:
     for block in blocks:
         where = f"{path.name}: {block.get('name')}"
         if set(block) - BLOCK_KEYS or not all(isinstance(block.get(key), str) for key in ("name", "top")) or not block.get("sources"):
-            raise BlocksError(f"{where}: a block has name, top and sources, and may have clock, reset, same_as, formal, formal_covers and refused_by")
-        if "formal" in block and not (type(block["formal"]) is int and 2 <= block["formal"] <= 256 and "clock" in block and len(block["sources"]) == 1):
-            raise BlocksError(f"{where}: formal is a number of samples from 2 to 256, for a block with a clock and one source")
+            raise BlocksError(f"{where}: a block has name, top and sources, and may have clock, reset, same_as, formal, formal_covers, formal_wrapper, formal_assumed and refused_by")
+        if "formal" in block and not (type(block["formal"]) is int and 2 <= block["formal"] <= 256 and "clock" in block):
+            raise BlocksError(f"{where}: formal is a number of samples from 2 to 256, for a block with a clock")
         if "formal_covers" in block and not ("formal" in block and type(block["formal_covers"]) is int and block["formal"] < block["formal_covers"] <= 256):
             raise BlocksError(f"{where}: formal_covers is a number of samples greater than formal, and at most 256")
+        if "formal_wrapper" in block and not ("formal" in block and isinstance(block["formal_wrapper"], str) and block["formal_wrapper"]):
+            raise BlocksError(f"{where}: formal_wrapper is a file with a module of the same name, beside formal")
+        assumed = block.get("formal_assumed", ["-"])
+        if not (isinstance(assumed, list) and assumed and all(isinstance(path, str) for path in assumed)) or "formal_assumed" in block and not is_joined(block):
+            raise BlocksError(f"{where}: formal_assumed is a list of contracts of inner blocks, for a formal target with several sources or a wrapper")
         if "refused_by" in block and ("formal" not in block or block["refused_by"] not in (["native"], ["fork"])):
             raise BlocksError(f"{where}: refused_by is [\"native\"] or [\"fork\"], beside formal")
         if block.get("same_as", block["name"]) not in names:
@@ -64,6 +69,11 @@ def read_blocks(path: Path) -> list[dict[str, Any]]:
     if not blocks or len(set(names)) != len(names):
         raise BlocksError(f"{path.name}: no block, or two blocks of one name")
     return blocks
+
+
+def is_joined(block: dict[str, Any]) -> bool:
+    """Whether a formal target has blocks inside, so that scripts/joined.py makes its file."""
+    return "formal" in block and (len(block["sources"]) > 1 or "formal_wrapper" in block)
 
 
 def read_pairs(path: Path) -> list[dict[str, Any]]:
@@ -94,7 +104,15 @@ def from_inspect(text: str, tool: str) -> dict[str, Fact]:
     return {"ports": measured(ports, tool), "parameters": measured(parameters, tool), "instances": measured(instances, tool)}
 
 
-def inspect(kirimasim: Path, block: dict[str, Any], root: Path, seconds: int) -> dict[str, Fact]:
+def inner(text: str) -> dict[str, tuple[str, dict[str, str]]]:
+    """The module and the parameters of each instance below the top, by its path, from the same JSON."""
+    top, *below = json.loads(text)["instances"]
+    return {item["path"].removeprefix(top["path"] + "."): (item["definition"], {one["name"]: one["value"]["dec"] for one in item["parameters"] if not one["local"]})
+            for item in below}
+
+
+def inspect(kirimasim: Path, block: dict[str, Any], root: Path, seconds: int, read: Callable[[str], dict[str, Any]] | None = None) -> dict[str, Any]:
+    """What kirimasim says of the block: the facts, or what `read` makes of its JSON."""
     command = [str(kirimasim), "inspect", f"--top={block['top']}", *block["sources"], "--depth=all", "--format=json"]
     names = ("ports", "parameters", "instances")
     try:
@@ -109,7 +127,7 @@ def inspect(kirimasim: Path, block: dict[str, Any], root: Path, seconds: int) ->
         state = "refused" if done.returncode == 2 else "error"
         return {name: {"state": state, "tool": "kirimasim", "detail": said or f"exit code {done.returncode}"} for name in names}
     try:
-        return from_inspect(done.stdout, "kirimasim")
+        return read(done.stdout) if read else from_inspect(done.stdout, "kirimasim")
     except (ValueError, KeyError, TypeError) as error:
         return {name: {"state": "error", "tool": "kirimasim", "detail": f"the output cannot be read: {error}"} for name in names}
 

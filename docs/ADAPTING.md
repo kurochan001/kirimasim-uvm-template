@@ -127,6 +127,7 @@ The key `kind` says which lines a log needs before its test counts as passed. A 
 | --- | --- | --- |
 | An assumption or an assertion fails in the first sample | Before the first reset the registers and the inputs are unknown | Begin the property with `rst_n` |
 | `kirimasim-formal-native refuses the block: invalid or unsupported: expected a signal` | The generated register block ([G24](notes/tool-gaps.md#g24-an-assignment-to-a-part-of-a-vector-in-combinational-logic)) | `refused_by = ["native"]` in the block list |
+| `kirimasim-formal-native refuses the block: invalid or unsupported: unconnected port`, or `child output requires a matching whole signal` | An output of an instance that is open, or connected to `{a, b}` ([G26](notes/tool-gaps.md#g26-an-open-output-of-an-instance), [G27](notes/tool-gaps.md#g27-an-output-of-an-instance-connected-to-several-signals)) | A signal with a name, taken apart with `assign`. Or `refused_by` |
 | A cover is never reached, with any seed and by no checker | Often the case cannot happen | Look at the specification: its words may ask for something impossible |
 | `mutate.py` says `MISSED`, although a test failed | The line `Expects` names another message, or the line `Check` another item | Read the message that it prints, and correct the line. If no test failed, the tests have a hole |
 | A command does not write, because its directory exists | Each run gets a directory of its own, so that no old result is read as a new one | Give another `--out` |

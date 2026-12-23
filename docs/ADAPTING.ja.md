@@ -127,6 +127,7 @@ kind = "scoreboard"
 | --- | --- | --- |
 | 仮定やアサーションが、最初のサンプルで破れる | 最初のリセットの前は、レジスタも入力も不定 | プロパティの初めに `rst_n` を置く |
 | `kirimasim-formal-native refuses the block: invalid or unsupported: expected a signal` | 生成したレジスタブロック（[G24](notes/tool-gaps.ja.md#g24-組み合わせ回路でのベクタの一部への代入)） | ブロックの一覧に `refused_by = ["native"]` と書く |
+| `kirimasim-formal-native refuses the block: invalid or unsupported: unconnected port`、または `child output requires a matching whole signal` | インスタンスの出力をつながないままにしたか、`{a, b}` につないだ（[G26](notes/tool-gaps.ja.md#g26-つながないままのインスタンスの出力)、[G27](notes/tool-gaps.ja.md#g27-複数の信号につないだインスタンスの出力)） | 名前を付けた信号につなぎ、`assign` で分ける。または `refused_by` |
 | どのシードでも、どの検査器でも、届かないカバーがある | その場合が起こりえないことが多い | 仕様書を見る。起こりえないことを求めている場合がある |
 | テストは失敗したのに、`mutate.py` が `MISSED` と言う | `Expects` の行が別のメッセージを、または `Check` の行が別の項目を指している | 出たメッセージを読み、行を直す。失敗したテストがなければ、テストに穴がある |
 | ディレクトリがあるため、コマンドが書かない | 古い結果を新しいものと取り違えないように、実行ごとに別のディレクトリを使う | 別の `--out` を指定する |

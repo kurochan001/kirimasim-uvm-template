@@ -140,7 +140,7 @@ python3 scripts/gen_regs.py rtl/regs/cmd_dma_regs.toml --check
 ### What to do
 
 1. List the blocks of the design, with the sources, the clock and the reset of each, as in [blocks.toml](../strategy/blocks.toml).
-2. Look for small blocks with control logic, such as an arbiter or a pointer with a full flag. Keep each in a file of its own without packages, so that the formal tools can take it.
+2. Look for small blocks with control logic, such as an arbiter or a pointer with a full flag. Keep each in a file of its own without packages, so that the formal tools can take it. A block that contains others can be a target too, once its small blocks are.
 3. Leave the choice of methods open until the facts are there. The [rules of the assessment](../strategy/assessment-rules.md) show which facts count and why.
 
 ### What was decided here
@@ -383,7 +383,8 @@ A test shows what happened in one order of events. Some small blocks have to be 
 5. Compare generated or rewritten logic with a plain reference. Write down what the comparison rests on.
 6. Name in each planted bug the property that must break. Let the checkers find the counterexample, and replay it.
 7. Link the items of the table to the runner, and run `dv.py regress` with `--formal`.
-8. Compare the choice of the strategy with the assessment again, and write a reason for each difference.
+8. When the small blocks pass, take a block that contains them. Their assumptions are then checked against the way in which it connects them ([how](formal-tools.md#a-block-with-other-blocks-inside)).
+9. Compare the choice of the strategy with the assessment again, and write a reason for each difference.
 
 ### What was decided here
 

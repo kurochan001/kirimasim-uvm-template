@@ -9,8 +9,12 @@
 # clock      the only clock, used at its rising edge. A block without state has one only if its properties need it
 # reset      the synchronous reset, active low. Leave it out for a block without state
 # same_as    another block that must give the same outputs, when there is one
-# formal     for a formal target: the number of samples that a checker looks at. The properties are in the one source
+# formal     for a formal target: the number of samples that a checker looks at. The properties are in the sources. With
+#            several sources, the assumptions of the inner blocks become assertions (docs/guide/formal-tools.md)
 # formal_covers  for a cover that is further away: the number of samples of a second run, which counts for the covers alone
+# formal_wrapper  a file with a module of the same name around the block: a model of the outside for the checkers alone
+# formal_assumed  the assumptions of inner blocks that stay assumptions, because only the outside can keep them, such as
+#            "u_cq.am_head". The path begins below the block. Write the reason beside it
 # refused_by a checker that does not take the block, "native" or "fork". The answer of the other one then stands alone
 #
 # An [[equivalence]] is a pair of modules that a script makes for a checker to compare.

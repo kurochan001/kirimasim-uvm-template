@@ -224,8 +224,8 @@ def ask(block: dict[str, Any], summary: dict[str, Any] | None, tools: Tools, out
     text = path.read_text(encoding="utf-8")
     statements = {match[1]: (match[2], match[3]) for match in STATEMENT.finditer(text)}
     entry: dict[str, Any] = {"name": block["name"], "source": block["sources"][0], "state": "done", "detail": "", "missed": None, "proof": "", "points": []}
-    if len(block["sources"]) > 1:
-        return entry | {"state": "left out", "detail": "kirimasim-unr reads one file, and the block has more"}
+    if assess.is_joined(block):
+        return entry | {"state": "left out", "detail": "kirimasim-unr reads the file of one block, and this one has others inside or a wrapper"}
     missed, reached = missed_covers(summary, block["sources"][0]) if summary else ({}, set())
     entry["missed"] = list(missed) if summary else None
     if summary and not missed and not reached and any(kind == "cover" for kind, _ in statements.values()):

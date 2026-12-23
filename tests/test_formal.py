@@ -312,6 +312,12 @@ class ShowTest(unittest.TestCase):
                                  "variable_add kf_tb.dut.busy", "divider_add others", "variable_add kf_tb.dut.left_q",
                                  "variable_add kf_tb.dut.inner.seen_q", "zoom_fit", "cursor_set 24000"])
 
+    def test_many_signals_stay_in_the_file(self) -> None:
+        with mock.patch.object(replay, "MOST", 1):
+            shown = replay.show(self.report(2), "ap_busy", self.place)
+        self.assertTrue(shown.table.endswith("  busy          x   0   0\nothers\n  2 signals, in counterexample.txt"))
+        self.assertIn("  left_q        x  2x  2x\n", (self.place / replay.TABLE).read_text(encoding="utf-8"))
+
     def test_one_sample_shows_what_is_not_zero(self) -> None:
         table = replay.show(self.report(0), "ap_busy", self.place).table
         self.assertIn("\n  mode    1\n", table)
@@ -344,7 +350,8 @@ class FactsTest(unittest.TestCase):
             answers = {"native": native, "fork": fork}
             run = {name: lambda _executable, target, _out, _limits, answer=answer: answer(target) if callable(answer) else answer for name, answer in answers.items()}
             with mock.patch.dict(formal.RUN, run):
-                return formal.facts(block, assess.measured([], "kirimasim"), root, root / "out", {"native": Path(), "fork": Path()}, 10, max_depth)
+                target = formal.target_of(block, [block], root, root / "made", None)
+                return formal.facts(block, assess.measured([], "kirimasim"), root, root / "out", {"native": Path(), "fork": Path()}, 10, max_depth, target)
 
     def sized(self, bits: int, memory: int) -> formal.Answer:
         found = answer()
@@ -400,6 +407,13 @@ class BlocksTest(unittest.TestCase):
         block = '[[block]]\nname = "a"\ntop = "a"\nsources = ["a.sv"]\nclock = "clk"\n'
         pair = '[[equivalence]]\nname = "p"\nscript = ["s.py"]\nsources = ["x.v"]\ntops = ["x", "y"]\n'
         self.read(block + 'formal = 16\nformal_covers = 34\nrefused_by = ["native"]\n' + pair)
+        several = block.replace('"a.sv"', '"b.sv", "a.sv"') + "formal = 16\n"
+        wrapper, assumed = 'formal_wrapper = "a_env.sv"\n', 'formal_assumed = ["u_b.am_x"]\n'
+        for good in (several, several + assumed, several + wrapper + assumed, block + "formal = 16\n" + wrapper + assumed):
+            self.read(good)
+        for wrong in (block + wrapper, block + "formal = 16\n" + assumed, several + "formal_assumed = []\n", several + 'formal_assumed = "u_b.am_x"\n', several + "formal_wrapper = 1\n"):
+            with self.subTest(wrong), self.assertRaises(assess.BlocksError):
+                self.read(wrong)
         for wrong in (block + "formal = 1\n", block + "formal_covers = 34\n", block + "formal = 16\nformal_covers = 16\n", block + 'refused_by = ["native"]\n', block.replace('clock = "clk"\n', "formal = 16\n"),
                       block + pair.replace('"x", "y"', '"x"'), block + pair.replace('"p"', '"a"')):
             with self.subTest(wrong), self.assertRaises(assess.BlocksError):
