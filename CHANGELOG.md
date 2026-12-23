@@ -1,0 +1,30 @@
+# Changelog
+
+[日本語](CHANGELOG.ja.md) · This English text is the main version; where the two differ, this text holds.
+
+The versions of the template. A project made from it keeps the scripts that it was made with ([how to take in a later version](docs/ADAPTING.md#take-in-a-later-version-of-the-template)).
+
+## 0.1.0 (not released yet)
+
+The first version: a verification environment in UVM that runs on open-source tools alone, with a small DMA engine as its example.
+
+Tested with kirimasim 0.7.1 and UVM 2020.3.2, on Ubuntu 24.04 and on macOS with Apple silicon. [tools.lock.json](tools.lock.json) has the version of each tool.
+
+What it holds:
+
+- `dv.py init` and `dv.py create`, which make a project for a design of your own. [ADAPTING.md](docs/ADAPTING.md) says what to replace and what to keep.
+- The way from a specification in Word to two Excel workbooks, the item table and the plan, with the checks that hold them together.
+- Agents for APB, AXI4 memory and an interrupt, and `scripts/new_agent.py` for the skeleton of another one.
+- `scripts/gen_regs.py`, which writes the register block, the register model, a C header and the register table from one description.
+- Regressions from the item table, coverage of all runs, limits of the performance, and a nightly run with new seeds.
+- Formal checks of small blocks with two checkers, the replay of each counterexample, and the analysis of missed coverage with kirimasim-unr.
+- A record for the sign-off, on which a person decides.
+- Prompts for drafts by an AI assistant, with the record of their trials.
+- A course for beginners, a user manual, a reference, guides, a FAQ and a glossary, in English and in Japanese.
+
+What to know before you use it:
+
+- It fits designs with one clock and a synchronous reset, active low. A formal target has one source file.
+- The [tool gaps](docs/notes/tool-gaps.md) list what the tools do not take, each with a way around it.
+- It has been used for two small designs beside the example. The documents were tested with sessions of an AI assistant ([record](docs/notes/m9-reader-test.md)). A test by a person is still open. The assertions of the APB and AXI4 agents have not been compared with the text of the specifications of Arm.
+- There is no command yet that takes a later version of the template into a project.

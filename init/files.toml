@@ -203,6 +203,8 @@ example = [
 
 # The development of the template: removed
 development = [
+  "CHANGELOG.ja.md",
+  "CHANGELOG.md",
   "CONTRIBUTING.ja.md",
   "CONTRIBUTING.md",
   "docs/integration/PLAN.ja.md",
