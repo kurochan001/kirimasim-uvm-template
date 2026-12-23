@@ -45,7 +45,7 @@ Each command is a function of `dv.py`. The function calls the scripts in the sec
 | `perf` | `run_perf` | `perf.py` | - | Nothing |
 | `figures` | `run_figures` | `figures.py`, `vplan.py` for a report in Word | - | Nothing |
 | `signoff` | `run_signoff` | `signoff.py`, `regression.py`, `items_check.py`, `plan_check.py` | openpyxl, kirimasim-regress | The record, in Japanese too where the project keeps both languages |
-| `regress` | `run_regress` | `sim.py`, `cov_report.py`, `regression.py` | kirimasim-regress and the tools of `sim` and `cov-report`. The formal checkers with `--formal` | A new directory |
+| `regress` | `run_regress` | `sim.py`, `cov_report.py`, `regression.py` | openpyxl, kirimasim-regress and the tools of `sim` and `cov-report`. The formal checkers with `--formal` | A new directory |
 
 <!-- run -->
 ```sh

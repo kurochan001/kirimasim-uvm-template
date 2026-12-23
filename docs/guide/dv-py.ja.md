@@ -45,7 +45,7 @@
 | `perf` | `run_perf` | `perf.py` | - | なし |
 | `figures` | `run_figures` | `figures.py`。Word の報告書では `vplan.py` も | - | なし |
 | `signoff` | `run_signoff` | `signoff.py`、`regression.py`、`items_check.py`、`plan_check.py` | openpyxl、kirimasim-regress | 記録。日英をそろえる案件では日本語版も |
-| `regress` | `run_regress` | `sim.py`、`cov_report.py`、`regression.py` | kirimasim-regress と、`sim` と `cov-report` のツール。`--formal` ではフォーマル検査器も | 新しいディレクトリ |
+| `regress` | `run_regress` | `sim.py`、`cov_report.py`、`regression.py` | openpyxl、kirimasim-regress と、`sim` と `cov-report` のツール。`--formal` ではフォーマル検査器も | 新しいディレクトリ |
 
 <!-- run -->
 ```sh

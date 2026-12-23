@@ -156,7 +156,7 @@ Every block runs in the simulation of the whole design. Most of them are [formal
 
 ## How the examples were checked
 
-The orders of the queues, the bursts and the cycles of the interrupt come from simulations of `cmd_dma_arb`, `cmd_dma_burst` and `cmd_dma_irq` with kirimasim 0.7.0, on 2026-12-20. This was done once, by hand. The other statements were compared with the text of the specification.
+The orders of the queues, the bursts and the cycles of the interrupt come from simulations of `cmd_dma_arb`, `cmd_dma_burst` and `cmd_dma_irq` with kirimasim 0.7.0, on 2026-12-20. This was done once, by hand. The examples of the interrupt were repeated with 0.7.1 on 2026-12-23, with the same results. The other statements were compared with the text of the specification.
 
 ## Read more
 

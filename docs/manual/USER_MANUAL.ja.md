@@ -32,7 +32,7 @@
 | [ブックを写しから戻す](#ブックを取り戻す) | `dv.py vplan restore <写し> --out <ブック>` | openpyxl | ブック |
 | [テストベンチだけをビルドする](#テストを実行する) | `dv.py build` | kirimasim、UVM、C++ コンパイラ | `work/build/` |
 | [テストを実行する](#テストを実行する) | `dv.py sim --test <名前>` | kirimasim、UVM、C++ コンパイラ | `work/sim/<テスト>-<シード>/` |
-| [回帰を実行する](#回帰を実行する) | `dv.py regress --tag <タグ> --out <ディレクトリ>` | 上と同じものと、kirimasim-regress、kirimasim のソース | `--out` のディレクトリ |
+| [回帰を実行する](#回帰を実行する) | `dv.py regress --tag <タグ> --out <ディレクトリ>` | 上と同じものと、openpyxl、kirimasim-regress、kirimasim のソース | `--out` のディレクトリ |
 | [すべての行を新しいシードで実行する](#夜間回帰を実行する) | `dv.py regress --tag nightly --out <ディレクトリ>` | 上と同じものと、フォーマルの検査器 2 つ | `--out` のディレクトリ |
 | [実行のカバレッジを足し合わせる](#回帰を実行する) | `dv.py cov-report <ディレクトリ>` | kirimasim、UVM、kirimasim のソース | `work/coverage/` |
 | [実行が測った値を見る](#性能を測る) | `dv.py perf <ディレクトリ>` | - | 何も書かない |

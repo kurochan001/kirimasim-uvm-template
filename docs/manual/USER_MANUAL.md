@@ -32,7 +32,7 @@ Run every command from the top of the repository. The column Needs names what th
 | [Get a workbook back from its copy](#get-a-workbook-back) | `dv.py vplan restore <copy> --out <workbook>` | openpyxl | The workbook |
 | [Build the testbench alone](#run-a-test) | `dv.py build` | kirimasim, UVM, a C++ compiler | `work/build/` |
 | [Run a test](#run-a-test) | `dv.py sim --test <name>` | kirimasim, UVM, a C++ compiler | `work/sim/<test>-<seed>/` |
-| [Run a regression](#run-a-regression) | `dv.py regress --tag <tag> --out <directory>` | The same, kirimasim-regress and the sources of kirimasim | The directory of `--out` |
+| [Run a regression](#run-a-regression) | `dv.py regress --tag <tag> --out <directory>` | The same, openpyxl, kirimasim-regress and the sources of kirimasim | The directory of `--out` |
 | [Run every row with new seeds](#run-the-nightly-regression) | `dv.py regress --tag nightly --out <directory>` | The same, and both formal checkers | The directory of `--out` |
 | [Add the coverage of runs](#run-a-regression) | `dv.py cov-report <directory>` | kirimasim, UVM and the sources of kirimasim | `work/coverage/` |
 | [See what a run measured](#measure-the-performance) | `dv.py perf <directory>` | - | Nothing |
