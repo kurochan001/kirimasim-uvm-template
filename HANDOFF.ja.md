@@ -160,7 +160,7 @@ M9 は、承認済みの検証項目表の行を 1 つ変えました。REG-REFU
 
 M9 は、2026-12-23 に `5d3c40b` としてプッシュしました。`tools/local_ci.py` の 15 の検査は、このコミットの macOS arm64 ですべて合格しました。その [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51258485719) の ubuntu-24.04 と、ワークフロー [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51258485707) は合格しています。macOS の分は、プレリリースをプッシュするまでに、GitHub のマシンが空きませんでした。
 
-保守者の 2026-12-23 の依頼で、版 0.0.0 を[プレリリース](https://github.com/kurochan001/kirimasim-uvm-template/releases/tag/v0.0.0)として公開しました。タグは `v0.0.0` です。このコミットの CI と formal の実行を見てください。
+保守者の 2026-12-23 の依頼で、版 0.0.0 を[プレリリース](https://github.com/kurochan001/kirimasim-uvm-template/releases/tag/v0.0.0)として公開しました。タグは `7a97d85` に付けた `v0.0.0` です。検査は、その [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51267790132) で両方のシステムに合格しました。macOS は 2 回目の実行での合格です。1 回目は GitHub のマシンが空かず、最初のステップの前に取り消されました。
 
 ## 最初の作業
 

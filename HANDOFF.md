@@ -160,7 +160,7 @@ M9 changed one approved row of the item table: To cover of REG-REFUSED says "a c
 
 M9 was pushed as `5d3c40b` on 2026-12-23. All 15 checks of `tools/local_ci.py` passed at that commit on macOS arm64. The checks pass in its runs of [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51258485719) on ubuntu-24.04 and of the workflow [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51258485707). GitHub had no machine with macOS for it before the push of the pre-release.
 
-At the maintainer's request of 2026-12-23, version 0.0.0 is published as a [pre-release](https://github.com/kurochan001/kirimasim-uvm-template/releases/tag/v0.0.0), with the tag `v0.0.0`. Look at the runs of CI and formal for its commit.
+At the maintainer's request of 2026-12-23, version 0.0.0 is published as a [pre-release](https://github.com/kurochan001/kirimasim-uvm-template/releases/tag/v0.0.0), with the tag `v0.0.0` at `7a97d85`. The checks pass in its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51267790132) on both systems, on macOS at the second attempt: at the first one GitHub had no machine, and the job was cancelled before its first step.
 
 ## First work
 
