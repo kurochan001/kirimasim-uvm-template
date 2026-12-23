@@ -6,7 +6,7 @@
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, plan 0.21 the results of M6, plan 0.22 the command `dv.py create`, and plan 0.23 the table of commands of section 12. Plan 0.24 updates the pinned simulator and the description of CI. Plan 0.25 records the results of M7, and plan 0.26 takes the runner for UNR out of M8. Plan 0.27 adds the commands `signoff` and `figures` and the option `--master-seed`, and plan 0.28 the results of M8. The maintainer approved both on 2026-12-23. Plan 0.29 records the checks on WSL2, as the maintainer asked on the same day.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, plan 0.21 the results of M6, plan 0.22 the command `dv.py create`, and plan 0.23 the table of commands of section 12. Plan 0.24 updates the pinned simulator and the description of CI. Plan 0.25 records the results of M7, and plan 0.26 takes the runner for UNR out of M8. Plan 0.27 adds the commands `signoff` and `figures` and the option `--master-seed`, and plan 0.28 the results of M8. The maintainer approved both on 2026-12-23. Plan 0.29 records the checks on WSL2, as the maintainer asked on the same day. Plan 0.30 records the results of M9.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS only the original 0.6.2 archive needed a source build for the open array trial (G2).
 
@@ -145,6 +145,21 @@ The draft of the review of the missed code was pushed as `6e6f736` on 2026-12-23
 
 On 2026-12-23 every check of `tools/local_ci.py` passed on WSL2 too, with Ubuntu 24.04.4 for x86-64 and the pinned tools ([plan](docs/PLAN.md#17-confirmed-trials-of-2026-12-19), section 17). The whole regression has not run there.
 
+M9 is written. The maintainer gave the go for it on 2026-12-23, while the first run of `nightly.yml` was still going. It holds:
+
+- a [second design](docs/notes/m9-second-design.md), `pkt_sum`, made in a working directory. It found six errors of the shared parts, which are corrected. No script and no shared agent has to change for a new design now;
+- `scripts/new_agent.py`, which writes the skeleton of an agent with its tests;
+- [ADAPTING.md](docs/ADAPTING.md) and step 14 of the guide to building an environment;
+- a tidier README, the review of the FAQ and the glossary, and a check of every figure;
+- the [reader test](docs/notes/m9-reader-test.md): four sessions that had not seen the work followed the course, the manual and ADAPTING.md. They wrote down 117 places, and the documents and the scripts are corrected. The fourth one made a design of its own, `evt_count`;
+- the [changelog](CHANGELOG.md) of version 0.1.0, which is not released;
+- two new [tool gaps](docs/notes/tool-gaps.md), G24 of kirimasim-formal-native and G25 of kirimasim. They are not filed as issues yet;
+- the regression `m9-1` in the sheet `progress`: 323 simulations and 114 of the 117 items pass, as after M8.
+
+M9 changed one approved row of the item table: To cover of REG-REFUSED says "a copy of a register" in place of "a queue", because the generated rows have to fit any design. Its status is `changed`, so it needs a new approval.
+
+M9 is not pushed. The checks of `tools/local_ci.py` pass on macOS arm64.
+
 ## First work
 
 1. Read [AGENTS.md](AGENTS.md) and the whole [plan](docs/PLAN.md).
@@ -156,11 +171,13 @@ On 2026-12-23 every check of `tools/local_ci.py` passed on WSL2 too, with Ubuntu
    Never fill Reviewed by, Review date, Answer or Answered by for the maintainer without a clear word. A row that changes after the approval needs a new one. Write to the workbook only while Excel has it closed.
    After each change of the workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit the three files together.
 4. Keep the plan workbook right. A row that changes after the approval needs a new one. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
-5. Close M3b. The maintainer tries the README on a repository made with "Use this template", once, after M9 has tidied the README.
+5. Close M3b. The maintainer tries the README on a repository made with "Use this template", once, after the push of M9.
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
-6. Close M8: look at the first runs of `nightly.yml` and `kirimasim-main.yml` on GitHub, and correct what they show. M9 begins when the first run of `nightly.yml` has been looked at and shows no problem. The maintainer gave the go for this on 2026-12-23. The files saved by Word do not hold it up.
+6. Close M8: look at the first runs of `nightly.yml` and `kirimasim-main.yml` on GitHub, and correct what they show. The first [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51235899899) of `nightly.yml` was started by hand at `33d0495` on 2026-12-23.
    A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
-7. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U0 to U3 are done, and U4 to U9 each need a proposal first. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
+7. Close M9: the points below that wait for the maintainer, then version 0.1.0. Do not tag or publish it without the maintainer's go.
+8. After M9, formal targets of several files. Begin with a proposal.
+9. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U0 to U3 are done, and U4 to U9 each need a proposal first. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
 
 ## Where the tools are
 
@@ -174,6 +191,12 @@ On 2026-12-23 every check of `tools/local_ci.py` passed on WSL2 too, with Ubuntu
 
 - By the end of M9, a save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - At the same time, small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
+- The approval of the changed row REG-REFUSED.
+- The go for the push of M9, and for version 0.1.0 after it.
+- Whether G24 and G25 may become issues of kirimasim-formal-native and kirimasim.
+- A comparison of the assertions of the APB and AXI4 agents with the text of Arm, by a person (section 18 of the plan). It was due by the end of M9.
+- Whether the assessment becomes a repository of its own (section 5.1 of the plan). It worked for another design without a change of its code.
+- Whether the template is registered in kirima-meta.
 - Which new dependencies to admit, each just before use.
 
 ## Not confirmed

@@ -10,7 +10,7 @@ M9 applies the template to another small design in a working directory, and reco
 
 `pkt_sum` adds the bytes of packets. An 8-bit stream brings the bytes, a second stream takes the results, and registers on APB set the limit of bytes to add, from 1 to 256. An interrupt tells of a result and of a packet over the limit. The RTL has 117 lines in two files, and the generated register block 143. It has nothing of the example but the APB and the interrupt.
 
-The session that made the template wrote this design too, from its specification to the plan. It knew every script. Whether somebody finds the way with the documents alone is the question of the reader test, and not of this trial.
+The session that made the template wrote this design too, from its specification to the plan. It knew every script. Whether somebody finds the way with the documents alone is the question of the [reader test](m9-reader-test.md), and not of this trial.
 
 ## How it was done
 
