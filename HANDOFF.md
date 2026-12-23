@@ -153,12 +153,12 @@ M9 is written. The maintainer gave the go for it on 2026-12-23. It holds:
 - a tidier README, the review of the FAQ and the glossary, and a check of every figure;
 - the [reader test](docs/notes/m9-reader-test.md): four sessions that had not seen the work followed the course, the manual and ADAPTING.md. They wrote down 117 places, and the documents and the scripts are corrected. The fourth one made a design of its own, `evt_count`;
 - the [changelog](CHANGELOG.md) of version 0.1.0, which is not released;
-- two new [tool gaps](docs/notes/tool-gaps.md), G24 of kirimasim-formal-native and G25 of kirimasim. They are not filed as issues yet;
+- two new [tool gaps](docs/notes/tool-gaps.md), G24 of kirimasim-formal-native and G25 of kirimasim. They are the issues #14 of kirimasim-formal-native and #349 of kirimasim, filed on 2026-12-23 with the maintainer's go;
 - the regression `m9-1` in the sheet `progress`: 323 simulations and 114 of the 117 items pass, as after M8. The same numbers came out at `72e81ec`, after the last change of the scripts.
 
-M9 changed one approved row of the item table: To cover of REG-REFUSED says "a copy of a register" in place of "a queue", because the generated rows have to fit any design. Its status is `changed`, so it needs a new approval.
+M9 changed one approved row of the item table: To cover of REG-REFUSED says "a copy of a register" in place of "a queue", because the generated rows have to fit any design. The maintainer approved the row on 2026-12-23, as committed in `784e6dd`.
 
-M9 is not pushed. The checks of `tools/local_ci.py` pass on macOS arm64.
+M9 was pushed as `5d3c40b` on 2026-12-23. All 15 checks of `tools/local_ci.py` passed at that commit on macOS arm64. Its runs of [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51258485719) and of the workflow [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51258485707) were still waiting for a machine when this was written, so look at them first.
 
 ## First work
 
@@ -171,7 +171,7 @@ M9 is not pushed. The checks of `tools/local_ci.py` pass on macOS arm64.
    Never fill Reviewed by, Review date, Answer or Answered by for the maintainer without a clear word. A row that changes after the approval needs a new one. Write to the workbook only while Excel has it closed.
    After each change of the workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit the three files together.
 4. Keep the plan workbook right. A row that changes after the approval needs a new one. After each change of the plan workbook, run `dv.py vplan check` and `dv.py vplan export`, and commit it with its TOML copy. After a change of the item table or the specification, run `dv.py vplan sources` first. After a change of the RTL, see that the patches of `mutants/` still fit: `scripts/mutate.py` refuses one that does not.
-5. Close M3b. The maintainer tries the README on a repository made with "Use this template", once, after the push of M9.
+5. Close M3b. The maintainer tries the README on a repository made with "Use this template", once. M9 is pushed, so this can happen now.
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
 6. Close M8: look at the first run of `kirimasim-main.yml` on GitHub, on a Saturday, and correct what it shows. When a nightly run fails, look at it first.
    A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
@@ -191,9 +191,7 @@ M9 is not pushed. The checks of `tools/local_ci.py` pass on macOS arm64.
 
 - By the end of M9, a save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - At the same time, small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
-- The approval of the changed row REG-REFUSED.
-- The go for the push of M9, and for version 0.1.0 after it.
-- Whether G24 and G25 may become issues of kirimasim-formal-native and kirimasim.
+- The go for version 0.1.0.
 - A comparison of the assertions of the APB and AXI4 agents with the text of Arm, by a person (section 18 of the plan). It was due by the end of M9.
 - Whether the assessment becomes a repository of its own (section 5.1 of the plan). It worked for another design without a change of its code.
 - Whether the template is registered in kirima-meta.
