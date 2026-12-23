@@ -122,10 +122,7 @@ F2 is done. `cmd_dma_wr` is a formal target with its inner blocks inside, 14 pro
 
 F3 is done. The whole design `cmd_dma_top` is a formal target with a model of the outside, [cmd_dma_top_env.sv](tb/formal/cmd_dma_top_env.sv) ([record](docs/notes/formal-files-proposal.md#step-f3-cmd_dma_top)). At 24 samples 32 contracts of the inner blocks and 11 properties of the ports hold, and four more planted bugs name a property. No RTL, no test and no environment has changed, so the regression `f2-1` still holds. F3 was pushed as `6e0eed8` with the documents below, and the checks pass in its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51335946563) on both systems. On the same day the maintainer approved the row `cmd_dma_top` of the sheet `strategy`, as committed in `a134932`, and gave the go for F4.
 
-F4, the last step, is done. `cmd_dma_rd` is a formal target with its inner blocks inside, 15 properties of its own and 9 samples ([record](docs/notes/formal-files-proposal.md#step-f4-cmd_dma_rd)). Its text changed at `c171c3d`, and its logic is the same. Both bugs planted in it break a property. In the check of `cmd_dma_top` the contracts are 36 now. All 15 formal targets pass. The regression passes there with 323 simulations and 114 of the 117 items, the snapshot `f4-1` in the sheet `progress`, and leaves the same points of the code open as before. F4 is not pushed yet. These rows wait for the maintainer:
-
-- in the plan workbook, `cmd_dma_rd` of the sheet `strategy`, the risk R-03, and the criterion C-10, which takes `cmd_dma_rd`, `cmd_dma_wr` and `cmd_dma_top` now;
-- the last section of the reviews of the [RTL](docs/reviews/rtl-2026-12-23.md#after-the-change-of-cmd_dma_rd) and of the [missed code](docs/reviews/code-2026-12-23.md#after-the-change-of-cmd_dma_rd).
+F4, the last step, is done. `cmd_dma_rd` is a formal target with its inner blocks inside, 15 properties of its own and 9 samples ([record](docs/notes/formal-files-proposal.md#step-f4-cmd_dma_rd)). Its text changed at `c171c3d`, and its logic is the same. Both bugs planted in it break a property. In the check of `cmd_dma_top` the contracts are 36 now. All 15 formal targets pass. The regression passes there with 323 simulations and 114 of the 117 items, the snapshot `f4-1` in the sheet `progress`, and leaves the same points of the code open as before. On the same day the maintainer approved the row `cmd_dma_rd` of the sheet `strategy`, the risk R-03 and the criterion C-10, which takes `cmd_dma_rd`, `cmd_dma_wr` and `cmd_dma_top` now, as committed in `c37e2d6`. They also accepted the new rows of the reviews of the [RTL](docs/reviews/rtl-2026-12-23.md#after-the-change-of-cmd_dma_rd) and of the [missed code](docs/reviews/code-2026-12-23.md#after-the-change-of-cmd_dma_rd), and gave the go for the push.
 
 At the maintainer's request of the same day the documents got 15 more figures and new tables: the ways of `dv.py formal` and `dv.py unr`, the contract of a block, the map of the course, the [kinds of checks](docs/FAQ.md#which-kind-of-check-do-i-need), what each [formal target](docs/dut/overview.md#what-the-formal-checks-show) shows, and others. [docs/README.md](docs/README.md#figures) lists the figures. Each was rendered and looked at in both languages. All 14 formal targets passed again, in 3 minutes on macOS arm64.
 
@@ -199,7 +196,7 @@ At the maintainer's request of 2026-12-23, version 0.0.0 is published as a [pre-
 6. Close M8: look at the first run of `kirimasim-main.yml` on GitHub, on a Saturday, and correct what it shows. When a nightly run fails, look at it first.
    A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
 7. Close M9: the points below that wait for the maintainer, then version 0.1.0. The pre-release 0.0.0 is no go for it. Do not tag or publish it without the maintainer's go.
-8. Close the formal targets of several files. The [steps](docs/notes/formal-files-proposal.md#steps) F1 to F4 are done, and the rows that F4 changed wait for the maintainer (above). More targets, such as `cmd_dma_fetch`, need a proposal first.
+8. The formal targets of several files are done, with the [steps](docs/notes/formal-files-proposal.md#steps) F1 to F4. More targets, such as `cmd_dma_fetch`, need a proposal first.
 9. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U0 to U3 are done, and U4 to U9 each need a proposal first. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
 
 ## Where the tools are
@@ -216,7 +213,6 @@ At the maintainer's request of 2026-12-23, version 0.0.0 is published as a [pre-
 - At the same time, small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - The go for version 0.1.0.
 - A comparison of the assertions of the APB and AXI4 agents with the text of Arm, by a person (section 18 of the plan). On 2026-12-23 the maintainer decided that it comes after version 0.1.0.
-- The rows that F4 changed (above).
 - Whether the assessment becomes a repository of its own (section 5.1 of the plan). It worked for another design without a change of its code.
 - Whether the template is registered in kirima-meta.
 - Which new dependencies to admit, each just before use.

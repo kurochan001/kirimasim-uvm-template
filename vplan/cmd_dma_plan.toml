@@ -114,8 +114,10 @@ open_facts = "accepts.unr; missed_covers"
 reason = "Follows the candidates. The block moves data and depends on delays, order and interleaving of the read data, which the AXI memory model can vary. The expected data and CRC come from the reference model. The formal properties show the bursts, the room for their data, where the CRC begins and which bytes it takes, and the behaviour after an error, for every wait and every order of events. They take the block with the burst splitter, the two FIFOs and the step of the CRC inside, and show that it keeps their assumptions. No item rests on them yet. No UNR: the tool reads the file of one block, and this one has others inside."
 limits = "The formal results begin in reset and end after 9 samples: a transfer of one beat and the next one, or four bursts of 16 beats without their ends. They do not see a burst that waited until the writes had taken data out, and they compare neither the data nor the value of the CRC. In simulation only the delays, orders and data that ran are shown. The block arrives in W4. cmd_dma_crc, which moves the bytes of a short last beat, has a row of its own."
 owner = "verification engineer 1"
-status = "draft"
+status = "reviewed"
 drafted_by = "Claude, claude-opus-5-6"
+reviewed_by = "maintainer"
+review_date = "2026-12-23"
 
 [[strategy]]
 block_or_feature = "cmd_dma_wr"
@@ -412,8 +414,10 @@ criterion = "No property of ACC-02, ARB-04, CMD-09, DATA-04, INT-08, LOG-06, STA
 measure = "formal"
 target = "0 failures"
 source = "Reports of kirimasim-formal and kirimasim-formal-native (T-48)"
-status = "draft"
+status = "reviewed"
 drafted_by = "Claude, claude-opus-5-6"
+reviewed_by = "maintainer"
+review_date = "2026-12-23"
 
 [[criteria]]
 id = "C-11"
@@ -536,6 +540,8 @@ mitigation = "T-02 measures each target again in W1 and W2, at the versions of t
 owner = "verification engineer 2"
 status = "open"
 drafted_by = "Claude, claude-opus-5-6"
+reviewed_by = "maintainer"
+review_date = "2026-12-23"
 
 [[risks]]
 id = "R-04"
