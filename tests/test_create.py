@@ -56,7 +56,8 @@ def tearDownModule():
 
 
 def git(root, *arguments):
-    return subprocess.run(["git", "-C", str(root), *arguments], check=True, capture_output=True, text=True).stdout
+    # A commit would start the maintenance of Git, which still writes while a test takes the directory away
+    return subprocess.run(["git", "-c", "maintenance.auto=false", "-C", str(root), *arguments], check=True, capture_output=True, text=True).stdout
 
 
 def commit(root):
@@ -590,6 +591,19 @@ class FailureTest(Case):
     def test_the_caller_ends_a_preview(self):
         with self.after("make_plan", lambda *_: os.kill(os.getpid(), signal.SIGTERM)):
             self.refused("INTERRUPTED")
+
+    @unittest.skipUnless(hasattr(signal, "pthread_sigmask"), "a signal cannot wait here")
+    def test_the_end_comes_with_the_temporary_directory(self):
+        """The directory is there, and the command has not got its name yet."""
+        real = tempfile.mkdtemp
+
+        def ended(*arguments, **options):
+            made = real(*arguments, **options)
+            os.kill(os.getpid(), signal.SIGTERM)
+            return made
+
+        with mock.patch.object(create.tempfile, "mkdtemp", ended):
+            self.refused("INTERRUPTED", "--apply")
 
     def test_the_process_is_ended(self):
         """The same from outside: the command answers, and leaves nothing."""

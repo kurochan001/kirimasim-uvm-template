@@ -8,6 +8,7 @@
 
 - `dv.py formal` が、中に別のブロックを持つブロックを受け付けます。中のブロックが入力について置いた仮定は、そこではアサーションになるので、誤ったつなぎ方が分かります（[手引き](docs/guide/formal-tools.ja.md#中に別のブロックを持つブロック)）。[blocks.toml](docs/strategy/blocks.toml) に、キー `formal_wrapper` と `formal_assumed` が増えました。
 - 題材の `cmd_dma_wr` にプロパティを書き、フォーマルの対象にしました。論理は同じです。
+- `dv.py create` が、一時ディレクトリを作った瞬間に止められても、それを残さなくなりました。
 
 ## 0.0.0（プレリリース、2026-12-23）
 

@@ -298,6 +298,19 @@ def stoppable() -> Iterator[None]:
             signal.signal(number, handler)
 
 
+@contextlib.contextmanager
+def signals_wait() -> Iterator[None]:
+    """A request to end the process waits for the end of this block. Windows cannot do this, and ends a process without asking."""
+    if not hasattr(signal, "pthread_sigmask"):
+        yield
+        return
+    before = signal.pthread_sigmask(signal.SIG_BLOCK, [getattr(signal, name) for name in SIGNALS])
+    try:
+        yield
+    finally:
+        signal.pthread_sigmask(signal.SIG_SETMASK, before)
+
+
 def hold_signals() -> None:
     """From here on nothing stops the command: the project is there as a whole or not at all, and the report says which."""
     if threading.current_thread() is threading.main_thread():
@@ -378,7 +391,8 @@ def make(wanted: Project, report: Report) -> None:
     holder = None
     try:
         try:
-            holder = Path(tempfile.mkdtemp(prefix=TEMPORARY, dir=wanted.output.parent))
+            with signals_wait():  # or the directory is there, and nobody knows its name
+                holder = Path(tempfile.mkdtemp(prefix=TEMPORARY, dir=wanted.output.parent))
             made = holder / wanted.output.name
             write_files(made, wanted.files)
             validate(made, wanted)
