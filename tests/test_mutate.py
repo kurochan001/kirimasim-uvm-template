@@ -112,12 +112,13 @@ class MutantsTest(unittest.TestCase):
                     (run / row["directory"]).mkdir(parents=True)
                     (run / row["directory"] / "output.log").write_text(text)
                 (root / "one.sv").write_text("  ap_waits: assert property (@(posedge clk) a |-> b);\n")
-                (run / "runs/t_a/run.log").write_text("one.sv:1:3: error: Assertion failed\n" * 2)
+                (run / "runs/t_a/run.log").write_text("".join(f"one.sv:1:3: error: Assertion failed [tb.u @ {time}ps]\ntwo.sv:9: error: ap_kept: it changed [tb.u @ {time}ps]\n"
+                                                                     for time in (5, 15)))
                 (run / "results.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
                 return subprocess.CompletedProcess(arguments, 1, "", "")
             with mock.patch.object(mutate.toolchain, "run_regress", side_effect=regress):
                 code, log = mutate.run_check(root, "STAT-03")
-            self.assertEqual((code, mutate.reported(log, root)), (1, {"t_a seed 1: the exit code is 1", "the exit code is 1", "STAT_CPL reads 1", "ap_waits"}))
+            self.assertEqual((code, mutate.reported(log, root)), (1, {"t_a seed 1: the exit code is 1", "the exit code is 1", "STAT_CPL reads 1", "ap_waits", "ap_kept: it changed"}))
 
     def test_a_mutant_against_the_checkers(self):
         """It counts when the simulation confirms the counterexample, and when the design keeps the assertion without the mutant."""
