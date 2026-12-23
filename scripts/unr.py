@@ -97,6 +97,10 @@ def find_proof() -> Path | None:
     return home if home and all((home / tool).is_file() for tool in PROOF_TOOLS) else None
 
 
+class NotInCoverage(ToolError):
+    """No run that passed had the block."""
+
+
 # What the regression missed -------------------------------------------------------------------------------
 
 def read_summary(directory: Path) -> dict[str, Any]:
@@ -225,7 +229,7 @@ def ask(block: dict[str, Any], summary: dict[str, Any] | None, tools: Tools, out
     entry["missed"] = list(missed) if summary else None
     if summary and not missed and not reached and any(kind == "cover" for kind, _ in statements.values()):
         # Only runs that passed count, so this is no sign that everything was reached
-        raise ToolError(f"the coverage names no cover of {block['sources'][0]}: no run passed, or the block is not in the design")
+        raise NotInCoverage(f"the coverage names no cover of {block['sources'][0]}: no run passed, or the block is not in the design")
     table = root / "unr" / block["name"] / "toggles.toml"
     if summary and not missed and not table.is_file():
         return entry | {"state": "nothing", "detail": "the regression reached every cover of the block"}
@@ -329,11 +333,16 @@ def run(names: Iterable[str] | None, summary: dict[str, Any] | None, tools: Tool
         raise ToolError(f"there is no formal target {', '.join(unknown)}; the targets are {', '.join(known)}")
     chosen = [known[name] for name in dict.fromkeys(names or known)]
 
+    # A part that the design does not use is no error when nobody named it, and when the coverage has another block
+    seen = {cover["file"] for cover in summary["covers"]} if summary else set()
+    quiet = not names and any(block["sources"][0] in seen for block in chosen)
+
     def one(block: dict[str, Any]) -> dict[str, Any]:
         try:
             return ask(block, summary, tools, out / block["name"], root, limits)
         except (ToolError, OSError, subprocess.TimeoutExpired) as error:
-            return {"name": block["name"], "source": block["sources"][0], "state": "error", "detail": str(error), "missed": None, "proof": "", "points": []}
+            state = "left out" if isinstance(error, NotInCoverage) and quiet else "error"
+            return {"name": block["name"], "source": block["sources"][0], "state": state, "detail": str(error), "missed": None, "proof": "", "points": []}
 
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         entries = list(pool.map(one, chosen))

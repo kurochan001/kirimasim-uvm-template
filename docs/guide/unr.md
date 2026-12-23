@@ -28,7 +28,7 @@ python3 scripts/dv.py regress --tag functional --out work/regression
 python3 scripts/dv.py unr --coverage work/regression --out work/unr
 ```
 
-`dv.py regress` and `dv.py cov-report` list the points that no run of any build reached, at the end of `coverage.md`. `dv.py unr` takes the covers of each formal target from there. `--block <name>` asks about some blocks only. Without `--coverage` it asks about every cover of a block.
+`dv.py regress` and `dv.py cov-report` list the points that no run of any build reached, at the end of `coverage.md`. `dv.py unr` takes the covers of each formal target from there. `--block <name>` asks about some blocks only. Without `--coverage` it asks about every cover of a block. A block that the design of the regression does not use is left out with a line that says so. Named with `--block`, it is an error.
 
 kirimasim-unr reads the simulation of one block, not the regression of the whole design. So `dv.py unr` writes a small testbench for each block, which gives a reset and then nothing, and matches the points by file, line and label.
 

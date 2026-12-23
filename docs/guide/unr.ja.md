@@ -28,7 +28,7 @@ python3 scripts/dv.py regress --tag functional --out work/regression
 python3 scripts/dv.py unr --coverage work/regression --out work/unr
 ```
 
-`dv.py regress` と `dv.py cov-report` は、どのビルドのどの実行も届かなかった点を `coverage.md` の終わりに並べます。`dv.py unr` は、その中から、各フォーマルの対象の cover を取り出します。`--block <名前>` で一部のブロックだけを尋ねます。`--coverage` がなければ、ブロックのすべての cover を尋ねます。
+`dv.py regress` と `dv.py cov-report` は、どのビルドのどの実行も届かなかった点を `coverage.md` の終わりに並べます。`dv.py unr` は、その中から、各フォーマルの対象の cover を取り出します。`--block <名前>` で一部のブロックだけを尋ねます。`--coverage` がなければ、ブロックのすべての cover を尋ねます。回帰の設計が使っていないブロックは、その旨の 1 行を出して外します。`--block` で名前を挙げたときは、エラーになります。
 
 kirimasim-unr が読むのは 1 つのブロックのシミュレーションで、設計全体の回帰ではありません。そこで `dv.py unr` は、ブロックごとに小さなテストベンチを書きます。リセットをかけ、その後は何もしないものです。回帰の点とは、ファイル、行、ラベルで対応させます。
 

@@ -173,6 +173,17 @@ class AskTest(unittest.TestCase):
         result, plan, _ = self.run_it(summary([]))
         self.assertEqual((unr.broken(result), plan), (["toy: error: the coverage names no cover of toy.sv: no run passed, or the block is not in the design"], None))
 
+    def test_a_part_that_the_design_does_not_use_is_left_out_unless_it_is_named(self):
+        (self.root / "other.sv").write_text(SOURCE)
+        blocks = self.root / "blocks.toml"
+        blocks.write_text(blocks.read_text() + '[[block]]\nname = "other"\ntop = "toy"\nsources = ["other.sv"]\nclock = "clk"\nreset = "rst_n"\nformal = 4\n')
+        result, _, text = self.run_it(summary([], ["cp_hit"]))
+        self.assertEqual([entry["state"] for entry in result["blocks"]], ["nothing", "left out"])
+        self.assertIn("the coverage names no cover of other.sv", text)
+        self.assertEqual(unr.broken(result), [])
+        result, _, _ = self.run_it(summary([], ["cp_hit"]), names=["toy", "other"])
+        self.assertEqual([entry["state"] for entry in result["blocks"]], ["nothing", "error"])
+
     def test_without_a_summary_every_cover_is_asked(self):
         result, plan, _ = self.run_it(None)
         self.assertEqual([item["id"] for item in plan["targets"]], ["cp_hit", "cp_missed", "cp_later"])
