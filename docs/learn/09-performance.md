@@ -17,6 +17,10 @@ Chapter 7 of the specification therefore has three limits. They count in cycles 
 | PERF-02, one COPY of 4096 bytes | The first address of a data read | The last response of a data write | 640 |
 | PERF-03, 64 COPY of 512 bytes | The address of the first fetch | The response of the last completion entry | 7168 |
 
+The figure shows between which events each value is measured, and what the example needs. The open dots are other events, to compare:
+
+![Between which events the three limits are measured](../diagrams/perf_limits.svg)
+
 Two words are easily mixed up. [Latency](../GLOSSARY.md#latency) is the time from a request to its result. [Throughput](../GLOSSARY.md#throughput) is the amount of work in a time. A long pipeline can have a bad latency and a good throughput.
 
 ## A number needs its conditions

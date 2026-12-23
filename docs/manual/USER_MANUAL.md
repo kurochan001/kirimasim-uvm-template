@@ -32,7 +32,7 @@ Run every command from the top of the repository. The column Needs names what th
 | [Get a workbook back from its copy](#get-a-workbook-back) | `dv.py vplan restore <copy> --out <workbook>` | openpyxl | The workbook |
 | [Build the testbench alone](#run-a-test) | `dv.py build` | kirimasim, UVM, a C++ compiler | `work/build/` |
 | [Run a test](#run-a-test) | `dv.py sim --test <name>` | kirimasim, UVM, a C++ compiler | `work/sim/<test>-<seed>/` |
-| [Run a regression](#run-a-regression) | `dv.py regress --tag <tag> --out <directory>` | The same, kirimasim-regress and the sources of kirimasim | The directory of `--out` |
+| [Run a regression](#run-a-regression) | `dv.py regress --tag <tag> --out <directory>` | The same, openpyxl, kirimasim-regress and the sources of kirimasim | The directory of `--out` |
 | [Run every row with new seeds](#run-the-nightly-regression) | `dv.py regress --tag nightly --out <directory>` | The same, and both formal checkers | The directory of `--out` |
 | [Add the coverage of runs](#run-a-regression) | `dv.py cov-report <directory>` | kirimasim, UVM and the sources of kirimasim | `work/coverage/` |
 | [See what a run measured](#measure-the-performance) | `dv.py perf <directory>` | - | Nothing |
@@ -57,15 +57,16 @@ The scripts without a directory are in `scripts/`. `dv.py` and `local_ci.py` use
 | 3 | A part was not run, because a tool is missing. This is not a pass | - |
 | 4 | `dv.py formal` alone: no block has the key `formal`, so there is nothing to check | - |
 
-How long the longer commands took on 2026-12-23, on a Mac with Apple silicon:
+How long the longer commands took on 2026-12-23. The Mac has Apple silicon. The PC has 16 cores and runs Ubuntu 24.04 under WSL 2, and other programs were busy there at the same time. A dash means not measured:
 
-| Command | Time |
-| --- | --- |
-| The first build of the testbench, with one test | Under a minute |
-| `dv.py regress --tag smoke` | 16 seconds |
-| `tests/sims/run.py` | 12 seconds |
-| `dv.py formal`, all 15 targets | 3 to 5 minutes |
-| `dv.py regress --tag nightly`, with 10 or 12 jobs | 12 to 26 minutes |
+| Command | Mac | PC with WSL 2 |
+| --- | --- | --- |
+| The first build of the testbench, with one test | Under a minute | 10 seconds |
+| `dv.py regress --tag smoke` | 16 seconds | 26 seconds |
+| `tests/sims/run.py` | 12 seconds | 24 seconds |
+| `dv.py formal`, all 15 targets | 3 to 5 minutes | 3 minutes 5 seconds, with 14 targets |
+| `dv.py regress --tag functional --evidence --formal` | 14 to 20 minutes, with 18 jobs | 32 minutes, with 10 jobs |
+| `dv.py regress --tag nightly`, with 10 or 12 jobs | 12 to 26 minutes | - |
 
 The [guide to dv.py](../guide/dv-py.md) shows what each command does inside: the scripts it calls, the tools it starts, the files it reads and writes, and where each exit code comes from.
 
@@ -79,6 +80,23 @@ The [guide to dv.py](../guide/dv-py.md) shows what each command does inside: the
 - A C++ compiler named `c++`, or one named by the environment variable `CXX`. It builds the [DPI-C](../GLOSSARY.md#dpi-c) libraries.
 
 [tools.lock.json](../../tools.lock.json) has the version of every tool.
+
+You do not need all of it at once. This table says what each kind of work needs beside Python, so that you can begin with the first rows:
+
+| Work | openpyxl | kirimasim | UVM and C++ | kirimasim-regress | Sources of kirimasim | Formal checkers | kirimasim-unr |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Generate the register files, extract a specification | - | - | - | - | - | - | - |
+| Fill in the workbooks | yes | - | - | - | - | - | - |
+| Check and export the workbooks, write a sign-off record | yes | - | - | yes | - | - | - |
+| Assess the blocks | - | yes | - | - | - | - | - |
+| Run a test | - | yes | yes | - | - | - | - |
+| Run a regression | yes | yes | yes | yes | yes | - | - |
+| Run the nightly regression | yes | yes | yes | yes | yes | yes | - |
+| Check the formal targets | - | yes | - | - | - | yes | - |
+| Ask about the missed points | - | yes | - | - | - | yes | yes |
+| Run all checks before a push | yes | yes | yes | yes | yes | yes | yes |
+
+A tool that is missing stops no other work, and `tools/local_ci.py` names what it did not run.
 
 The variables that the next steps set, and the Python environment, are gone in a new terminal. The tutorial has a block that [sets them again](../learn/00-run-template.md#resume-in-a-new-terminal), for tools in the places that it uses.
 
@@ -686,6 +704,31 @@ python3 scripts/dv.py figures report.docx --figures figures.toml --source regres
 
 An assistant or a person writes a weekly report, and beside it a list that says where each figure comes from ([format](../manual/REFERENCE.md#figures-of-a-report)). The command compares each figure with its file. It also finds every number of the report that is not in the list. The [prompt](../ai/PROMPT_REPORT.md) asks an assistant for both files.
 
+## After a change
+
+Much of what is in the repository is written by a command from something else. So a change in one place has to be carried on to the others:
+
+![What follows from what, and which command carries a change on](../diagrams/after_a_change.svg)
+
+| You changed | Run, in this order | The check that notices when you forget it |
+| --- | --- | --- |
+| The specification in Word | `vplan diff --mark`, `vplan extract`, `vplan sources`, `vplan check`. Correct the rows, then `vplan export` ([steps](#take-in-a-new-version-of-the-specification)) | `generated`, `items` |
+| A register | `gen_regs.py`, then the table in the Word file as above, then `vplan registers`, `vplan sources`, `vplan check` and `vplan export` | `generated`, `items` |
+| The item table | `vplan sources`, `vplan check`, `vplan export` | `items` |
+| The plan workbook | `vplan check`, `vplan export` | `items` |
+| The block list | `dv.py assess`, `vplan assess`, `vplan export` | `assess`, `items` |
+| The RTL | `dv.py formal --block <block>` for a formal target, `mutate.py`, then the whole regression and `vplan progress` | `mutants` when a patch does not fit any more, `formal`, `smoke` |
+| The model of the outside in `tb/formal/` | `dv.py formal --block <block>`, `mutate.py --formal` | `formal` |
+| A test or the environment | `dv.py sim --test <name>`, then the whole regression and `vplan progress` | `smoke`, for the short tests alone |
+| An agent | `tests/sims/run.py`, then the whole regression | `sims`, `smoke` |
+| A document | `tools/check_docs.py` | `docs` |
+| The version of a tool in `tools.lock.json` | `dv.py doctor`, `vplan sources`, `vplan check`, `vplan export`, every check, then the whole regression | `items` |
+
+- The commands that begin with `vplan` belong to `dv.py`. The whole regression is `dv.py regress --tag functional --evidence --formal`.
+- A row of a workbook that changes after its approval needs a new one.
+- No check runs the whole regression. The rows with it depend on you, and on the [nightly regression](#run-the-nightly-regression).
+- Before a push, run every check.
+
 ## Run every check
 
 ```sh
@@ -694,6 +737,15 @@ python3 tools/local_ci.py
 ![Which checks run on each system](../diagrams/ci_checks.svg)
 
 The workflows `ci.yml` and `formal.yml` run different parts of this command with `--strict`. The CI workflow runs the smoke set. All other tests run in the [nightly regression](#run-the-nightly-regression). The local `commits` check needs an upstream branch.
+
+| Workflow | It starts | System, limit of time | What it runs |
+| --- | --- | --- | --- |
+| `ci.yml` | With each push to `main` and each pull request | `ubuntu-24.04` and `macos-26`, 40 minutes | Every check but `commits`, `formal` and `unr` |
+| `formal.yml` | With a push to `main` that changes the RTL, a model in `tb/formal/`, the block list, the planted bugs, the pinned tools or the scripts of these checks. By hand | `ubuntu-24.04`, 120 minutes | The checks `formal` and `unr` |
+| `nightly.yml` | Every day at 17:23 UTC. By hand, also with a master seed | `ubuntu-24.04`, 300 minutes | `dv.py regress --tag nightly`, then `dv.py unr` with its coverage |
+| `kirimasim-main.yml` | On Saturdays at 15:47 UTC. By hand | `ubuntu-24.04`, 350 minutes | `dv.py regress --tag functional --evidence` with the latest state of kirimasim |
+
+In a project made from the template the last two start by themselves only when a [variable of the repository](#run-the-nightly-regression) says so.
 
 | Check | What it does |
 | --- | --- |

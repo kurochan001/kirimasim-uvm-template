@@ -692,6 +692,7 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
     if properties:  # what is missing shows now, and not after the simulations
         for checker in formal.REPOSITORIES:
             formal.find(checker)
+    items.load_openpyxl()  # without it kirimasim-regress cannot read the workbook, and the copy would seem to be wrong
     workbook = items.find_workbook(Path("vplan"))
     copy = workbook.with_suffix(".toml")
     done = toolchain.run_regress(["plan", "check", str(workbook), str(copy)])

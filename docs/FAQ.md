@@ -76,7 +76,7 @@ Yes. `dv.py doctor` reports `DIFFERS` for a different release. Coverage merging 
 
 ### Does it run on Windows?
 
-Not directly. The tools need Linux x86-64 with glibc 2.38 or later, or macOS on Apple silicon, and the scripts lock a build in a way that Python has on Unix alone. Use Linux under WSL 2. Every check of `tools/local_ci.py` passed there on 2026-12-23, with Ubuntu 24.04. The whole regression has not run there.
+Not directly. The tools need Linux x86-64 with glibc 2.38 or later, or macOS on Apple silicon, and the scripts lock a build in a way that Python has on Unix alone. Use Linux under WSL 2. Every check of `tools/local_ci.py` passed there on 2026-12-23, with Ubuntu 24.04. The whole regression passed there on the same day: 323 simulations, and 114 of the 117 items. The other three are reviews by a person. The [manual](manual/USER_MANUAL.md#the-commands-at-a-glance) has the times.
 
 ### Do I need Word and Excel?
 
@@ -192,6 +192,10 @@ Little, for these tests. On 2026-12-20 a test of 1.0 s on the VM took 1.3 s, and
 ### A test went on until the limit of time. What is wrong?
 
 A wait without a limit. The design stopped, and the test waits for something that does not come. Each wait of the environment has a limit of 20000 cycles and reports `HANG`. Use `wait_done`, `wait_held` and `take` in place of a loop of your own.
+
+### A job of the regression reached its limit of time, but the test passes alone. Why?
+
+The computer was too busy. This limit is real time, `timeout` in the item table, and every other program makes a job slower. On a PC with 16 cores `t_sq_wrap_4sq` of the example reached the 25 minutes with 14 jobs beside other builds. With `--jobs 10` the whole regression passed. Use fewer jobs, end what else is running, and repeat. Raise the limit only when the test reaches it on a quiet computer too.
 
 ### Why does a simulation get slower the more data it keeps?
 
@@ -383,6 +387,10 @@ Open an issue first when the [plan](PLAN.md) does not have it. [CONTRIBUTING.md]
 ### `tools/local_ci.py` says `PART`. What does it mean?
 
 A part was not run, because a tool is missing. The lines above the summary say which. It is no pass: CI runs the same checks with `--strict`, where it is a failure. Say in your report what was not run.
+
+### CI shows a failure, but no step of the job ran. What happened?
+
+GitHub had no machine for it. The page of the run then says `The job was not acquired by Runner of type hosted even after multiple attempts`. This has happened several times with macOS. It says nothing about your change, neither good nor bad. Start the failed job again, and count only a run whose steps have run.
 
 ### What does a change of a document need?
 

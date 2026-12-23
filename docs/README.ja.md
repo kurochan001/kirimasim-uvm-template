@@ -53,6 +53,7 @@
 | 部品をシミュレーションする、入れたバグで確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#部品をシミュレーションする) |
 | AI アシスタントに作業を頼む | [AI アシスタントの手引き](guide/ai.ja.md)、[検証項目](ai/PROMPT_ITEMS.ja.md)・[計画](ai/PROMPT_PLAN.ja.md)・[参照モデル](ai/PROMPT_MODEL.ja.md)・[エージェント](ai/PROMPT_AGENT.ja.md)・[テスト](ai/PROMPT_TESTS.ja.md)・[カバーグループ](ai/PROMPT_COVERAGE.ja.md)・[カバレッジの穴](ai/PROMPT_HOLES.ja.md)・[入れるバグ](ai/PROMPT_MUTANTS.ja.md)・[失敗の切り分け](ai/PROMPT_TRIAGE.ja.md)・[状況報告](ai/PROMPT_REPORT.ja.md)のプロンプト、[試行](ai/TRIALS.ja.md) |
 | 実行の合否を決める | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行を判定する) |
+| 変更した後に実行するものを知る | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#変更した後にすること) |
 | プッシュの前にすべてのチェックを実行する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#すべてのチェックを実行する) |
 | 用語を調べる、似た言葉を区別する | [用語集](GLOSSARY.ja.md)と、その中の[混同しやすい言葉の表](GLOSSARY.ja.md#混同しやすい言葉) |
 | 動かない理由を調べる | [FAQ](FAQ.ja.md)と、その中の[避ける書き方の表](FAQ.ja.md#kirimasim-が-unsupported-や-internal-error-で止まりますどうしますか)、次に[ツールの不足](notes/tool-gaps.ja.md) |
@@ -76,11 +77,13 @@
 | `dv.py` のコマンドと、そのスクリプトとツール | [dv.py の手引き](guide/dv-py.ja.md#部品) |
 | 1 つのコマンドが通る道と、その終了値 | [dv.py の手引き](guide/dv-py.ja.md#コマンドが通る道) |
 | OS ごとの検査範囲 | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#すべてのチェックを実行する) |
+| 変更を先へ伝えるコマンド | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#変更した後にすること) |
 | 実行が不合格のとき、最初に見るところ | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行が不合格のとき) |
 | 回帰が読むもの、動かすもの、書くもの | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#回帰を実行する) |
 | 自分で書くもの、コマンドが作るもの、残るもの | [自分の設計でテンプレートを使う](ADAPTING.ja.md#差し替えるものと残すもの) |
 | `dv.py formal` の 1 回の実行と、答えごとの行き先 | [フォーマル検査器の手引き](guide/formal-tools.ja.md#検査を走らせる) |
 | リセットから始めるか、健全な状態のどれからでも始めるか | [フォーマル検査器の手引き](guide/formal-tools.ja.md#対象を増やす) |
+| ブロックの不変条件の強さ | [フォーマル検査器の手引き](guide/formal-tools.ja.md#健全な状態から始める) |
 | ブロックの契約。単体、親の中、包みの中 | [フォーマル検査器の手引き](guide/formal-tools.ja.md#中に別のブロックを持つブロック) |
 | 届かなかった点から、することまで | [どのテストも届かなかった点の手引き](guide/unr.ja.md#答えを読む) |
 | ブロックの事実から、手段を選ぶまで | [評価の規則](strategy/assessment-rules.ja.md) |
@@ -88,4 +91,4 @@
 | プログラムと `dv.py create` のやり取り | [VS Code から dv.py create を呼ぶ](integration/vscode.ja.md#流れ) |
 | アシスタントの下書きが通る道 | [AI アシスタントの手引き](guide/ai.ja.md#下書きごとの手順) |
 | 題材のブロック、キュー、バースト、割り込み、エラー | [cmd_dma の概要](dut/overview.ja.md) |
-| 講座の地図、合否まで、証拠、重み、シード、書き込みの速さ、フェーズ、レジスタの値、入れたバグ、`\|->` と `\|=>`、届かないビン | [初心者向けの講座](learn/README.ja.md) |
+| 講座の地図、合否まで、証拠、重み、シード、上限の測り方、書き込みの速さ、フェーズ、レジスタの値、入れたバグ、`\|->` と `\|=>`、届かないビン | [初心者向けの講座](learn/README.ja.md) |

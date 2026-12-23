@@ -11,7 +11,9 @@ The versions of the template. A project made from it keeps the scripts that it w
 - The whole design of the example, `cmd_dma_top`, is a formal target with a model of the outside in `tb/formal/`.
 - `dv.py vplan check` knows the labels of the formal targets, also those of inner blocks and wrappers.
 - 15 more figures, in English and Japanese, and new tables: which kind of check answers what, what each formal target of the example shows, and the two ways to begin a formal check.
+- The manual says [what to run after a change](docs/manual/USER_MANUAL.md#after-a-change), which tools each kind of work needs, how long the commands take on WSL 2, and when each workflow starts. Three more figures.
 - `dv.py create` leaves no temporary directory when it is stopped just as it makes this directory.
+- `dv.py regress` says at its start when openpyxl is missing, with exit code 3. It named the TOML copy of the item table as the fault before.
 
 ## 0.0.0 (pre-release, 2026-12-23)
 

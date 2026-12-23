@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 506" width="980" height="506" role="img" aria-label="What follows from what, and which command carries a change on" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker></defs>
+<rect width="980" height="506" fill="#ffffff"/>
+<g transform="translate(0 34)">
+<rect x="20" y="30" width="170" height="62" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="105" y="57" text-anchor="middle" font-size="14" fill="#1b1b1b">Specification</text>
+<text x="105" y="75" text-anchor="middle" font-size="12" fill="#505050">in Word</text>
+<rect x="290" y="30" width="170" height="62" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="375" y="57" text-anchor="middle" font-size="14" fill="#1b1b1b">Its text</text>
+<text x="375" y="75" text-anchor="middle" font-size="12" fill="#505050" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">vplan/spec.json</text>
+<rect x="560" y="30" width="170" height="62" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="645" y="57" text-anchor="middle" font-size="14" fill="#1b1b1b">Item table</text>
+<text x="645" y="75" text-anchor="middle" font-size="12" fill="#505050" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">*_items.xlsx</text>
+<rect x="810" y="30" width="150" height="62" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="885" y="57" text-anchor="middle" font-size="14" fill="#1b1b1b">TOML copy</text>
+<text x="885" y="75" text-anchor="middle" font-size="12" fill="#505050" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">*_items.toml</text>
+<polyline points="190,61 290,61" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="239" y="52" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">2. extract</text>
+<polyline points="105,30 105,8 590,8 590,30" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="330" y="2" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">1. diff --mark</text>
+<polyline points="460,61 560,61" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="509" y="52" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">3. check</text>
+<polyline points="730,61 810,61" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="770" y="52" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">export</text>
+<rect x="20" y="170" width="170" height="62" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="105" y="197" text-anchor="middle" font-size="14" fill="#1b1b1b">Register description</text>
+<text x="105" y="215" text-anchor="middle" font-size="12" fill="#505050" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">rtl/regs/*.toml</text>
+<rect x="290" y="170" width="170" height="62" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="375" y="197" text-anchor="middle" font-size="14" fill="#1b1b1b">RTL block, model,</text>
+<text x="375" y="215" text-anchor="middle" font-size="12" fill="#505050">header, table</text>
+<polyline points="190,201 290,201" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="239" y="192" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">gen_regs.py</text>
+<polyline points="105,170 105,130 620,130 620,92" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="300" y="122" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">vplan registers</text>
+<rect x="20" y="300" width="170" height="62" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="105" y="327" text-anchor="middle" font-size="14" fill="#1b1b1b">RTL, testbench</text>
+<text x="105" y="345" text-anchor="middle" font-size="12" fill="#505050" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">rtl/  tb/</text>
+<rect x="290" y="300" width="170" height="62" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="375" y="327" text-anchor="middle" font-size="14" fill="#1b1b1b">Build</text>
+<text x="375" y="345" text-anchor="middle" font-size="12" fill="#505050">made again by itself</text>
+<polyline points="190,331 290,331" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="375,232 375,300" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="560" y="300" width="170" height="62" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="645" y="327" text-anchor="middle" font-size="14" fill="#1b1b1b">Regression</text>
+<text x="645" y="345" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">dv.py regress</text>
+<polyline points="460,331 560,331" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="885,92 885,262 645,262 645,300" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="760" y="254" text-anchor="middle" font-size="12" fill="#505050">which tests, which seeds</text>
+<rect x="810" y="300" width="150" height="62" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="885" y="327" text-anchor="middle" font-size="14" fill="#1b1b1b">Plan</text>
+<text x="885" y="345" text-anchor="middle" font-size="12" fill="#505050" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">*_plan.xlsx</text>
+<polyline points="730,331 810,331" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="770" y="322" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">progress</text>
+<polyline points="700,92 700,180 925,180 925,300" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="806" y="172" text-anchor="middle" font-size="12" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">vplan sources</text>
+<rect x="20" y="392" width="170" height="62" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="105" y="419" text-anchor="middle" font-size="14" fill="#1b1b1b">Planted bugs</text>
+<text x="105" y="437" text-anchor="middle" font-size="12" fill="#505050" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">mutants/</text>
+<rect x="290" y="392" width="170" height="62" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="375" y="419" text-anchor="middle" font-size="13" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">mutate.py</text>
+<text x="375" y="437" text-anchor="middle" font-size="12" fill="#505050">each patch has to fit still</text>
+<polyline points="190,423 290,423" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="160,362 160,377 330,377 330,392" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="560" y="396" width="24" height="16" rx="3" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="592" y="409" text-anchor="start" font-size="13" fill="#1b1b1b">you change it</text>
+<rect x="560" y="424" width="24" height="16" rx="3" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="592" y="437" text-anchor="start" font-size="13" fill="#1b1b1b">a command writes it: never edit it</text>
+</g>
+</svg>

@@ -3,11 +3,13 @@
 """Tests of tools/check_docs.py and tools/local_ci.py."""
 
 import contextlib
+import fnmatch
 import io
 import json
 import re
 import sys
 import tempfile
+import tomllib
 import unittest
 import zipfile
 from pathlib import Path
@@ -175,6 +177,17 @@ class WorkflowTest(unittest.TestCase):
                     # The coverage merger comes from the source checkout, not the archive.
                     source = re.findall(r"repository: kurochan001/kirimasim\s+ref: (\S+)", text)
                     self.assertEqual(source, [pin["commit"]])
+
+    def test_formal_runs_after_a_change_of_what_it_checks(self):
+        """Each source of a formal target and each model of the outside is in the paths of the workflow."""
+        path = ROOT / ".github/workflows/formal.yml"
+        if not path.is_file():
+            self.skipTest("there is no workflow for the formal checkers")
+        watched = re.findall(r'^      - "(.+)"$', path.read_text(encoding="utf-8"), re.MULTILINE)
+        listed = tomllib.loads((ROOT / "docs/strategy/blocks.toml").read_text(encoding="utf-8"))
+        targets = [block for block in listed.get("block", []) if "formal" in block]
+        for file in {file for block in targets for file in (*block["sources"], *([block["formal_wrapper"]] if "formal_wrapper" in block else []))}:
+            self.assertTrue(any(fnmatch.fnmatch(file, pattern) for pattern in watched), f"{file} is not in the paths of formal.yml")
 
     def test_kirimasim_regress(self):
         pin = json.loads((ROOT / "tools.lock.json").read_text(encoding="utf-8"))["tools"]["kirimasim-regress"]["commit"]

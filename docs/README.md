@@ -53,6 +53,7 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Simulate a part, or check with planted bugs | [User manual](manual/USER_MANUAL.md#simulate-the-parts) |
 | Give work to an AI assistant | [Guide to AI assistants](guide/ai.md), the prompts for [items](ai/PROMPT_ITEMS.md), a [plan](ai/PROMPT_PLAN.md), a [reference model](ai/PROMPT_MODEL.md), an [agent](ai/PROMPT_AGENT.md), [tests](ai/PROMPT_TESTS.md), [covergroups](ai/PROMPT_COVERAGE.md), [coverage holes](ai/PROMPT_HOLES.md), [planted bugs](ai/PROMPT_MUTANTS.md), [failures](ai/PROMPT_TRIAGE.md) and [status reports](ai/PROMPT_REPORT.md), the [trials](ai/TRIALS.md) |
 | Decide whether a run passed | [User manual](manual/USER_MANUAL.md#judge-a-run) |
+| See what to run after a change | [User manual](manual/USER_MANUAL.md#after-a-change) |
 | Run every check before a push | [User manual](manual/USER_MANUAL.md#run-every-check) |
 | Look up a term, or tell two terms apart | [Glossary](GLOSSARY.md), with its [table of words that are easily mixed up](GLOSSARY.md#words-that-are-easily-mixed-up) |
 | Find out why something does not run | [FAQ](FAQ.md), with a [table of constructs to avoid](FAQ.md#kirimasim-stops-with-unsupported-or-internal-error-what-now), then the [tool gaps](notes/tool-gaps.md) |
@@ -76,11 +77,13 @@ Some questions are answered faster by a figure:
 | The commands of `dv.py`, their scripts and tools | [Guide to dv.py](guide/dv-py.md#the-parts) |
 | The way of one command, and its exit code | [Guide to dv.py](guide/dv-py.md#the-way-of-a-command) |
 | Which checks run on each system | [User manual](manual/USER_MANUAL.md#run-every-check) |
+| What has to follow a change, and with which command | [User manual](manual/USER_MANUAL.md#after-a-change) |
 | Where to look first when a run has failed | [User manual](manual/USER_MANUAL.md#when-a-run-fails) |
 | What a regression reads, runs and writes | [User manual](manual/USER_MANUAL.md#run-a-regression) |
 | What you write, what the commands make, and what stays | [Use the template for your own design](ADAPTING.md#what-to-replace-and-what-to-keep) |
 | One run of `dv.py formal`, and what each answer leads to | [Guide to the formal checkers](guide/formal-tools.md#run-the-checks) |
 | From a reset, or from any sound state | [Guide to the formal checkers](guide/formal-tools.md#add-a-target) |
+| How much the invariant of a block may say | [Guide to the formal checkers](guide/formal-tools.md#from-any-sound-state) |
 | The contract of a block, alone, in its parent and in a wrapper | [Guide to the formal checkers](guide/formal-tools.md#a-block-with-other-blocks-inside) |
 | From a missed point to what to do with it | [Guide to points that no test reached](guide/unr.md#read-the-answers) |
 | From the facts about a block to its methods | [Rules of the assessment](strategy/assessment-rules.md) |
@@ -88,4 +91,4 @@ Some questions are answered faster by a figure:
 | The calls between a program and `dv.py create` | [Calling dv.py create from VS Code](integration/vscode.md#the-flow) |
 | The way of a draft of an assistant | [Guide to AI assistants](guide/ai.md#steps-for-each-draft) |
 | The blocks, the queues, the bursts, the interrupt and the errors of the example | [cmd_dma at a glance](dut/overview.md) |
-| The map of the course, verdict, evidence, phases, register values, a planted bug, weights, seeds, write rate, `\|->` and `\|=>`, missed bins | [Course for beginners](learn/README.md) |
+| The map of the course, verdict, evidence, phases, register values, a planted bug, weights, seeds, the spans of the limits, write rate, `\|->` and `\|=>`, missed bins | [Course for beginners](learn/README.md) |

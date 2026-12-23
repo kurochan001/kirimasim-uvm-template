@@ -254,13 +254,13 @@ The time from a request to its result, here in cycles. For a command it runs fro
 
 The largest or the smallest value that a measurement may have. The limits of cmd_dma are in section 7.2 of its specification and in the column Measurements of the item table. They hold only under the conditions of section 7.1.
 
-## Mirror
-
-The value that the [register model](#register-model) believes the design holds. It changes with the accesses that the model hears of, and not when the hardware changes the register. Explained in [chapter 4 of the course](learn/04-register-model.md).
-
 ## Master seed
 
 The one number from which a [regression](#regression) draws the [seeds](#seed) of all its jobs. With the same master seed, `dv.py regress --master-seed` repeats a whole night.
+
+## Mirror
+
+The value that the [register model](#register-model) believes the design holds. It changes with the accesses that the model hears of, and not when the hardware changes the register. Explained in [chapter 4 of the course](learn/04-register-model.md).
 
 ## Miter
 

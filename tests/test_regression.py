@@ -116,7 +116,7 @@ class SummaryTest(Case):
 class CommandTest(Case):
     """The arguments that kirimasim-regress gets, without a run of it."""
 
-    def regress(self, *arguments, missing=False):
+    def regress(self, *arguments, missing=False, openpyxl=True):
         calls = []
 
         def run(words, shown=False, environment=None):
@@ -127,9 +127,11 @@ class CommandTest(Case):
             return subprocess.CompletedProcess(words, 0, "", "")
 
         find = mock.Mock(side_effect=NotRun("kirimasim-formal is not found")) if missing else mock.Mock()
+        package = mock.Mock() if openpyxl else None  # None: an import of it fails
         with mock.patch.object(dv.toolchain, "run_regress", run), mock.patch.object(dv, "run_build"), mock.patch.object(dv, "_builds_for"), mock.patch.object(dv, "_known_tags"), \
                 mock.patch.object(dv, "run_cov_report"), \
                 mock.patch.object(dv, "_summarize"), mock.patch.object(dv.formal, "find", find), mock.patch.object(dv.items, "find_workbook", return_value=Path("vplan/x.xlsx")), \
+                mock.patch.dict(sys.modules, {"openpyxl": package}), \
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             code = dv.main(["regress", *arguments, "--out", str(self.out)])
         return code, [words for words in calls if words[0] == "run"]
@@ -146,6 +148,9 @@ class CommandTest(Case):
         runs = self.regress("--tag", "smoke", "--master-seed", "0")[1]
         self.assertEqual(len(runs), 1)
         self.assertEqual(runs[0][runs[0].index("--random-seeds"):], ["--random-seeds", "--master-seed", "0", "--tag", "smoke"])
+
+    def test_without_openpyxl_nothing_starts(self):
+        self.assertEqual(self.regress("--tag", "smoke", openpyxl=False), (3, []))
 
     def test_the_name_of_a_snapshot(self):
         for places, name in ((["night/sim"], "night"), (["night/sim", "night/evidence"], "night"), (["one", "two"], Path.cwd().name), (["one"], "one"), (["a/sim", "b/sim"], "sim + sim")):

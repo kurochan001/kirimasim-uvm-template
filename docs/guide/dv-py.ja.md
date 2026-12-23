@@ -45,7 +45,7 @@
 | `perf` | `run_perf` | `perf.py` | - | なし |
 | `figures` | `run_figures` | `figures.py`。Word の報告書では `vplan.py` も | - | なし |
 | `signoff` | `run_signoff` | `signoff.py`、`regression.py`、`items_check.py`、`plan_check.py` | openpyxl、kirimasim-regress | 記録。日英をそろえる案件では日本語版も |
-| `regress` | `run_regress` | `sim.py`、`cov_report.py`、`regression.py` | kirimasim-regress と、`sim` と `cov-report` のツール。`--formal` ではフォーマル検査器も | 新しいディレクトリ |
+| `regress` | `run_regress` | `sim.py`、`cov_report.py`、`regression.py` | openpyxl、kirimasim-regress と、`sim` と `cov-report` のツール。`--formal` ではフォーマル検査器も | 新しいディレクトリ |
 
 <!-- run -->
 ```sh
@@ -102,7 +102,7 @@ dv.py: not run: the UVM release is not here: run dv.py fetch-uvm
 | kirimasim-regress、kirimasim-unr、フォーマル検査器、kirimasim のソース | `KIRIMA_TOOLS` の下にある、同じ名前のディレクトリ | `NotRun`。`KIRIMA_TOOLS` を設定する |
 | 証明書の検査器 | `PROOF_TOOLS`。なければ `KIRIMA_TOOLS` の下の `proof-tools`。5 つのプログラムがすべてあるとき | `unr` は証明を試さず、その旨を表示する |
 | C++ コンパイラ | `CXX`。なければ `c++` | `NotRun`。DPI-C のライブラリをビルドできない |
-| openpyxl | 初めてブックを開くときの import | `NotRun`。入れるためのコマンドを示す |
+| openpyxl | 初めてブックを開くときの import。`regress` は、ビルドの前に試す | `NotRun`。入れるためのコマンドを示す |
 
 kirimasim-regress はパッケージとしては入れません。`toolchain.run_regress` が、そのクローンから `python -m kirimasim_regress` として、`dv.py` と同じ Python で起動します。そのとき、クローンの `src/` を `PYTHONPATH` に置きます。`cov-report` は、`tools.lock.json` と違うコミットの kirimasim のソースを受け付けません。そのソースの `tools/merge_coverage.py` を実行するからです。
 
