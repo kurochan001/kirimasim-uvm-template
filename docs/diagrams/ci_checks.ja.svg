@@ -27,6 +27,6 @@
 <text x="716" y="273" font-size="17" font-weight="400" fill="#152e51">プロパティ検査と等価性検査</text>
 <text x="716" y="299" font-size="16" font-weight="400" fill="#152e51">2 つの検査器と反例の再生</text>
 <rect x="20" y="342" width="920" height="66" rx="8" fill="#fff8e9" stroke="#c5964d" stroke-width="1.5"/>
-<text x="480" y="369" font-size="17" font-weight="600" fill="#754710">機能テストの全シードは別に実行</text>
-<text x="480" y="393" font-size="16" font-weight="400" fill="#523c25">python3 scripts/dv.py regress --tag functional --evidence --out work/functional</text>
+<text x="480" y="369" font-size="17" font-weight="600" fill="#754710">すべての項目を新しいシードで  ·  毎晩、nightly.yml</text>
+<text x="480" y="393" font-size="16" font-weight="400" fill="#523c25">python3 scripts/dv.py regress --tag nightly --out work/nightly</text>
 </svg>

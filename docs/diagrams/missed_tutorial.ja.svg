@@ -30,6 +30,6 @@
 <text x="312" y="404" font-size="13" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="end">int_status_cmd_err_o</text>
 <path d="M615 418 V438" stroke="#754710" stroke-width="2" fill="none"/><rect x="360" y="438" width="290" height="66" rx="8" fill="#fff8e9" stroke="#754710" stroke-width="1.5"/>
 <text x="505" y="464" font-size="17" fill="#754710" text-anchor="middle">未達だった場合</text><text x="505" y="489" font-size="14" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">cp_int_status_cmd_err_both</text>
-<path d="M805 418 V438" stroke="#8f3428" stroke-width="2" fill="none"/><rect x="680" y="438" width="290" height="66" rx="8" fill="#fdf0ee" stroke="#8f3428" stroke-width="1.5"/>
-<text x="825" y="464" font-size="17" fill="#8f3428" text-anchor="middle">新しいエラーが消える</text><text x="825" y="489" font-size="14" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">ap_int_status_cmd_err_set が破れる</text>
+<path d="M805 418 V438" stroke="#8f3428" stroke-width="2" fill="none"/><rect x="662" y="438" width="286" height="66" rx="8" fill="#fdf0ee" stroke="#8f3428" stroke-width="1.5"/>
+<text x="805" y="464" font-size="17" fill="#8f3428" text-anchor="middle">新しいエラーが消える</text><text x="805" y="489" font-size="14" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace" text-anchor="middle">ap_int_status_cmd_err_set が破れる</text>
 <text x="480" y="538" font-size="16" fill="#1f497d" text-anchor="middle">サンプル 1 の入力の結果は、サンプル 2 で見える。2 サンプルまでの探索では、cover には届いても、バグは見つからない。</text></svg>

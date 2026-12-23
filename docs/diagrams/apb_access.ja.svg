@@ -8,13 +8,13 @@
 <text x="105.0" y="96" text-anchor="middle" font-size="14">1 シーケンス</text>
 <text x="105.0" y="114" text-anchor="middle" font-size="12" fill="#505050">アイテムを作る</text>
 <rect x="260" y="70" width="170" height="60" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
-<text x="345.0" y="96" text-anchor="middle" font-size="14">2 シーケンサー</text>
+<text x="345.0" y="96" text-anchor="middle" font-size="14">2 シーケンサ</text>
 <text x="345.0" y="114" text-anchor="middle" font-size="12" fill="#505050">取り次ぐ</text>
 <rect x="260" y="180" width="170" height="60" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
-<text x="345.0" y="206" text-anchor="middle" font-size="14">3 ドライバー</text>
+<text x="345.0" y="206" text-anchor="middle" font-size="14">3 ドライバ</text>
 <text x="345.0" y="224" text-anchor="middle" font-size="12" fill="#505050">アイテムを信号に</text>
 <rect x="530" y="180" width="170" height="60" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
-<text x="615.0" y="206" text-anchor="middle" font-size="14">5 モニター</text>
+<text x="615.0" y="206" text-anchor="middle" font-size="14">5 モニタ</text>
 <text x="615.0" y="224" text-anchor="middle" font-size="12" fill="#505050">信号をアイテムに</text>
 <rect x="530" y="70" width="170" height="60" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
 <text x="615.0" y="96" text-anchor="middle" font-size="14">カバレッジ</text>
@@ -28,7 +28,7 @@
 <text x="480" y="376" text-anchor="middle" font-size="13" fill="#1b1b1b">PREADY  PRDATA  PSLVERR</text>
 <rect x="790" y="320" width="170" height="60" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
 <text x="875.0" y="346" text-anchor="middle" font-size="14">設計</text>
-<text x="875.0" y="364" text-anchor="middle" font-size="12" fill="#505050">コンプリーター</text>
+<text x="875.0" y="364" text-anchor="middle" font-size="12" fill="#505050">コンプリータ</text>
 <polyline points="190,100 260,100" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
 <polyline points="345,130 345,180" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
 <polyline points="345,240 345,300" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>

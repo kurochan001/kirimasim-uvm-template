@@ -55,7 +55,7 @@
 <polyline points="367,386 367,412 10,412 10,94 612,94 612,110" fill="none" stroke="#7a7a7a" stroke-width="1.6" marker-end="url(#g)" stroke-dasharray="6 4"/>
 <text x="380" y="408" text-anchor="start" font-size="12" fill="#505050">検証結果と未達点を次の検証項目やテストに反映</text>
 <rect x="20" y="438" width="46" height="24" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
-<text x="76" y="455" text-anchor="start" font-size="13" fill="#1b1b1b">いま動く</text>
-<rect x="200" y="438" width="46" height="24" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
-<text x="256" y="455" text-anchor="start" font-size="13" fill="#1b1b1b">いま使える文書</text>
+<text x="76" y="455" text-anchor="start" font-size="13" fill="#1b1b1b">スクリプトとツール</text>
+<rect x="220" y="438" width="46" height="24" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="276" y="455" text-anchor="start" font-size="13" fill="#1b1b1b">Word か Excel の文書</text>
 </svg>

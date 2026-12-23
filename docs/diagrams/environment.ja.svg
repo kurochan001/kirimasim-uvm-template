@@ -21,7 +21,7 @@
 <text x="860.0" y="76" text-anchor="middle" font-size="14">カバレッジ</text>
 <text x="860.0" y="94" text-anchor="middle" font-size="12" fill="#505050">コマンド・バースト・IRQ</text>
 <rect x="780" y="122" width="160" height="56" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
-<text x="860.0" y="146" text-anchor="middle" font-size="14">性能モニター</text>
+<text x="860.0" y="146" text-anchor="middle" font-size="14">性能モニタ</text>
 <text x="860.0" y="164" text-anchor="middle" font-size="12" fill="#505050">時間と転送量</text>
 <rect x="40" y="240" width="200" height="56" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
 <text x="140.0" y="264" text-anchor="middle" font-size="14">apb_agent</text>
@@ -74,5 +74,5 @@
 <polyline points="40,551 92,551" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
 <text x="106" y="555" font-size="13">主な信号とデータの流れ</text>
 <polyline points="385,551 437,551" fill="none" stroke="#23704e" stroke-width="1.6" marker-end="url(#c)"/>
-<text x="451" y="555" font-size="13">スコアボードは完了したコマンドをカバレッジと性能モニターに通知します。</text>
+<text x="451" y="555" font-size="13">スコアボードは完了したコマンドをカバレッジと性能モニタに通知します。</text>
 </svg>
