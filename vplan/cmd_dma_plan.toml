@@ -46,16 +46,14 @@ value = 24
 
 [[strategy]]
 block_or_feature = "cmd_dma_top"
-methods = "simulation; assertion; covergroup; review"
+methods = "simulation; formal property; assertion; covergroup; review"
 candidates = "simulation (S1); formal property (P2)"
 open_facts = "accepts.unr; missed_covers"
-reason = "Follows the candidate. Commands, data and errors run through all blocks in long sequences, which simulation with a reference model can follow. Assertions watch the ports and STATUS.BUSY in every cycle of every test. Covergroups show which combinations the random tests have reached. Review for the port list, the clock and the parameter, where a test cannot show that something is absent. No formal property on the whole design: the FIFO of the read data alone holds 4096 bits, and its rules are long sequences. The checks of a command, the error log and the counters are in cmd_dma_check, cmd_dma_log and cmd_dma_stat, which have rows of their own. No UNR: the tool works on the cover properties in the source of one block, and only the formal targets have them."
-limits = "Simulation shows only the sequences that ran, and a number of seeds is no proof. Assertions say nothing about a case that no test reached. The reference model and the tests come from one reading of the specification, so an error of that reading can stay hidden."
+reason = "Follows the candidates. Commands, data and errors run through all blocks in long sequences, which simulation with a reference model can follow. Assertions watch the ports and STATUS.BUSY in every cycle of every test. Covergroups show which combinations the random tests have reached. Review for the port list, the clock and the parameter, where a test cannot show that something is absent. The formal properties take the whole design with a model of the memory and of the bus master around it. For every wait, every command and every register access they show that each block keeps the assumptions of the blocks that it drives, and that the AXI ports keep the rules of section 2.3. They find bugs that need two blocks, such as CTRL.ENABLE that can be set while the engine is busy. No item rests on them yet. The checks of a command, the error log and the counters have rows of their own. No UNR: the tool reads the file of one block, and this one has others inside."
+limits = "Simulation shows only the sequences that ran, and a number of seeds is no proof. Assertions say nothing about a case that no test reached. The reference model and the tests come from one reading of the specification, so an error of that reading can stay hidden. The formal results begin in reset and end after 24 samples: one short command, and the beginning of the next one. The model of the memory answers in order. kirimasim-formal alone reads the design. One assumption of an inner block stays an assumption, u_cq.am_head, because only the software can keep it. The properties do not speak of the data, the CRC, the content of an entry and the statistics."
 owner = "verification engineer 1"
-status = "reviewed"
-drafted_by = "Claude, claude-opus-5-5"
-reviewed_by = "maintainer"
-review_date = "2026-12-20"
+status = "draft"
+drafted_by = "Claude, claude-opus-5-6"
 
 [[strategy]]
 block_or_feature = "cmd_dma_regs"
