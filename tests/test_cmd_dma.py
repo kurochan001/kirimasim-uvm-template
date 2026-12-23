@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """Tests of the files of the example cmd_dma: its specification, its workbooks and its mutants."""
 
+import re
 import sys
 import tempfile
 import tomllib
@@ -59,6 +60,16 @@ class WorkbooksTest(unittest.TestCase):
             for sheet in book.workbook.worksheets:
                 for cell in (cell for row in sheet.iter_rows() for cell in row if cell.value is not None):
                     self.assertIs(type(back.workbook[sheet.title][cell.coordinate].value), type(cell.value), f"{sheet.title}!{cell.coordinate}")
+
+
+class MessagesTest(unittest.TestCase):
+    def test_the_table_of_the_environment_has_every_message(self):
+        sources = [path.read_text(encoding="utf-8") for path in sorted((ROOT / "tb").rglob("*.sv*"))]
+        raised = {name for text in sources for name in re.findall(r'(?:`uvm_error|`uvm_fatal|\bfault)\("([A-Z][A-Z0-9_]*)"', text)}
+        self.assertIn("SCB_ENTRY", raised)
+        for page in ("environment.md", "environment.ja.md"):
+            text = (ROOT / "docs/guide" / page).read_text(encoding="utf-8")
+            self.assertEqual(sorted(name for name in raised if f"`{name}`" not in text), [], page)
 
 
 class MutantsTest(unittest.TestCase):

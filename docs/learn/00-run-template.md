@@ -12,7 +12,7 @@ Keep the clone in template form. Skip "Use this template" and `dv.py create`. Ru
 
 ## 1. Clone the repository
 
-Use Linux x86-64 with glibc 2.38 or later, or macOS 14 or later on Apple silicon. Install Git, curl, tar, Python 3.12 with venv and pip, and a C++17 compiler named `c++`. The simulator calls a reference model built in C++.
+Use Linux x86-64 with glibc 2.38 or later, or macOS 14 or later on Apple silicon. Install Git, curl, tar, Python 3.12 or later with venv and pip, and a C++17 compiler named `c++`. The simulator calls a reference model built in C++.
 
 Start a new terminal in a writable directory. Run the blocks in order in the same shell. If a command fails, stop at that step and check the error.
 
@@ -85,7 +85,7 @@ python3 scripts/dv.py doctor
 | Output | What to check |
 | --- | --- |
 | `ok` | Look for kirimasim `0.7.1 (e7a1e0c8ec14)` and UVM `2020.3.2`. Check Python, openpyxl and et-xmlfile too. |
-| `not found` | The first test runs without kirimasim-regress, kirimasim-unr, the two formal checkers or the VS Code extension. |
+| `not found` | There is no clone of this tool in `KIRIMA_TOOLS` yet. The first test runs without kirimasim-regress, kirimasim-unr, the two formal checkers and the VS Code extension. |
 | `MISSING`, `DIFFERS` | Check the tool on that line. Run the command again and look for `0 problem(s)`. |
 
 ## 4. Run the first test
@@ -125,8 +125,9 @@ The test expected one completion and received it, with no extra, missing or dupl
 | `work/first/run.json` | Test name, seed, `passed` and the `reasons` for a failure |
 | `work/first/perf.json` | Per-command measurements read by `dv.py perf` |
 | `work/first/coverage.json` | Raw counts used in step 5 |
+| `work/first/result.json`, `work/first/measurements.json` | Read by the scripts and by kirimasim-regress. You need neither here. |
 
-You can stop here. To try another seed and record a waveform, write to a new directory. The waveform will be in `work/second/waves.fst`.
+You can stop here. To try another seed and record a waveform, write to a new directory. The waveform will be in `work/second/waves.fst`. The [FAQ](../FAQ.md#with-what-do-i-open-wavesfst) names a viewer. With a directory that exists, `dv.py sim` replaces the files of the earlier run without asking.
 
 ```sh
 python3 scripts/dv.py sim --test t_smoke --seed 2 --waves --out work/second
@@ -144,7 +145,7 @@ python3 scripts/dv.py cov-report work/first --out work/first-report
 head -n 12 work/first-report/coverage.md
 ```
 
-Git reports a detached HEAD because you selected a tag. Check that the commit is `e7a1e0c8ec14`. Open `work/first-report/coverage.md`. This report covers just the first seed. One 64-byte COPY leaves many bins empty.
+Git reports a detached HEAD because you selected a tag. It may also warn that the tag `is not a commit!`, which does no harm. Check that the commit is `e7a1e0c8ec14`. Open `work/first-report/coverage.md`. This report covers just the first seed. One 64-byte COPY leaves many bins empty. The numbers in the table of step 6 are in the line `cmd_dma: 1 runs; ...`, which the command prints last.
 
 ## 6. Run a smoke regression (optional)
 
@@ -159,7 +160,7 @@ python3 scripts/dv.py vplan check
 python3 scripts/dv.py vplan export --check
 ```
 
-Look for `ok` beside `kirimasim-regress` and check that both workbooks and their copies pass. Run up to two jobs at a time.
+Look for `ok` beside `kirimasim-regress`. Both workbooks pass when each has a line with `0 error(s), 0 warning(s)`. The lines with `differs from the assessment` are notes: there a person chose another method than the rules propose. Run up to two jobs at a time.
 
 ```sh
 python3 scripts/dv.py regress --tag smoke --jobs 2 --out work/smoke-01
@@ -167,7 +168,7 @@ head -n 12 work/smoke-01/coverage/coverage.md
 git status --short
 ```
 
-The warning `the item has no test` identifies a planned item that has no test yet. The report says `partial regression` because the tag selects only some tests. Read `work/smoke-01/summary.md` for the results and `work/smoke-01/coverage/coverage.md` for coverage. Use a fresh output directory for another regression.
+The warning `the item has no test` names three items that a person judges in a review. They are the `3 items not run` of the last line. The report says `This regression is partial` because the tag selects only some tests. Read `work/smoke-01/summary.md` for the results and `work/smoke-01/coverage/coverage.md` for coverage. Use a fresh output directory for another regression.
 
 | Selection | Passed | Covergroup bins | Cover statements | Line | Branch | Toggle |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -204,6 +205,8 @@ python3 scripts/dv.py doctor
 command -v patch
 ```
 
+The build of kirimasim-formal makes two programs, `informal` and `kirimasim-formal`. The scripts here use the first, and step 10 uses the second.
+
 ### 7.2 Check interrupt timing on the supplied RTL
 
 Wait for other regressions and builds to finish first. The checkers run with time limits.
@@ -223,7 +226,7 @@ pass  cmd_dma_irq        2 samples  8 of 8 assertions hold, 5 of 5 covers are re
 | In `formal.json` | What it tells you |
 | --- | --- |
 | `ap_not_early` is `bounded` | Within the two samples checked under the assumptions, the checkers found no early interrupt when the count condition was false. |
-| `cp_count_before_time` is `reached` | At least one example meets the count condition before timeout with 2 left on the timer. |
+| `cp_count_before_time` is `reached` | At least one example meets the count condition before timeout with 2 left on the timer. Its `depth` is 3, because the covers of this block get one more sample than its assertions. |
 | `engine` | Both checker names appear for these two properties. |
 
 Two samples are useful even for a long timeout because the check can start in reset or in any state satisfying `sound`. The assertion `ap_sound` checks that the next state still satisfies this condition. [Chapter 10](10-formal.md) explains the role of this invariant.
@@ -251,7 +254,7 @@ ls "$replay/replay.vcd"
 git status --short
 ```
 
-In decimal, our initial values in `stimulus.sv` were 256 for the setting `timeout_q`, 255 for elapsed cycles `age_q` and 2 for remaining cycles `timer_q`. The wait starts at 1, so 255 + 2 = 256 + 1. The count condition is false, but the modified circuit raises `set` with 2 left. The interrupt comes one cycle early. The checkers may choose other values.
+In decimal, our initial values in `stimulus.sv` were 256 for the setting `timeout_q`, 255 for elapsed cycles `age_q` and 2 for remaining cycles `timer_q`. The wait starts at 1, so 255 + 2 = 256 + 1. The count condition is false, but the modified circuit raises `set` with 2 left. From this state the interrupt comes one cycle early. From a reset it would come two cycles early, when 3 are left. The checkers may choose other values: on a Mac they were 128, 127 and 2.
 
 The figure simplifies the counts to focus on the timeout. In the actual counterexample and in each row of the figure, `cpl = 0` and `by_count = 0`.
 
@@ -269,6 +272,8 @@ head -n 11 work/smoke-formal/sim/summary.md work/smoke-formal/formal/summary.md
 git status --short
 ```
 
+This took between three and four minutes on macOS arm64. One item can run for two minutes without a line of output.
+
 | File under `work/smoke-formal/` | Result of this run |
 | --- | --- |
 | `sim/summary.md` | 11 of 11 simulation runs passed. |
@@ -279,7 +284,7 @@ Also check the `note:` lines in each item's `formal/runs/*/unseeded/attempt-1/ou
 
 ## 8. Use UNR to cover a missed condition
 
-The [0.7.1 functional regression](../notes/kirimasim-0.7.1.md) never hit `cp_unused` in [cmd_dma_check.sv](../../rtl/cmd_dma_check.sv). Use [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) to find an input that reaches it. Then add one case to a UVM test. Keep the RTL and the cover condition unchanged.
+The [0.7.1 functional regression](../notes/kirimasim-0.7.1.md) never hit `cp_unused` in [cmd_dma_check.sv](../../rtl/cmd_dma_check.sv). A later test, `t_unused_fields`, hits it. Imagine that nobody has written that test yet. Use [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) to find an input that reaches it. Then add one case to a UVM test. Keep the RTL and the cover condition unchanged.
 
 ```systemverilog
 cp_unused: cover property (@(posedge clk) valid && opcode == NOP && status == OK && len > 13'd4096 && src[2:0] != 3'd0);
@@ -291,7 +296,7 @@ Commands that transfer data have a length limit of 4096 bytes. A NOP transfers n
 
 ### 8.1 Measure UVM coverage before the change
 
-Use the setup from step 4, the source for coverage reports from step 5 and kirimasim-formal-native from step 7.1. Start at the template root with Python 3.12. If you have yet to fetch kirimasim-unr, run these commands.
+Use the setup from step 4, the source for coverage reports from step 5 and kirimasim-formal-native from step 7.1. Start at the template root with Python 3.12 or later. If you have yet to fetch kirimasim-unr, run these commands.
 
 ```sh
 git clone https://github.com/kurochan001/kirimasim-unr.git \
@@ -307,7 +312,7 @@ lab="$PWD/work/unr-01"
 mkdir "$lab"
 python3 scripts/dv.py sim --test t_bad_cmd --seed 1 --cov --out "$lab/before"
 python3 scripts/dv.py cov-report "$lab/before" --out "$lab/before-report"
-grep -F 'tb_top.u_dut.u_check.cp_unused' "$lab/before-report/summary.json"
+grep -F 'tb_top.u_dut.u_check.cp_unused":' "$lab/before-report/summary.json"
 ```
 
 The test `t_bad_cmd` passes, but the report shows `"tb_top.u_dut.u_check.cp_unused": 0`. The [existing NOP](../../tb/seq/cmd_dma_command_vseqs.svh) has an unaligned SRC and a LEN of 0, so it misses `len > 4096`.
@@ -331,6 +336,8 @@ kirimasim-unr checks a single simulation result against the coverage from that r
   grep -E '(valid|opcode|len|src) = ' analysis/evidence/*/native/replay/replay-1/tb.sv
 )
 ```
+
+kirimasim-unr prints its summary in Japanese. The words of this table stand in it in English.
 
 | Output | How to read it |
 | --- | --- |
@@ -385,7 +392,7 @@ The commands below change only a copy of the local commit in `$lab/uvm`. The add
 Compare the two reports separately because the testbench changed between builds. Check that `git status --short` still prints nothing in the original clone.
 
 ```sh
-grep -F 'tb_top.u_dut.u_check.cp_unused' "$lab/before-report/summary.json" "$lab/after-report/summary.json"
+grep -F 'tb_top.u_dut.u_check.cp_unused":' "$lab/before-report/summary.json" "$lab/after-report/summary.json"
 grep -E 'SCOREBOARD:|^UVM_(ERROR|FATAL) *:' "$lab/before/run.log" "$lab/after/run.log"
 git status --short
 ```
@@ -394,7 +401,7 @@ git status --short
 | --- | ---: | ---: |
 | Block `tb.dut.cp_unused` | MISS (0/1) | HIT (1/1) |
 | Successful samples of `tb_top.u_dut.u_check.cp_unused` in UVM | 0 | 5 (Covered) |
-| Cover statements hit in UVM | 40/171 | 41/171 |
+| Cover statements hit in UVM | 55/219 | 56/219 |
 | Scoreboard completions / expected | 60/60 | 61/61 |
 | `UVM_ERROR` / `UVM_FATAL` | 0 / 0 | 0 / 0 |
 
@@ -776,8 +783,6 @@ python3 scripts/dv.py doctor
 | UNR cannot match the target | Check file order and options in steps 8.2 and 8.3. The `source` in `plan.json` gives the index into `sources` in `coverage.json`, then the line and column. Use the single block run here. |
 | `unrecognized subcommand` in the `informal.log` files of step 10.2 | `INFORMAL` has to name the program `kirimasim-formal`, not `informal`. The build in step 7.1 makes both in `target/release`. |
 | Surfer opens without signals | Check that `view.sucl` and `replay.vcd` belong to the same block. The names in the command file start with `kf_tb.dut`. |
-| A regression or formal check says `exists already` | Choose an unused name for `--out`. Update the paths in subsequent commands, including `grep` and `replay`, to match. |
+| A regression or formal check says `exists already` | Choose an unused name for `--out`. Only `sim` and `cov-report` replace an earlier result. Update the paths in subsequent commands, including `grep` and `replay`, to match. |
 
-We ran these steps from a fresh clone on Linux x86-64 on 2026-12-22. Steps 7 and 8 reused checkers built from the pinned commits. The macOS instructions were not run in this check.
-
-Step 10 was run from a fresh clone on macOS arm64 on 2026-12-23, with the tools of the earlier steps already built. It has not been run on Linux.
+We ran these steps from a fresh clone on Linux x86-64 on 2026-12-22. Steps 7 and 8 reused checkers built from the pinned commits. Two [readers](../notes/m9-reader-test.md) ran all steps from fresh clones on macOS arm64 on 2026-12-23, with the checkers already built and without opening Surfer. Step 10 has not been run on Linux.

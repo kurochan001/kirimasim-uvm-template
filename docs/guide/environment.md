@@ -4,6 +4,8 @@
 
 Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 
+The environment is that of the example `cmd_dma`. In a project made from the template, only the parts in `tb/agents/` and `tb/common/` are there, and the rest is yours to write.
+
 What the verification environment is made of, how a check works from one end to the other, and what the coverage, the formal checks and UNR add.
 
 ## The parts
@@ -225,6 +227,7 @@ The [user manual](../manual/USER_MANUAL.md#when-a-run-fails) shows where to begi
 | `ap_...` | An assertion of an interface or of the design | A rule was broken in this cycle |
 | `APB_UNKNOWN`, `AXI4_UNKNOWN`, `IRQ_UNKNOWN` | A monitor | [X](../GLOSSARY.md#x) or Z where a value is needed |
 | `APB_RESPONSE` | The monitor for APB | An error response that nobody expected, or none where one was expected |
+| `APB_ADAPTER`, `APB_RANDOMIZE` | The adapter and the sequence for APB | An item of another agent, no values that fit the constraints |
 | `APB_LIMIT`, `APB_BROKEN`, `APB_OPEN` | The driver or the monitor for APB | Too many wait states, a transfer that was dropped, a transfer that is open at the end |
 | `AXI4_STRAY`, `AXI4_OPEN` | The monitor for AXI4 | Data or a response without a request, a burst that is open at the end |
 | `CFG` | An agent | A setting or the interface is missing |
@@ -237,6 +240,11 @@ The [user manual](../manual/USER_MANUAL.md#when-a-run-fails) shows where to begi
 | `GOAL_OPEN`, `GOAL_UNKNOWN` | `tb_goals` | A case that did not happen, a goal that the test did not name |
 | `PERF_STAT` | The performance monitor | A statistics register has another value than the monitor counted, or the test read none |
 | `PERF_CONDITIONS`, `PERF_FILE` | The performance monitor | The measurement broke a condition of section 7.1, the file could not be written |
+| `EXPECT` | A test | A value that the test read or counted is another than it expected. The message names both |
+| `STATUS`, `MEMORY` | A test | Another status of a command, a wrong byte in memory |
+| `REFUSED` | A test | An access that the design has to refuse with PSLVERR ended in another way, or changed a register |
+| `ARB_ORDER`, `ARB_RACE`, `AXI_ID`, `W1C_IRQ` | A test | A fetch from the wrong queue, a fetch that no order of two events allows, a wrong ID on AXI, an interrupt at the wrong edge |
+| `COUNT`, `SETTER` | A test | The test cannot read or set a signal inside the design. Its path in the test is out of date |
 | `HANG`, `RANDOMIZE` | The host and the sequences | Nothing comes any more, and the test stops. The solver found no values |
 
 Each agent also prints every transfer it has seen at the verbosity `UVM_HIGH`, with the ID `APB_SEEN`, `AXI4_SEEN` or `IRQ_SEEN`.

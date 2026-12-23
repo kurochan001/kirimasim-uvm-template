@@ -39,23 +39,23 @@
 
 ## 最初のテストを動かす
 
-Linux x86-64 か Apple シリコンの macOS、Python 3.12、C++ コンパイラ、kirimasim のリリースが要ります。インストールの方法と、画面に出るはずの行は、[チュートリアル](docs/learn/00-run-template.ja.md)にあります。
+Linux x86-64 か Apple シリコンの macOS、Python 3.12 以降、C++ コンパイラ、kirimasim のリリースが要ります。インストールの方法と、画面に出るはずの行は、[チュートリアル](docs/learn/00-run-template.ja.md)にあります。
 
 ```sh
-export KIRIMASIM=/path/to/kirimasim-0.7.1/bin/kirimasim
+export KIRIMASIM=/path/to/kirimasim-0.7.1-macos-arm64/bin/kirimasim   # Linux では kirimasim-0.7.1-linux-x86_64
 python3 scripts/dv.py fetch-uvm
 python3 scripts/dv.py doctor
 python3 scripts/dv.py sim --test t_smoke --seed 1 --out work/first
 ```
 
-最後の行に `pass  t_smoke  seed 1  work/first` と出ます。
+最後の行に `pass  t_smoke  seed 1  work/first` と出ます。`doctor` が openpyxl と et-xmlfile を `MISSING` と表示しても、このテストは動きます。
 
 ## 自分の案件を始める
 
 複製したばかりのリポジトリには、題材の設計とそのテスト、このリポジトリの決まりが残っています。`dv.py init` がそれを取り除きます。
 
 1. GitHub で「Use this template」を選び、できたリポジトリを clone します。
-2. 何が変わるかを見ます。要るのは Python 3.11 以降だけです。`--apply` を付けなければ、何も書きません。
+2. 何が変わるかを見ます。要るのは Git と Python 3.11 以降だけです。`--apply` を付けなければ、何も書きません。
 
    ```sh
    python3 scripts/dv.py init --name my_block

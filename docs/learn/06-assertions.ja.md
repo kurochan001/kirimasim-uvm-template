@@ -44,7 +44,7 @@ ap_ar_fixed: assert property (@(posedge clk) disable iff (!rst_n) m_axi_arvalid 
 仕様書の 6.4 節は、完了エントリの書き込みがエラーで終わったとき、CQ_TAIL は変わらないと言っています。この文のアサーションを書きます。リポジトリの写しを使うか、最後に変更を戻します。
 
 1. 完了エントリの書き込みがエラーで終わったことは、どの信号で分かりますか。エントリの AXI の ID は 0 です。`BRESP[1]` は、SLVERR と DECERR のとき 1 です。
-2. チェッカー `tb/sva/my_tail_checker.sv` を書きます。必要なポート、アサーション `ap_tail_stays`、cover `cp_refused` を 1 つずつ入れ、`cmd_dma_top` に bind します。レジスタの信号の名前は `cq_tail` です。
+2. チェッカー `tb/sva/my_tail_checker.sv` を書きます。必要なポート、アサーション `ap_tail_stays`、cover `cp_refused` を 1 つずつ入れ、`cmd_dma_top` に bind します。レジスタの信号は 8 ビットの `cq_tail` です。
 3. `tb/sim.toml` の `files` の、`tb/tb_top.sv` の前に、このファイルを足します。
 4. 書き込みエラーが起きるテストと、起きないテストを動かします。テストごとにカバレッジを集計します。
 
@@ -92,7 +92,7 @@ bind cmd_dma_top my_tail_checker u_my_tail_checker (.*);
 | `t_err_entry` | 6 | 6 回の書き込みエラーのいずれでも、次のサイクルで CQ_TAIL は変わらなかった |
 | `t_smoke` | 0 | 書き込みエラーがなく、検査の条件が一度も成立しなかった |
 
-パッチを当てると、`t_err_entry` で `ap_tail_stays` が 6 回失敗します。最初の失敗は 10535 ns です。同じ時刻に `rtl/cmd_dma_cq.sv` 内のアサーション `ap_tail_kept` も失敗します。自分で追加したアサーションの失敗回数を調べるには、`ap_tail_stays` を含む行だけを数えます。テスト自身が最初の `UVM_ERROR` を出すのは、110 ns 後の 10645 ns に CQ_TAIL を読み出したときです。
+パッチを当てると、`t_err_entry` で `ap_tail_stays` が 6 回失敗します。最初の失敗は 10535 ns です。同じ時刻に RTL のアサーション `ap_tail_kept` も失敗します。これには専用のメッセージがなく、ログには `rtl/cmd_dma_cq.sv` と行番号、`Assertion failed` だけが出ます。`tb/sva/cmd_dma_state_checker.sv` のチェッカーも、その後のサイクルごとに間違ったテイルを報告し、その数は 1000 回を超えます。自分で追加したアサーションの失敗回数を調べるには、`ap_tail_stays` を含む行だけを数えます。テスト自身が最初の `UVM_ERROR` を出すのは、110 ns 後の 10645 ns に CQ_TAIL を読み出したときです。
 
 ## 問い
 

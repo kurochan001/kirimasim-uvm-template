@@ -19,7 +19,7 @@ The checkers of certificates are AIGER, Certifaiger and Kissat, all under the MI
 "$KIRIMA_TOOLS/kirimasim-unr/tools/build-proof-tools.sh" "$KIRIMA_TOOLS/proof-tools"
 ```
 
-It needs git, make, a C compiler and a C++23 compiler. `dv.py unr` finds the directory below `KIRIMA_TOOLS`, or where `PROOF_TOOLS` points. This was run on macOS arm64 and on Linux x86-64.
+It needs git, make, a C compiler and a C++23 compiler. Its messages are in Japanese, and it stops when the directory exists. `dv.py unr` finds the directory below `KIRIMA_TOOLS`, or where `PROOF_TOOLS` points. This was run on macOS arm64 and on Linux x86-64.
 
 ## Ask
 
@@ -50,6 +50,8 @@ for a person to review: cmd_dma_log.started_q_0_fall
 | `INCONCLUSIVE` | No way within the depth, and no proof. With `SHELL_COVERED` there is a way, but a longer one: the reason has its number of samples | It stays a hole. Try a greater depth (`formal_covers` in [blocks.toml](../strategy/blocks.toml), at most 256), or a test |
 | `UNSUPPORTED`, `NOT_GIVEN` | The tool does not take this kind of point: a cover of several cycles, or a block with a property in a generate block | It stays a hole for UNR. `dv.py formal` can still show that the cover is reached |
 | `ERROR`, `DISAGREEMENT`, `INCONSISTENT`, `MAPPING_ERROR` | Two programs contradict each other, or something is wrong with the plan | The answer does not count. Repair it first. The command ends with 1 |
+
+One `ERROR` is no mistake of yours: `REPLAY_SIGNAL_MISSING`, for a block with a memory such as `sync_fifo`. It is the [tool gap G19](../notes/tool-gaps.md#g19-a-way-to-a-cover-of-a-block-with-a-memory). The point stays open, and the command does not count it as a problem. Reach such a point by a test.
 
 The column Review of `unr.md` says for each `UNREACHABLE` point whether it is a candidate, and which assumptions the proof needs. A point that is none has a reason, such as `UNINITIALIZED_STATE` ([G22](../notes/tool-gaps.md)).
 

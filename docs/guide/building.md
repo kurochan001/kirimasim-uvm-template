@@ -74,6 +74,7 @@ Everything that follows is checked against the specification. A gap found here c
    - What may the environment do, and what must it never do?
    - From which event to which event is each time measured?
 3. Write down what is deliberately not specified. A test must not check it.
+4. If step 2 generates the register block, take its [behaviour on the bus](../manual/REFERENCE.md#what-the-generated-block-does) into the specification: which accesses it refuses, and what a read of a reserved bit gives.
 
 ### What was decided here
 
@@ -107,7 +108,7 @@ The same registers appear in the RTL, in the [register model](../GLOSSARY.md#reg
 
 ### What to do
 
-1. Write the registers once, in a TOML file. [cmd_dma_regs.toml](../../rtl/regs/cmd_dma_regs.toml) is an example, and the [reference](../manual/REFERENCE.md#register-description) explains the keys. An AI assistant can draft it from the register table of the specification.
+1. Write the registers once, in a TOML file. [cmd_dma_regs.toml](../../rtl/regs/cmd_dma_regs.toml) is an example, and [timer_regs.toml](../../tests/reuse/timer_regs.toml) a smaller one, which every project has. The [reference](../manual/REFERENCE.md#register-description) explains the keys. An AI assistant can draft it from the register table of the specification.
 2. Generate the rest:
 
    ```sh
@@ -193,7 +194,7 @@ The table says what to verify. The plan says how, by whom and until when. The pl
 
 ### What to do
 
-1. Write an empty workbook, and let the scripts fill in what they know. They read the block list of step 3 and the item table of step 4:
+1. Write an empty workbook, and let the scripts fill in what they know. They read the block list of step 3 and the item table of step 4. `dv.py assess` reads the sources too, so list only blocks whose files are there:
 
    ```sh
    python3 scripts/dv.py vplan template --kind plan --name my_block --out vplan/my_block_plan.xlsx
@@ -229,7 +230,7 @@ You have a design already. This step is about what to add to it. For the example
 1. Keep the blocks that a formal tool should read in files of their own, without packages or interfaces.
 2. Write the rules of each such block as [SVA](../GLOSSARY.md#sva), next to the code. Give each a label. Assertions start with `ap_`, what the block expects of its inputs with `am_`, and covers with `cp_`.
 3. Add the assumption that the first sample is in reset. A formal tool starts from any state.
-4. Simulate each of these blocks with random inputs that meet its `am_` rules, and see that each cover is hit.
+4. Simulate each of these blocks with random inputs that meet its `am_` rules. `dv.py formal --block <name>` then says for each cover whether it can be reached. Which covers the tests reach stands in the coverage of the regression.
 5. Simulate the whole design with a short directed test before you build an environment around it.
 
 ### What was decided here
@@ -315,7 +316,7 @@ Now the parts come together: the agents, the register model and the reference mo
 2. Write the scoreboard first, and one test with one command. Let the scoreboard fail on everything that it did not expect.
 3. Write the checkers of the ports from the specification, and attach them with `bind`. Give each assertion a cover.
 4. Write a test for each item with the priority 1. Name the situations that it needs as goals, and let the test fail when one was not reached.
-5. Put the name of each test, its seeds and its tags into the item table, and export it. Run `dv.py regress`.
+5. Put the name of each test, its seeds and its tags into the item table ([examples](../manual/REFERENCE.md#rows-with-a-test)), and export it. Run `dv.py regress`.
 6. Test the checks themselves: a played engine that makes one fault at a time, and the mutants against the tests alone.
 7. Draft further tests or covergroups with an AI assistant, if you like, with the prompts for [tests](../ai/PROMPT_TESTS.md) and [coverage](../ai/PROMPT_COVERAGE.md).
 

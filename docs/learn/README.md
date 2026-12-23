@@ -26,20 +26,28 @@ What you do in each chapter, and what you need for it:
 
 | Chapter | You will | Tools for the exercise |
 | --- | --- | --- |
-| 0 | Run one COPY with the supplied testbench and check its completion | Git, curl, tar, Python 3.12 and a C++17 compiler |
-| 1 | Turn one section of a specification into checks, and compare them with a reviewed table | A program that opens `.xlsx` |
+| 0 | Run one COPY with the supplied testbench and check its completion | Git, curl, tar, Python 3.12 or later and a C++17 compiler |
+| 1 | Turn one section of a specification into checks, and compare them with a reviewed table | Programs that open `.docx` and `.xlsx` |
 | 2 | Run a test, read its log, and make it fail | kirimasim, UVM, a C++ compiler |
 | 3 | Follow one register access from the sequence to the wires and back | kirimasim, UVM |
 | 4 | Predict three values of a register, and see where the model is behind the design | kirimasim, UVM |
-| 5 | Find a planted bug from its first error message | As in chapter 2, and a viewer for FST |
-| 6 | Write an assertion and its cover, and attach them without changing the design | As in chapter 2, and the sources of kirimasim |
-| 7 | Change a constraint, and measure what the tests lose | As in chapter 6 |
-| 8 | Add a coverpoint, and close the hole that it shows | As in chapter 6 |
-| 9 | Explain a throughput that misses its limit | As in chapter 6, kirimasim-regress, and a viewer for FST |
+| 5 | Find a planted bug from its first error message | kirimasim, UVM, a C++ compiler, and a [viewer for FST](../FAQ.md#with-what-do-i-open-wavesfst) |
+| 6 | Write an assertion and its cover, and attach them without changing the design | kirimasim and [its sources](00-run-template.md#5-read-a-coverage-report-optional), UVM, a C++ compiler |
+| 7 | Change a constraint, and measure what the tests lose | The same as for chapter 6 |
+| 8 | Add a coverpoint, and close the hole that it shows | The same as for chapter 6 |
+| 9 | Explain a throughput that misses its limit | The same as for chapter 6, kirimasim-regress, and a viewer for FST |
 | 10 | Read a counterexample, and see what an invariant that says too little does | kirimasim and both formal checkers |
-| 11 | Decide whether a missed cover can be reached, and see what a wrong assumption does to the answer | As in chapters 6 and 10, kirimasim-unr and the checkers of certificates |
-| 12 | Run a regression, find a bug that only a new seed shows, and add the result to the plan | As in chapter 6, kirimasim-regress and openpyxl |
+| 11 | Decide whether a missed cover can be reached, and see what a wrong assumption does to the answer | The same as for chapters 6 and 10, kirimasim-unr and the checkers of certificates |
+| 12 | Run a regression, find a bug that only a new seed shows, and add the result to the plan | The same as for chapter 6, kirimasim-regress and openpyxl |
 
 The chapters build on each other in this order. Chapters 1, 3 and 10 need no knowledge of cmd_dma. For the others, read [cmd_dma at a glance](../dut/overview.md) first. The [glossary](../GLOSSARY.md#words-that-are-easily-mixed-up) has a table of words that are easily mixed up.
 
-Some exercises change the sources or plant a bug. Do them in a copy of the repository, or undo the change at the end.
+The commands of every chapter need the settings of chapter 0. In a new terminal, run the block of [Resume in a new terminal](00-run-template.md#resume-in-a-new-terminal) first. Without it a command says that kirimasim is not found.
+
+Some exercises change the sources or plant a bug. Undo the change at the end, or do them in a copy of the repository. A copy has no UVM library, so tell it where the first one is. Run this at the top of your clone, and choose another name for each copy:
+
+```sh
+export UVM_HOME="$PWD/third_party/uvm/2020.3.2"
+git clone --local . ../practice
+cd ../practice
+```

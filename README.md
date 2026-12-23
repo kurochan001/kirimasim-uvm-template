@@ -39,23 +39,23 @@ The [documentation guide](docs/README.md) lists everything, by reader and by tas
 
 ## Run the first test
 
-This needs Linux x86-64 or macOS on Apple silicon, Python 3.12, a C++ compiler and a release of kirimasim. The [tutorial](docs/learn/00-run-template.md) has the installation, and each line that you should see.
+This needs Linux x86-64 or macOS on Apple silicon, Python 3.12 or later, a C++ compiler and a release of kirimasim. The [tutorial](docs/learn/00-run-template.md) has the installation, and each line that you should see.
 
 ```sh
-export KIRIMASIM=/path/to/kirimasim-0.7.1/bin/kirimasim
+export KIRIMASIM=/path/to/kirimasim-0.7.1-macos-arm64/bin/kirimasim   # or kirimasim-0.7.1-linux-x86_64
 python3 scripts/dv.py fetch-uvm
 python3 scripts/dv.py doctor
 python3 scripts/dv.py sim --test t_smoke --seed 1 --out work/first
 ```
 
-The last line of the output is `pass  t_smoke  seed 1  work/first`.
+The last line of the output is `pass  t_smoke  seed 1  work/first`. `doctor` may report openpyxl and et-xmlfile as `MISSING`. This test runs without them.
 
 ## Start your own project
 
 A copy still holds the example design, its tests and the rules of this repository. `dv.py init` takes them out:
 
 1. On GitHub, choose "Use this template", and clone the new repository.
-2. Look at what would change. This needs Python 3.11 or later and nothing else. Without `--apply`, nothing is written:
+2. Look at what would change. This needs Git and Python 3.11 or later, and no other tool. Without `--apply`, nothing is written:
 
    ```sh
    python3 scripts/dv.py init --name my_block

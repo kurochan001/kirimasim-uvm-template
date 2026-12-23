@@ -66,7 +66,7 @@ Never by itself. There is always one more test. So the plan says beforehand when
 
 ## Exercise
 
-You need the text of the specification and, at the end, a program that opens `.xlsx` files. Nothing has to run.
+You need the text of the specification and, at the end, programs that open `.docx` and `.xlsx` files. Nothing has to run.
 
 1. Read section 5.2, "Submission queues", of the [specification](../dut/cmd_dma_spec.docx). The same text is in [spec.txt](../../vplan/spec.txt), in the lines that start with `[5.2#`. Section 4.3 helps with the limits.
 2. Write down what is promised, one line for each promise.
@@ -78,7 +78,7 @@ What to look for:
 
 - The draft has eight requirements for this section, and so has the reviewed table. Did you find the rule about the index after the last entry, and the one about a disabled queue that still accepts a doorbell?
 - Eleven items of the draft refer to this section, and twelve of the reviewed table. The new one is `ACC-07`. Six of them do not start with `SQ`, or seven in the reviewed table. Why does an error of a fetch, `ERR-08`, belong to the section on queues?
-- The review changed the priority of four items from 1 to 2. Too many items had the priority 1, and a priority that everything has helps nobody.
+- The review changed the priority of four of these twelve items from 1 to 2. Too many items had the priority 1, and a priority that everything has helps nobody.
 - Did you have a check that the table does not have? That is possible. Two sessions of the same assistant raised different questions about the same text.
 
 ## Questions
@@ -93,4 +93,6 @@ What to look for:
 1. The design did what the checks of this test expect, in the situations of this test. You know nothing of other situations, and nothing of what no check looks at.
 2. The code suggests what to expect. An error in it then looks like the intended behaviour, and the check confirms it.
 3. Not for this reason alone. Every case that somebody thought of has happened. Whether the results were right is what the checks say. A case that nobody thought of is in neither of them.
-4. You ask the authors of the specification, and write down the question and the answer. Do not guess, and do not take the behaviour of the design as the answer. The sheet `questions` of the table holds 25 such questions.
+4. You ask the authors of the specification, and write down the question and the answer. Do not guess, and do not take the behaviour of the design as the answer. The sheet `questions` of the table holds such questions with their answers.
+
+The question on `ERR-08`: after an error of a fetch the engine stops the queue. Software starts it again with a change of `ENABLE` from 0 to 1, and section 5.2 says what this change does to the queue.

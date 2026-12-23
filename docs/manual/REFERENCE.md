@@ -98,6 +98,20 @@ An Excel workbook. An empty one comes from `dv.py vplan template --kind items`, 
 | Measurements | The [limits of measured values](../guide/vplan.md#limits-of-measured-values) as JSON. A table from before this column is still read | No |
 | Formal | For an item with the runner `formal.py`: `{"manifest": "formal.json"}`. The report of kirimasim-regress then lists each property with its status and its depth. A table from before this column is still read | No |
 
+### Rows with a test
+
+The column Script names one of the runners in `regress/runners/`. Three examples:
+
+| Runs | Test | Script | Args | Seeds | Tags | Formal |
+| --- | --- | --- | --- | --- | --- | --- |
+| A simulation | `t_regs` | `regress/runners/sim.py` | `--test t_regs` | `3` | `functional; smoke` | |
+| Assertions and covers in the coverage of the regression | `e_ports` | `regress/runners/evidence.py` | `--assert ap_widths --cover cp_compared` | | `evidence` | |
+| Properties of a formal target | `f_arb` | `regress/runners/formal.py` | `--block my_arb --assert ap_onehot --cover cp_both` | | `formal` | `{"manifest": "formal.json"}` |
+
+- A name in the column Test stands once in the sheet. When one test serves several items, give the test to one item, and split it or write a further one for the others.
+- Seeds is a number of seeds, from 1 on, or a list in brackets with semicolons: `[1; 7]`. A nightly regression draws new seeds for a number. It keeps a list as it is.
+- An item with a second test gets a row below its own, with an empty ID.
+
 ### Columns of the other sheets
 
 | Sheet | Columns | Rules |
@@ -211,7 +225,7 @@ The kinds are `paragraph`, `list`, `caption`, `footnote`, `title`, `header` and 
 | Part | Content |
 | --- | --- |
 | `[block]` | `name` in small letters, and `address_width`, the number of address bits |
-| `[outputs]` | The paths of the five files that it writes: `rtl`, `uvm`, `header`, `document` and `document_ja` |
+| `[outputs]` | The paths of the five files that it writes: `rtl`, `uvm`, `header`, `document` and `document_ja`. The last one may be left out |
 | `[parameters.<NAME>]` | `default`, `min` and `max` of a parameter that gives the number of copies of a register. Optional |
 | `[conditions.<name>]` | When a write is accepted. It holds while every field of `all_zero` is 0, or while a field of `any_one` is 1. `text` and `text_ja` say it in words. Optional |
 | `[[register]]` | `name`, `offset` and the list `field`. With `count`, the name of a parameter, and `stride`, the register has several copies |
@@ -230,9 +244,31 @@ The keys of a field:
 | `writable` | The condition under which a write is accepted |
 | `set_when` | The condition under which a write may change a field of one bit from 0 to 1 |
 | `rise` | `true` gives the RTL an output that is 1 in the cycle that ends with a change from 0 to 1 |
-| `text`, `text_ja` | The description for the register table. Both are needed |
+| `text`, `text_ja` | The description for the register table. `text_ja` is needed when `[outputs]` has `document_ja` |
 
 A write that one of these limits refuses completes with [PSLVERR](../GLOSSARY.md#pslverr) and changes nothing. A register with a limit on its values, with `set_when` or with a doorbell stays out of UVM's bit-bash sequence.
+
+### What the generated block does
+
+The register block speaks APB4 with 32 bits of data. Your specification needs these rules before the block is there:
+
+| Access | What happens |
+| --- | --- |
+| Every access | PREADY is always 1, so there are no wait states. A write takes effect at the rising edge that ends the access phase |
+| An address without a register, also one that is no multiple of 4 | PSLVERR. A read returns 0 |
+| A write with PSTRB other than 0xF | PSLVERR, and nothing changes |
+| A write that a limit or a condition refuses | PSLVERR, and nothing changes |
+| A write to an `RO` field or a reserved bit | It is ignored, without PSLVERR |
+| A read of a `WO` field or a reserved bit | 0 |
+
+A register is written as a whole: when one of its fields refuses the value, the other fields keep theirs too. The ports toward your logic have the name of the register and the field in small letters, such as `ctrl_enable`:
+
+| Access | Ports |
+| --- | --- |
+| `RW` | `ctrl_enable_o`, and `ctrl_enable_rise_o` with `rise` |
+| `RO` | `ctrl_enable_i`, and none with `constant` |
+| `W1C` | `ctrl_enable_set_i`, `ctrl_enable_o`, and `ctrl_enable_clear_o` |
+| `WO` | `ctrl_enable_o` with the value, and `ctrl_enable_we_o`, which is 1 for the cycle of the write |
 
 ## TOML copies of the workbooks
 
@@ -373,7 +409,7 @@ A file that does not have this form fails the run. From the values `dv.py sim` a
 | `covers` | Every cover statement of all the builds with its place, and `successes` added over the builds |
 | `never.bins`, `never.covers`, `never.code` | The bins of each covergroup, the cover statements and the points of the design that no run of any build reached, the latter two with their places. `dv.py unr` starts from them |
 
-kirimasim 0.7.1 also supports expression and FSM coverage. The template selects `--code-coverage=line,branch,toggle` in `scripts/sim.py`. The summary has no expression or FSM totals. In the 0.7.1 smoke regression, all 257 property line counts were zero while 53 of the 165 cover statements matched. To check an assertion, use its own results and covers. A line count alone cannot tell whether the antecedent occurred.
+kirimasim 0.7.1 also supports expression and FSM coverage. The template selects `--code-coverage=line,branch,toggle` in `scripts/sim.py`. The summary has no expression or FSM totals. The lines of properties can count zero although their covers match. To check an assertion, use its own results and covers. A line count alone cannot tell whether the antecedent occurred.
 
 ## Evidence for an item
 
@@ -435,14 +471,14 @@ A file `mutants/<name>.patch` starts with four lines, each with one key, or five
 | `What` | The bug, in one sentence |
 | `Block` | The block of `blocks.toml` that it changes |
 | `Check` | The simulation of `tests/sims/run.py` that must fail. Or the ID of an item, whose tests kirimasim-regress must judge as failed, with their limits. The formal targets of the item do not run |
-| `Expects` | The label of the property, or a part of the message, that must report it |
+| `Expects` | The label of the property, or a part of the message, that must report it. A label counts in a simulation and in the tests of an item |
 | `Formal` | Not in every patch: the assertion for which `mutate.py --formal` must find a counterexample. `<target>/<label>` names a target other than the block, such as the pair of an equivalence |
 
 `mutate.py` writes `mutants.json` into the directory of `--out`, with the schema `kirimasim-uvm-template.mutants/1`: `source` as in the [summary of a regression](#summary-of-a-regression), and in `mutants` the name, the bug, the check and the state of each mutant. The state is `detected`, `missed` or `not run`.
 
 ## Sign-off record
 
-`dv.py signoff` writes a record in Markdown, in both languages. The [guide](../signoff/README.md) has its sections.
+`dv.py signoff` writes a record in Markdown, in English and in Japanese. With `language_pairs = false` in `project.toml` it writes the English one alone. The [guide](../signoff/README.md) has its sections.
 
 | Option | Meaning |
 | --- | --- |

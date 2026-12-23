@@ -4,7 +4,7 @@
 
 Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 
-This manual covers the commands through M7, including project creation, functional regression, performance measurement, formal checks and the analysis of missed coverage. See the [0.7.1 results](../notes/kirimasim-0.7.1.md) for the scope of the latest checks.
+This manual covers every command, from a new project to the sign-off record. The figures and the names of tests, such as `t_smoke`, are those of the example `cmd_dma`. In a project made from the template, yours stand in their place. `--help` after a command lists all of its options. The manual explains the ones that you need most.
 
 To try the supplied example first, follow the [tutorial from a fresh clone](../learn/00-run-template.md). It introduces each tool as you need it.
 
@@ -20,18 +20,25 @@ Run every command from the top of the repository. The column Needs names what th
 | [Fetch UVM](#fetch-uvm) | `dv.py fetch-uvm` | The network, or `--archive` | `third_party/uvm/` |
 | [Extract a specification](#extract-a-specification) | `dv.py vplan extract <docx>` | - | `vplan/spec.txt`, `vplan/spec.json` |
 | [Generate the register files](#generate-the-register-files) | `gen_regs.py <toml>` | - | RTL, model, header, table |
+| [Generate the CRC modules](#generate-the-crc-modules) of the example | `gen_crc.py` | - | `rtl/crc/` |
 | [Assess the blocks](#assess-the-blocks) | `dv.py assess` | kirimasim | `work/assess/` |
 | [Start a workbook](#start-a-table) | `dv.py vplan template` | openpyxl | The workbook |
+| [Write the rows of the registers](#start-a-table) | `dv.py vplan registers` | openpyxl | Rows of the item table |
+| [Write the sources of the plan](#start-a-plan) | `dv.py vplan sources` | openpyxl | The sheet `overview` |
+| [Copy the assessment into the plan](#start-a-plan) | `dv.py vplan assess` | openpyxl | The sheet `strategy` |
 | [Check the workbooks](#check-the-table) | `dv.py vplan check` | openpyxl, kirimasim-regress | Nothing |
 | [See what a new specification changes](#take-in-a-new-version-of-the-specification) | `dv.py vplan diff <docx>` | openpyxl | With `--mark`: the status of the rows |
 | [Write the copies of the workbooks](#write-the-toml-copies) | `dv.py vplan export` | openpyxl, kirimasim-regress | The TOML files in `vplan/` |
+| [Get a workbook back from its copy](#get-a-workbook-back) | `dv.py vplan restore <copy> --out <workbook>` | openpyxl | The workbook |
+| [Build the testbench alone](#run-a-test) | `dv.py build` | kirimasim, UVM, a C++ compiler | `work/build/` |
 | [Run a test](#run-a-test) | `dv.py sim --test <name>` | kirimasim, UVM, a C++ compiler | `work/sim/<test>-<seed>/` |
 | [Run a regression](#run-a-regression) | `dv.py regress --tag <tag> --out <directory>` | The same, kirimasim-regress and the sources of kirimasim | The directory of `--out` |
 | [Run every row with new seeds](#run-the-nightly-regression) | `dv.py regress --tag nightly --out <directory>` | The same, and both formal checkers | The directory of `--out` |
 | [Add the coverage of runs](#run-a-regression) | `dv.py cov-report <directory>` | kirimasim, UVM and the sources of kirimasim | `work/coverage/` |
 | [See what a run measured](#measure-the-performance) | `dv.py perf <directory>` | - | Nothing |
+| [Judge a run that you started yourself](#judge-a-run) | `verdict.py` | - | Nothing |
 | [Add a regression to the plan](#add-the-results-of-a-regression) | `dv.py vplan progress <directory>` | openpyxl, kirimasim-regress | A row of the sheet `progress` |
-| [Write the sign-off record](#write-the-sign-off-record) | `dv.py signoff --regression <directory> --out <record>` | openpyxl, kirimasim-regress | The record in both languages |
+| [Write the sign-off record](#write-the-sign-off-record) | `dv.py signoff --regression <directory> --out <record>` | openpyxl, kirimasim-regress | The record, in English and Japanese |
 | [Compare the figures of a report](#compare-the-figures-of-a-report) | `dv.py figures <report>` | - | Nothing |
 | [Start an agent for a new bus](#start-an-agent-for-a-new-bus) | `new_agent.py <name>` | - | The agent and its two tests |
 | [Simulate the parts](#simulate-the-parts) | `tests/sims/run.py` | kirimasim, C++ for DPI-C and UVM for some | The directory of `--out` |
@@ -40,15 +47,25 @@ Run every command from the top of the repository. The column Needs names what th
 | [Ask about the missed points](#ask-about-the-missed-points) | `dv.py unr` | kirimasim, kirimasim-unr and both formal checkers. For proofs also the checkers of certificates | The directory of `--out` |
 | [Run every check](#run-every-check) | `tools/local_ci.py` | All of the above | `work/` |
 
-`dv.py`, `gen_regs.py`, `new_agent.py` and `mutate.py` are in `scripts/`. `dv.py` and `local_ci.py` use these exit codes:
+The scripts without a directory are in `scripts/`. `dv.py` and `local_ci.py` use these exit codes:
 
 | Exit code | `dv.py` | `tools/local_ci.py` |
 | --- | --- | --- |
 | 0 | Done, and nothing is wrong | No check failed. Read what was not run |
 | 1 | It found a problem: a test that failed, an error in a workbook, a difference | A check failed |
-| 2 | The command line is wrong | The command line is wrong |
+| 2 | An option is unknown or missing. A name that does not exist, such as that of a test, gives 1 | The command line is wrong |
 | 3 | A part was not run, because a tool is missing. This is not a pass | - |
 | 4 | `dv.py formal` alone: no block has the key `formal`, so there is nothing to check | - |
+
+How long the longer commands took on 2026-12-23, on a Mac with Apple silicon:
+
+| Command | Time |
+| --- | --- |
+| The first build of the testbench, with one test | Under a minute |
+| `dv.py regress --tag smoke` | 16 seconds |
+| `tests/sims/run.py` | 12 seconds |
+| `dv.py formal`, all 12 targets | 2 to 4 minutes |
+| `dv.py regress --tag nightly`, with 10 or 12 jobs | 12 to 26 minutes |
 
 The [guide to dv.py](../guide/dv-py.md) shows what each command does inside: the scripts it calls, the tools it starts, the files it reads and writes, and where each exit code comes from.
 
@@ -62,6 +79,8 @@ The [guide to dv.py](../guide/dv-py.md) shows what each command does inside: the
 - A C++ compiler named `c++`, or one named by the environment variable `CXX`. It builds the [DPI-C](../GLOSSARY.md#dpi-c) libraries.
 
 [tools.lock.json](../../tools.lock.json) has the version of every tool.
+
+The variables that the next steps set, and the Python environment, are gone in a new terminal. The tutorial has a block that [sets them again](../learn/00-run-template.md#resume-in-a-new-terminal), for tools in the places that it uses.
 
 ### Install kirimasim
 
@@ -163,7 +182,7 @@ ok         kirimasim-unr            pinned c29566a78510; found c29566a78510
 ok         kirimasim-formal         pinned 5cca4536bf33; found 5cca4536bf33
 ok         kirimasim-formal-native  pinned 1cecfc1441c5; found 1cecfc1441c5
 ok         kirimasim-regress        pinned ee3f6afd4d00; found ee3f6afd4d00
-not found  kirimasim-vscode         pinned 19292db81765; needed from M7; not in KIRIMA_TOOLS
+not found  kirimasim-vscode         pinned 19292db81765; not in KIRIMA_TOOLS
 0 problem(s)
 ```
 
@@ -172,7 +191,7 @@ not found  kirimasim-vscode         pinned 19292db81765; needed from M7; not in 
 | `ok` | The pinned version, or for Python an accepted one |
 | `DIFFERS` | Another version or commit, or files that were changed |
 | `MISSING` | Not found, and needed now |
-| `not found` | Not found, and needed only from a later milestone or for a part of the checks |
+| `not found` | Not found, and needed only for a part of the work |
 
 The exit code is 1 when a line says `DIFFERS` or `MISSING`.
 
@@ -210,7 +229,7 @@ The rules about the form of the repository, such as a Japanese version of each d
 Use this way when you have a clone of the template itself, and want to keep it for the next project or for reading the example. The content is the same as with `dv.py init`:
 
 ```sh
-python3 scripts/dv.py create --name my_block --output ../my_block
+python3 scripts/dv.py create --name my_block --output ../my_block --git-init
 python3 scripts/dv.py create --name my_block --output ../my_block --git-init --apply
 ```
 
@@ -223,7 +242,7 @@ The first line is a preview and writes nothing. The second line makes the direct
 | Only files of the last commit of the template count | Your notes and local settings stay out. A warning tells when there are some |
 | `--git-init` makes a Git repository, and stages and commits nothing | The checks of a project ask Git for its files, so it needs a repository |
 
-After a failure, nothing of the project is left. To be sure that the second command makes what the preview showed, give it the `planId` of the preview with `--expect-plan-id`. With `--json` the answer is one JSON document for programs ([contract](../integration/create-json.md)). All options are in the [reference](REFERENCE.md#a-project-in-a-new-directory).
+After a failure, nothing of the project is left. To be sure that the second command makes what the preview showed, give it the `planId` of the preview with `--expect-plan-id`. The other options have to be the same in both. With `--json` the answer is one JSON document for programs ([contract](../integration/create-json.md)). All options are in the [reference](REFERENCE.md#a-project-in-a-new-directory).
 
 The command needs a clone with Git. An archive without `.git` does not work yet. It runs on macOS and Linux, and not on Windows itself.
 
@@ -236,11 +255,14 @@ The command needs a clone with Git. An archive without `.git` does not work yet.
 
 `scripts/verdict.py` decides whether a simulation passed, from its log, its result file and its exit code. A UVM test that reports errors still ends with exit code 0, so the exit code alone says little.
 
-Run a test with `--fail-on-error`, `--result=<file>` and `--max-time=<time>`, and keep its output, stdout and stderr, in a file. Then:
+`dv.py sim` and the regression call it for you. You need it only for a run of kirimasim that you started yourself, with `--fail-on-error`, `--result=<file>` and `--max-time=<time>`, and whose output, stdout and stderr, is in a file. To try it, give it the files of a run of `dv.py sim`:
 
 ```sh
-python3 scripts/verdict.py --test t_regs --kind register --log run.log --result result.json --exit-code 0
+python3 scripts/dv.py sim --test t_smoke
+python3 scripts/verdict.py --test t_smoke --kind scoreboard --log work/sim/t_smoke-1/run.log --result work/sim/t_smoke-1/result.json --exit-code 0
 ```
+
+The first line of `run.log` shows the options with which `dv.py sim` starts kirimasim.
 
 | Option | Value |
 | --- | --- |
@@ -270,13 +292,13 @@ pass  t_smoke  seed 1  work/sim/t_smoke-1
 | `--waves` | Write `waves.fst` too |
 | `--cov` | Measure functional and code coverage. The testbench has a build of its own for this |
 | `--build <name>` | Another build of `tb/sim.toml` than that of the test, such as `cmd_dma_1sq` |
-| `--out <directory>` | Another place than `work/sim/<test>-<seed>` |
+| `--out <directory>` | Another place than `work/sim/<test>-<seed>`. The files of an earlier run there are replaced |
 | `--timeout <seconds>` | Stop the run after this time. The default is 600 |
 | `--file <list>` | Another list than `tb/sim.toml` |
 
 A failure names the reasons, and the command that repeats the run with waveforms. The [description of the environment](../guide/environment.md#where-an-error-shows) says what each message means, and the [reference](REFERENCE.md#files-of-a-run) which files the directory has.
 
-`dv.py build` only builds. This is worth a separate step before many runs.
+`dv.py build` only builds. This is worth a separate step before many runs. `--name <build>` makes some of the builds.
 
 ### When a run fails
 
@@ -289,14 +311,15 @@ Begin with the first reason that the command prints. The figure leads from there
 | `the build ... failed with exit code ...` | The sources did not compile. The message names `build.log` |
 | `there is no result file` | kirimasim did not finish. Read the last lines of `run.log` |
 | `the run ended in stage ..., before the end of simulation` | The design was refused before time 0, for example for a construct that kirimasim does not take |
-| `the exit code is 1` | An assertion failed, or `$error` or `$fatal` was called |
+| `the exit code is 1`, `the result file counts ... of assertion_failures` | An assertion failed, or `$error` or `$fatal` was called. Look for `error:` in `run.log` |
+| `the UVM summary counts ...` | Only a count. The reason before or after it names the first message |
 | `the exit code is 4`, `the simulation ended with time_limit` | The limit of simulated time, `max_time` in `tb/sim.toml` |
-| `the run was stopped after ... s` | The limit of real time, `--timeout` |
+| `the run was stopped after ... s`, `the exit code is -1` | The limit of real time, `--timeout` |
 | `the log names the test (none), not ...` | The test did not start, for example because no class has this name |
 | `... UVM_ERROR or UVM_FATAL message(s), the first: ...` | The testbench found an error. The [table of messages](../guide/environment.md#where-an-error-shows) explains the ID in the brackets |
 | `the log has 0 UVM summaries instead of 1` | The simulation ended before the report phase |
-| `the scoreboard expected no command`, `no register operation ran` | Nothing was checked, so it is no pass |
-| `the scoreboard expected ... commands and ... completed` | Commands are missing at the end |
+| `the scoreboard expected nothing`, `no register operation ran` | Nothing was checked, so it is no pass |
+| `the scoreboard expected ..., and ... completed` | Something that the scoreboard expected is missing at the end |
 
 Several reasons often have one cause. Once it is repaired, run the same test with the same seed, and then the tests of the same tag.
 
@@ -339,13 +362,14 @@ The current `functional` set has 112 rows. With their seeds they are 217 jobs. A
 
 For a regression, set the wall time per job with `timeout` in the item table. The example allows 25 minutes. A new table has this value in its sheet `defaults`. A table without either a default or a test limit has no wall time limit in a regression. Run alone, `dv.py sim` and `regress/runners/sim.py` default to 600 seconds. An explicit `--timeout` on the runner limits the simulator even in a regression, where the job limit still applies. The limit on simulated time defaults to 50 ms. Set `max_time` in `tb/sim.toml` to change it for a test.
 
-Read `summary.md` in the directory of `--out` first. It has the verdicts of all steps together, the coverage of each build, the failures with the command that repeats each, and the versions of the tools. `junit.xml` beside it is for a CI system. Each step also has an Excel file, `report.xlsx`, with a sheet for its tests.
+Read `summary.md` in the directory of `--out` first. It has the verdicts of all steps together, the coverage of each build, the failures, and the versions of the tools. A failed simulation comes with the command that repeats it, and an item of step 3 or 4 with its reason and its log. `junit.xml` beside it is for a CI system. Each step also has an Excel file, `report.xlsx`, with a sheet for its tests.
 
 The exit code is 1 when a test or an item failed. A change of the workbook needs `dv.py vplan export` first, because the regression reads the TOML copy.
 
-To add the coverage of single runs, name their directories:
+To add the coverage of single runs, run them with `--cov` and name the directory that holds them:
 
 ```sh
+python3 scripts/dv.py sim --test t_smoke --cov
 python3 scripts/dv.py cov-report work/sim --out work/coverage
 ```
 
@@ -367,7 +391,7 @@ python3 scripts/dv.py regress --tag nightly --master-seed <number> --out work/ni
 
 `--master-seed` works with every tag.
 
-When a test fails with a new seed, `summary.md` has the command that repeats this one run. Find the cause before anything else: it can be in the design or in the test. When it is corrected, give the seed a place in the item table, so that it runs in every regression. The column Seeds takes a list, such as `1, 2, 2476748179`.
+When a test fails with a new seed, `summary.md` has the command that repeats this one run. Find the cause before anything else: it can be in the design or in the test. When it is corrected, give the seed a place in the item table, so that it runs in every regression: add a row for the same item with an empty ID, another name in Test, the same Args, and the seed in brackets, such as `[2476748179]`. Leave the number of seeds in the first row as it is. A list does not get new seeds at night.
 
 The workflow `nightly.yml` runs this command every night in GitHub Actions, and keeps the report as an artifact for as long as the settings of the repository say. The workflow `kirimasim-main.yml` runs the simulations once a week on the latest state of kirimasim, to find a change of the simulator before its release. In a new project both wait, because there is no test yet. Set the repository variables `NIGHTLY` and `KIRIMASIM_MAIN` to `on` when you want them (Settings, Secrets and variables, Actions, Variables). A start by hand works without a variable.
 
@@ -433,7 +457,7 @@ python3 scripts/new_agent.py stream --payload data:8 last:1
 python3 tests/sims/run.py --out work/sims --only stream stream_rules
 ```
 
-The name becomes the prefix of every file and class. `--payload` lists the signals that a transfer carries, each with its width of at most 64 bits. The skeleton speaks a handshake with `valid` and `ready`, as a source and as a sink. It has three parts:
+The name becomes the prefix of every file and class. `--payload` lists the signals that a transfer carries, each with its width of at most 64 bits. `new_agent.py --help` lists the names that are taken, such as `count`. The skeleton speaks a handshake with `valid` and `ready`, as a source and as a sink. It has three parts:
 
 | Files | Content |
 | --- | --- |
@@ -496,6 +520,9 @@ Each file of `mutants/` is a patch with one bug ([mutant](../GLOSSARY.md#mutant)
 | --- | --- |
 | `detected` | The check aimed at the bug found it |
 | `MISSED` | The simulation passed, did not compile, or failed for another reason. The exit code is 1 |
+| `NOT RUN` | With `--tests` alone: the simulation could not start, for example because a test has another name |
+
+`--only irq_early wr_half_rate` runs these mutants alone.
 
 Do the formal properties find the bugs of their blocks?
 
@@ -519,15 +546,15 @@ For each bug it runs the named tests, one after the other, until one fails. The 
 python3 scripts/dv.py formal --out work/formal
 ```
 
-It gives each block with the key `formal` in [blocks.toml](../strategy/blocks.toml), and each pair of an `[[equivalence]]`, to both checkers, compares their answers and replays each counterexample in kirimasim. A property that breaks comes with a [table](../guide/formal-tools.md#read-a-counterexample) of the inputs in each sample and a command that opens the waveform in Surfer. The [guide to the formal checkers](../guide/formal-tools.md) says how to build the checkers, read the result and add a target. Run nothing else beside it, because an answer depends on the time that a checker gets.
+It gives each block with the key `formal` in [blocks.toml](../strategy/blocks.toml), and each pair of an `[[equivalence]]`, to both checkers, compares their answers and replays each counterexample in kirimasim. A property that breaks comes with a [table](../guide/formal-tools.md#read-a-counterexample) of the inputs in each sample and a command that opens the waveform in Surfer. The [guide to the formal checkers](../guide/formal-tools.md) says how to build the checkers, read the result and add a target. A block with `same_as`, such as `crc32c_x64`, is compared with its twin only when `--block` names it, because no checker shows in time that the two are equal. Run nothing else beside the command, because an answer depends on the time that a checker gets.
 
 ## Ask about the missed points
 
 ```sh
-python3 scripts/dv.py unr --coverage work/regression --out work/unr
+python3 scripts/dv.py unr --coverage work/regress/<name> --out work/unr
 ```
 
-It takes the covers that no run of the regression in `work/regression` reached, and asks kirimasim-unr for each formal target whether a stimulus can reach them. `unr.md` in the directory of `--out` has the answers. A point that can be reached comes with the inputs that reach it. A point with a proof that nothing reaches it is a candidate for a person to review. The [guide to missed points](../guide/unr.md) says how to build the checkers of certificates, read the answers and ask about the toggles of a register.
+It takes the covers that no run of the regression in `work/regress/<name>` reached, and asks kirimasim-unr for each formal target whether a stimulus can reach them. `unr.md` in the directory of `--out` has the answers. A point that can be reached comes with the inputs that reach it. A point with a proof that nothing reaches it is a candidate for a person to review. The [guide to missed points](../guide/unr.md) says how to build the checkers of certificates, read the answers and ask about the toggles of a register.
 
 ## Assess the blocks
 
@@ -582,10 +609,11 @@ Keep the order: the comparison needs the old text.
 python3 scripts/dv.py vplan diff docs/dut/my_block_spec.docx
 python3 scripts/dv.py vplan diff docs/dut/my_block_spec.docx --mark
 python3 scripts/dv.py vplan extract docs/dut/my_block_spec.docx
+python3 scripts/dv.py vplan sources
 python3 scripts/dv.py vplan check
 ```
 
-`diff` lists each changed, moved, removed and added text, with the requirements that quote it and the items that cite them. With `--mark` it sets the Status of those rows to `changed` and writes the new version into `about`. After `extract`, `check` shows the quotes to correct and the new texts without a requirement.
+`diff` lists each changed, moved, removed and added text, with the requirements that quote it and the items that cite them. With `--mark` it sets the Status of those rows to `changed` and writes the new version into `about`. `sources` writes the new version into the plan. Then `check` shows the quotes to correct and the new texts without a requirement. When they are corrected, [write the TOML copies](#write-the-toml-copies).
 
 ### Write the TOML copies
 
@@ -636,7 +664,7 @@ The other rows come from you, or from an AI assistant with the [prompt](../ai/PR
 python3 scripts/dv.py vplan progress work/regress/<name>/sim work/regress/<name>/evidence --coverage work/regress/<name>/coverage/summary.json
 ```
 
-The directories are outputs of `kirimasim-regress run`, which judges each item. Several of them make one row: an item passes when it passes in one and fails in none. The row has the name of the directory above them. `--coverage` takes the summary of `dv.py cov-report`, or a coverage file of kirimasim. Without `--coverage` the two cells stay empty. A regression that did not finish is refused, and so is one that the sheet has already.
+The directory `evidence` is there after a regression with `--evidence`, and `formal` after one with `--formal`. All are outputs of `kirimasim-regress run`, which judges each item. Several of them make one row: an item passes when it passes in one and fails in none. The row has the name of the directory above them. `--coverage` takes the summary of `dv.py cov-report`, or a coverage file of kirimasim. Without `--coverage` the two cells stay empty. A regression that did not finish is refused, and so is one that the sheet has already.
 
 ### Write the sign-off record
 
@@ -702,7 +730,8 @@ The summary has one word for each check:
 | Message | What to do |
 | --- | --- |
 | `kirimasim is not found` | Set `KIRIMASIM` to the executable, or put it on `PATH` |
-| `UVM is not found` | Run `dv.py fetch-uvm`, or correct `UVM_HOME` |
+| `the UVM release is not here` | Run `dv.py fetch-uvm`. When the message names `UVM_HOME`, correct this variable or unset it |
+| `no row of the item table has the tag` | The message lists the tags that there are |
 | `the download failed` | Use `fetch-uvm --archive` |
 | `the file has ... tracked change(s)` | Accept or reject the changes in Word, save the file, and extract it again |
 | `it names a person or a company` | Word or Excel wrote a name into the file. Remove the personal information in Word and save it again |

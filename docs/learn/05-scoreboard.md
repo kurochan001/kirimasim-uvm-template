@@ -7,7 +7,7 @@ After this chapter you can go from an error in the log to the line of the design
 
 ## Who knows the right answer
 
-Chapter 2 ended with the line `SCOREBOARD`. The [scoreboard](../GLOSSARY.md#scoreboard) compares what the design did with what it should have done. So something has to know what it should have done.
+The log of chapter 2 had the line `SCOREBOARD`. The [scoreboard](../GLOSSARY.md#scoreboard) compares what the design did with what it should have done. So something has to know what it should have done.
 
 That is the [reference model](../GLOSSARY.md#reference-model), a piece of C++ in `tb/refmodel/`. It gets a command and the bytes of its source, and gives the status, the bytes of the destination and the CRC. It knows no clock and no bus. SystemVerilog calls it through [DPI-C](../GLOSSARY.md#dpi-c).
 
@@ -40,11 +40,11 @@ You plant a bug and look for its cause, as if you did not know it. Use a copy of
    The test fails. Look in `work/sim/t_reset-1/run.log` for the first of three `SCB_ENTRY` errors. The timestamp is in picoseconds, so 575000 means 575 ns.
 
    ```text
-   UVM_ERROR tb/env/cmd_dma_scoreboard.svh(93) @ 575000: uvm_test_top.env.scoreboard [SCB_ENTRY] word 2 of the completion entry is 00000002 instead of 00000001: SQ 0 CID 7043 opcode 1 LEN 24 SRC 30000000 DST b4002000 (cycle 58)
+   UVM_ERROR tb/env/cmd_dma_scoreboard.svh(...) @ 575000: uvm_test_top.env.scoreboard [SCB_ENTRY] word 2 of the completion entry is 00000002 instead of 00000001: SQ 0 CID 7043 opcode 1 LEN 24 SRC 30000000 DST b4002000 (cycle 58)
    ```
 
 4. Find out what word 2 of a completion entry holds: section 5.7 of the [specification](../dut/cmd_dma_spec.docx), or `vplan/spec.txt`. Which field is wrong? What does its description say?
-5. Open `work/sim/t_reset-1/waves.fst` in a viewer that reads FST. Go to 575 ns, and look at these signals below `tb_top.u_dut`: `sq_head`, `sq_head_after`, `state_q`, `m_axi_awvalid`, `m_axi_awid`, `m_axi_wvalid` and `m_axi_wdata`. Go back in time from the error. At which time does `sq_head` of queue 0 become 2, and what has happened on the bus before?
+5. Open `work/sim/t_reset-1/waves.fst` in a [viewer that reads FST](../FAQ.md#with-what-do-i-open-wavesfst). Go to 575 ns, and look at these signals below `tb_top.u_dut`: `sq_head`, `sq_head_after`, `state_q`, `m_axi_awvalid`, `m_axi_awid`, `m_axi_wvalid` and `m_axi_wdata`. Go back in time from the error. `sq_head` holds the heads of both queues, and its lower 8 bits are queue 0. At which time does queue 0 become 2, and what has happened on the bus before?
 6. Say in one sentence what the design does wrong. Then find the line in `rtl/cmd_dma_top.sv`.
 7. Undo the patch and rerun `t_reset` with the same seed. Write the result to a different directory to keep the failing log and waveform.
 

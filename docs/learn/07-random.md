@@ -56,6 +56,8 @@ The seed is the start of the generator. The same seed, with the same sources and
    python3 scripts/dv.py cov-report work/before --out work/before_3
    ```
 
+   After the share, the line names the bins that were missed. `cp_len[0]` is the first bin of the coverpoint `cp_len`. A name with `x_` is a [cross](../GLOSSARY.md#cross) of two coverpoints.
+
 3. In `tb/env/cmd_dma_item.svh`, change the constraint of the length to this one:
 
    ```systemverilog
@@ -91,6 +93,6 @@ After the change the missed bins of three runs include `cp_len[0]`, `cp_len[2]`,
 ## Answers
 
 1. The test, the seed, the version of the sources and the version of the tools, with the options. `dv.py` prints the command of a failed run, and `run.json` has a digest of the sources.
-2. Not much by itself. The thousand runs can all have avoided the same case. The coverage says which cases they reached, and mutants say whether the checks would notice.
+2. Not much by itself. The thousand runs can all have avoided the same case. The coverage says which cases they reached, and [mutants](../GLOSSARY.md#mutant) say whether the checks would notice.
 3. The constraints contradict each other, so no value fits them. The variables keep their old values. A test that goes on would repeat the last command, and look healthy.
 4. No. Weights are a means to reach the cases that matter. Combinations that the specification does not connect need no equal share.

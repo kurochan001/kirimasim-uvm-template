@@ -33,7 +33,7 @@ This has a consequence for you: `dv.py sim` knows no limit, and says `pass` for 
 
 ## Exercise
 
-Use a copy of the repository, or undo the changes at the end. Do not read the first lines of the patch before step 5.
+Use a copy of the repository, or undo the changes at the end. Do not read the first lines of the patch before step 5. Its name gives a part of the answer away, so ask the numbers for the evidence.
 
 1. Measure the good design:
 
@@ -90,5 +90,5 @@ The data is right, so the scoreboard and the assertions of the bus have nothing 
 
 1. The value would depend on the seed. Nobody could say whether a change of the design or a change of the seed moved it.
 2. The limit says what the user of the design needs. The design may become a little slower for a good reason, such as a higher clock. A limit at the measured value would fail then, and would teach people to raise it.
-3. The addresses go out ahead of the data, so the next burst waits already when one ends. The bus is full in both cases. This was measured with the bug `burst_short`. With a memory that takes long for each address it would be different.
+3. The addresses go out ahead of the data, so the next burst waits already when one ends. The bus is full in both cases. This was measured with the bug `burst_short`. The scoreboard rejects that bug all the same, because the specification fixes the bursts. With a memory that takes long for each address it would be different.
 4. The register is a part of the design. A wrong counter would confirm itself.

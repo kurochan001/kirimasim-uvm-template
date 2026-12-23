@@ -37,6 +37,19 @@
 5. ないテストを動かします：`python3 scripts/dv.py sim --test t_smok`。メッセージを読みます。
 6. 実行を不合格にします。`tb/seq/cmd_dma_command_vseqs.svh` を開き、`cmd_dma_smoke_vseq` の `run_all(1)` を `run_all(2)` に変えます。テストは、誰も渡していないコマンドを待つことになります。動かす前に、何が起きるかを書き留めます。動かして理由を読み、変更を戻します。
 
+結果は次のとおりです。
+
+- 手順 4：違うのは始めの行の、シードとパスだけです。`t_smoke` は決まったコマンドを 1 つ渡すだけなので、シードを変えても動きは変わりません。`t_backpressure` なら、シードごとに違うコマンドが出ます。
+- 手順 6：テストは上限まで待ち、ID が `HANG` の `UVM_FATAL` で止まります。メッセージは `no completion entry 1 after 20000 cycles` です。
+
+ログには、見慣れなくてもエラーではない行が 3 種類あります。
+
+| 行 | 意味 |
+| --- | --- |
+| `[PERF]` | 性能モニタが測った値。[第 9 章](09-performance.ja.md)で使う |
+| `GOALS: named 0 reached 0` | テストは、届かなければならない場合を[ゴール](../GLOSSARY.ja.md#goal)として挙げられる。このテストは 1 つも挙げていない |
+| `property attempts still pending at end of simulation` | シミュレーションが終わったときに、まだ途中だったアサーションの数。合格でも不合格でもない |
+
 ## メッセージの読み方
 
 UVM の行は、どれも同じ部分でできています。

@@ -97,10 +97,11 @@ You follow three accesses to the registers of cmd_dma through the agent. The tes
 
 What to look for:
 
+- In step 4 the sequencer has no line. It hands the item on and reports nothing.
 - The sequence asks at time 0, and the driver begins at 45000. What does it wait for? Look at `rst_n` at the end of the file.
 - An access takes two clock edges. In the first `penable` is 0. This is the setup phase of APB, and the second is the access phase.
 - The second access begins in the cycle after the first one. The monitor says `idle=0`.
-- In step 6 the design answers with `pslverr 1`, and the monitor reports the error `APB_RESPONSE`. Section 4.1 of the [specification](../dut/cmd_dma_spec.docx) says that this answer is right. The monitor reports it because nobody told the agent that an error is expected. The setting is `err_mode`, in the [description of the environment](../guide/environment.md#the-settings).
+- In step 6 the design answers with `pslverr 1`, and the monitor reports the error `APB_RESPONSE`. The test adds `WRONG_DATA`, because it expected the value of the register ID. Section 4.1 of the [specification](../dut/cmd_dma_spec.docx) says that this answer is right. The monitor reports it because nobody told the agent that an error is expected. The setting is `err_mode`, in the [description of the environment](../guide/environment.md#the-settings).
 
 ## Questions
 

@@ -10,7 +10,7 @@ The terms of this repository: a short definition, where it is used, and the clau
 | --- | --- |
 | Planning | [Requirement](#requirement), [Quote](#quote), [Verification item](#verification-item), [Verification plan](#verification-plan), [Priority](#priority), [Block](#block), [Assessment](#assessment), [Exclusion](#exclusion), [Sign-off](#sign-off), [Validation](#validation) |
 | Testbench and UVM | [Testbench](#testbench), [UVM](#uvm), [Agent](#agent), [Passive agent](#passive-agent), [Driver](#driver), [Sequencer](#sequencer), [Sequence](#sequence), [Virtual sequence](#virtual-sequence), [Item](#item), [Monitor](#monitor), [Analysis port](#analysis-port), [Virtual interface](#virtual-interface), [Phase](#phase), [Objection](#objection), [Factory](#factory), [Skeleton](#skeleton) |
-| Registers | [Register model](#register-model), [Mirror](#mirror), [Volatile](#volatile), [Adapter](#adapter), [Predictor](#predictor), [PSLVERR](#pslverr) |
+| Registers | [Register model](#register-model), [Mirror](#mirror), [Volatile](#volatile), [Adapter](#adapter), [Predictor](#predictor), [PSLVERR](#pslverr), [W1C](#w1c) |
 | Checks | [Scoreboard](#scoreboard), [Reference model](#reference-model), [DPI-C](#dpi-c), [Open array](#open-array), [Checker](#checker), [bind](#bind), [SVA](#sva), [Assertion](#assertion), [Property](#property), [Sampled value](#sampled-value), [Vacuous pass](#vacuous-pass), [X](#x) |
 | Stimulus | [Stimulus](#stimulus), [Directed test](#directed-test), [Constrained random](#constrained-random), [Constraint](#constraint), [Seed](#seed), [Goal](#goal) |
 | Coverage | [Coverage](#coverage), [Functional coverage](#functional-coverage), [Code coverage](#code-coverage), [Covergroup](#covergroup), [Coverpoint](#coverpoint), [Bin](#bin), [Cross](#cross), [Cover property](#cover-property), [Evidence](#evidence) |
@@ -470,6 +470,10 @@ A [sequence](#sequence) that makes no items of its own bus. It uses the host, th
 ## Volatile
 
 Said of a register field that the hardware changes by itself, such as a status bit. Its [mirror](#mirror) is only a memory of the last access.
+
+## W1C
+
+Write 1 to clear. The access type of a status bit that the hardware sets. Software writes 1 to make it 0, and a 0 leaves it as it is. When the hardware sets the bit in the cycle of the write, the bit stays 1. Other types are RW, RO and WO: read and write, read only, write only.
 
 ## Wait state
 

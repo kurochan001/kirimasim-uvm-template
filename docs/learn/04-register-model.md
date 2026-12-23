@@ -51,8 +51,14 @@ The testbench [tb_mirror.sv](registers/tb_mirror.sv) holds the generated registe
 
 3. Step 2 takes no time. Why?
 4. In step 4 the mirror is wrong. Look at the warnings of UVM between the lines. What do they say about the fields of INT_STATUS?
-5. In step 6 the test writes 2, and the mirror becomes 0. Look up the access type of the field in the [table](../dut/registers.md). What would the mirror be for a field of the type RW?
-6. Change the value of step 6 to 1, and write down the three values before you run it. Undo the change at the end.
+5. In step 6 the test writes 2, and the mirror becomes 0. Look up the access type of the field in the [table](../dut/registers.md), and what [W1C](../GLOSSARY.md#w1c) means. What would the mirror be for a field of the type RW?
+6. Change the value of step 6 to 1, and write down the three values before you run it. The run compares the lines with those above, so it ends with `FAIL learn_mirror` this time. That is as it should be. Undo the change at the end.
+
+What you should see:
+
+- Step 3: `set` changes a value in the model alone. Nothing goes over the bus.
+- Step 5: the field is W1C. The 1 that is written clears the bit, and the model knows this. The mirror of an RW field would be 2, the value written.
+- Step 6: all three values are 2. The 1 goes to another bit, and a 0 leaves a W1C bit as it is.
 
 ## What this means for a test
 

@@ -12,7 +12,7 @@
 
 ## 1. リポジトリを取得する
 
-Linux x86-64（glibc 2.38 以降）または Apple シリコンの macOS 14 以降を使います。Git、curl、tar、Python 3.12（venv と pip を含む）、C++17 に対応した `c++` が必要です。C++ はシミュレーションから呼ぶ参照モデルのビルドに使います。
+Linux x86-64（glibc 2.38 以降）または Apple シリコンの macOS 14 以降を使います。Git、curl、tar、Python 3.12 以降（venv と pip を含む）、C++17 に対応した `c++` が必要です。C++ はシミュレーションから呼ぶ参照モデルのビルドに使います。
 
 新しいターミナルで、書き込みのできるディレクトリから始めます。以下のコマンドは同じシェルで順番に実行してください。途中でエラーが出たら、その段階で止めて原因を確認します。
 
@@ -85,7 +85,7 @@ python3 scripts/dv.py doctor
 | 表示 | 確認すること |
 | --- | --- |
 | `ok` | kirimasim が `0.7.1 (e7a1e0c8ec14)`、UVM が `2020.3.2`。Python、openpyxl、et-xmlfile も確認します。 |
-| `not found` | 初回は kirimasim-regress、kirimasim-unr、フォーマル検査器、VS Code 拡張がなくても動きます。 |
+| `not found` | そのツールのクローンが、まだ `KIRIMA_TOOLS` にありません。初回は kirimasim-regress、kirimasim-unr、フォーマル検査器、VS Code 拡張がなくても動きます。 |
 | `MISSING`、`DIFFERS` | 該当する行のツールを見直し、最後に `0 problem(s)` となることを確かめます。 |
 
 ## 4. 最初のテストを実行する
@@ -125,8 +125,9 @@ UVM_FATAL :    0
 | `work/first/run.json` | テスト名、シード、合否を示す `passed`、不合格の理由 `reasons` |
 | `work/first/perf.json` | コマンドごとの測定値。`dv.py perf` が読みます。 |
 | `work/first/coverage.json` | 手順 5 で集計するカバレッジの生データ |
+| `work/first/result.json`、`work/first/measurements.json` | スクリプトと kirimasim-regress が読みます。ここでは使いません。 |
 
-ここで終了しても構いません。次は、同じテストに `--seed 2 --waves` を指定し、出力先も変えてみます。波形は `work/second/waves.fst` です。
+ここで終了しても構いません。次は、同じテストに `--seed 2 --waves` を指定し、出力先も変えてみます。波形は `work/second/waves.fst` です。ビューアは [FAQ](../FAQ.ja.md#wavesfst-は何で開きますか) にあります。すでにあるディレクトリを指定すると、`dv.py sim` は前の実行のファイルを断りなく置き換えます。
 
 ```sh
 python3 scripts/dv.py sim --test t_smoke --seed 2 --waves --out work/second
@@ -144,7 +145,7 @@ python3 scripts/dv.py cov-report work/first --out work/first-report
 head -n 12 work/first-report/coverage.md
 ```
 
-タグを指定したので `detached HEAD` と表示されます。コミットが `e7a1e0c8ec14` であることを確認してください。`work/first-report/coverage.md` を開きます。集計したのはシード 1 の 1 回分です。64 バイトの COPY だけでは未到達のビンが残ります。
+タグを指定したので `detached HEAD` と表示されます。タグが `is not a commit!` という警告も出ることがありますが、問題はありません。コミットが `e7a1e0c8ec14` であることを確認してください。`work/first-report/coverage.md` を開きます。集計したのはシード 1 の 1 回分です。64 バイトの COPY だけでは未到達のビンが残ります。手順 6 の表の数字は、コマンドが最後に表示する `cmd_dma: 1 runs; ...` の行にあります。
 
 ## 6. スモーク回帰を実行する（任意）
 
@@ -159,7 +160,7 @@ python3 scripts/dv.py vplan check
 python3 scripts/dv.py vplan export --check
 ```
 
-`kirimasim-regress` の行が `ok` になり、両ブックの検査と写しの照合が通ったら、最大 2 並列で実行します。
+`kirimasim-regress` の行が `ok` になり、両ブックに `0 error(s), 0 warning(s)` の行が出れば合格です。`differs from the assessment` の行は注記で、規則が提案する方法と違うものを人が選んだことを示します。続いて、最大 2 並列で実行します。
 
 ```sh
 python3 scripts/dv.py regress --tag smoke --jobs 2 --out work/smoke-01
@@ -167,7 +168,7 @@ head -n 12 work/smoke-01/coverage/coverage.md
 git status --short
 ```
 
-`the item has no test` は、計画にある項目のうち、まだテストを割り当てていないものを示します。結果の `partial regression` は、タグで一部のテストを選んだためです。実行したテストの成否は `work/smoke-01/summary.md`、カバレッジは `work/smoke-01/coverage/coverage.md` で確認します。同じ回帰をもう一度実行するときは、新しい出力先を指定します。
+警告 `the item has no test` に出る 3 項目は、人がレビューで判定するものです。最後の行の `3 items not run` も、この 3 項目です。結果に `This regression is partial` とあるのは、タグで一部のテストを選んだためです。実行したテストの成否は `work/smoke-01/summary.md`、カバレッジは `work/smoke-01/coverage/coverage.md` で確認します。同じ回帰をもう一度実行するときは、新しい出力先を指定します。
 
 | 実行した範囲 | 合格 | カバーグループ | cover 文 | 行 | 分岐 | トグル |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -204,6 +205,8 @@ python3 scripts/dv.py doctor
 command -v patch
 ```
 
+kirimasim-formal をビルドすると、`informal` と `kirimasim-formal` の 2 つのプログラムができます。ここのスクリプトは前者を、手順 10 は後者を使います。
+
 ### 7.2 通常の回路で割り込みのタイミングを調べる
 
 ほかの回帰やビルドが終わってから実行します。検査には時間制限があります。
@@ -223,7 +226,7 @@ pass  cmd_dma_irq        2 samples  8 of 8 assertions hold, 5 of 5 covers are re
 | `formal.json` で見るもの | この例で分かること |
 | --- | --- |
 | `ap_not_early` が `bounded` | 仮定の下で調べた 2 サンプルの範囲では、件数によらない割り込みが早く出る反例はありません。 |
-| `cp_count_before_time` が `reached` | タイマーの残りが 2 のとき、時間切れより先に件数の条件を満たす例が少なくとも 1 つあります。 |
+| `cp_count_before_time` が `reached` | タイマーの残りが 2 のとき、時間切れより先に件数の条件を満たす例が少なくとも 1 つあります。`depth` が 3 なのは、このブロックのカバーを、アサーションより 1 サンプル多く調べるためです。 |
 | `engine` | この 2 件には両方の検査器の名前が並びます。 |
 
 2 サンプルで長いタイマーを調べられるのは、リセット中か、条件 `sound` を満たす任意の状態から始められるためです。`ap_sound` で次の状態もこの条件を保つことを確かめます。[第 10 章](10-formal.ja.md)で、この不変条件の役割を説明します。
@@ -251,7 +254,7 @@ ls "$replay/replay.vcd"
 git status --short
 ```
 
-今回の `stimulus.sv` の初期値を 10 進数に直すと、設定値 `timeout_q` は 256、経過 `age_q` は 255、残り `timer_q` は 2 でした。待ち始めを 1 と数えるため、255 + 2 = 256 + 1 です。件数の条件は未成立ですが、変更後の回路では残り 2 で `set` が 1 になり、1 サイクル早く割り込みが出ます。反例の値は検査器によって変わることがあります。
+今回の `stimulus.sv` の初期値を 10 進数に直すと、設定値 `timeout_q` は 256、経過 `age_q` は 255、残り `timer_q` は 2 でした。待ち始めを 1 と数えるため、255 + 2 = 256 + 1 です。件数の条件は未成立ですが、変更後の回路では残り 2 で `set` が 1 になり、この状態からは 1 サイクル早く割り込みが出ます。リセットから始めた場合は、残り 3 で出るので 2 サイクル早くなります。反例の値は変わることがあります。Mac での実行では 128、127、2 でした。
 
 図では時間切れの条件に注目するため、件数を簡略化しました。実際の反例も図の各行も `cpl = 0` で、`by_count = 0` です。
 
@@ -269,6 +272,8 @@ head -n 11 work/smoke-formal/sim/summary.md work/smoke-formal/formal/summary.md
 git status --short
 ```
 
+macOS arm64 では 3 分から 4 分かかりました。1 つの項目が、何も表示しないまま 2 分ほど続くことがあります。
+
 | 結果のファイル（`work/smoke-formal/` 以下） | 今回の結果 |
 | --- | --- |
 | `sim/summary.md` | シミュレーション 11/11 回合格 |
@@ -279,7 +284,7 @@ git status --short
 
 ## 8. UNR で未達の原因を調べて検証パターンを追加する
 
-[0.7.1 の機能回帰](../notes/kirimasim-0.7.1.ja.md)で 1 回も成立しなかった [cmd_dma_check.sv](../../rtl/cmd_dma_check.sv) の `cp_unused` を、UVM テストでカバーします。まず [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) で到達例を探し、その入力をヒントにテストを 1 ケース増やします。RTL とカバー条件は変えません。
+[0.7.1 の機能回帰](../notes/kirimasim-0.7.1.ja.md)で 1 回も成立しなかった [cmd_dma_check.sv](../../rtl/cmd_dma_check.sv) の `cp_unused` を、UVM テストでカバーします。まず [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) で到達例を探し、その入力をヒントにテストを 1 ケース増やします。RTL とカバー条件は変えません。いまは `t_unused_fields` がこのカバーに届きますが、そのテストがまだない時点のつもりで進めてください。
 
 ```systemverilog
 cp_unused: cover property (@(posedge clk) valid && opcode == NOP && status == OK && len > 13'd4096 && src[2:0] != 3'd0);
@@ -291,7 +296,7 @@ cp_unused: cover property (@(posedge clk) valid && opcode == NOP && status == OK
 
 ### 8.1 追加前の UVM カバレッジを測る
 
-手順 4 の環境、手順 5 の集計用ソース、手順 7.1 の kirimasim-formal-native を使います。Python 3.12 で、テンプレートのルートから始めます。kirimasim-unr をまだ取得していない場合は次を実行します。
+手順 4 の環境、手順 5 の集計用ソース、手順 7.1 の kirimasim-formal-native を使います。Python 3.12 以降で、テンプレートのルートから始めます。kirimasim-unr をまだ取得していない場合は次を実行します。
 
 ```sh
 git clone https://github.com/kurochan001/kirimasim-unr.git \
@@ -307,7 +312,7 @@ lab="$PWD/work/unr-01"
 mkdir "$lab"
 python3 scripts/dv.py sim --test t_bad_cmd --seed 1 --cov --out "$lab/before"
 python3 scripts/dv.py cov-report "$lab/before" --out "$lab/before-report"
-grep -F 'tb_top.u_dut.u_check.cp_unused' "$lab/before-report/summary.json"
+grep -F 'tb_top.u_dut.u_check.cp_unused":' "$lab/before-report/summary.json"
 ```
 
 `t_bad_cmd` は合格しますが、`"tb_top.u_dut.u_check.cp_unused": 0` と表示されます。[既存の NOP](../../tb/seq/cmd_dma_command_vseqs.svh) は SRC が非整列でも LEN が 0 で、`len > 4096` を満たしません。
@@ -385,7 +390,7 @@ expect_status(OK, "NOP ignores large LEN and unaligned SRC", NOP, 4097, src + 1,
 変更前後でテストベンチが異なるため、別々に作成したレポートを比較します。元のクローンで `git status --short` が空のままかも確認します。
 
 ```sh
-grep -F 'tb_top.u_dut.u_check.cp_unused' "$lab/before-report/summary.json" "$lab/after-report/summary.json"
+grep -F 'tb_top.u_dut.u_check.cp_unused":' "$lab/before-report/summary.json" "$lab/after-report/summary.json"
 grep -E 'SCOREBOARD:|^UVM_(ERROR|FATAL) *:' "$lab/before/run.log" "$lab/after/run.log"
 git status --short
 ```
@@ -394,7 +399,7 @@ git status --short
 | --- | ---: | ---: |
 | ブロック単独の `tb.dut.cp_unused` | MISS（0/1） | HIT（1/1） |
 | UVM の `tb_top.u_dut.u_check.cp_unused` の成立回数 | 0 | 5（Covered） |
-| UVM で到達した cover 文 | 40/171 | 41/171 |
+| UVM で到達した cover 文 | 55/219 | 56/219 |
 | スコアボードの完了数 / 期待数 | 60/60 | 61/61 |
 | `UVM_ERROR` / `UVM_FATAL` | 0 / 0 | 0 / 0 |
 
@@ -776,8 +781,6 @@ python3 scripts/dv.py doctor
 | UNR が測定点を照合できない | 8.2 と 8.3 のファイル順とオプションを確認します。`plan.json` の `source` は `coverage.json` の `sources` の添字、行、列です。UVM の統合結果は使いません。 |
 | 手順 10.2 の `informal.log` に `unrecognized subcommand` と出る | `INFORMAL` には `informal` ではなく `kirimasim-formal` を指定します。手順 7.1 のビルドで、両方が `target/release` にできます。 |
 | Surfer に信号が並ばない | `view.sucl` と `replay.vcd` が同じブロックのものかを確認します。コマンドファイル内の信号名は `kf_tb.dut` で始まります。 |
-| 回帰やフォーマル検証で `exists already` | `--out` に未使用の名前を指定します。続く `grep` や `replay` のパスも同じ名前に変えてください。 |
+| 回帰やフォーマル検証で `exists already` | `--out` に未使用の名前を指定します。前の結果を置き換えるのは `sim` と `cov-report` だけです。続く `grep` や `replay` のパスも同じ名前に変えてください。 |
 
-2026-12-22 に Linux x86-64 で新しいクローンから実行しました。手順 7 と 8 では、固定したコミットからビルド済みの検査器を再利用しました。macOS の手順は、この確認では未実行です。
-
-手順 10 は、2026-12-23 に macOS arm64 で新しいクローンから実行しました。それより前の手順のツールは、用意済みのものを使いました。Linux では未実行です。
+2026-12-22 に Linux x86-64 で新しいクローンから実行しました。手順 7 と 8 では、固定したコミットからビルド済みの検査器を再利用しました。2026-12-23 には、2 人の[読者](../notes/m9-reader-test.ja.md)が macOS arm64 で、新しいクローンからすべての手順を実行しました。検査器はビルド済みのものを使い、Surfer は開いていません。手順 10 は Linux では未実行です。

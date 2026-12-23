@@ -61,20 +61,23 @@ Use a copy of the repository, because you will plant a bug and write into the pl
 
    Which of them find the bug? Read `summary.md` of each. How many items passed, and how many have no result?
 3. Take the failure from `work/night2/summary.md`. Say from the message alone which command went wrong and what the design did. Then run the command that the report gives for it.
-4. Undo the change of step 1. Repeat the failing run, and then the whole night with the same master seed, into `work/after`.
+4. Undo the change of step 1. Repeat the failing run, and then the whole night with the same master seed, into `work/night2_good`.
 5. Add the good regression to the plan, and look at the last row of the sheet `progress`:
 
    ```sh
-   python3 scripts/dv.py vplan progress work/after/sim --coverage work/after/coverage/summary.json
+   python3 scripts/dv.py vplan progress work/night2_good/sim --coverage work/night2_good/coverage/summary.json
    ```
+
+   It says `no week: the cell stays empty`, because the plan of the example does not name its first week.
 
 6. Write a sign-off record, and read its section State:
 
    ```sh
-   python3 scripts/dv.py signoff --regression work/after --out work/record.md
+   python3 scripts/dv.py signoff --regression work/night2_good --out work/record.md
    ```
 
    Which of the open points could you close by running something, and which need a person?
+7. Undo the change of the plan workbook with `git checkout -- vplan/cmd_dma_plan.xlsx`.
 
 ## A solution
 
@@ -88,7 +91,7 @@ Step 2 gave this in our run:
 | `night1` | 11 of 11 passed | 6 | 0 |
 | `night2` | 10 of 11 passed | 5 | 1 |
 
-`t_bad_cmd` tries the codes 0x04, 0x80 and 0xFF, which look like a good choice and miss this bug. `t_multi_sq` draws its invalid codes at random. With the seeds 1 to 3 of the table it does not meet one of the four, with the first master seed neither, and with the second it does. 108 of the 117 items were not selected, and 3 have no result, because `smoke` is a small part of the table. The report says at its top that the regression is partial.
+`t_bad_cmd` tries the codes 0x04, 0x80 and 0xFF, which look like a good choice and miss this bug. `t_multi_sq` draws its invalid codes at random. With the seeds 1 to 3 of the table it does not meet one of the four, with the first master seed neither, and with the second it does. 108 of the 117 items were not selected, because `smoke` is a small part of the table. 3 have no result in any regression: they are reviews of the RTL, and a person does them. The report says at its top that the regression is partial.
 
 Step 3: the message is
 
@@ -100,9 +103,20 @@ Word 3 has the status in its upper byte. The design reported 0, success, where 1
 
 Step 4: both pass. A pass of this one seed shows that this failure is gone. The night with the same master seed shows that no other test of it needs the bug.
 
-Step 5: the row is called `after (partial)` and has 6 items passed of 117. The row above it, from a whole regression, has more. Nothing has become worse: a partial regression shows less. So the plan gets the rows of whole regressions only.
+Step 5: the row is called `night2_good (partial)` and has 6 items passed of 117. The row above it, from a whole regression, has more. Nothing has become worse: a partial regression shows less. So the plan gets the rows of whole regressions only.
 
-Step 6: the record names the sources without a commit, the partial regression, the items that were not selected and the missing result of the planted bugs. You can close these by running something. The rows without a review and the rows of `docs/reviews/` without a decision need a person.
+Step 6: the section State of our record:
+
+```text
+4 points are open:
+
+- The regression did not run every test of the item table
+- 108 items: not selected (REG-RESET, REG-LIMITS, ...)
+- No result of the mutants was given
+- dv.py vplan check --signoff: 1 × is not reviewed (REG-REFUSED)
+```
+
+You can close the first three by running something: the whole regression, and `scripts/mutate.py`. The last one needs a person who reviews the row. Yours may not have it: it depends on the state of the item table.
 
 ## Questions
 

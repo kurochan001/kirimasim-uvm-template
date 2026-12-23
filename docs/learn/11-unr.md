@@ -65,7 +65,7 @@ Use a copy of the repository with the tools of the [guide to missed points](../g
    ```sh
    python3 scripts/dv.py sim --test t_irq_coalesce --seed 1 --cov --out work/most
    python3 scripts/dv.py cov-report work/most --out work/most-report
-   grep u_irq.cp_most work/most-report/summary.json
+   grep 'u_irq.cp_most":' work/most-report/summary.json
    ```
 
 5. Now add an assumption that is too strong, above `ap_below`, and ask again with another directory for `--out`. Keep the coverage of step 2:

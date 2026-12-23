@@ -2,7 +2,8 @@
 
 [日本語](10-formal.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-The [original exercise](../notes/m6-formal.md) used kirimasim 0.7.0, kirimasim-formal-native `1cecfc1` and kirimasim-formal `5cca453`. The [0.7.1 check](../notes/kirimasim-0.7.1.md) records which checks ran again.
+Checked with: kirimasim 0.7.1.
+The two checkers were those of [tools.lock.json](../../tools.lock.json).
 
 After this chapter you can run a formal check of a small block, read its counterexample, and say what its result covers.
 
@@ -61,7 +62,7 @@ Use a copy of the repository, and build the checkers with the [guide](../guide/f
 
 ## A solution
 
-Step 1 prints `8 of 8 assertions hold, 5 of 5 covers are reached`.
+Step 1 prints `2 samples  8 of 8 assertions hold, 5 of 5 covers are reached`. The 2 samples are those of the assertions. The covers of this block get 3, because one is used up by the reset.
 
 Step 2 prints two lines below the target, and then the table:
 
@@ -70,7 +71,7 @@ ap_not_early: violated at sample 0, and in the replay with kirimasim too
 cp_count_before_time: unreached within 3 samples
 ```
 
-In our run the first state had a timeout of 256, 255 cycles that have passed, and 2 that are left. The solver chooses the values, so yours may differ. The bug ends the time when 3 cycles or fewer are left. So the interrupt comes after 255 cycles and not after 256.
+In our run the first state had a timeout of 256, 255 cycles that have passed, and 2 that are left. The solver chooses the values, so yours may differ. The bug ends the time when 3 cycles or fewer are left. In this state the interrupt comes after 255 cycles and not after 256, one cycle early. From a reset it comes two cycles early, because the block is then already done when 3 are left. The checker may begin in any state that fits the description, and not only in those that the faulty block reaches.
 
 The cover asks for a completion that reaches the count while 2 cycles are left and the time has not ended. With the bug the time has always ended by then, so nothing reaches it.
 

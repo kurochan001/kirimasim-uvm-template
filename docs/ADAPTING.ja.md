@@ -18,6 +18,7 @@
 | AXI4 でメモリを読み書きするポート | エージェント `axi4_mem` がメモリの役をする。幅は `axi4_pkg.sv` にある。試したのは題材の幅だけ |
 | `valid` と `ready` のストリーム | `scripts/new_agent.py` がエージェントを書く。信号は 64 ビットまで |
 | ほかのバス | `new_agent.py` のスケルトンに手を入れるか、[プロンプト](ai/PROMPT_AGENT.ja.md)で下書きする |
+| イベントやイネーブルのような、バスではない単独の入力 | エージェントはない。その信号と、それを動かすタスクを持つインターフェースがあれば足りる。タスクは、テストかそのシーケンスから呼ぶ |
 | VHDL、アナログ、遅延付きのネットリスト | なし。シミュレータが読むのは SystemVerilog で、計画でも対象外 |
 
 エージェントは、プロトコルの一部を[扱いません](guide/environment.ja.md#エージェントが扱わないもの)。頼る前に、この一覧を読んでください。ツールが受け付けないものは、回避策とともに[ツールの不足](notes/tool-gaps.ja.md)にあります。
@@ -27,7 +28,7 @@
 | 部分 | すること |
 | --- | --- |
 | `docs/dut/<名前>_spec.docx`、`vplan/` | `dv.py` が作る空のファイルから、自分で書く |
-| `rtl/`、`rtl/regs/<名前>_regs.toml` | 自分で書く。`rtl/common/sync_fifo.sv` は、使っても使わなくても残す |
+| `rtl/`、`rtl/regs/<名前>_regs.toml` | 自分で書く。`rtl/common/sync_fifo.sv` は、使っても使わなくても、ブロックの一覧の記述とともに残す。使わないなら、シート `strategy` の行にそう書く |
 | `rtl/regs/*.sv`、`tb/ral/`、`docs/dut/registers.md` | `gen_regs.py` が作る。手で直さない |
 | `docs/strategy/blocks.toml` | 自分のブロックを足す |
 | `tb/env/`、`tb/seq/`、`tb/tests/`、`tb/refmodel/`、`tb/sva/`、`tb/tb_top.sv` | 自分で書く |
@@ -46,28 +47,31 @@
 
 1. 仕様書を書き、文章を取り出します（[段階 1](guide/building.ja.md#段階-1仕様書)）。
 2. レジスタを記述し、ファイルを作ります（[段階 2](guide/building.ja.md#段階-2レジスタ記述)）。
-3. 項目表と計画を作ります（[段階 4](guide/building.ja.md#段階-4検証項目表)と[段階 5](guide/building.ja.md#段階-5検証計画)）。優先度 1 の項目を、まず少しだけ書きます。
+3. 項目表を作ります（[段階 4](guide/building.ja.md#段階-4検証項目表)）。優先度 1 の項目を、まず少しだけ書きます。
 4. 小さなブロックにプロパティを付けて RTL を書き、ブロックを一覧に載せます（[段階 3](guide/building.ja.md#段階-3ブロック)と[段階 6](guide/building.ja.md#段階-6設計とプロパティ)）。`dv.py formal` は、テストベンチがないうちからブロックを調べられます。
-5. 足りないエージェントを始めます。
+5. 計画を作ります（[段階 5](guide/building.ja.md#段階-5検証計画)）。ブロックの一覧より後にするのは、`dv.py assess` が一覧にあるファイルを読み、1 つでもなければ止まるからです。RTL が後になるときは、いまあるブロックだけを一覧に載せ、増えたら段階 5 のコマンドをもう一度実行します。
+6. 足りないエージェントを始めます。
 
    ```sh
    python3 scripts/new_agent.py stream --payload data:8 last:1
    ```
 
-6. 下の「最小の環境」を、テスト 1 つで作ります。`dv.py sim --test t_smoke` で動かします。
-7. 仕様書から参照モデルを書き、次にスコアボードとほかのテストを書きます（[段階 7](guide/building.ja.md#段階-7参照モデルと入れるバグ) から[段階 9](guide/building.ja.md#段階-9環境テスト最初の回帰)）。
-8. 早いうちにバグを入れます。1 つにつき数行で、テストが正しい場所を見ているかどうかが分かります。
-9. `dv.py regress` を動かし、届かなかったものを見て、[段階 10](guide/building.ja.md#段階-10性能) から[段階 13](guide/building.ja.md#段階-13回帰報告書サインオフ) へ進みます。
+7. 下の「最小の環境」を、テスト 1 つで作ります。`dv.py sim --test t_smoke` で動かします。
+8. 仕様書から参照モデルを書き、次にスコアボードとほかのテストを書きます（[段階 7](guide/building.ja.md#段階-7参照モデルと入れるバグ) から[段階 9](guide/building.ja.md#段階-9環境テスト最初の回帰)）。
+9. 早いうちにバグを入れます。1 つにつき数行で、テストが正しい場所を見ているかどうかが分かります。
+10. `dv.py regress` を動かし、届かなかったものを見て、[段階 10](guide/building.ja.md#段階-10性能) から[段階 13](guide/building.ja.md#段階-13回帰報告書サインオフ) へ進みます。
 
 どの段階の後でも、`python3 tools/local_ci.py` を動かします。検査の横の `none` は、その種類のものがまだないという意味です。
 
 ## 最小の環境
 
-`pkt_sum` の環境は、エージェントのほかに次のファイルでできています。
+どの案件にも、読んで参考にできる小さなテストベンチが 1 つあります。[tests/reuse/tb_timer.sv](../tests/reuse/tb_timer.sv) と、その一覧 [sim.toml](../tests/reuse/sim.toml) です。タイマーのレジスタテストで、エージェントの設定の作り方と渡し方、レジスタモデルのつなぎ方、`tb/common/` の使い方が分かります。`new_agent.py` のエージェントには、`tests/sims/agents/tb_<名前>.sv` に例があります。送り側と受け側の `role` の設定も、そこで分かります。
+
+`pkt_sum` の環境は、これより大きなものです。このリポジトリには入っていません。エージェントのほかに次のファイルでできています。
 
 | ファイル | 行数 | すること |
 | --- | --- | --- |
-| `tb/tb_top.sv` | 26 | 設計とインタフェースを置き、`run_test()` を呼ぶ |
+| `tb/tb_top.sv` | 26 | 設計とインターフェースを置き、`run_test()` を呼ぶ |
 | `tb/env/pkt_sum_env.svh` | 62 | エージェントとスコアボードを作り、つなぐ |
 | `tb/env/pkt_sum_scoreboard.svh` | 64 | 1 バイトずつ参照モデルに渡し、結果を比べる |
 | `tb/env/pkt_sum_coverage.svh` | 22 | カバーグループ 1 つ |
@@ -75,7 +79,7 @@
 | `tb/refmodel/pkt_sum_model.cpp` | 22 | 仕様書が求めることを C++ で書いたもの |
 | `tb/tests/pkt_sum_test_pkg.sv` | 311 | テスト 7 つ |
 
-最上位のモジュールは、インタフェースをつなぎ、テストに渡します。
+最上位のモジュールは、インターフェースをつなぎ、テストに渡します。
 
 ```systemverilog
 module tb_top;
@@ -86,7 +90,7 @@ module tb_top;
   wire clk = clk_rst.clk, rst_n = clk_rst.rst_n;
   apb_if    apb (.clk, .rst_n);
   stream_if in_bus (.clk, .rst_n);
-  // ... ほかのインタフェースと、設計 u_dut
+  // ... ほかのインターフェースと、設計 u_dut
 
   initial begin
     uvm_config_db #(virtual clk_rst_if)::set(null, "uvm_test_top", "clk_rst", clk_rst);

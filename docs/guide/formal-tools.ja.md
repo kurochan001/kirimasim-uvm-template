@@ -17,6 +17,15 @@ kirimasim シリーズの 2 つの検査器が、同じファイルを調べま�
 
 ## ビルドする
 
+先に、表のツールを入れます。Ubuntu では管理者の権限が、macOS では Homebrew が要ります。
+
+| システム | パッケージ |
+| --- | --- |
+| Ubuntu 24.04 | `sudo apt-get install cmake ninja-build g++ make tcl8.6-dev` |
+| macOS | `brew install cmake ninja tcl-tk@8`。コンパイラは Xcode のコマンドラインツールのもの |
+
+Rust は [rustup](https://rustup.rs/) で入れます。kirimasim-formal のクローンが Rust の版を指定しているので、`cargo` を最初に呼んだときに rustup がその版を取得します。GitHub のマシンでの最初のビルドは、kirimasim-formal-native に約 5 分、kirimasim-formal に約 3 分かかりました。
+
 どちらも、このリポジトリの外で、シリーズのほかのクローンと並べてビルドします。`KIRIMA_TOOLS` は、それらを置いたディレクトリです。
 
 ```sh
@@ -29,7 +38,7 @@ git -C cadical checkout c60730422e758ef1cebe7aeddf2dda31c996bf04
 export KIRIMA_TOOLS="$PWD"
 ```
 
-kirimasim-formal-native は、Z3 を Python のパッケージから使います。
+kirimasim-formal-native は、Z3 を Python のパッケージから使います。最初の `cmake` は、パーサ slang をネットワークから取得します。
 
 ```sh
 python3 -m venv z3
@@ -53,6 +62,12 @@ export INFORMAL_TCL_LIB_DIR="$(brew --prefix tcl-tk@8)/lib"
 export INFORMAL_CADICAL_DIR="$PWD/cadical"
 (cd cadical && ./configure -fPIC && make)
 (cd kirimasim-formal && cargo build --locked --release -p informal-cli)
+```
+
+両方が動くことは、このリポジトリの先頭で、小さな対象を 1 つ調べて確かめます。
+
+```sh
+python3 scripts/dv.py formal --block cmd_dma_irq --out work/formal_first
 ```
 
 この手順は macOS arm64 で実行しました。ワークフロー `.github/workflows/formal.yml` に、同じ手順の ubuntu-24.04 版があります。そこでも、最初の[実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728489)で通りました。

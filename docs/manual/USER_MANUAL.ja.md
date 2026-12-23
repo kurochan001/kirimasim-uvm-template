@@ -4,7 +4,7 @@
 
 確認した版：kirimasim 0.7.1、UVM 2020.3.2。
 
-このマニュアルは、案件の作成、機能回帰、性能測定、フォーマル検査、未達のカバレッジの解析を含めて、M7 までのコマンドを扱います。今回確認した範囲は [0.7.1 の検証結果](../notes/kirimasim-0.7.1.ja.md)にまとめています。
+このマニュアルは、新しい案件の作成からサインオフの記録まで、すべてのコマンドを扱います。数字と、`t_smoke` のようなテストの名前は、題材 `cmd_dma` のものです。テンプレートから作った案件では、自分のものに読み替えてください。オプションの一覧は、コマンドに `--help` を付けると出ます。ここでは、よく使うものを説明します。
 
 クローン直後に題材を動かす場合は、[git clone から始めるチュートリアル](../learn/00-run-template.ja.md)で必要なツールを順に用意できます。
 
@@ -20,16 +20,23 @@
 | [UVM を取得する](#uvm-を取得する) | `dv.py fetch-uvm` | ネットワーク、または `--archive` | `third_party/uvm/` |
 | [仕様書の文章を取り出す](#仕様書の文章を取り出す) | `dv.py vplan extract <docx>` | - | `vplan/spec.txt`、`vplan/spec.json` |
 | [レジスタのファイルを生成する](#レジスタのファイルを生成する) | `gen_regs.py <toml>` | - | RTL、モデル、ヘッダー、表 |
+| 題材の [CRC のモジュールを生成する](#crc-のモジュールを生成する) | `gen_crc.py` | - | `rtl/crc/` |
 | [ブロックを評価する](#ブロックを評価する) | `dv.py assess` | kirimasim | `work/assess/` |
 | [ブックを始める](#表を始める) | `dv.py vplan template` | openpyxl | ブック |
+| [レジスタの行を書く](#表を始める) | `dv.py vplan registers` | openpyxl | 検証項目表の行 |
+| [計画のもとになる版を書く](#計画を始める) | `dv.py vplan sources` | openpyxl | シート `overview` |
+| [評価を計画に写す](#計画を始める) | `dv.py vplan assess` | openpyxl | シート `strategy` |
 | [ブックを検査する](#表を検査する) | `dv.py vplan check` | openpyxl、kirimasim-regress | なし |
 | [新しい仕様書で変わることを見る](#仕様書の新しい版を取り入れる) | `dv.py vplan diff <docx>` | openpyxl | `--mark` を付けると、行の状態 |
 | [ブックの写しを書く](#toml-の写しを書く) | `dv.py vplan export` | openpyxl、kirimasim-regress | `vplan/` の TOML ファイル |
+| [ブックを写しから戻す](#ブックを取り戻す) | `dv.py vplan restore <写し> --out <ブック>` | openpyxl | ブック |
+| [テストベンチだけをビルドする](#テストを実行する) | `dv.py build` | kirimasim、UVM、C++ コンパイラ | `work/build/` |
 | [テストを実行する](#テストを実行する) | `dv.py sim --test <名前>` | kirimasim、UVM、C++ コンパイラ | `work/sim/<テスト>-<シード>/` |
 | [回帰を実行する](#回帰を実行する) | `dv.py regress --tag <タグ> --out <ディレクトリ>` | 上と同じものと、kirimasim-regress、kirimasim のソース | `--out` のディレクトリ |
 | [すべての行を新しいシードで実行する](#夜間回帰を実行する) | `dv.py regress --tag nightly --out <ディレクトリ>` | 上と同じものと、フォーマルの検査器 2 つ | `--out` のディレクトリ |
 | [実行のカバレッジを足し合わせる](#回帰を実行する) | `dv.py cov-report <ディレクトリ>` | kirimasim、UVM、kirimasim のソース | `work/coverage/` |
 | [実行が測った値を見る](#性能を測る) | `dv.py perf <ディレクトリ>` | - | 何も書かない |
+| [自分で起動した実行を判定する](#実行を判定する) | `verdict.py` | - | なし |
 | [回帰を計画に足す](#回帰の結果を足す) | `dv.py vplan progress <ディレクトリ>` | openpyxl、kirimasim-regress | シート `progress` の 1 行 |
 | [サインオフ記録を書く](#サインオフ記録を書く) | `dv.py signoff --regression <ディレクトリ> --out <記録>` | openpyxl、kirimasim-regress | 日英の記録 |
 | [報告書の数字を照合する](#報告書の数字を照合する) | `dv.py figures <報告書>` | - | 何も書かない |
@@ -40,15 +47,25 @@
 | [取りこぼした点について尋ねる](#取りこぼした点について尋ねる) | `dv.py unr` | kirimasim、kirimasim-unr、2 つのフォーマル検査器。証明には証明書の検査器も | `--out` のディレクトリ |
 | [すべてのチェックを実行する](#すべてのチェックを実行する) | `tools/local_ci.py` | 上のすべて | `work/` |
 
-`dv.py`、`gen_regs.py`、`new_agent.py`、`mutate.py` は `scripts/` にあります。`dv.py` と `local_ci.py` の終了値は次のとおりです。
+ディレクトリのないスクリプトは `scripts/` にあります。`dv.py` と `local_ci.py` の終了値は次のとおりです。
 
 | 終了値 | `dv.py` | `tools/local_ci.py` |
 | --- | --- | --- |
 | 0 | 終わった。問題はない | 不合格のチェックはない。実行しなかったものを読む |
 | 1 | 問題を見つけた。不合格のテスト、ブックのエラー、食い違いなど | 不合格のチェックがある |
-| 2 | コマンドの書き方が間違っている | コマンドの書き方が間違っている |
+| 2 | オプションが間違っているか、足りない。テストなどの名前がないときは 1 | コマンドの書き方が間違っている |
 | 3 | ツールがなく、一部を実行しなかった。合格ではない | - |
 | 4 | `dv.py formal` だけ。キー `formal` を持つブロックがなく、調べるものがない | - |
+
+時間のかかるコマンドの実測値です。2026-12-23 に、Apple シリコンの Mac で測りました。
+
+| コマンド | 時間 |
+| --- | --- |
+| テストベンチの最初のビルドと、テスト 1 本 | 1 分未満 |
+| `dv.py regress --tag smoke` | 16 秒 |
+| `tests/sims/run.py` | 12 秒 |
+| `dv.py formal`、12 の対象すべて | 2〜4 分 |
+| `dv.py regress --tag nightly`、10 か 12 並列 | 12〜26 分 |
 
 各コマンドの中で何が起きるか、つまり呼ぶスクリプト、起動するツール、読み書きするファイル、各終了値の出どころは、[dv.py の手引き](../guide/dv-py.ja.md)にあります。
 
@@ -62,6 +79,8 @@
 - `c++` という名前の C++ コンパイラ、または環境変数 `CXX` で指定したもの。[DPI-C](../GLOSSARY.ja.md#dpi-c) のライブラリのビルドに使います。
 
 すべてのツールの版は [tools.lock.json](../../tools.lock.json) にあります。
+
+この後で設定する環境変数と Python の環境は、新しいターミナルでは消えています。チュートリアルに、[設定し直すコマンド](../learn/00-run-template.ja.md#別のターミナルで再開する)があります。ツールをチュートリアルと同じ場所に置いた場合のものです。
 
 ### kirimasim を入れる
 
@@ -163,7 +182,7 @@ ok         kirimasim-unr            pinned c29566a78510; found c29566a78510
 ok         kirimasim-formal         pinned 5cca4536bf33; found 5cca4536bf33
 ok         kirimasim-formal-native  pinned 1cecfc1441c5; found 1cecfc1441c5
 ok         kirimasim-regress        pinned ee3f6afd4d00; found ee3f6afd4d00
-not found  kirimasim-vscode         pinned 19292db81765; needed from M7; not in KIRIMA_TOOLS
+not found  kirimasim-vscode         pinned 19292db81765; not in KIRIMA_TOOLS
 0 problem(s)
 ```
 
@@ -172,7 +191,7 @@ not found  kirimasim-vscode         pinned 19292db81765; needed from M7; not in 
 | `ok` | 固定した版と同じ。Python は受け入れる版 |
 | `DIFFERS` | 版やコミットが異なる、またはファイルが変更されている |
 | `MISSING` | 見つからず、いま必要 |
-| `not found` | 見つからないが、必要なのは後のマイルストーンから、または一部のチェックだけ |
+| `not found` | 見つからないが、必要なのは一部の作業だけ |
 
 `DIFFERS` か `MISSING` の行があると、終了値は1です。
 
@@ -210,7 +229,7 @@ python3 scripts/dv.py init --name my_block --copyright "Copyright 2026 Example C
 テンプレートそのものの clone があり、それを次の案件のためや、題材を読むために残しておきたいときの方法です。中身は `dv.py init` と同じです。
 
 ```sh
-python3 scripts/dv.py create --name my_block --output ../my_block
+python3 scripts/dv.py create --name my_block --output ../my_block --git-init
 python3 scripts/dv.py create --name my_block --output ../my_block --git-init --apply
 ```
 
@@ -223,7 +242,7 @@ python3 scripts/dv.py create --name my_block --output ../my_block --git-init --a
 | 使うのは、テンプレートの最後のコミットにあるファイルだけ | 自分のメモや手元の設定を入れないため。そうしたものがあれば、警告が出る |
 | `--git-init` は Git リポジトリを作るが、ステージもコミットもしない | 案件の検査はファイルの一覧を Git から得るので、リポジトリが必要 |
 
-失敗したときは、案件の一部も残りません。プレビューで見たとおりのものを 2 回目で確実に作るには、プレビューの `planId` を `--expect-plan-id` で渡します。`--json` を付けると、プログラム向けに 1 つの JSON 文書で答えます（[取り決め](../integration/create-json.ja.md)）。オプションの一覧は[リファレンス](REFERENCE.ja.md#新しいディレクトリに作る案件)にあります。
+失敗したときは、案件の一部も残りません。プレビューで見たとおりのものを 2 回目で確実に作るには、プレビューの `planId` を `--expect-plan-id` で渡します。ほかのオプションは、2 回とも同じにします。`--json` を付けると、プログラム向けに 1 つの JSON 文書で答えます（[取り決め](../integration/create-json.ja.md)）。オプションの一覧は[リファレンス](REFERENCE.ja.md#新しいディレクトリに作る案件)にあります。
 
 このコマンドには Git の clone が必要です。`.git` のないアーカイブでは、まだ動きません。macOS と Linux で動き、Windows で直接には動きません。
 
@@ -236,11 +255,14 @@ python3 scripts/dv.py create --name my_block --output ../my_block --git-init --a
 
 `scripts/verdict.py` は、ログ、結果ファイル、終了値から、シミュレーションの合否を決めます。UVM のテストはエラーを報告しても終了値0で終わるので、終了値だけでは合否が分かりません。
 
-テストは `--fail-on-error`、`--result=<ファイル>`、`--max-time=<時間>` を付けて実行し、標準出力と標準エラーをファイルに残します。そのあと次を実行します。
+`dv.py sim` と回帰は、これを自動で呼びます。直接使うのは、kirimasim を自分で起動したときだけです。そのときは `--fail-on-error`、`--result=<ファイル>`、`--max-time=<時間>` を付け、標準出力と標準エラーをファイルに残します。試すには、`dv.py sim` の実行のファイルを渡します。
 
 ```sh
-python3 scripts/verdict.py --test t_regs --kind register --log run.log --result result.json --exit-code 0
+python3 scripts/dv.py sim --test t_smoke
+python3 scripts/verdict.py --test t_smoke --kind scoreboard --log work/sim/t_smoke-1/run.log --result work/sim/t_smoke-1/result.json --exit-code 0
 ```
+
+`dv.py sim` が kirimasim に付けるオプションは、`run.log` の最初の行にあります。
 
 | オプション | 値 |
 | --- | --- |
@@ -270,13 +292,13 @@ pass  t_smoke  seed 1  work/sim/t_smoke-1
 | `--waves` | `waves.fst` も書く |
 | `--cov` | 機能カバレッジとコードカバレッジを測る。このためのビルドは別にできる |
 | `--build <名前>` | テストに書いてあるものとは別の、`tb/sim.toml` のビルド。`cmd_dma_1sq` など |
-| `--out <ディレクトリ>` | `work/sim/<テスト>-<シード>` とは別の場所 |
+| `--out <ディレクトリ>` | `work/sim/<テスト>-<シード>` とは別の場所。そこにある前の実行のファイルは置き換える |
 | `--timeout <秒>` | この時間で実行を止める。既定は 600 |
 | `--file <一覧>` | `tb/sim.toml` とは別の一覧 |
 
 不合格のときは、理由と、同じ実行を波形付きで繰り返すコマンドを表示します。メッセージの意味は[検証環境の説明](../guide/environment.ja.md#エラーの現れ方)に、ディレクトリのファイルは[リファレンス](REFERENCE.ja.md#実行のファイル)にあります。
 
-`dv.py build` は、ビルドだけをします。たくさん実行する前に、分けて行う価値があります。
+`dv.py build` は、ビルドだけをします。たくさん実行する前に、分けて行う価値があります。`--name <ビルド>` で、一部のビルドだけを作れます。
 
 ### 実行が不合格のとき
 
@@ -289,14 +311,15 @@ pass  t_smoke  seed 1  work/sim/t_smoke-1
 | `the build ... failed with exit code ...` | ソースをコンパイルできなかった。メッセージに `build.log` の場所がある |
 | `there is no result file` | kirimasim が最後まで動かなかった。`run.log` の最後の行を読む |
 | `the run ended in stage ..., before the end of simulation` | 時刻 0 の前に断られた。kirimasim が受け付けない書き方があるときなど |
-| `the exit code is 1` | アサーションが破れたか、`$error` か `$fatal` が呼ばれた |
+| `the exit code is 1`、`the result file counts ... of assertion_failures` | アサーションが破れたか、`$error` か `$fatal` が呼ばれた。`run.log` で `error:` を探す |
+| `the UVM summary counts ...` | 数だけを示す。最初のメッセージは、前後の理由にある |
 | `the exit code is 4`、`the simulation ended with time_limit` | シミュレーションの時間の上限。`tb/sim.toml` の `max_time` |
-| `the run was stopped after ... s` | 実際の時間の上限。`--timeout` |
+| `the run was stopped after ... s`、`the exit code is -1` | 実際の時間の上限。`--timeout` |
 | `the log names the test (none), not ...` | テストが始まらなかった。その名前のクラスがないときなど |
 | `... UVM_ERROR or UVM_FATAL message(s), the first: ...` | テストベンチがエラーを見つけた。角括弧の中の ID の意味は[メッセージの表](../guide/environment.ja.md#エラーの現れ方)にある |
 | `the log has 0 UVM summaries instead of 1` | report フェーズの前にシミュレーションが終わった |
-| `the scoreboard expected no command`、`no register operation ran` | 何も確かめていないので、合格ではない |
-| `the scoreboard expected ... commands and ... completed` | 終わりに、完了していないコマンドがある |
+| `the scoreboard expected nothing`、`no register operation ran` | 何も確かめていないので、合格ではない |
+| `the scoreboard expected ..., and ... completed` | スコアボードが期待したもののうち、終わりまでに届かなかったものがある |
 
 いくつもの理由に、原因は 1 つということがよくあります。直したら、同じテストを同じシードで動かし、次に同じタグのテストを動かします。
 
@@ -339,13 +362,14 @@ python3 scripts/dv.py regress --tag functional --evidence --out work/regress/<�
 
 実時間の上限は、回帰では項目表の `timeout` で指定します。題材の既定は 1 ジョブ 25 分です。新しい表では、この値がシート `defaults` に入っています。既定値も個別の値もない表では、回帰に実時間の上限がありません。`dv.py sim` と `regress/runners/sim.py` を単独で動かすときは既定で 600 秒です。ランナーに `--timeout` を明示すると、回帰でもその秒数がシミュレータに適用され、ジョブ全体の上限も引き続き有効です。シミュレーション内の時刻の上限は既定で 50 ms です。`tb/sim.toml` の `max_time` でテストごとに変更できます。
 
-まず `--out` のディレクトリの `summary.md` を読みます。すべての段階の合否、ビルドごとのカバレッジ、不合格とそれを再現するコマンド、ツールの版が 1 つにまとまっています。隣の `junit.xml` は CI のためのものです。段階ごとに、テストの一覧のシートがある Excel ファイル `report.xlsx` もできます。
+まず `--out` のディレクトリの `summary.md` を読みます。すべての段階の合否、ビルドごとのカバレッジ、不合格、ツールの版が 1 つにまとまっています。不合格のシミュレーションには再現するコマンドが、段階 3 と 4 の項目には理由とログの場所が付きます。隣の `junit.xml` は CI のためのものです。段階ごとに、テストの一覧のシートがある Excel ファイル `report.xlsx` もできます。
 
 テストか項目が不合格なら、終了値は 1 です。回帰は TOML の写しを読むので、ブックを変えたら、先に `dv.py vplan export` を実行します。
 
-1 回ずつの実行のカバレッジを足し合わせるには、そのディレクトリを指定します。
+1 回ずつの実行のカバレッジを足し合わせるには、`--cov` を付けて実行し、それらが入ったディレクトリを指定します。
 
 ```sh
+python3 scripts/dv.py sim --test t_smoke --cov
 python3 scripts/dv.py cov-report work/sim --out work/coverage
 ```
 
@@ -367,7 +391,7 @@ python3 scripts/dv.py regress --tag nightly --master-seed <数> --out work/night
 
 `--master-seed` は、どのタグでも使えます。
 
-新しいシードでテストが不合格になると、その 1 回を再現するコマンドが `summary.md` に出ます。何よりも先に原因を探します。原因は設計にあることも、テストにあることもあります。直したら、そのシードを検証項目表に加え、毎回の回帰で動くようにします。シードの列には `1, 2, 2476748179` のような並びを書けます。
+新しいシードでテストが不合格になると、その 1 回を再現するコマンドが `summary.md` に出ます。何よりも先に原因を探します。原因は設計にあることも、テストにあることもあります。直したら、そのシードを検証項目表に加え、毎回の回帰で動くようにします。同じ項目の下に行を足し、ID は空、「テスト」は別の名前、「引数」は同じものにして、「種」に `[2476748179]` のように角かっこでシードを書きます。元の行の個数はそのままにします。一覧で書いたシードは、夜間回帰でも変わらないためです。
 
 ワークフロー `nightly.yml` は、GitHub Actions でこのコマンドを毎晩実行します。レポートは、リポジトリの設定で決まる期間、成果物として残ります。ワークフロー `kirimasim-main.yml` は、週に 1 回、kirimasim の最新の状態でシミュレーションを実行し、シミュレータの変化をリリースの前に見つけます。新しい案件にはまだテストがないので、どちらも動きません。使うときは、リポジトリの変数 `NIGHTLY` と `KIRIMASIM_MAIN` を `on` にします（Settings、Secrets and variables、Actions、Variables）。手動での開始に、変数は要りません。
 
@@ -433,7 +457,7 @@ python3 scripts/new_agent.py stream --payload data:8 last:1
 python3 tests/sims/run.py --out work/sims --only stream stream_rules
 ```
 
-名前は、すべてのファイルとクラスの先頭に付きます。`--payload` には、1 回の転送が運ぶ信号を、幅とともに並べます。幅は 64 ビットまでです。スケルトンは `valid` と `ready` のハンドシェイクを話し、送り側にも受け側にもなります。次の 3 つからできています。
+名前は、すべてのファイルとクラスの先頭に付きます。`--payload` には、1 回の転送が運ぶ信号を、幅とともに並べます。幅は 64 ビットまでです。`count` のように使えない名前は、`new_agent.py --help` に一覧があります。スケルトンは `valid` と `ready` のハンドシェイクを話し、送り側にも受け側にもなります。次の 3 つからできています。
 
 | ファイル | 内容 |
 | --- | --- |
@@ -496,6 +520,9 @@ python3 scripts/mutate.py --list
 | --- | --- |
 | `detected` | 狙った検査がバグを見つけた |
 | `MISSED` | シミュレーションが通った、コンパイルできなかった、または別の理由で失敗した。終了値は 1 |
+| `NOT RUN` | `--tests` を付けたときだけ。テストの名前が違うなどの理由で、シミュレーションを始められなかった |
+
+`--only irq_early wr_half_rate` のように指定すると、そのミュータントだけを実行します。
 
 フォーマルの性質は、そのブロックのバグを見つけるでしょうか。
 
@@ -519,15 +546,15 @@ python3 scripts/mutate.py --out work/mutants_by_tests --jobs 8 --tests t_command
 python3 scripts/dv.py formal --out work/formal
 ```
 
-[blocks.toml](../strategy/blocks.toml) でキー `formal` を持つ各ブロックと、`[[equivalence]]` の各組を、2 つの検査器に渡します。答えを比べ、反例はすべて kirimasim で再現します。破れたプロパティには、サンプルごとの入力の[表](../guide/formal-tools.ja.md#反例を読む)と、波形を Surfer で開くコマンドが付きます。検査器のビルド、結果の読み方、対象の増やし方は[フォーマル検査器の手引き](../guide/formal-tools.ja.md)にあります。答えは検査器が使えた時間で変わるので、同時にほかのものを走らせないでください。
+[blocks.toml](../strategy/blocks.toml) でキー `formal` を持つ各ブロックと、`[[equivalence]]` の各組を、2 つの検査器に渡します。答えを比べ、反例はすべて kirimasim で再現します。破れたプロパティには、サンプルごとの入力の[表](../guide/formal-tools.ja.md#反例を読む)と、波形を Surfer で開くコマンドが付きます。検査器のビルド、結果の読み方、対象の増やし方は[フォーマル検査器の手引き](../guide/formal-tools.ja.md)にあります。`crc32c_x64` のように `same_as` を持つブロックは、`--block` で名前を指定したときだけ、相手のモジュールと比べます。2 つが等しいことを時間内に示せる検査器がないためです。答えは検査器が使えた時間で変わるので、同時にほかのものを走らせないでください。
 
 ## 取りこぼした点について尋ねる
 
 ```sh
-python3 scripts/dv.py unr --coverage work/regression --out work/unr
+python3 scripts/dv.py unr --coverage work/regress/<名前> --out work/unr
 ```
 
-`work/regression` の回帰のどの実行も届かなかった cover を取り出し、フォーマルの対象ごとに、刺激で届くことができるかを kirimasim-unr に尋ねます。答えは `--out` のディレクトリの `unr.md` にあります。届くことができる点には、そこに届く入力が付きます。どの入力でも届かないと証明された点は、人がレビューする候補です。証明書の検査器のビルド、答えの読み方、レジスタのトグルの尋ね方は[どのテストも届かなかった点の手引き](../guide/unr.ja.md)にあります。
+`work/regress/<名前>` の回帰のどの実行も届かなかった cover を取り出し、フォーマルの対象ごとに、刺激で届くことができるかを kirimasim-unr に尋ねます。答えは `--out` のディレクトリの `unr.md` にあります。届くことができる点には、そこに届く入力が付きます。どの入力でも届かないと証明された点は、人がレビューする候補です。証明書の検査器のビルド、答えの読み方、レジスタのトグルの尋ね方は[どのテストも届かなかった点の手引き](../guide/unr.ja.md)にあります。
 
 ## ブロックを評価する
 
@@ -582,10 +609,11 @@ python3 scripts/dv.py vplan check
 python3 scripts/dv.py vplan diff docs/dut/my_block_spec.docx
 python3 scripts/dv.py vplan diff docs/dut/my_block_spec.docx --mark
 python3 scripts/dv.py vplan extract docs/dut/my_block_spec.docx
+python3 scripts/dv.py vplan sources
 python3 scripts/dv.py vplan check
 ```
 
-`diff` は、変わった文章、移った文章、消えた文章、足された文章を、それを引用する要求と、その要求を参照する検証項目とともに挙げます。`--mark` を付けると、それらの行の状態を `changed` にし、新しい版を `about` に書きます。`extract` の後の `check` が、直すべき引用と、要求のない新しい文章を示します。
+`diff` は、変わった文章、移った文章、消えた文章、足された文章を、それを引用する要求と、その要求を参照する検証項目とともに挙げます。`--mark` を付けると、それらの行の状態を `changed` にし、新しい版を `about` に書きます。`sources` は、新しい版を計画に書きます。その後の `check` が、直すべき引用と、要求のない新しい文章を示します。直したら、[TOML の写しを書きます](#toml-の写しを書く)。
 
 ### TOML の写しを書く
 
@@ -636,7 +664,7 @@ python3 scripts/dv.py vplan assess
 python3 scripts/dv.py vplan progress work/regress/<名前>/sim work/regress/<名前>/evidence --coverage work/regress/<名前>/coverage/summary.json
 ```
 
-ディレクトリは `kirimasim-regress run` の出力です。項目の合否は kirimasim-regress が決めます。いくつか渡すと、1 行にまとまります。どれかで合格し、どれでも不合格でない項目が合格です。行の名前は、1 つ上のディレクトリの名前です。`--coverage` には、`dv.py cov-report` のまとめか、kirimasim のカバレッジファイルを渡します。`--coverage` がなければ、2 つのセルは空のままです。最後まで終わらなかった回帰と、もうシートにある回帰は断ります。
+`evidence` は `--evidence` を付けた回帰に、`formal` は `--formal` を付けた回帰にあります。どのディレクトリも `kirimasim-regress run` の出力です。項目の合否は kirimasim-regress が決めます。いくつか渡すと、1 行にまとまります。どれかで合格し、どれでも不合格でない項目が合格です。行の名前は、1 つ上のディレクトリの名前です。`--coverage` には、`dv.py cov-report` のまとめか、kirimasim のカバレッジファイルを渡します。`--coverage` がなければ、2 つのセルは空のままです。最後まで終わらなかった回帰と、もうシートにある回帰は断ります。
 
 ### サインオフ記録を書く
 
@@ -702,7 +730,8 @@ python3 tools/local_ci.py
 | メッセージ | 対処 |
 | --- | --- |
 | `kirimasim is not found` | `KIRIMASIM` に実行ファイルを設定するか、`PATH` に置く |
-| `UVM is not found` | `dv.py fetch-uvm` を実行するか、`UVM_HOME` を直す |
+| `the UVM release is not here` | `dv.py fetch-uvm` を実行する。メッセージに `UVM_HOME` とあれば、この変数を直すか、消す |
+| `no row of the item table has the tag` | 使えるタグの一覧がメッセージにある |
 | `the download failed` | `fetch-uvm --archive` を使う |
 | `the file has ... tracked change(s)` | Word で変更履歴を承諾するか元に戻し、保存してから取り出し直す |
 | `it names a person or a company` | Word か Excel がファイルに名前を書き込んでいる。Word で個人情報を削除して保存し直す |

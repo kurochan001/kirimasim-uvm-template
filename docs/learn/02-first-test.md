@@ -37,6 +37,19 @@ After this chapter you can run a test, read its log, and say why a run passed.
 5. Run a test that does not exist: `python3 scripts/dv.py sim --test t_smok`. Read the message.
 6. Make the run fail. Open `tb/seq/cmd_dma_command_vseqs.svh` and change `run_all(1)` in `cmd_dma_smoke_vseq` to `run_all(2)`: the test now waits for a command that nobody has given. Before you run it, write down what you expect. Run it, read the reasons, and undo the change.
 
+What you should see:
+
+- Step 4: only the first lines differ, with the seed and the paths. `t_smoke` gives one fixed command, so the seed changes nothing in it. Two seeds of `t_backpressure` give different commands.
+- Step 6: the test waits until its limit and stops with `UVM_FATAL` and the ID `HANG`: `no completion entry 1 after 20000 cycles`.
+
+Three kinds of lines in the log look odd and are no errors:
+
+| Line | What it says |
+| --- | --- |
+| `[PERF]` | The values that the performance monitor has measured. [Chapter 9](09-performance.md) uses them |
+| `GOALS: named 0 reached 0` | A test can name [goals](../GLOSSARY.md#goal), cases that it has to reach. This one names none |
+| `property attempts still pending at end of simulation` | Assertions that had begun to look at something when the simulation ended. They have neither passed nor failed |
+
 ## How to read a message
 
 Each line of UVM has the same parts:

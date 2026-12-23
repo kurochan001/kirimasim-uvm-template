@@ -39,7 +39,7 @@ A record belongs to one commit. After a change of the design, the tests or the s
 
 `cmd_dma.md` in this directory is a record of the example design at the end of M8. It is not signed off. A script does not compare a figure with its target, so read each row of the criteria too.
 
-The maintainer decided on 2026-12-23 to leave the decision empty and to keep the record as an example. The scripts find no open point, but these are left:
+The maintainer decided on 2026-12-23 to leave the decision empty and to keep the record as an example. At the commit that the record names the scripts found no open point, but these are left:
 
 - C-17 is not met. Nine risks with the impact high are `open` in the plan workbook: R-01, R-02, R-06, R-09, R-10, R-11, R-13, R-14 and R-15. R-01, R-10 and R-14 are about the days and the absences of the team in the example, so no result of a test can close them.
 - C-11 asks a person to accept the depth of each formal result. Nobody has done so for this record.

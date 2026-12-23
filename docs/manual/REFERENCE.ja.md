@@ -98,6 +98,20 @@ Excel のブックです。空のブックは `dv.py vplan template --kind items
 | 測定値 | [測定値の上限](../guide/vplan.ja.md#測定値の上限)を JSON で。この列ができる前の表も読める | 任意 |
 | フォーマル | ランナー `formal.py` を使う項目では `{"manifest": "formal.json"}`。kirimasim-regress の報告に、各プロパティの状態と深さが載る。この列ができる前の表も読める | 任意 |
 
+### テストのある行
+
+「スクリプト」の列には、`regress/runners/` のランナーを書きます。例を 3 つ挙げます。
+
+| 動かすもの | テスト | スクリプト | 引数 | 種 | タグ | フォーマル |
+| --- | --- | --- | --- | --- | --- | --- |
+| シミュレーション | `t_regs` | `regress/runners/sim.py` | `--test t_regs` | `3` | `functional; smoke` | |
+| 回帰のカバレッジの中のアサーションと cover | `e_ports` | `regress/runners/evidence.py` | `--assert ap_widths --cover cp_compared` | | `evidence` | |
+| フォーマルの対象のプロパティ | `f_arb` | `regress/runners/formal.py` | `--block my_arb --assert ap_onehot --cover cp_both` | | `formal` | `{"manifest": "formal.json"}` |
+
+- 「テスト」の列の名前は、シートの中で 1 度だけ使えます。1 つのテストが複数の項目に役立つときは、1 つの項目に書き、ほかの項目のためには、テストを分けるか、もう 1 つ書きます。
+- 「種」には、シードの個数（1 以上）か、角かっことセミコロンの一覧 `[1; 7]` を書きます。夜間回帰は、個数なら新しいシードを引き、一覧ならそのまま使います。
+- 1 つの項目に 2 つ目のテストを足すときは、その下の行に、ID を空にして書きます。
+
 ### ほかのシートの列
 
 | シート | 列 | 決まり |
@@ -211,7 +225,7 @@ Excel のブックです。空のブックは `dv.py vplan template --kind items
 | 部分 | 内容 |
 | --- | --- |
 | `[block]` | 小文字の名前 `name` と、アドレスのビット数 `address_width` |
-| `[outputs]` | 書き出す 5 つのファイルのパス。`rtl`、`uvm`、`header`、`document`、`document_ja` |
+| `[outputs]` | 書き出す 5 つのファイルのパス。`rtl`、`uvm`、`header`、`document`、`document_ja`。最後の 1 つは省略できる |
 | `[parameters.<名前>]` | レジスタの個数を決めるパラメータの `default`、`min`、`max`。省略できる |
 | `[conditions.<名前>]` | 書き込みを受け付ける条件。`all_zero` のフィールドがすべて 0 の間、または `any_one` のどれかが 1 の間に成り立つ。`text` と `text_ja` に言葉で書く。省略できる |
 | `[[register]]` | `name`、`offset`、フィールドのリスト `field`。`count`（パラメータの名前）と `stride` を付けると、同じレジスタが複数並ぶ |
@@ -230,9 +244,31 @@ Excel のブックです。空のブックは `dv.py vplan template --kind items
 | `writable` | 書き込みを受け付ける条件 |
 | `set_when` | 1 ビットのフィールドを 0 から 1 に変えられる条件 |
 | `rise` | `true` なら、0 から 1 に変わるサイクルだけ 1 になる出力を RTL に付ける |
-| `text`、`text_ja` | レジスタの表に載せる説明。両方が要る |
+| `text`、`text_ja` | レジスタの表に載せる説明。`text_ja` が要るのは、`[outputs]` に `document_ja` があるとき |
 
 これらの制限で拒否した書き込みは、[PSLVERR](../GLOSSARY.ja.md#pslverr) で終わり、何も変えません。値に制限があるレジスタ、`set_when` があるレジスタ、ドアベルのあるレジスタは、UVM の bit-bash シーケンスから外れます。
+
+### 生成したブロックの動作
+
+レジスタブロックは、データ 32 ビットの APB4 で動きます。仕様書には、ブロックができる前に、次の決まりが要ります。
+
+| アクセス | 起きること |
+| --- | --- |
+| すべてのアクセス | PREADY はいつも 1 なので、ウェイトはない。書き込みは、アクセスフェーズを終える立ち上がりエッジで効く |
+| レジスタのないアドレス。4 の倍数でないアドレスも含む | PSLVERR。読み出しは 0 を返す |
+| PSTRB が 0xF でない書き込み | PSLVERR。何も変わらない |
+| 制限か条件に合わない書き込み | PSLVERR。何も変わらない |
+| `RO` のフィールドか予約ビットへの書き込み | PSLVERR なしで無視する |
+| `WO` のフィールドか予約ビットの読み出し | 0 |
+
+レジスタは全体を一度に書きます。1 つのフィールドが値を断れば、ほかのフィールドも元のままです。設計の側のポートには、`ctrl_enable` のように、レジスタとフィールドの名前が小文字で付きます。
+
+| アクセス | ポート |
+| --- | --- |
+| `RW` | `ctrl_enable_o`。`rise` があれば `ctrl_enable_rise_o` も |
+| `RO` | `ctrl_enable_i`。`constant` ならなし |
+| `W1C` | `ctrl_enable_set_i`、`ctrl_enable_o`、`ctrl_enable_clear_o` |
+| `WO` | 値の `ctrl_enable_o` と、書き込みのサイクルだけ 1 になる `ctrl_enable_we_o` |
 
 ## ブックの TOML の写し
 
@@ -373,7 +409,7 @@ git とスクリプトのためのものです。正本はブックです。初�
 | `covers` | すべてのビルドの cover 文とその位置。`successes` はビルドをまたいだ合計 |
 | `never.bins`、`never.covers`、`never.code` | どのビルドのどの実行も通らなかった、カバーグループのビン、cover 文、設計の点。後の 2 つは位置つき。`dv.py unr` はここから始める |
 
-kirimasim 0.7.1 は式と FSM のカバレッジにも対応しています。このテンプレートの `scripts/sim.py` が指定するのは `--code-coverage=line,branch,toggle` です。集計に式と FSM の値は含まれません。0.7.1 のスモーク回帰では、プロパティの行は 257 点すべてが 0 回でも、cover 文は 165 件中 53 件で一致がありました。アサーションの前件が成立したかどうかは、プロパティの結果と cover で確かめます。行の実行回数だけでは判定できません。
+kirimasim 0.7.1 は式と FSM のカバレッジにも対応しています。このテンプレートの `scripts/sim.py` が指定するのは `--code-coverage=line,branch,toggle` です。集計に式と FSM の値は含まれません。cover が一致していても、プロパティの行の回数が 0 のことがあります。アサーションの前件が成立したかどうかは、プロパティの結果と cover で確かめます。行の実行回数だけでは判定できません。
 
 ## 項目の証跡
 
@@ -435,14 +471,14 @@ kirimasim 0.7.1 は式と FSM のカバレッジにも対応しています。�
 | `What` | バグ。1 文で書く |
 | `Block` | 変える `blocks.toml` のブロック |
 | `Check` | 失敗するはずの `tests/sims/run.py` のシミュレーション。または項目の ID。その項目のテストを、kirimasim-regress が上限も含めて不合格と判定するはず。項目のフォーマルの対象は動かさない |
-| `Expects` | バグを報告するはずのプロパティのラベル、またはメッセージの一部 |
+| `Expects` | バグを報告するはずのプロパティのラベル、またはメッセージの一部。ラベルは、シミュレーションでも項目のテストでも使える |
 | `Formal` | 一部のパッチだけ。`mutate.py --formal` が反例を見つけるはずのアサーション。`<対象>/<ラベル>` と書けば、等価性の組のような、ブロックとは別の対象を指定できる |
 
 `mutate.py` は、`--out` のディレクトリに `mutants.json` を書きます。スキーマは `kirimasim-uvm-template.mutants/1` です。`source` は[回帰のまとめ](#回帰のまとめ)と同じです。`mutants` には、ミュータントごとの名前、バグ、チェック、状態が入ります。状態は `detected`、`missed`、`not run` のどれかです。
 
 ## サインオフ記録
 
-`dv.py signoff` は、記録を Markdown で、日英の両方で書きます。節の説明は[手引き](../signoff/README.ja.md)にあります。
+`dv.py signoff` は、記録を Markdown で、日英の両方で書きます。`project.toml` に `language_pairs = false` とあれば、英語だけを書きます。節の説明は[手引き](../signoff/README.ja.md)にあります。
 
 | オプション | 意味 |
 | --- | --- |

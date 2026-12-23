@@ -10,7 +10,7 @@
 | --- | --- |
 | 計画 | [要求](#requirement)、[引用](#quote)、[検証項目](#verification-item)、[検証計画](#verification-plan)、[優先度](#priority)、[ブロック](#block)、[評価](#assessment)、[除外](#exclusion)、[サインオフ](#sign-off)、[妥当性確認](#validation) |
 | テストベンチと UVM | [テストベンチ](#testbench)、[UVM](#uvm)、[エージェント](#agent)、[受動のエージェント](#passive-agent)、[ドライバ](#driver)、[シーケンサ](#sequencer)、[シーケンス](#sequence)、[仮想シーケンス](#virtual-sequence)、[アイテム](#item)、[モニタ](#monitor)、[解析ポート](#analysis-port)、[仮想インターフェース](#virtual-interface)、[フェーズ](#phase)、[異議](#objection)、[ファクトリ](#factory)、[スケルトン](#skeleton) |
-| レジスタ | [レジスタモデル](#register-model)、[ミラー](#mirror)、[volatile](#volatile)、[アダプター](#adapter)、[プレディクタ](#predictor)、[PSLVERR](#pslverr) |
+| レジスタ | [レジスタモデル](#register-model)、[ミラー](#mirror)、[volatile](#volatile)、[アダプター](#adapter)、[プレディクタ](#predictor)、[PSLVERR](#pslverr)、[W1C](#w1c) |
 | チェック | [スコアボード](#scoreboard)、[参照モデル](#reference-model)、[DPI-C](#dpi-c)、[オープン配列](#open-array)、[チェッカー](#checker)、[bind](#bind)、[SVA](#sva)、[アサーション](#assertion)、[プロパティ](#property)、[サンプル値](#sampled-value)、[空虚な合格](#vacuous-pass)、[X](#x) |
 | 入力 | [入力](#stimulus)、[ダイレクトテスト](#directed-test)、[制約付きランダム](#constrained-random)、[制約](#constraint)、[シード](#seed)、[目標](#goal) |
 | カバレッジ | [カバレッジ](#coverage)、[機能カバレッジ](#functional-coverage)、[コードカバレッジ](#code-coverage)、[カバーグループ](#covergroup)、[カバーポイント](#coverpoint)、[ビン](#bin)、[クロス](#cross)、[cover property](#cover-property)、[証跡](#evidence) |
@@ -89,7 +89,7 @@
 
 ## bind
 
-モジュールのソースを変えずに、チェッカなどのインスタンスをその中に置く SystemVerilog の文。計画の 7.4 節のチェッカで使う。IEEE 1800-2023 の 23.11 節。
+モジュールのソースを変えずに、チェッカーなどのインスタンスをその中に置く SystemVerilog の文。計画の 7.4 節のチェッカーで使う。IEEE 1800-2023 の 23.11 節。
 
 ## Block
 
@@ -133,7 +133,7 @@
 
 ## Cover property
 
-書いた動きが何回起きたかを数える文。一度も起きなかったカバーは、テストが足りないのか、起こりえないのかを調べる対象になる。チェッカと [UNR](#unr) で使う。IEEE 1800-2023 の 16.14.3 節。
+書いた動きが何回起きたかを数える文。一度も起きなかったカバーは、テストが足りないのか、起こりえないのかを調べる対象になる。チェッカーと [UNR](#unr) で使う。IEEE 1800-2023 の 16.14.3 節。
 
 ## Coverage
 
@@ -413,7 +413,7 @@ APB バスで、応答する側がアクセスの失敗を知らせる信号。`
 
 ## SVA
 
-SystemVerilog のアサーション。クロックをまたいで成り立つべきことを書く文。チェッカとフォーマルの検査で使う。IEEE 1800-2023 の 16 節。
+SystemVerilog のアサーション。クロックをまたいで成り立つべきことを書く文。チェッカーとフォーマルの検査で使う。IEEE 1800-2023 の 16 節。
 
 ## Tag
 
@@ -470,6 +470,10 @@ Universal Verification Methodology。環境の土台になる、SystemVerilog �
 ## Volatile
 
 volatile。状態のビットのように、ハードウェアが自分で変えるレジスタのフィールドのこと。その[ミラー](#mirror)は、最後のアクセスの記憶にすぎない。
+
+## W1C
+
+Write 1 to clear（1 を書くと 0 になる）。ハードウェアが 1 にする状態ビットの、アクセスの種類。ソフトウェアが 1 を書くと 0 になり、0 を書いても変わらない。書き込みと同じサイクルにハードウェアが 1 にすると、1 のまま残る。ほかに RW（読み書き）、RO（読み出しだけ）、WO（書き込みだけ）がある。
 
 ## Wait state
 

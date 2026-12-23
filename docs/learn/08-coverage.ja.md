@@ -19,10 +19,11 @@
 
 ## 報告の読み方
 
-いくつかの実行のカバレッジを足し合わせ、`coverage.md` を開きます。
+`--cov` を付けてテストを動かし、ディレクトリの中の実行のカバレッジを足し合わせて、`coverage.md` を開きます。
 
 ```sh
-python3 scripts/dv.py cov-report work/sim --out work/coverage
+python3 scripts/dv.py sim --cov --test t_backpressure --out work/read/1
+python3 scripts/dv.py cov-report work/read --out work/read_coverage
 ```
 
 カバーグループごとに 1 行あり、割合と、届かなかったビンが出ます。`cp_len[4]` は、カバーポイント `cp_len` の 5 番目のビンです。ソースの順に 0 から数えます。届かなかったビンごとに、3 つの問いを立てます。
@@ -37,7 +38,7 @@ python3 scripts/dv.py cov-report work/sim --out work/coverage
 
 ## 演習
 
-コマンドには CID があります。16 ビットの番号で、エンジンが完了エントリに写します。[検証項目表](../guide/vplan.ja.md)の CMD-04 は、CID 0x0000 と 0xFFFF を求めています。これを数えるカバーポイントは、まだありません。リポジトリの写しを使うか、最後に変更を戻します。
+コマンドには CID があります。16 ビットの番号で、エンジンが完了エントリに写します。[検証項目表](../guide/vplan.ja.md)の CMD-04 は、CID 0x0000 と 0xFFFF を求めています。テスト `t_cid` がこの値を渡しますが、数えるカバーポイントはまだありません。ここでは、ランダムなテストがこの値に届くかを見ます。リポジトリの写しを使うか、最後に変更を戻します。
 
 1. `tb/env/cmd_dma_coverage.svh` の `cg_cmd` に、カバーポイントを足します。
 
@@ -54,9 +55,16 @@ python3 scripts/dv.py cov-report work/sim --out work/coverage
 
 3. 偶然だけで `zero` に届くには、いくつのコマンドが要りますか。
 4. `tb/env/cmd_dma_item.svh` で CID を選んでいるところを探し、両方の端がよく出るように変えます。
-5. 新しいディレクトリを指定してもう一度動かし、比べます。
+5. もう一度動かし、比べます。ビルドの違う実行は足し合わせられないので、新しいディレクトリを使います。
+
+   ```sh
+   python3 scripts/dv.py sim --cov --test t_backpressure --out work/cid_new/1
+   python3 scripts/dv.py cov-report work/cid_new --out work/cid_new_coverage
+   ```
 
 ## 解答例
+
+手順 3：0 になる CID は 65536 個に 1 個なので、平均で 65536 コマンドが要ります。このテストの 40 コマンドで届く確率は 0.06 % です。
 
 CID は `post_randomize` で選んでいます。`randcase` は、重みで枝を選びます。
 

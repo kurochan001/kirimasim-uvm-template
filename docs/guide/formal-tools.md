@@ -17,6 +17,15 @@ The commits are in [tools.lock.json](../../tools.lock.json), and the licences in
 
 ## Build them
 
+First install the tools of the table. Both commands need the rights of an administrator or Homebrew:
+
+| System | Packages |
+| --- | --- |
+| Ubuntu 24.04 | `sudo apt-get install cmake ninja-build g++ make tcl8.6-dev` |
+| macOS | `brew install cmake ninja tcl-tk@8`, and the command line tools of Xcode for the compiler |
+
+Rust comes from [rustup](https://rustup.rs/). The clone of kirimasim-formal names its version of Rust, and rustup fetches that version at the first call of `cargo`. On a machine of GitHub the first build took about five minutes for kirimasim-formal-native and three for kirimasim-formal.
+
 Build both outside this repository, beside the other clones of the series. `KIRIMA_TOOLS` names the directory that holds them.
 
 ```sh
@@ -29,7 +38,7 @@ git -C cadical checkout c60730422e758ef1cebe7aeddf2dda31c996bf04
 export KIRIMA_TOOLS="$PWD"
 ```
 
-kirimasim-formal-native takes Z3 from its Python package:
+kirimasim-formal-native takes Z3 from its Python package. The first `cmake` fetches the parser slang from the network:
 
 ```sh
 python3 -m venv z3
@@ -53,6 +62,12 @@ On both systems, build CaDiCaL first and then kirimasim-formal.
 export INFORMAL_CADICAL_DIR="$PWD/cadical"
 (cd cadical && ./configure -fPIC && make)
 (cd kirimasim-formal && cargo build --locked --release -p informal-cli)
+```
+
+To see that both work, run one small target from the top of this repository:
+
+```sh
+python3 scripts/dv.py formal --block cmd_dma_irq --out work/formal_first
 ```
 
 These steps were run on macOS arm64. The workflow `.github/workflows/formal.yml` has the same steps for ubuntu-24.04. They pass there, in its first [run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728489).

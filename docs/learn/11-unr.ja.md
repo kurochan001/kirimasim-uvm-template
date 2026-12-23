@@ -65,7 +65,7 @@ UNR が見るのは小さなブロック 1 つで、設計の全体ではあり�
    ```sh
    python3 scripts/dv.py sim --test t_irq_coalesce --seed 1 --cov --out work/most
    python3 scripts/dv.py cov-report work/most --out work/most-report
-   grep u_irq.cp_most work/most-report/summary.json
+   grep 'u_irq.cp_most":' work/most-report/summary.json
    ```
 
 5. 今度は、強すぎる仮定を `ap_below` の上に足し、`--out` を別のディレクトリにして、もう一度尋ねます。カバレッジは手順 2 のものを使います。

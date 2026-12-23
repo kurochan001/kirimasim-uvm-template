@@ -19,7 +19,7 @@
 "$KIRIMA_TOOLS/kirimasim-unr/tools/build-proof-tools.sh" "$KIRIMA_TOOLS/proof-tools"
 ```
 
-git、make、C コンパイラ、C++23 のコンパイラが要ります。`dv.py unr` は、`KIRIMA_TOOLS` の下のこのディレクトリか、`PROOF_TOOLS` が指すディレクトリを使います。macOS arm64 と Linux x86-64 で実行しました。
+git、make、C コンパイラ、C++23 のコンパイラが要ります。指定したディレクトリがすでにあると、止まります。`dv.py unr` は、`KIRIMA_TOOLS` の下のこのディレクトリか、`PROOF_TOOLS` が指すディレクトリを使います。macOS arm64 と Linux x86-64 で実行しました。
 
 ## 尋ねる
 
@@ -50,6 +50,8 @@ for a person to review: cmd_dma_log.started_q_0_fall
 | `INCONCLUSIVE` | 決めた深さまでに道筋がなく、証明もできなかった。`SHELL_COVERED` のときは、もっと長い道筋がある。理由の欄にサンプル数が出る | 穴のまま残す。もっと深く探すか（[blocks.toml](../strategy/blocks.toml) の `formal_covers`、最大 256）、テストを試す |
 | `UNSUPPORTED`、`NOT_GIVEN` | この種類の点はツールの対象外。複数サイクルの cover と、生成ブロックの中にプロパティを持つブロック | UNR としては穴のまま残す。cover に届くことは `dv.py formal` で示せる |
 | `ERROR`、`DISAGREEMENT`、`INCONSISTENT`、`MAPPING_ERROR` | 2 つのプログラムの答えが食い違うか、計画に誤りがある | この答えは使わない。先に原因を直す。コマンドは 1 で終わる |
+
+`ERROR` のうち `REPLAY_SIGNAL_MISSING` は、使う人の間違いではありません。`sync_fifo` のようにメモリのあるブロックで出る、[ツールの不足 G19](../notes/tool-gaps.ja.md#g19-メモリのあるブロックのcover-への道筋) です。その点は開いたまま残り、コマンドは問題として数えません。このような点には、テストで届くようにします。
 
 `unr.md` の Review の列には、`UNREACHABLE` の点が候補かどうかと、証明がどの仮定を必要とするかが出ます。候補でない点には、`UNINITIALIZED_STATE` などの理由があります（[G22](../notes/tool-gaps.ja.md)）。
 

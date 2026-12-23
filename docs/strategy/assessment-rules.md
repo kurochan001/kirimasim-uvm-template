@@ -48,6 +48,8 @@ A rule looks at facts and names a candidate. It never names a method as unsuitab
 | E1 | Formal: equivalence | The block has `same_as`, both blocks have the same ports, and `state_bits` is 0 for both | Without state, one sample checks every input, so a bounded check of depth 2 is enough ([plan](../PLAN.md#82-equivalence-checks), section 8.2) |
 | U1 | UNR | `accepts.unr` is true and `missed_covers` is not empty | kirimasim-unr can say whether a stimulus reaches them |
 
+`dv.py formal` takes a block with one source file. For a block with several files, the candidates P1 and P2 mean that a checker reads the block. Its small parts are the targets.
+
 Two things are for people to judge, and the draft says so beside each candidate:
 
 - Whether the depth of `depth.native` and `depth.fork` is enough. It depends on the property: a timer of 1000 cycles is not checked by a depth of 50. The draft shows the depth and the limit of time.

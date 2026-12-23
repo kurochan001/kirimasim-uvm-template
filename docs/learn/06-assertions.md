@@ -44,7 +44,7 @@ When `a` never holds, the assertion passes without having checked anything. So e
 Section 6.4 of the specification says: when the write of a completion entry ends with an error, CQ_TAIL does not change. You write an assertion for this sentence. Use a copy of the repository, or undo the changes at the end.
 
 1. Which signals tell that the write of a completion entry ends with an error? The AXI ID of an entry is 0, and `BRESP[1]` is 1 for SLVERR and DECERR.
-2. Write a checker `tb/sva/my_tail_checker.sv` with the ports that you need, one assertion `ap_tail_stays`, and one cover `cp_refused`. Bind it to `cmd_dma_top`. The register is the signal `cq_tail`.
+2. Write a checker `tb/sva/my_tail_checker.sv` with the ports that you need, one assertion `ap_tail_stays`, and one cover `cp_refused`. Bind it to `cmd_dma_top`. The register is the signal `cq_tail`, with 8 bits.
 3. Add the file to `files` in `tb/sim.toml`, before `tb/tb_top.sv`.
 4. Run a test with write errors and one without. Keep the two sets of coverage separate.
 
@@ -92,7 +92,7 @@ With seed 1, both tests pass before the patch. Only one exercises the rule.
 | `t_err_entry` | 6 | CQ_TAIL stayed unchanged after all six write errors |
 | `t_smoke` | 0 | No write error triggered the check |
 
-With the patch, `ap_tail_stays` fails six times in `t_err_entry`. Its first failure is at 10535 ns. The RTL assertion `ap_tail_kept` in `rtl/cmd_dma_cq.sv` fails at the same time. Count only the lines that name `ap_tail_stays` to check your own assertion. The test reports its first `UVM_ERROR` at 10645 ns, 110 ns later, when it reads CQ_TAIL.
+With the patch, `ap_tail_stays` fails six times in `t_err_entry`. Its first failure is at 10535 ns. The RTL assertion `ap_tail_kept` fails at the same time. It has no message of its own, so the log says `rtl/cmd_dma_cq.sv`, a line number and `Assertion failed`. The checkers in `tb/sva/cmd_dma_state_checker.sv` report the wrong tail again in every cycle that follows, more than 1000 times. Count only the lines that name `ap_tail_stays` to check your own assertion. The test reports its first `UVM_ERROR` at 10645 ns, 110 ns later, when it reads CQ_TAIL.
 
 ## Questions
 
