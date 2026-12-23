@@ -33,10 +33,10 @@ G2 は macOS 用のアーカイブ、G5 は別の検査器、G18〜G22 は kirim
 | G21 生成ブロックの中のプロパティ | kirimasim-unr `c29566a`、kirimasim-formal `5cca453` | ブロック全体が `ERROR` | [kirimasim-unr #2](https://github.com/kurochan001/kirimasim-unr/issues/2)、[kirimasim-formal #8](https://github.com/kurochan001/kirimasim-formal/issues/8) 未解決 |
 | G22 証明された点のブロックにある、複数サイクルのアサーション | kirimasim-unr `c29566a` | `UNREACHABLE` だが、候補にならない | [kirimasim-unr #6](https://github.com/kurochan001/kirimasim-unr/issues/6) 未解決 |
 | G23 並行アサーションの中の、アンパック構造体のメンバー | kirimasim 0.7.1 | 未対応 | [kirimasim #345](https://github.com/kurochan001/kirimasim/issues/345) 未解決 |
-| G24 組み合わせ回路での、ベクタの一部への代入 | kirimasim-formal-native `1cecfc1` | 未対応（README に記載あり） | 未提出 |
-| G25 64 ビットを超える乱数変数と `default` の bin | kirimasim 0.7.1 | 未対応 | 未提出 |
+| G24 組み合わせ回路での、ベクタの一部への代入 | kirimasim-formal-native `1cecfc1` | 未対応（README に記載あり） | [kirimasim-formal-native #14](https://github.com/kurochan001/kirimasim-formal-native/issues/14) 未解決 |
+| G25 64 ビットを超える乱数変数と `default` の bin | kirimasim 0.7.1 | 未対応 | [kirimasim #349](https://github.com/kurochan001/kirimasim/issues/349) 未解決 |
 
-G1 の Issue は M0 以前、G4 の Issue は M2 以前からありました。G2 の Issue は 2026-12-19 に提出し、同日に解決しました。G3 と G5〜G17 の Issue は 2026-12-20 に、G18〜G22 の Issue は 2026-12-22 に、G23 の Issue は 2026-12-23 に提出しました。G24 と G25 は、保守者の判断を待っています。
+G1 の Issue は M0 以前、G4 の Issue は M2 以前からありました。G2 の Issue は 2026-12-19 に提出し、同日に解決しました。G3 と G5〜G17 の Issue は 2026-12-20 に、G18〜G22 の Issue は 2026-12-22 に、G23〜G25 の Issue は 2026-12-23 に提出しました。
 
 G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi_arrays`、G3、G4、G6〜G17、G23、G25 は `python3 tests/sims/run.py --out work/gaps --only gaps` で再確認できます。新しい出力先を指定してください。G2 の確認には macOS arm64 で最初のコマンドを実行します。以下の追加確認では、再現例を一時的に変え、`--fail-on-error` を付けて実行しました。
 
@@ -266,6 +266,7 @@ G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi
 
 - 起きること：`always_comb` の中でベクタに値を入れてから、`q[0] = a` のように一部のビットへ代入する場合です。kirimasim-formal-native は終了値 2 で、`invalid or unsupported: expected a signal` を出して終わります。README に「Assign whole signals」（信号の全体に代入する）とあり、文書に書かれた制限です。kirimasim-formal は受け付けます。
 - 再現例：[part_assignment.sv](tool-gaps/part_assignment.sv)。`kirimasim-formal-native part_assignment 2 docs/notes/tool-gaps/part_assignment.sv <新しいディレクトリ>` で確かめます。2 つの代入を `q = {7'h00, a}` に変えると、答えは `BOUNDED_SAFE` になります。
+- `main` での確認：2026-12-23 に macOS arm64 で `46b8c3a` を試しました。この形は、まだ断られます。
 - 影響：`scripts/gen_regs.py` が書くレジスタブロックは、どれも読み出しデータをこの形で作ります。そのため、2 つの検査器のうち 1 つだけがこのブロックを調べられます。
 - 回避策：[ブロックの一覧](../strategy/blocks.toml)に `refused_by = ["native"]` と書きます。kirimasim-formal の答えだけを使います。反例は、これまでどおり kirimasim で再生して確かめます。生成の形は変えていません。変えると、すべての設計の RTL が変わるからです。
 
@@ -275,5 +276,6 @@ G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi
 
 - 起きること：クラスに `rand bit [127:0] data` があると、シミュレーションの前に終了値 2 で終わり、`unsupported: rand variable wider than 64 bits (not implemented yet)` を出します。この幅の coverpoint に `default` の bin を書いたときも、同じ種類のメッセージが出ます。
 - 再現例：[wide_random.sv](tool-gaps/wide_random.sv)。
+- `main` での確認：2026-12-23 に macOS arm64 で `ab81fb45836b` を試しました。どちらも、まだ断られます。
 - 影響：`scripts/new_agent.py` は、64 ビットを超える信号を受け付けません。
 - 回避策：`rand bit [63:0] data[2]` のように、64 ビット以下のワードの乱数の配列にして、ドライバでつなぎます。2026-12-23 に 0.7.1 で試しました。
