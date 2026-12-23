@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 import tempfile
 import unittest
@@ -205,6 +206,131 @@ class ReplayTest(unittest.TestCase):
             replay.read_vcd(VCD, "other", 2)
         with self.assertRaises(ToolError):
             replay.as_report(VCD, "toy", "ap_a", 3, {"clk", "load"})
+
+
+# The form in which kirimasim writes the waveform of a replay. The property asks for `busy` one cycle after `go`
+WAVES = """$timescale
+\t1 ps
+$end
+$scope module kf_tb $end
+$var reg 1 ! clock $end
+$scope module dut $end
+$var wire 1 " clk $end
+$var wire 1 # go $end
+$var wire 8 $ size [7:0] $end
+$var wire 1 % mode $end
+$var reg 1 & busy $end
+$var reg 6 ' left_q [5:0] $end
+$scope module inner $end
+$var reg 1 ( seen_q $end
+$upscope $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+0!
+0"
+0#
+b0 $
+1%
+x&
+bx '
+0(
+$end
+#5000
+1!
+1"
+0&
+b10xxxx '
+#10000
+0!
+0"
+1#
+b10100 $
+#15000
+1!
+1"
+1(
+#20000
+0!
+0"
+0#
+#25000
+1!
+1"
+#31000
+"""
+TOY = """module toy(input logic clk, go, mode, input logic [7:0] size, output logic busy);
+  // ap_busy: the text of a comment is no property
+  ap_busy: assert property (@(posedge clk) go |=>   // one cycle later
+    $past(size) == 8'd0 || busy) else $error("busy; is late");
+endmodule
+"""
+
+
+class ShowTest(unittest.TestCase):
+    """The table and the view of a counterexample, made from the waveform of its replay."""
+
+    def setUp(self) -> None:
+        held = tempfile.TemporaryDirectory()
+        self.addCleanup(held.cleanup)
+        self.place = Path(held.name).resolve() / "replay_ap_busy"
+        self.place.mkdir()
+        (self.place / "replay.vcd").write_text(WAVES, encoding="utf-8")
+        (self.place / "design.sv").write_text(TOY, encoding="utf-8")
+
+    def report(self, sample: int) -> Path:
+        kinds = {"go": "input", "size": "input", "mode": "input", "busy": "state", "left_q": "state", "inner.seen_q": "state", "mem[0]": "state"}
+        path = self.place.with_suffix(".json")
+        path.write_text(json.dumps({"signals": {name: {"kind": kind} for name, kind in kinds.items()}, "properties": [{"id": "ap_busy", "sample": sample}]}), encoding="utf-8")
+        return path
+
+    def test_the_table_has_the_values_before_each_edge(self) -> None:
+        shown = replay.show(self.report(2), "ap_busy", self.place)
+        self.assertEqual(shown.table.splitlines(), [
+            "ap_busy breaks at sample 2: rising edge 3 of the clock, at 25 ns.",
+            "Values are hexadecimal, read just before the edge.",
+            """design.sv:3: ap_busy: assert property (@(posedge clk) go |=> $past(size) == 8'd0 || busy) else $error("busy; is late");""",
+            "",
+            "sample          0   1   2",
+            "ns              5  15  25",
+            "property",
+            "  go            0   1   0",
+            "  size          0  14  14",
+            "  busy          x   0   0",
+            "others",
+            "  left_q        x  2x  2x",
+            "  inner.seen_q  0   0   1"])
+        written = (self.place / replay.TABLE).read_text(encoding="utf-8")
+        self.assertEqual(written.removeprefix(shown.table).split("\n\n")[1:], ["The same in every sample: mode 1", "Not in the waveform: mem[0]\n"])
+
+    def test_the_view_has_the_same_signals_and_a_cursor_before_the_edge(self) -> None:
+        replay.show(self.report(2), "ap_busy", self.place)
+        lines = [line for line in (self.place / replay.VIEW).read_text(encoding="utf-8").splitlines() if not line.startswith("#")]
+        self.assertEqual(lines, ["variable_add kf_tb.clock", "divider_add property", "variable_add kf_tb.dut.go", "variable_add kf_tb.dut.size",
+                                 "variable_add kf_tb.dut.busy", "divider_add others", "variable_add kf_tb.dut.left_q",
+                                 "variable_add kf_tb.dut.inner.seen_q", "zoom_fit", "cursor_set 24000"])
+
+    def test_one_sample_shows_what_is_not_zero(self) -> None:
+        table = replay.show(self.report(0), "ap_busy", self.place).table
+        self.assertIn("\n  mode    1\n", table)
+        self.assertNotIn("seen_q", table)
+
+    def test_a_waveform_that_does_not_fit_is_refused(self) -> None:
+        with self.assertRaisesRegex(ToolError, "ends before sample 3"):
+            replay.show(self.report(3), "ap_busy", self.place)
+        for old, new in (("1 ps", "1 ns"), ("clock", "other")):
+            with self.assertRaises(ToolError):
+                replay.before_edges(WAVES.replace(old, new))
+
+    def test_the_output_has_the_shortest_table_and_each_way_to_surfer(self) -> None:
+        result = formal.Result(TARGET, {}, shown=[replay.Shown("ap_late", 4, "the late table", self.place), replay.Shown("ap_soon", 1, "the table", self.place)])
+        lines = formal.describe(result, self.place.parent)
+        self.assertEqual(lines[1:], ["", "      the table", "", "      ap_soon: replay_ap_busy/counterexample.txt",
+                                     "        surfer -c replay_ap_busy/view.sucl replay_ap_busy/replay.vcd", "      ap_late: replay_ap_busy/counterexample.txt",
+                                     "        surfer -c replay_ap_busy/view.sucl replay_ap_busy/replay.vcd"])
+        self.assertIn(f"      ap_soon: {self.place / replay.TABLE}", formal.describe(result))
 
 
 class FactsTest(unittest.TestCase):

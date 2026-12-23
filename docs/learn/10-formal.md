@@ -53,21 +53,21 @@ Use a copy of the repository, and build the checkers with the [guide](../guide/f
 
    Which assertion breaks, and at which sample?
 
-3. Open `work/formal_bug/cmd_dma_irq/replay_ap_not_early/stimulus.sv`. It sets the first state of the counterexample. Write down `timeout`, `age_q` (the cycles that have passed) and `timer_q` (the cycles that are left). Explain with the changed line why the interrupt comes too early.
+3. Read the table below these lines. It is also in `work/formal_bug/cmd_dma_irq/replay_ap_not_early/counterexample.txt`. The column of sample 0 is the first state of the counterexample, in hexadecimal. Write down `timeout`, `age_q` (the cycles that have passed) and `timer_q` (the cycles that are left). Explain with the changed line why the interrupt comes too early.
 4. Undo the bug with `git apply -R mutants/irq_early.patch`.
 5. Now make the description too weak. In `rtl/cmd_dma_irq.sv`, take the comparison of the sum out of `sound`, so that only `timer_q != 16'd0` is left beside `timeout_q == 16'd0`. Check again with another directory for `--out`. The design has not changed. What breaks?
-6. Look at the first state of `replay_ap_in_time`. Can the block get there?
+6. Look at the first state in `replay_ap_in_time/counterexample.txt`. Can the block get there?
 7. Undo the change.
 
 ## A solution
 
 Step 1 prints `8 of 8 assertions hold, 5 of 5 covers are reached`.
 
-Step 2 prints two lines below the target:
+Step 2 prints two lines below the target, and then the table:
 
 ```text
 ap_not_early: violated at sample 0, and in the replay with kirimasim too
-cp_count_before_time: unreached within 2 samples
+cp_count_before_time: unreached within 3 samples
 ```
 
 In our run the first state had a timeout of 256, 255 cycles that have passed, and 2 that are left. The solver chooses the values, so yours may differ. The bug ends the time when 3 cycles or fewer are left. So the interrupt comes after 255 cycles and not after 256.

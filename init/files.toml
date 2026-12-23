@@ -72,7 +72,6 @@ example = [
   "docs/learn/README.ja.md",
   "docs/learn/README.md",
   "docs/learn/apb_access/tb_apb_access.sv",
-  "docs/learn/missed/regs.sucl",
   "docs/learn/missed/trace.py",
   "docs/learn/random/boundary-copy.patch",
   "docs/learn/random/check.py",

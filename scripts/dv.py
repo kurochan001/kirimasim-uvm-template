@@ -607,7 +607,7 @@ def run_formal(options: argparse.Namespace) -> int:
         chosen = [target if target.equivalence else dataclasses.replace(target, depth=options.depth) for target in chosen]
     results = formal.run(chosen, options.checker, out, toolchain.ROOT, formal.Limits(options.seconds, options.total), options.jobs)
     (out / "formal.json").write_text(json.dumps(formal.manifest(results, options.checker), indent=2) + "\n", encoding="utf-8")
-    print("\n".join(line for result in results for line in formal.describe(result)))
+    print("\n".join(line for result in results for line in formal.describe(result, Path.cwd())))
     failed = sum(bool(result.problems) for result in results)
     print(f"{len(results) - failed} of {len(results)} targets pass" + ("" if len(options.checker) == 2 else f", with {formal.REPOSITORIES[options.checker[0]]} alone"))
     return 1 if failed else 0

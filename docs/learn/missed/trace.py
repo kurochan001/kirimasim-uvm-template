@@ -1,8 +1,10 @@
 # Copyright (c) 2026 The kirimasim-uvm-template Authors
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-"""Print the inputs of a replayed counterexample sample by sample, with the property that breaks. For step 10 of the tutorial.
+"""Print a counterexample of kirimasim-formal-tests sample by sample, with the property that breaks. For step 10 of the tutorial.
 
     python3 docs/learn/missed/trace.py <directory of the replay> <signal> [<signal> ...]
+
+A replay of `dv.py formal` and `scripts/mutate.py --formal` has such a table in counterexample.txt already.
 """
 
 import argparse
@@ -46,13 +48,11 @@ def shown(value: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("replay", type=Path, help="a directory with replay.vcd or trace.vcd, sim.log and the design")
+    parser.add_argument("replay", type=Path, help="a directory with trace.vcd, sim.log and the design")
     parser.add_argument("signals", nargs="+", help="signals of the design, in the order of the columns")
     options = parser.parse_args()
     try:
-        # kirimasim-formal-tests names the waveform of a replay trace.vcd, and the template names it replay.vcd
-        wave = next((path for name in ("replay.vcd", "trace.vcd") if (path := options.replay / name).is_file()), options.replay / "replay.vcd")
-        rows = samples(wave.read_text(encoding="utf-8"), options.signals)
+        rows = samples((options.replay / "trace.vcd").read_text(encoding="utf-8"), options.signals)
         broken: dict[int, list[str]] = {}
         for file, line, time in FAILED.findall((options.replay / "sim.log").read_text(encoding="utf-8")):
             text = (options.replay / Path(file).name).read_text(encoding="utf-8").splitlines()[int(line) - 1]

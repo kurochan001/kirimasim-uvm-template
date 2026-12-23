@@ -139,3 +139,41 @@ ap_sound: assert property (@(posedge clk) rst_n && started_q |-> sound);
 ## 反例を読む
 
 `--out` のディレクトリには、対象ごとのディレクトリがあります。その中の `replay_<ラベル>` に、反例を kirimasim で再現するテスト、そのログ、波形 `replay.vcd` があります。再現では、レジスタを反例の最初の状態にします。メモリの語は設定できないので、設計が書くまで X です。
+
+再現で反例が確かめられると、`dv.py formal` は、どの入力で、どのサンプルに、どのプロパティが破れるかを表示します。次は、バグ `irq_early` を入れたコピーでの出力です。表より上の行は省いています。
+
+```text
+      ap_not_early breaks at sample 0: rising edge 1 of the clock, at 5 ns.
+      Values are hexadecimal, read just before the edge.
+      design.sv:70: ap_not_early: assert property (@(posedge clk) rst_n && settled_q && timeout == timeout_q && set && !by_count |-> age_q == {1'b0, timeout});
+
+      sample        0
+      ns            5
+      property
+        rst_n       1
+        settled_q   1
+        timeout    80
+        timeout_q  80
+        set         1
+        by_count    0
+        age_q      7f
+      others
+        count_q     5
+        pending_q   4
+        timer_q     2
+
+      ap_not_early: work/bug/cmd_dma_irq/replay_ap_not_early/counterexample.txt
+        surfer -c work/bug/cmd_dma_irq/replay_ap_not_early/view.sucl work/bug/cmd_dma_irq/replay_ap_not_early/replay.vcd
+```
+
+1 列が 1 サンプルで、クロックの立ち上がり直前の状態です。行は 3 つのグループに分かれます。
+
+| グループ | 信号 |
+| --- | --- |
+| `property` | プロパティの文に出てくる信号。文の中の順に並ぶ。関数や名前付きプロパティの中の名前はたどらない |
+| `inputs` | そのほかの入力 |
+| `others` | レジスタ。kirimasim-formal だけが反例を出したときは、配線と出力も入る |
+
+プロパティに出てこない信号のうち、どのサンプルでも値が同じものは表に出しません。サンプルが 1 つだけのときは、0 のものを省きます。省いた信号は `counterexample.txt` の終わりに並びます。いくつものプロパティが破れたときは、いちばん短い反例の表を表示します。残りはファイルの名前を示します。
+
+最後の行は、波形を [Surfer](https://surfer-project.org/) で開くコマンドです。Surfer はオープンソースのビューアで、自分で導入します。`view.sucl` は表と同じ信号を並べ、プロパティが破れる立ち上がりの 1 ns 前にカーソルを置きます。Surfer 0.7.0 で試しました。ここのコマンドが Surfer を起動することはありません。`replay.vcd` は、ほかのビューアでも開けます。`scripts/mutate.py --formal` も、バグごとに同じファイルを `<out>/<バグ>/out/<対象>/` に書きます。

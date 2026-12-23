@@ -53,21 +53,21 @@
 
    どのアサーションが、何番目のサンプルで破れますか。
 
-3. `work/formal_bug/cmd_dma_irq/replay_ap_not_early/stimulus.sv` を開きます。反例の最初の状態を設定しています。`timeout`、`age_q`（過ぎたサイクル数）、`timer_q`（残りのサイクル数）を書き出してください。変わった行を使って、割り込みが早すぎる理由を説明してください。
+3. その下の表を読みます。同じ表が `work/formal_bug/cmd_dma_irq/replay_ap_not_early/counterexample.txt` にもあります。サンプル 0 の列が反例の最初の状態で、値は 16 進数です。`timeout`、`age_q`（過ぎたサイクル数）、`timer_q`（残りのサイクル数）を書き出してください。変わった行を使って、割り込みが早すぎる理由を説明してください。
 4. `git apply -R mutants/irq_early.patch` でバグを戻します。
 5. 今度は説明を弱くします。`rtl/cmd_dma_irq.sv` の `sound` から、足し算の比較を取り除き、`timeout_q == 16'd0` の隣に `timer_q != 16'd0` だけを残します。`--out` を別のディレクトリにして、もう一度検査します。設計は変わっていません。何が破れますか。
-6. `replay_ap_in_time` の最初の状態を見てください。ブロックはそこに入れますか。
+6. `replay_ap_in_time/counterexample.txt` で最初の状態を見てください。ブロックはそこに入れますか。
 7. 変更を戻します。
 
 ## 解答例
 
 手順 1 は `8 of 8 assertions hold, 5 of 5 covers are reached` と表示します。
 
-手順 2 は、対象の下に 2 行を表示します。
+手順 2 は、対象の下に 2 行を表示し、その後に表を続けます。
 
 ```text
 ap_not_early: violated at sample 0, and in the replay with kirimasim too
-cp_count_before_time: unreached within 2 samples
+cp_count_before_time: unreached within 3 samples
 ```
 
 手元の実行では、最初の状態はタイムアウトが 256、過ぎたサイクルが 255、残りが 2 でした。値はソルバが選ぶので、違うことがあります。バグは、残りが 3 サイクル以下になると時間切れにします。だから割り込みは、256 サイクルではなく 255 サイクルで出ます。

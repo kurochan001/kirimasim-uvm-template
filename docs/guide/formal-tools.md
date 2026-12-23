@@ -139,3 +139,41 @@ Wide networks of XOR are hard for the solvers. The two forms of the CRC complete
 ## Read a counterexample
 
 The directory of `--out` has one directory for each target. `replay_<label>` in it holds the test that repeats the counterexample in kirimasim, with its log and the waveform `replay.vcd`. The replay sets the registers to the first state of the counterexample. Words of a memory cannot be set, so they are X until the design writes them.
+
+When the replay confirms a counterexample, `dv.py formal` shows which inputs break which property, and at which sample. This is the output for a copy with the bug `irq_early`, without the lines above the table:
+
+```text
+      ap_not_early breaks at sample 0: rising edge 1 of the clock, at 5 ns.
+      Values are hexadecimal, read just before the edge.
+      design.sv:70: ap_not_early: assert property (@(posedge clk) rst_n && settled_q && timeout == timeout_q && set && !by_count |-> age_q == {1'b0, timeout});
+
+      sample        0
+      ns            5
+      property
+        rst_n       1
+        settled_q   1
+        timeout    80
+        timeout_q  80
+        set         1
+        by_count    0
+        age_q      7f
+      others
+        count_q     5
+        pending_q   4
+        timer_q     2
+
+      ap_not_early: work/bug/cmd_dma_irq/replay_ap_not_early/counterexample.txt
+        surfer -c work/bug/cmd_dma_irq/replay_ap_not_early/view.sucl work/bug/cmd_dma_irq/replay_ap_not_early/replay.vcd
+```
+
+Each column is one sample, the state just before a rising edge of the clock. The rows stand in three groups:
+
+| Group | Signals |
+| --- | --- |
+| `property` | Those that the text of the property names, in its order. Names inside a function or a named property are not followed |
+| `inputs` | The other inputs |
+| `others` | The registers. When kirimasim-formal alone gives the counterexample, also wires and outputs |
+
+A signal outside the property that keeps one value in every sample is not in the table. With one sample alone, those that are 0 are left out. The end of `counterexample.txt` lists them. When several properties break, the output has the table of the shortest counterexample. For the others it names the files.
+
+The last line opens the waveform in [Surfer](https://surfer-project.org/), an open-source viewer that you install yourself. `view.sucl` adds the signals of the table and puts the cursor 1 ns before the edge at which the property breaks. It was tried with Surfer 0.7.0. No command here starts Surfer, and any other viewer can open `replay.vcd`. `scripts/mutate.py --formal` writes the same files for each bug, in `<out>/<bug>/out/<target>/`.

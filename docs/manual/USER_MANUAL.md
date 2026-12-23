@@ -498,7 +498,7 @@ For each bug it runs the named tests, one after the other, until one fails. The 
 python3 scripts/dv.py formal --out work/formal
 ```
 
-It gives each block with the key `formal` in [blocks.toml](../strategy/blocks.toml), and each pair of an `[[equivalence]]`, to both checkers, compares their answers and replays each counterexample in kirimasim. The [guide to the formal checkers](../guide/formal-tools.md) says how to build the checkers, read the result and add a target. Run nothing else beside it, because an answer depends on the time that a checker gets.
+It gives each block with the key `formal` in [blocks.toml](../strategy/blocks.toml), and each pair of an `[[equivalence]]`, to both checkers, compares their answers and replays each counterexample in kirimasim. A property that breaks comes with a [table](../guide/formal-tools.md#read-a-counterexample) of the inputs in each sample and a command that opens the waveform in Surfer. The [guide to the formal checkers](../guide/formal-tools.md) says how to build the checkers, read the result and add a target. Run nothing else beside it, because an answer depends on the time that a checker gets.
 
 ## Ask about the missed points
 

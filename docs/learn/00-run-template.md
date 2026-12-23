@@ -257,7 +257,7 @@ The figure simplifies the counts to focus on the timeout. In the actual countere
 
 ![Four independent initial states. With 3 or 2 left, only the modified circuit raises an early interrupt.](../diagrams/formal_tutorial.svg)
 
-Open `replay.vcd` in a waveform viewer. Compare `age_q`, `timer_q`, `by_count`, `by_time` and `set` just before the first rising edge. The output of `git status --short` should still be empty.
+The replay also wrote `counterexample.txt`, a table of these values in hexadecimal, and `view.sucl`, which sets up the waveform in the viewer Surfer. [Step 10.4](#104-replay-it-in-kirimasim-and-open-the-waveform-in-surfer) shows how to open it. In `replay.vcd`, compare `age_q`, `timer_q`, `by_count`, `by_time` and `set` just before the first rising edge. The output of `git status --short` should still be empty.
 
 ### 7.4 Add formal checks to the smoke regression (optional)
 
@@ -612,7 +612,7 @@ The register block has the same parts under other names.
 | --- | --- |
 | `event_i` | `int_status_cmd_err_set_i` |
 | `w1c` | A write with `paddr` = 0x10 and `pwdata[1]` = 1 |
-| `pending` | `int_status_cmd_err_q` |
+| `pending` | `int_status_cmd_err_o` |
 | `cp_both` | `cp_int_status_cmd_err_both` |
 | `ap_set` | `ap_int_status_cmd_err_set` |
 | `irq_bug` | [regs_write_wins.patch](../../mutants/regs_write_wins.patch) |
@@ -635,20 +635,32 @@ It passes. The test does not reach the case, so it cannot see the bug. Now let t
 ```sh
 python3 scripts/mutate.py --formal --only regs_write_wins --out "$lab/formal"
 replay="$lab/formal/regs_write_wins/out/cmd_dma_regs/replay_ap_int_status_cmd_err_set"
-python3 docs/learn/missed/trace.py "$replay" \
-  rst_n int_status_cmd_err_set_i pwrite paddr pwdata int_status_cmd_err_q
+head -n 17 "$replay/counterexample.txt"
 ```
 
 ```text
 detected  regs_write_wins          ap_int_status_cmd_err_set at sample 2 with kirimasim-formal, and in the replay
 1 of 1 mutants give a counterexample that the simulation confirms
-sample     ns  rst_n  int_status_cmd_err_set_i  pwrite  paddr  pwdata  int_status_cmd_err_q  breaks
-     0      5      0                         0       0      0       0                     0  -
-     1     15      1                         1       1     10       2                     0  -
-     2     25      1                         0       0      0       0                     0  ap_int_status_cmd_err_set
+ap_int_status_cmd_err_set breaks at sample 2: rising edge 3 of the clock, at 25 ns.
+Values are hexadecimal, read just before the edge.
+design.sv:356: ap_int_status_cmd_err_set: assert property (@(posedge clk) rst_n && int_status_cmd_err_set_i |=> !rst_n || int_status_cmd_err_o);
+
+sample                               0    1         2
+ns                                   5   15        25
+property
+  rst_n                              0    1         1
+  int_status_cmd_err_set_i           0    1         0
+  int_status_cmd_err_o               0    0         0
+inputs
+  paddr                              0   10         0
+  psel                               0    1         0
+  penable                            0    1         0
+  pwrite                             0    1         0
+  pwdata                             0    2         0
+  pstrb                              0    f         0
 ```
 
-`paddr` and `pwdata` are hexadecimal. This table answers the three questions.
+The replay wrote this table beside its waveform. The rest of the file has the other signals of the block. The table answers the three questions.
 
 | Question | Answer |
 | --- | --- |
@@ -688,23 +700,23 @@ right: exit code 0
 
 Exit code 1 is the expected result for `bug`. Line 356 of `design.sv` is `ap_int_status_cmd_err_set`.
 
-[Surfer](https://surfer-project.org/) is an open-source waveform viewer (EUPL-1.2). On macOS, install it with `brew install surfer`. For Linux, take the program from its [releases](https://gitlab.com/surfer-project/surfer/-/releases). We used version 0.7.0. Any other viewer that reads VCD will do, but the command file below is for Surfer.
+[Surfer](https://surfer-project.org/) is an open-source waveform viewer (EUPL-1.2). On macOS, install it with `brew install surfer`. For Linux, take the program from its [releases](https://gitlab.com/surfer-project/surfer/-/releases). We used version 0.7.0. Any other viewer that reads VCD will do, but the command file `view.sucl` is for Surfer. The replay in step 10.3 wrote it.
 
 ```sh
 surfer --version
-surfer -c docs/learn/missed/regs.sucl "$lab/wave/bug/replay.vcd"
-surfer -c docs/learn/missed/regs.sucl "$lab/wave/right/replay.vcd"
+surfer -c "$replay/view.sucl" "$lab/wave/bug/replay.vcd"
+surfer -c "$replay/view.sucl" "$lab/wave/right/replay.vcd"
 ```
 
-Each command opens a window and returns when you close it. The [command file](missed/regs.sucl) adds nine signals, shows the whole run and puts the cursor at 24 ns, just before the third rising edge. Compare the two windows with the figure at the start of this step.
+Each command opens a window and returns when you close it. The command file adds the signals of `counterexample.txt` in the same groups, shows the whole run and puts the cursor at 24 ns, just before the third rising edge. It fits both waveforms, because the signals have the same names. Compare the two windows with the figure at the start of this step.
 
 | Time | What to look at | `bug` | `right` |
 | --- | --- | --- | --- |
 | 10 to 20 ns | `int_status_cmd_err_set_i`, `psel`, `penable` and `pwrite` are 1, `paddr` is 0x10, `pwdata` is 0x2 | The same | The same |
-| 15 ns | `int_status_cmd_err_q` at the second rising edge | Stays 0 | Becomes 1 |
-| 24 ns, the cursor | `int_status_cmd_err_q` | 0 | 1 |
+| 15 ns | `int_status_cmd_err_o` at the second rising edge | Stays 0 | Becomes 1 |
+| 24 ns, the cursor | `int_status_cmd_err_o` | 0 | 1 |
 
-The waveform has no signal for the assertion. Its time is in `sim.log`: 25000 ps is the third rising edge, which reads the value at the cursor. Without a display, for example over SSH, use `trace.py` instead.
+The waveform has no signal for the assertion. Its time is in `sim.log`: 25000 ps is the third rising edge, which reads the value at the cursor. Without a display, for example over SSH, read `counterexample.txt` instead.
 
 ### 10.5 Turn the counterexample into a UVM test
 
@@ -734,7 +746,7 @@ The first run has to report `FAIL`, and the second `pass`. The first message in 
 
 A cover that goes from 0 to 2 shows that the case was reached. That the test fails with the bug shows that it was checked as well. You want both.
 
-For your own design, write the property first: it says what is right in the missed case. Then `dv.py formal` looks for inputs that break it. See the [guide to UNR](../guide/unr.md) and [chapter 10](10-formal.md).
+For your own design, write the property first: it says what is right in the missed case. Then `dv.py formal` looks for inputs that break it, and shows the same table and the command for Surfer. See the [guide to UNR](../guide/unr.md) and [chapter 10](10-formal.md).
 
 ## Resume in a new terminal
 
@@ -763,7 +775,7 @@ python3 scripts/dv.py doctor
 | `the sources of kirimasim are not found` | Check the clone in step 5 and `KIRIMA_TOOLS`. The archive and the source go in separate directories. |
 | UNR cannot match the target | Check file order and options in steps 8.2 and 8.3. The `source` in `plan.json` gives the index into `sources` in `coverage.json`, then the line and column. Use the single block run here. |
 | `unrecognized subcommand` in the `informal.log` files of step 10.2 | `INFORMAL` has to name the program `kirimasim-formal`, not `informal`. The build in step 7.1 makes both in `target/release`. |
-| Surfer opens without signals | Check that the command file is `docs/learn/missed/regs.sucl` and the waveform is the one from step 10.4. The names in the file start with `kf_tb.dut`. |
+| Surfer opens without signals | Check that `view.sucl` and `replay.vcd` belong to the same block. The names in the command file start with `kf_tb.dut`. |
 | A regression or formal check says `exists already` | Choose an unused name for `--out`. Update the paths in subsequent commands, including `grep` and `replay`, to match. |
 
 We ran these steps from a fresh clone on Linux x86-64 on 2026-12-22. Steps 7 and 8 reused checkers built from the pinned commits. The macOS instructions were not run in this check.

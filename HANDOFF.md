@@ -108,6 +108,8 @@ The [guide to dv.py](docs/guide/dv-py.md), with two figures, says what each comm
 
 [Step 10 of the tutorial](docs/learn/00-run-template.md#10-find-which-property-a-missed-case-breaks) was added at the maintainer's request on 2026-12-23. It takes a missed cover that UNR can reach, finds the inputs, the sample and the property that breaks, replays the counterexample and opens it in Surfer. It uses kirimasim-formal-tests at `73d3581` and Surfer 0.7.0. Neither is in `tools.lock.json`, because only the tutorial needs them. The step ran on macOS arm64. Surfer loaded both waveforms without an error, but nobody has compared its windows with the text yet.
 
+On the same day the maintainer gave the go for the first of three steps towards formal checks of any circuit: `dv.py formal` and `scripts/mutate.py --formal` write a table of the samples and a command file for Surfer for each counterexample that the replay confirms ([guide](docs/guide/formal-tools.md#read-a-counterexample)). `scripts/replay.py` makes both. The next step would be targets of several files. It has no go yet. kirimasim-formal-tests stays a test suite for the checkers.
+
 On 2026-12-22 the simulator moved to [0.7.1](docs/notes/kirimasim-0.7.1.md). The `gaps` check now runs nine former failures as positive tests. The sixth progress snapshot, `full-071`, records 53 passing items from 94 functional runs, seven evidence items and eight formal items. The regression runner now respects the job limit in the item table. Check [the remaining gaps](docs/notes/tool-gaps.md) against a release before removing workarounds.
 
 M7 is done. The maintainer gave the go for it on 2026-12-22, and admitted the checkers of certificates (AIGER, Certifaiger and Kissat) on the same day. It holds:

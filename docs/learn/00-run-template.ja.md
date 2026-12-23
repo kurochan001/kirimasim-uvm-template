@@ -257,7 +257,7 @@ git status --short
 
 ![独立した 4 つの初期状態を比較すると、残りが 3 と 2 のときに変更後の回路だけが早く割り込みを出す](../diagrams/formal_tutorial.ja.svg)
 
-波形ビューアで `replay.vcd` を開き、最初の立ち上がり直前の `age_q`、`timer_q`、`by_count`、`by_time`、`set` を見比べてください。`git status --short` は空のままです。
+再生のディレクトリには、これらの値を 16 進数で並べた表 `counterexample.txt` と、波形ビューア Surfer の表示を整える `view.sucl` もあります。開き方は[手順 10.4](#104-kirimasim-で再生しsurfer-で波形を見る)で説明します。`replay.vcd` で、最初の立ち上がり直前の `age_q`、`timer_q`、`by_count`、`by_time`、`set` を見比べてください。`git status --short` は空のままです。
 
 ### 7.4 スモーク回帰にフォーマル検証を加える（任意）
 
@@ -612,7 +612,7 @@ sample     ns  rst_n  event_i  w1c  pending  breaks
 | --- | --- |
 | `event_i` | `int_status_cmd_err_set_i` |
 | `w1c` | `paddr` が 0x10、`pwdata[1]` が 1 の書き込み |
-| `pending` | `int_status_cmd_err_q` |
+| `pending` | `int_status_cmd_err_o` |
 | `cp_both` | `cp_int_status_cmd_err_both` |
 | `ap_set` | `ap_int_status_cmd_err_set` |
 | `irq_bug` | [regs_write_wins.patch](../../mutants/regs_write_wins.patch) |
@@ -635,20 +635,32 @@ sample     ns  rst_n  event_i  w1c  pending  breaks
 ```sh
 python3 scripts/mutate.py --formal --only regs_write_wins --out "$lab/formal"
 replay="$lab/formal/regs_write_wins/out/cmd_dma_regs/replay_ap_int_status_cmd_err_set"
-python3 docs/learn/missed/trace.py "$replay" \
-  rst_n int_status_cmd_err_set_i pwrite paddr pwdata int_status_cmd_err_q
+head -n 17 "$replay/counterexample.txt"
 ```
 
 ```text
 detected  regs_write_wins          ap_int_status_cmd_err_set at sample 2 with kirimasim-formal, and in the replay
 1 of 1 mutants give a counterexample that the simulation confirms
-sample     ns  rst_n  int_status_cmd_err_set_i  pwrite  paddr  pwdata  int_status_cmd_err_q  breaks
-     0      5      0                         0       0      0       0                     0  -
-     1     15      1                         1       1     10       2                     0  -
-     2     25      1                         0       0      0       0                     0  ap_int_status_cmd_err_set
+ap_int_status_cmd_err_set breaks at sample 2: rising edge 3 of the clock, at 25 ns.
+Values are hexadecimal, read just before the edge.
+design.sv:356: ap_int_status_cmd_err_set: assert property (@(posedge clk) rst_n && int_status_cmd_err_set_i |=> !rst_n || int_status_cmd_err_o);
+
+sample                               0    1         2
+ns                                   5   15        25
+property
+  rst_n                              0    1         1
+  int_status_cmd_err_set_i           0    1         0
+  int_status_cmd_err_o               0    0         0
+inputs
+  paddr                              0   10         0
+  psel                               0    1         0
+  penable                            0    1         0
+  pwrite                             0    1         0
+  pwdata                             0    2         0
+  pstrb                              0    f         0
 ```
 
-`paddr` と `pwdata` は 16 進数です。この表が 3 つの問いの答えです。
+この表は、再生のときに波形の隣に書かれたものです。ファイルの続きには、ブロックのほかの信号が並びます。この表が 3 つの問いの答えです。
 
 | 問い | 答え |
 | --- | --- |
@@ -688,23 +700,23 @@ right: exit code 0
 
 `bug` は終了コード 1 が期待結果です。`design.sv` の 356 行目が `ap_int_status_cmd_err_set` です。
 
-[Surfer](https://surfer-project.org/) はオープンソースの波形ビューアです（EUPL-1.2）。macOS では `brew install surfer` で導入します。Linux では[配布ページ](https://gitlab.com/surfer-project/surfer/-/releases)から実行ファイルを取得します。ここでは 0.7.0 を使いました。VCD を読めるビューアならほかのものでも構いませんが、次のコマンドファイルは Surfer 用です。
+[Surfer](https://surfer-project.org/) はオープンソースの波形ビューアです（EUPL-1.2）。macOS では `brew install surfer` で導入します。Linux では[配布ページ](https://gitlab.com/surfer-project/surfer/-/releases)から実行ファイルを取得します。ここでは 0.7.0 を使いました。VCD を読めるビューアならほかのものでも構いませんが、コマンドファイル `view.sucl` は Surfer 用です。手順 10.3 の再生で作られています。
 
 ```sh
 surfer --version
-surfer -c docs/learn/missed/regs.sucl "$lab/wave/bug/replay.vcd"
-surfer -c docs/learn/missed/regs.sucl "$lab/wave/right/replay.vcd"
+surfer -c "$replay/view.sucl" "$lab/wave/bug/replay.vcd"
+surfer -c "$replay/view.sucl" "$lab/wave/right/replay.vcd"
 ```
 
-コマンドごとにウィンドウが開き、閉じると次に進みます。[コマンドファイル](missed/regs.sucl)は 9 本の信号を並べ、全体を表示し、3 回目の立ち上がりの直前の 24 ns にカーソルを置きます。2 つのウィンドウを、手順 10 の最初の図と見比べてください。
+コマンドごとにウィンドウが開き、閉じると次に進みます。コマンドファイルは `counterexample.txt` の信号を同じグループ分けで並べ、全体を表示し、3 回目の立ち上がりの直前の 24 ns にカーソルを置きます。信号の名前が同じなので、両方の波形に使えます。2 つのウィンドウを、手順 10 の最初の図と見比べてください。
 
 | 時刻 | 見るところ | `bug` | `right` |
 | --- | --- | --- | --- |
 | 10〜20 ns | `int_status_cmd_err_set_i`、`psel`、`penable`、`pwrite` が 1、`paddr` が 0x10、`pwdata` が 0x2 | 同じ | 同じ |
-| 15 ns | 2 回目の立ち上がりでの `int_status_cmd_err_q` | 0 のまま | 1 になる |
-| 24 ns（カーソル） | `int_status_cmd_err_q` | 0 | 1 |
+| 15 ns | 2 回目の立ち上がりでの `int_status_cmd_err_o` | 0 のまま | 1 になる |
+| 24 ns（カーソル） | `int_status_cmd_err_o` | 0 | 1 |
 
-アサーションの成否は、波形の信号には出ません。時刻は `sim.log` で確認します。25000 ps は 3 回目の立ち上がりで、カーソルの位置の値を読み取ります。SSH など画面のない環境では、代わりに `trace.py` を使ってください。
+アサーションの成否は、波形の信号には出ません。時刻は `sim.log` で確認します。25000 ps は 3 回目の立ち上がりで、カーソルの位置の値を読み取ります。SSH など画面のない環境では、代わりに `counterexample.txt` を読んでください。
 
 ### 10.5 反例を UVM のテストにする
 
@@ -734,7 +746,7 @@ git status --short
 
 成立回数が 0 から 2 になったので、この場合に届いたことが分かります。バグを入れると不合格になるので、届いた先を確かめていることも分かります。必要なのは両方です。
 
-自分の設計で行うときは、先にプロパティを書きます。未達の場合に何が正しいかを決めるのがプロパティです。それを破る入力は、`dv.py formal` が探します。[UNR の手引き](../guide/unr.ja.md)と[第 10 章](10-formal.ja.md)も参照してください。
+自分の設計で行うときは、先にプロパティを書きます。未達の場合に何が正しいかを決めるのがプロパティです。それを破る入力は `dv.py formal` が探し、同じ形の表と Surfer のコマンドを表示します。[UNR の手引き](../guide/unr.ja.md)と[第 10 章](10-formal.ja.md)も参照してください。
 
 ## 別のターミナルで再開する
 
@@ -763,7 +775,7 @@ python3 scripts/dv.py doctor
 | `the sources of kirimasim are not found` | 手順 5 のクローン先と `KIRIMA_TOOLS` を確認します。配布アーカイブとソースは別のディレクトリです。 |
 | UNR が測定点を照合できない | 8.2 と 8.3 のファイル順とオプションを確認します。`plan.json` の `source` は `coverage.json` の `sources` の添字、行、列です。UVM の統合結果は使いません。 |
 | 手順 10.2 の `informal.log` に `unrecognized subcommand` と出る | `INFORMAL` には `informal` ではなく `kirimasim-formal` を指定します。手順 7.1 のビルドで、両方が `target/release` にできます。 |
-| Surfer に信号が並ばない | コマンドファイルが `docs/learn/missed/regs.sucl` で、波形が手順 10.4 で作ったものかを確認します。ファイル内の信号名は `kf_tb.dut` で始まります。 |
+| Surfer に信号が並ばない | `view.sucl` と `replay.vcd` が同じブロックのものかを確認します。コマンドファイル内の信号名は `kf_tb.dut` で始まります。 |
 | 回帰やフォーマル検証で `exists already` | `--out` に未使用の名前を指定します。続く `grep` や `replay` のパスも同じ名前に変えてください。 |
 
 2026-12-22 に Linux x86-64 で新しいクローンから実行しました。手順 7 と 8 では、固定したコミットからビルド済みの検査器を再利用しました。macOS の手順は、この確認では未実行です。

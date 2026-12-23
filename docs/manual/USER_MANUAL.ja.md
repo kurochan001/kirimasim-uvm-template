@@ -498,7 +498,7 @@ python3 scripts/mutate.py --out work/mutants_by_tests --jobs 8 --tests t_command
 python3 scripts/dv.py formal --out work/formal
 ```
 
-[blocks.toml](../strategy/blocks.toml) でキー `formal` を持つ各ブロックと、`[[equivalence]]` の各組を、2 つの検査器に渡します。答えを比べ、反例はすべて kirimasim で再現します。検査器のビルド、結果の読み方、対象の増やし方は[フォーマル検査器の手引き](../guide/formal-tools.ja.md)にあります。答えは検査器が使えた時間で変わるので、同時にほかのものを走らせないでください。
+[blocks.toml](../strategy/blocks.toml) でキー `formal` を持つ各ブロックと、`[[equivalence]]` の各組を、2 つの検査器に渡します。答えを比べ、反例はすべて kirimasim で再現します。破れたプロパティには、サンプルごとの入力の[表](../guide/formal-tools.ja.md#反例を読む)と、波形を Surfer で開くコマンドが付きます。検査器のビルド、結果の読み方、対象の増やし方は[フォーマル検査器の手引き](../guide/formal-tools.ja.md)にあります。答えは検査器が使えた時間で変わるので、同時にほかのものを走らせないでください。
 
 ## 取りこぼした点について尋ねる
 

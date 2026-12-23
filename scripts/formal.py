@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
 import subprocess
 import sys
 import time
@@ -100,6 +101,7 @@ class Result:
     checks: list[dict[str, Any]] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    shown: list[replay.Shown] = field(default_factory=list)   # the counterexamples that the replay confirms
 
 
 # The checkers ---------------------------------------------------------------------------------------------
@@ -440,6 +442,11 @@ def replay_failures(result: Result, root: Path, out: Path, kirimasim: Path | Non
             good, said = False, str(error)
         check["replayed"] = good
         result.problems[index] += ", and in the replay with kirimasim too" if good else f". The replay does not confirm it: {said}"
+        if good:
+            try:
+                result.shown.append(replay.show(report, label, place))
+            except (ToolError, OSError, ValueError, KeyError) as error:
+                result.notes.append(f"{label}: no table of the counterexample: {error}")
 
 
 def deeper(first: Answer, second: Answer) -> Answer:
@@ -488,8 +495,8 @@ def manifest(results: Iterable[Result], checkers: Iterable[str]) -> dict[str, An
     return {"schema": MANIFEST, "tools": [{"name": REPOSITORIES[checker], "version": version(checker)} for checker in checkers], "checks": checks}
 
 
-def describe(result: Result) -> list[str]:
-    """The result of one target for people."""
+def describe(result: Result, base: Path | None = None) -> list[str]:
+    """The result of one target for people. Files below `base` are named from there."""
     target, checks = result.target, result.checks
     counts = [f"{sum(check['status'] == GOOD[kind] for check in of)} of {len(of)} {word}" for kind, word in (("assert", "assertions hold"), ("cover", "covers are reached"))
               if (of := [check for check in checks if (check["kind"] == "cover") == (kind == "cover")])]
@@ -497,4 +504,11 @@ def describe(result: Result) -> list[str]:
         counts = ["equal for every input" if not result.problems else "not shown to be equal"]
     times = ", ".join(f"{REPOSITORIES[checker]} {answer.seconds:.1f} s" for checker, answer in result.answers.items())
     head = f"{'FAIL' if result.problems else 'pass'}  {target.name:<16} {target.depth:>3} samples  {', '.join(counts) or 'no result'}  ({times})"
-    return [head, *(f"      {text}" for text in result.problems), *(f"      note: {text}" for text in result.notes)]
+    lines = [head, *(f"      {text}" for text in result.problems), *(f"      note: {text}" for text in result.notes)]
+    # The table of the shortest counterexample, and for each one the way to its waveform. The other tables are in the files.
+    ordered = sorted(result.shown, key=lambda one: one.sample)
+    for number, one in enumerate(ordered):
+        place = one.place.relative_to(base) if base and one.place.is_relative_to(base) else one.place
+        lines += ["", *(f"      {text}".rstrip() for text in one.table.splitlines()), ""] if number == 0 else []
+        lines += [f"      {one.label}: {place / replay.TABLE}", f"        {shlex.join(['surfer', '-c', str(place / replay.VIEW), str(place / replay.WAVES)])}"]
+    return lines

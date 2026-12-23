@@ -155,7 +155,7 @@ dv.py: vplan/ has 0 files *_items.xlsx. Name the item table with --workbook
 ### ブロックの事実
 
 - `assess` は、`blocks.toml` の各ブロックを `kirimasim inspect` で読み、事実と手段の候補を書きます。2 つのフォーマル検査器があれば、各ブロックを受け付けるかどうかも尋ねます。なければ、その事実は `not_run` のままで、コマンドは 0 で終わります。ただし `--max-depth` で検査器を求めたときは別です。終了値 1 は、kirimasim がブロックのポートを返さなかったことを意味します。`--unr` を付けると、`dv.py unr --coverage` のディレクトリから、取りこぼした cover と kirimasim-unr の答えを取り込みます。
-- `formal` は、各フォーマルの対象を 2 つの検査器に渡し、答えを比べ、反例をそれぞれ kirimasim で再生します（`replay.py`）。kirimasim-regress が読む `formal.json` を書きます。`--out` には新しいディレクトリを指定します。結果の読み方は[フォーマル検査器の手引き](formal-tools.ja.md)にあります。
+- `formal` は、各フォーマルの対象を 2 つの検査器に渡し、答えを比べ、反例をそれぞれ kirimasim で再生します（`replay.py`）。再生で確かめた反例ごとに、サンプルの表（`counterexample.txt`）と、波形ビューア Surfer 用のコマンドファイル（`view.sucl`）を波形の隣に書き、いちばん短い表を表示します。Surfer は起動しません。kirimasim-regress が読む `formal.json` を書きます。`--out` には新しいディレクトリを指定します。結果の読み方は[フォーマル検査器の手引き](formal-tools.ja.md)にあります。
 - `unr` は、どの実行も届かなかった各フォーマルの対象の cover と、`unr/<ブロック>/toggles.toml` のトグルについて、kirimasim-unr に尋ねます。ブロックごとに `kirimasim inspect` でポートを読み、何もしないテストベンチを書き（`unr/<ブロック>/tb.sv` があればそれを使い）、ブロックをシミュレーションし、計画 `plan.json` を書いて、クローンから `python -m kirimasim_unr analyze` を起動します。決まらなかった答えはエラーにしません。終了値 1 は、計画が断られたか、カバレッジにそのブロックがないか、使えない答えがあることを意味します。答えの読み方は[どのテストも届かなかった点の手引き](unr.ja.md)にあります。
 
 ### 実行

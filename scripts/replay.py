@@ -7,7 +7,9 @@ counterexample, and confirms that the same property fails at the same sample. Th
 lacks for the blocks here (docs/notes/m6-formal.md):
 
 * a counterexample of kirimasim-formal comes as a VCD file, which is turned into a report of the form that the tool reads;
-* the registers get the start values of the counterexample, as a checker starts from any state. Memories get none.
+* the registers get the start values of the counterexample, as a checker starts from any state. Memories get none;
+* `show` writes what the simulation did, sample by sample, into counterexample.txt, and view.sucl, which sets up the
+  waveform in Surfer.
 
 scripts/formal.py calls it for each property that fails.
 """
@@ -18,14 +20,18 @@ import json
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 from toolchain import ToolError
 
 # The period of the clock in the VCD files of kirimasim-formal. The values at 10 * n are those of sample n.
 PERIOD = 10
 VARIABLE = re.compile(r"\$var \w+ (\d+) (\S+) (\S+)(?: \[(\d+):(\d+)\])? \$end")
+# The testbench of tools/replay.py, its clock and its instance of the block
+BENCH, CLOCK, BLOCK = "kf_tb", "clock", "dut"
+TABLE, VIEW, WAVES = "counterexample.txt", "view.sucl", "replay.vcd"
 
 
 def read_vcd(text: str, top: str, samples: int) -> tuple[dict[str, int], list[dict[str, str]]]:
@@ -96,3 +102,120 @@ def replay(tool: Path, kirimasim: Path, report: Path, label: str, source: Path, 
         return False, "no answer within 300 s"
     said = (done.stdout if done.returncode == 0 else done.stderr).strip().splitlines()
     return done.returncode == 0, said[-1] if said else f"exit code {done.returncode}"
+
+
+# What the simulation did ----------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Shown:
+    """The counterexample of one property, for people."""
+    label: str
+    sample: int
+    table: str
+    place: Path                  # the directory with TABLE, VIEW and WAVES
+
+
+def before_edges(vcd: str) -> tuple[list[int], dict[str, list[str]]]:
+    """The time of each rising edge of the clock in ps, and the values of each signal of the block just before it."""
+    head, _, body = vcd.partition("$enddefinitions $end")
+    if not re.search(r"\$timescale\s+1\s*ps\s+\$end", head):
+        raise ToolError("the waveform of the replay does not count in ps")
+    names: dict[str, list[str]] = {}
+    widths: dict[str, int] = {}
+    scope: list[str] = []
+    for line in head.splitlines():
+        if line.startswith("$scope"):
+            scope.append(line.split()[2])
+        elif line.startswith("$upscope"):
+            scope.pop()
+        elif found := VARIABLE.match(line):
+            width, code, name = int(found[1]), found[2], found[3]
+            if scope[:2] == [BENCH, BLOCK] or (scope, name) == ([BENCH], CLOCK):
+                names.setdefault(code, []).append(".".join([*scope[2:], name]) if len(scope) > 1 else "")
+                widths[code] = width
+    clock = next((code for code, called in names.items() if "" in called), None)
+    if clock is None:
+        raise ToolError("the waveform of the replay has no clock")
+    now = {code: "x" * width for code, width in widths.items()}
+    before, time, times, rows = dict(now), 0, [], []
+    for line in body.splitlines():
+        if line.startswith("#"):
+            time, before = int(line[1:]), dict(now)
+            continue
+        value, code = line[1:].split() if line.startswith("b") else (line[:1], line[1:])
+        if code in now and value and set(value) <= set("01xz"):
+            now[code] = value.rjust(widths[code], value[0] if value[0] in "xz" else "0")
+            if code == clock and value == "1" and before[clock] == "0":
+                times.append(time)
+                rows.append(before)
+    return times, {name: [row[code] for row in rows] for code, called in names.items() for name in called if name}
+
+
+def as_hex(value: str) -> str:
+    """A value of the waveform in hexadecimal. A digit with an unknown bit is an x."""
+    digits = [value[max(0, end - 4):end] for end in range(len(value), 0, -4)][::-1]
+    text = "".join(f"{int(digit, 2):x}" if set(digit) <= {"0", "1"} else "x" for digit in digits)
+    if "x" in text:
+        return "x" if set(text) == {"x"} else text
+    return text.lstrip("0") or "0"
+
+
+def statement(design: str, label: str) -> tuple[int, str]:
+    """The line and the text of the property with this label. The label may have the path of a generate block before it."""
+    lines = design.splitlines()
+    head = re.compile(rf"\s*{re.escape(label.rpartition('.')[2])}\s*:\s*(?:assert|cover)\b")
+    for number, line in enumerate(lines):
+        if head.match(line):
+            rest = "\n".join(re.sub(r"//.*", "", text) for text in lines[number:number + 40])
+            found = re.match(r'(?:"(?:\\.|[^"\\])*"|[^;"])*;', rest)
+            return number + 1, " ".join((found[0] if found else line).split())
+    return 0, ""
+
+
+def choose(values: dict[str, list[str]], text: str, inputs: Iterable[str], states: Iterable[str]) -> list[tuple[str, list[str]]]:
+    """The signals for the table in three groups: those that the property names, the other inputs, and the others.
+
+    The others are the registers. In a report of kirimasim-formal they are all signals that are no input. A signal outside
+    the property that never changes is left out when there is more than one sample, and one that is 0 when there is one."""
+    named = re.sub(r'@\s*\([^)]*\)|"(?:\\.|[^"\\])*"', " ", text.partition(":")[2])
+    first = list(dict.fromkeys(name for name in re.findall(r"(?<![\w$'.])[A-Za-z_]\w*", named) if name in values))
+    groups = [("property", first)]
+    for title, names in (("inputs", inputs), ("others", states)):
+        groups.append((title, [name for name in names if name in values and name not in first
+                               and (len(set(values[name])) > 1 or len(values[name]) == 1 and set(values[name][0]) != {"0"})]))
+    return [(title, names) for title, names in groups if names]
+
+
+def show(report: Path, label: str, place: Path) -> Shown:
+    """Write TABLE and VIEW into the directory of a replay that confirmed the counterexample."""
+    data = json.loads(report.read_text(encoding="utf-8"))
+    sample = next(entry["sample"] for entry in data["properties"] if entry["id"] == label)
+    times, values = before_edges((place / WAVES).read_text(encoding="utf-8"))
+    if len(times) <= sample:
+        raise ToolError(f"the waveform of the replay ends before sample {sample}")
+    times, values = times[:sample + 1], {name: row[:sample + 1] for name, row in values.items()}
+    kinds = {kind: [name for name, signal in data["signals"].items() if signal["kind"] == kind] for kind in ("input", "state")}
+    line, text = statement((place / "design.sv").read_text(encoding="utf-8"), label)
+    groups = choose(values, text, kinds["input"], kinds["state"])
+    rows = [("sample", [str(number) for number in range(sample + 1)]), ("ns", [f"{time / 1000:g}" for time in times])]
+    for title, names in groups:
+        rows += [(title, []), *((f"  {name}", [as_hex(value) for value in values[name]]) for name in names)]
+    left = max(len(name) for name, _ in rows)
+    widths = [max(len(cells[number]) for _, cells in rows if cells) for number in range(sample + 1)]
+    lines = [f"{label} breaks at sample {sample}: rising edge {sample + 1} of the clock, at {times[-1] / 1000:g} ns.",
+             "Values are hexadecimal, read just before the edge."]
+    if text:
+        lines.append(f"design.sv:{line}: {text}")
+    lines += ["", *("  ".join([name.ljust(left), *(cell.rjust(width) for cell, width in zip(cells, widths))]).rstrip() for name, cells in rows)]
+    used = {name for _, names in groups for name in names}
+    still = [f"{name} {as_hex(values[name][0])}" for name in [*kinds["input"], *kinds["state"]] if name in values and name not in used]
+    unseen = [name for name in kinds["state"] if name not in values]
+    table = "\n".join(lines)
+    (place / TABLE).write_text("\n".join([table, *(["", "The same in every sample: " + ", ".join(still)] if still else []),
+                                          *(["", "Not in the waveform: " + ", ".join(unseen)] if unseen else [])]) + "\n", encoding="utf-8")
+    view = [f"# {label} breaks at sample {sample}. The cursor stands 1 ns before that edge. In this directory:", f"#   surfer -c {VIEW} ./{WAVES}",
+            f"variable_add {BENCH}.{CLOCK}"]
+    for title, names in groups:
+        view += [f"divider_add {title}", *(f"variable_add {BENCH}.{BLOCK}.{name}" for name in names)]
+    (place / VIEW).write_text("\n".join([*view, "zoom_fit", f"cursor_set {times[-1] - 1000}"]) + "\n", encoding="utf-8")
+    return Shown(label, sample, table, place)
