@@ -686,6 +686,31 @@ python3 scripts/dv.py figures report.docx --figures figures.toml --source regres
 
 アシスタントか人が週報を書き、数字ごとに出典を書いた一覧を添えます（[形式](../manual/REFERENCE.ja.md#報告書の数字)）。コマンドは、それぞれの数字を出典のファイルと比べます。報告書の中の、一覧にない数字も見つけます。[プロンプト](../ai/PROMPT_REPORT.ja.md)は、アシスタントに 2 つのファイルを頼みます。
 
+## 変更した後にすること
+
+リポジトリの多くのファイルは、コマンドがほかのファイルから作っています。だから、1 か所を変えたら、ほかの場所にも伝えます。
+
+![何から何が決まるか。変更を先へ伝えるコマンド](../diagrams/after_a_change.ja.svg)
+
+| 変えたもの | 実行するもの。この順に | 忘れると気づく検査 |
+| --- | --- | --- |
+| Word の仕様書 | `vplan diff --mark`、`vplan extract`、`vplan sources`、`vplan check`。行を直してから `vplan export`（[手順](#仕様書の新しい版を取り入れる)） | `generated`、`items` |
+| レジスタ | `gen_regs.py`。次に、Word の表を直して上と同じ手順。その後 `vplan registers`、`vplan sources`、`vplan check`、`vplan export` | `generated`、`items` |
+| 検証項目表 | `vplan sources`、`vplan check`、`vplan export` | `items` |
+| 計画ブック | `vplan check`、`vplan export` | `items` |
+| ブロックの一覧 | `dv.py assess`、`vplan assess`、`vplan export` | `assess`、`items` |
+| RTL | フォーマルの対象なら `dv.py formal --block <ブロック>`。次に `mutate.py`、回帰の全体、`vplan progress` | パッチが当たらなくなると `mutants`。ほかに `formal`、`smoke` |
+| `tb/formal/` にある、外側のモデル | `dv.py formal --block <ブロック>`、`mutate.py --formal` | `formal` |
+| テスト、検証環境 | `dv.py sim --test <名前>`、回帰の全体、`vplan progress` | `smoke`。短いテストだけ |
+| エージェント | `tests/sims/run.py`、回帰の全体 | `sims`、`smoke` |
+| 文書 | `tools/check_docs.py` | `docs` |
+| `tools.lock.json` のツールの版 | `dv.py doctor`、`vplan sources`、`vplan check`、`vplan export`、すべての検査、回帰の全体 | `items` |
+
+- `vplan` で始まるものは、`dv.py` のコマンドです。回帰の全体とは、`dv.py regress --tag functional --evidence --formal` のことです。
+- ブックの行を承認の後に変えたら、新しい承認が要ります。
+- 回帰の全体を実行する検査はありません。それが要る行は、変えた人と[夜間回帰](#夜間回帰を実行する)が頼りです。
+- プッシュの前に、すべての検査を実行します。
+
 ## すべてのチェックを実行する
 
 ```sh

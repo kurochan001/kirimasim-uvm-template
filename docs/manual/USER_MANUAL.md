@@ -686,6 +686,31 @@ python3 scripts/dv.py figures report.docx --figures figures.toml --source regres
 
 An assistant or a person writes a weekly report, and beside it a list that says where each figure comes from ([format](../manual/REFERENCE.md#figures-of-a-report)). The command compares each figure with its file. It also finds every number of the report that is not in the list. The [prompt](../ai/PROMPT_REPORT.md) asks an assistant for both files.
 
+## After a change
+
+Much of what is in the repository is written by a command from something else. So a change in one place has to be carried on to the others:
+
+![What follows from what, and which command carries a change on](../diagrams/after_a_change.svg)
+
+| You changed | Run, in this order | The check that notices when you forget it |
+| --- | --- | --- |
+| The specification in Word | `vplan diff --mark`, `vplan extract`, `vplan sources`, `vplan check`. Correct the rows, then `vplan export` ([steps](#take-in-a-new-version-of-the-specification)) | `generated`, `items` |
+| A register | `gen_regs.py`, then the table in the Word file as above, then `vplan registers`, `vplan sources`, `vplan check` and `vplan export` | `generated`, `items` |
+| The item table | `vplan sources`, `vplan check`, `vplan export` | `items` |
+| The plan workbook | `vplan check`, `vplan export` | `items` |
+| The block list | `dv.py assess`, `vplan assess`, `vplan export` | `assess`, `items` |
+| The RTL | `dv.py formal --block <block>` for a formal target, `mutate.py`, then the whole regression and `vplan progress` | `mutants` when a patch does not fit any more, `formal`, `smoke` |
+| The model of the outside in `tb/formal/` | `dv.py formal --block <block>`, `mutate.py --formal` | `formal` |
+| A test or the environment | `dv.py sim --test <name>`, then the whole regression and `vplan progress` | `smoke`, for the short tests alone |
+| An agent | `tests/sims/run.py`, then the whole regression | `sims`, `smoke` |
+| A document | `tools/check_docs.py` | `docs` |
+| The version of a tool in `tools.lock.json` | `dv.py doctor`, `vplan sources`, `vplan check`, `vplan export`, every check, then the whole regression | `items` |
+
+- The commands that begin with `vplan` belong to `dv.py`. The whole regression is `dv.py regress --tag functional --evidence --formal`.
+- A row of a workbook that changes after its approval needs a new one.
+- No check runs the whole regression. The rows with it depend on you, and on the [nightly regression](#run-the-nightly-regression).
+- Before a push, run every check.
+
 ## Run every check
 
 ```sh

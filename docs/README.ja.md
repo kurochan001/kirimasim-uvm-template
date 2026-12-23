@@ -53,6 +53,7 @@
 | 部品をシミュレーションする、入れたバグで確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#部品をシミュレーションする) |
 | AI アシスタントに作業を頼む | [AI アシスタントの手引き](guide/ai.ja.md)、[検証項目](ai/PROMPT_ITEMS.ja.md)・[計画](ai/PROMPT_PLAN.ja.md)・[参照モデル](ai/PROMPT_MODEL.ja.md)・[エージェント](ai/PROMPT_AGENT.ja.md)・[テスト](ai/PROMPT_TESTS.ja.md)・[カバーグループ](ai/PROMPT_COVERAGE.ja.md)・[カバレッジの穴](ai/PROMPT_HOLES.ja.md)・[入れるバグ](ai/PROMPT_MUTANTS.ja.md)・[失敗の切り分け](ai/PROMPT_TRIAGE.ja.md)・[状況報告](ai/PROMPT_REPORT.ja.md)のプロンプト、[試行](ai/TRIALS.ja.md) |
 | 実行の合否を決める | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行を判定する) |
+| 変更した後に実行するものを知る | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#変更した後にすること) |
 | プッシュの前にすべてのチェックを実行する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#すべてのチェックを実行する) |
 | 用語を調べる、似た言葉を区別する | [用語集](GLOSSARY.ja.md)と、その中の[混同しやすい言葉の表](GLOSSARY.ja.md#混同しやすい言葉) |
 | 動かない理由を調べる | [FAQ](FAQ.ja.md)と、その中の[避ける書き方の表](FAQ.ja.md#kirimasim-が-unsupported-や-internal-error-で止まりますどうしますか)、次に[ツールの不足](notes/tool-gaps.ja.md) |
@@ -76,6 +77,7 @@
 | `dv.py` のコマンドと、そのスクリプトとツール | [dv.py の手引き](guide/dv-py.ja.md#部品) |
 | 1 つのコマンドが通る道と、その終了値 | [dv.py の手引き](guide/dv-py.ja.md#コマンドが通る道) |
 | OS ごとの検査範囲 | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#すべてのチェックを実行する) |
+| 変更を先へ伝えるコマンド | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#変更した後にすること) |
 | 実行が不合格のとき、最初に見るところ | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行が不合格のとき) |
 | 回帰が読むもの、動かすもの、書くもの | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#回帰を実行する) |
 | 自分で書くもの、コマンドが作るもの、残るもの | [自分の設計でテンプレートを使う](ADAPTING.ja.md#差し替えるものと残すもの) |

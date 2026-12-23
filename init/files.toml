@@ -278,6 +278,8 @@ shared = [
   "docs/ai/",
   "docs/diagrams/adapt_parts.ja.svg",
   "docs/diagrams/adapt_parts.svg",
+  "docs/diagrams/after_a_change.ja.svg",
+  "docs/diagrams/after_a_change.svg",
   "docs/diagrams/assess_flow.ja.svg",
   "docs/diagrams/assess_flow.svg",
   "docs/diagrams/ci_checks.ja.svg",
