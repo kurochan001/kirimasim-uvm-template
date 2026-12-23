@@ -83,6 +83,7 @@ Some questions are answered faster by a figure:
 | What you write, what the commands make, and what stays | [Use the template for your own design](ADAPTING.md#what-to-replace-and-what-to-keep) |
 | One run of `dv.py formal`, and what each answer leads to | [Guide to the formal checkers](guide/formal-tools.md#run-the-checks) |
 | From a reset, or from any sound state | [Guide to the formal checkers](guide/formal-tools.md#add-a-target) |
+| How much the invariant of a block may say | [Guide to the formal checkers](guide/formal-tools.md#from-any-sound-state) |
 | The contract of a block, alone, in its parent and in a wrapper | [Guide to the formal checkers](guide/formal-tools.md#a-block-with-other-blocks-inside) |
 | From a missed point to what to do with it | [Guide to points that no test reached](guide/unr.md#read-the-answers) |
 | From the facts about a block to its methods | [Rules of the assessment](strategy/assessment-rules.md) |
@@ -90,4 +91,4 @@ Some questions are answered faster by a figure:
 | The calls between a program and `dv.py create` | [Calling dv.py create from VS Code](integration/vscode.md#the-flow) |
 | The way of a draft of an assistant | [Guide to AI assistants](guide/ai.md#steps-for-each-draft) |
 | The blocks, the queues, the bursts, the interrupt and the errors of the example | [cmd_dma at a glance](dut/overview.md) |
-| The map of the course, verdict, evidence, phases, register values, a planted bug, weights, seeds, write rate, `\|->` and `\|=>`, missed bins | [Course for beginners](learn/README.md) |
+| The map of the course, verdict, evidence, phases, register values, a planted bug, weights, seeds, the spans of the limits, write rate, `\|->` and `\|=>`, missed bins | [Course for beginners](learn/README.md) |

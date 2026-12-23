@@ -146,6 +146,9 @@ ap_sound: assert property (@(posedge clk) rst_n && started_q |-> sound);
 
 - `sound` が言いすぎていれば、`ap_sound` が破れる。強すぎる仮定は隠れない。
 - `sound` が言い足りなければ、設計が決して入らない状態から性質が破れる。反例を読み、最初の状態のおかしな点を `sound` に足す。
+
+  ![sound が言うことの強さと、検査に出ること](../diagrams/sound_strength.ja.svg)
+
 - cover は、リセットからは届かない健全な状態から始まることがあり、シミュレーションはその状態から始められない。cover は到達できることを示すものなので、リセットの後だけを数える。下の 3 つのブロックでは、レジスタ `from_reset_q` がその役目をする。
 
   ```systemverilog

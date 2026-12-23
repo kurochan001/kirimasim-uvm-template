@@ -146,6 +146,9 @@ ap_sound: assert property (@(posedge clk) rst_n && started_q |-> sound);
 
 - If `sound` says too much, `ap_sound` fails. An assumption that is too strong does not stay hidden.
 - If `sound` says too little, a property fails from a state that the design never reaches. Read the counterexample, and add to `sound` what is wrong with its first state.
+
+  ![How much sound says, and what the check shows](../diagrams/sound_strength.svg)
+
 - A cover may begin in a sound state that no reset leads to, and a simulation cannot begin there. A cover has to show that something can be reached, so let it count only after a reset. The register `from_reset_q` does this in the three blocks below:
 
   ```systemverilog

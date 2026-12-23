@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 420" width="980" height="420" role="img" aria-label="Between which events the three limits are measured" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker></defs>
+<rect width="980" height="420" fill="#ffffff"/>
+<text x="20" y="30" text-anchor="start" font-size="12" fill="#505050">Time goes to the right. The distances are not to scale.</text>
+<text x="858" y="30" text-anchor="middle" font-size="12" fill="#505050">measured / limit</text>
+<rect x="12" y="44" width="956" height="112" rx="8" fill="#f3f6fc" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="28" y="90" text-anchor="start" font-size="14" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">PERF-01</text>
+<text x="28" y="110" text-anchor="start" font-size="12" fill="#505050">one NOP</text>
+<rect x="216" y="95" width="330" height="22" fill="#cfdcf3"/>
+<polyline points="210,106 766,106" fill="none" stroke="#7a7a7a" stroke-width="1.2"/>
+<circle cx="216" cy="106" r="5.5" fill="#1f3864" stroke="#1f3864" stroke-width="1.6"/>
+<text x="216" y="136" text-anchor="middle" font-size="12" fill="#1b1b1b">SQ_TAIL</text>
+<circle cx="366" cy="106" r="5.5" fill="#ffffff" stroke="#7a7a7a" stroke-width="1.6"/>
+<text x="366" y="136" text-anchor="middle" font-size="12" fill="#505050">fetch</text>
+<circle cx="546" cy="106" r="5.5" fill="#1f3864" stroke="#1f3864" stroke-width="1.6"/>
+<text x="546" y="136" text-anchor="middle" font-size="12" fill="#1b1b1b">entry</text>
+<polyline points="216,78 546,78" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="381" y="70" text-anchor="middle" font-size="13" fill="#1f3864">11 cycles</text>
+<rect x="792" y="84" width="132" height="10" rx="4" fill="#ffffff" stroke="#7a7a7a" stroke-width="1"/>
+<path d="M792 84H824.3a4 4 0 0 1 4 4V90a4 4 0 0 1 -4 4H792z" fill="#2f5fb3"/>
+<text x="858" y="116" text-anchor="middle" font-size="13" fill="#1b1b1b">11 / 40</text>
+<text x="858" y="134" text-anchor="middle" font-size="11" fill="#505050">the smaller, the better</text>
+<rect x="12" y="168" width="956" height="112" rx="8" fill="#f3f6fc" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="28" y="214" text-anchor="start" font-size="14" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">PERF-02</text>
+<text x="28" y="234" text-anchor="start" font-size="12" fill="#505050">one COPY of 4096 bytes</text>
+<rect x="406" y="219" width="230" height="22" fill="#cfdcf3"/>
+<polyline points="210,230 766,230" fill="none" stroke="#7a7a7a" stroke-width="1.2"/>
+<circle cx="216" cy="230" r="5.5" fill="#ffffff" stroke="#7a7a7a" stroke-width="1.6"/>
+<text x="216" y="260" text-anchor="middle" font-size="12" fill="#505050">SQ_TAIL</text>
+<circle cx="296" cy="230" r="5.5" fill="#ffffff" stroke="#7a7a7a" stroke-width="1.6"/>
+<text x="296" y="260" text-anchor="middle" font-size="12" fill="#505050">fetch</text>
+<circle cx="406" cy="230" r="5.5" fill="#1f3864" stroke="#1f3864" stroke-width="1.6"/>
+<text x="406" y="260" text-anchor="middle" font-size="12" fill="#1b1b1b">first read address</text>
+<circle cx="636" cy="230" r="5.5" fill="#1f3864" stroke="#1f3864" stroke-width="1.6"/>
+<text x="636" y="260" text-anchor="middle" font-size="12" fill="#1b1b1b">last write response</text>
+<circle cx="746" cy="230" r="5.5" fill="#ffffff" stroke="#7a7a7a" stroke-width="1.6"/>
+<text x="746" y="260" text-anchor="middle" font-size="12" fill="#505050">entry</text>
+<polyline points="406,202 636,202" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="521" y="194" text-anchor="middle" font-size="13" fill="#1f3864">515 cycles</text>
+<rect x="792" y="208" width="132" height="10" rx="4" fill="#ffffff" stroke="#7a7a7a" stroke-width="1"/>
+<path d="M792 208H894.219a4 4 0 0 1 4 4V214a4 4 0 0 1 -4 4H792z" fill="#2f5fb3"/>
+<text x="858" y="240" text-anchor="middle" font-size="13" fill="#1b1b1b">515 / 640</text>
+<rect x="12" y="292" width="956" height="112" rx="8" fill="#f3f6fc" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="28" y="338" text-anchor="start" font-size="14" fill="#1f3864" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">PERF-03</text>
+<text x="28" y="358" text-anchor="start" font-size="12" fill="#505050">64 COPY of 512 bytes</text>
+<rect x="296" y="343" width="450" height="22" fill="#cfdcf3"/>
+<polyline points="210,354 766,354" fill="none" stroke="#7a7a7a" stroke-width="1.2"/>
+<circle cx="216" cy="354" r="5.5" fill="#ffffff" stroke="#7a7a7a" stroke-width="1.6"/>
+<text x="216" y="384" text-anchor="middle" font-size="12" fill="#505050">SQ_TAIL</text>
+<circle cx="296" cy="354" r="5.5" fill="#1f3864" stroke="#1f3864" stroke-width="1.6"/>
+<text x="296" y="384" text-anchor="middle" font-size="12" fill="#1b1b1b">first fetch</text>
+<circle cx="416" cy="354" r="5.5" fill="#ffffff" stroke="#7a7a7a" stroke-width="1.6"/>
+<text x="416" y="384" text-anchor="middle" font-size="12" fill="#505050">entry 1</text>
+<circle cx="516" cy="354" r="5.5" fill="#ffffff" stroke="#7a7a7a" stroke-width="1.6"/>
+<text x="516" y="384" text-anchor="middle" font-size="12" fill="#505050">entry 2</text>
+<circle cx="746" cy="354" r="5.5" fill="#1f3864" stroke="#1f3864" stroke-width="1.6"/>
+<text x="746" y="384" text-anchor="middle" font-size="12" fill="#1b1b1b">entry 64</text>
+<polyline points="296,326 746,326" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="521" y="318" text-anchor="middle" font-size="13" fill="#1f3864">4993 cycles</text>
+<text x="631" y="352" text-anchor="middle" font-size="14" fill="#505050">...</text>
+<rect x="792" y="332" width="132" height="10" rx="4" fill="#ffffff" stroke="#7a7a7a" stroke-width="1"/>
+<path d="M792 332H879.947a4 4 0 0 1 4 4V338a4 4 0 0 1 -4 4H792z" fill="#2f5fb3"/>
+<text x="858" y="364" text-anchor="middle" font-size="13" fill="#1b1b1b">4993 / 7168</text>
+</svg>

@@ -94,6 +94,10 @@ The cover asks for a completion that reaches the count while 2 cycles are left a
 
 In step 5 `ap_in_time`, `ap_not_early` and `ap_at_time` break. In our run the first state of `ap_in_time` had a timeout of 1 and 65536 cycles that have passed. The block never gets there: the interrupt would have come long before. The counterexample speaks about the description, and not about the design. `ap_sound` still holds, because the weaker description is kept in each cycle too. It just says too little.
 
+The exercise made the case on the right of this figure:
+
+![How much sound says, and what the check shows](../diagrams/sound_strength.svg)
+
 ## Questions
 
 1. The timeout can be 65535 cycles. Why do 2 samples show that it is right?
