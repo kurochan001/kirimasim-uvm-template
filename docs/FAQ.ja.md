@@ -76,7 +76,7 @@ DMA の単体テストには Python、kirimasim、UVM、C++ コンパイラを�
 
 ### Windows で動きますか
 
-そのままでは動きません。ツールには、glibc 2.38 以降の Linux x86-64 か、Apple シリコンの macOS が要ります。スクリプトも、Unix の Python にしかない方法でビルドをロックします。WSL 2 の Linux では動くかもしれませんが、未確認です。そこで `dv.py doctor` と `tools/local_ci.py` を試してください。
+そのままでは動きません。ツールには、glibc 2.38 以降の Linux x86-64 か、Apple シリコンの macOS が要ります。スクリプトも、Unix の Python にしかない方法でビルドをロックします。WSL 2 の Linux を使ってください。2026-12-23 に、WSL 2 の Ubuntu 24.04 で、`tools/local_ci.py` のすべての検査が合格しました。回帰の全体は、まだ動かしていません。
 
 ### Word と Excel が要りますか
 

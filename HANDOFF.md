@@ -6,7 +6,7 @@
 
 ## Where the work stands
 
-The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, plan 0.21 the results of M6, plan 0.22 the command `dv.py create`, and plan 0.23 the table of commands of section 12. Plan 0.24 updates the pinned simulator and the description of CI. Plan 0.25 records the results of M7, and plan 0.26 takes the runner for UNR out of M8. Plan 0.27 adds the commands `signoff` and `figures` and the option `--master-seed`, and plan 0.28 the results of M8. The maintainer approved both on 2026-12-23.
+The maintainer approved plan 0.9 on 2026-12-19 and chose the recommendation of every row of section 16 of the [plan](docs/PLAN.md#16-approvals-this-plan-needs). Plan 0.10 records this, plan 0.11 the layout of the item table, plan 0.12 the layout of the plan workbook, plan 0.13 the experiments on both checkers, plan 0.14 the TOML copies of the two workbooks, plan 0.15 the 24 weeks of the example, plan 0.16 which agents have a driver and a sequencer, plan 0.17 the milestone M3b, plan 0.18 the results of M4, plan 0.19 those of M5, plan 0.20 three new formal targets, plan 0.21 the results of M6, plan 0.22 the command `dv.py create`, and plan 0.23 the table of commands of section 12. Plan 0.24 updates the pinned simulator and the description of CI. Plan 0.25 records the results of M7, and plan 0.26 takes the runner for UNR out of M8. Plan 0.27 adds the commands `signoff` and `figures` and the option `--master-seed`, and plan 0.28 the results of M8. The maintainer approved both on 2026-12-23. Plan 0.29 records the checks on WSL2, as the maintainer asked on the same day.
 
 M0 is done. It holds the rules ([CONTRIBUTING.md](CONTRIBUTING.md)), [tools.lock.json](tools.lock.json), `scripts/dv.py` (`doctor`, `fetch-uvm`), `scripts/verdict.py`, `scripts/toolchain.py`, `tools/check_docs.py`, `tools/local_ci.py`, the workflow of CI, the unit tests, the first documents ([map](docs/README.md)) and the [trials of M0](docs/notes/m0-probes.md). The checks and the trials pass with UVM 2020.3.2 on macOS arm64 and in [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04. On macOS only the original 0.6.2 archive needed a source build for the open array trial (G2).
 
@@ -94,7 +94,7 @@ Plan 0.21 changes two rules, which the maintainer approved on 2026-12-20: a form
 
 M6 was pushed with `c2036e2` on 2026-12-20. The [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50617728452) says `PART` for the check `tests` on ubuntu-24.04, which `--strict` takes as a failure: a new test of `dv.py create` was left out, because no Python before 3.11 is there. The test needs none any more. Every other check passes on ubuntu-24.04, and every check on macOS (`macos-26`). The [later run at 1518a13](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50753837671) passed on both systems with 0.7.0. This closed M6.
 
-The integration with kirimasim-vscode has a [plan](docs/integration/PLAN.md) of its own, with the steps U0 to U9. The maintainer asked for it on 2026-12-20. It changes none of the milestones. U0, U1 and the part of U3 in this repository are done. The maintainer approved the contract, the steps U0 to U3 and the [other points](docs/integration/PLAN.md#approvals) on 2026-12-20:
+The integration with kirimasim-vscode has a [plan](docs/integration/PLAN.md) of its own, with the steps U0 to U9. The maintainer asked for it on 2026-12-20. It changes none of the milestones. U0 to U3 are done. The maintainer accepted U2 and U3 on 2026-12-23, from the records of kirimasim-vscode ([results](docs/integration/acceptance.md#results)). Nobody has opened the specification of a new project in Word yet. The maintainer approved the contract, the steps U0 to U3 and the [other points](docs/integration/PLAN.md#approvals) on 2026-12-20:
 
 - `dv.py create` (`scripts/create.py`): it makes a project in a new directory from the last commit of the template, and shares the classes and the rewriting with `init`. The template stays as it is;
 - the contract for programs: [schemas/create-1.schema.json](schemas/create-1.schema.json) with examples, its [description](docs/integration/create-json.md) and the [page for the developers of the extension](docs/integration/vscode.md);
@@ -139,6 +139,8 @@ M8 was pushed as `63202a3` on 2026-12-23. On the same day the maintainer approve
 
 The draft of the review of the missed code was pushed as `6e6f736` on 2026-12-23, and the checks pass in its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51195333582) on both systems. On the same day the maintainer accepted the 16 rows with that proposal and decided to add the test. The test changed the item STAT-04.
 
+On 2026-12-23 every check of `tools/local_ci.py` passed on WSL2 too, with Ubuntu 24.04.4 for x86-64 and the pinned tools ([plan](docs/PLAN.md#17-confirmed-trials-of-2026-12-19), section 17). The whole regression has not run there.
+
 ## First work
 
 1. Read [AGENTS.md](AGENTS.md) and the whole [plan](docs/PLAN.md).
@@ -154,7 +156,7 @@ The draft of the review of the missed code was pushed as `6e6f736` on 2026-12-23
    A new file needs a line in `init/files.toml`. A file of the example goes into the class `example`, and no shared file may need it.
 6. Close M8: look at the first runs of `nightly.yml` and `kirimasim-main.yml` on GitHub, and take in what the maintainer decides on the questions below. M9 begins when the maintainer says so.
    A change of a test, of the environment or of the RTL needs the whole regression again: `dv.py regress --tag functional --evidence --formal`, and then `dv.py vplan progress`. Run nothing else beside the formal checks.
-7. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U2 is work in kirimasim-vscode. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
+7. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U0 to U3 are done, and U4 to U9 each need a proposal first. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
 
 ## Where the tools are
 
@@ -167,7 +169,6 @@ The draft of the review of the missed code was pushed as `6e6f736` on 2026-12-23
 ## Open questions for the maintainer
 
 - The approval of the item STAT-04, which has the test `t_stat_wrap` beside its formal target now. After it, write the sign-off record again.
-- The go for U2 in kirimasim-vscode.
 - A save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.

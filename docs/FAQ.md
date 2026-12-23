@@ -76,7 +76,7 @@ Yes. `dv.py doctor` reports `DIFFERS` for a different release. Coverage merging 
 
 ### Does it run on Windows?
 
-Not directly. The tools need Linux x86-64 with glibc 2.38 or later, or macOS on Apple silicon, and the scripts lock a build in a way that Python has on Unix alone. Linux under WSL 2 may work. This is not confirmed: try `dv.py doctor` and `tools/local_ci.py` there.
+Not directly. The tools need Linux x86-64 with glibc 2.38 or later, or macOS on Apple silicon, and the scripts lock a build in a way that Python has on Unix alone. Use Linux under WSL 2. Every check of `tools/local_ci.py` passed there on 2026-12-23, with Ubuntu 24.04. The whole regression has not run there.
 
 ### Do I need Word and Excel?
 

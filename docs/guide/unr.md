@@ -19,7 +19,7 @@ The checkers of certificates are AIGER, Certifaiger and Kissat, all under the MI
 "$KIRIMA_TOOLS/kirimasim-unr/tools/build-proof-tools.sh" "$KIRIMA_TOOLS/proof-tools"
 ```
 
-It needs git, make, a C compiler and a C++23 compiler. `dv.py unr` finds the directory below `KIRIMA_TOOLS`, or where `PROOF_TOOLS` points. This was run on macOS arm64. On Linux it is not confirmed.
+It needs git, make, a C compiler and a C++23 compiler. `dv.py unr` finds the directory below `KIRIMA_TOOLS`, or where `PROOF_TOOLS` points. This was run on macOS arm64 and on Linux x86-64.
 
 ## Ask
 
