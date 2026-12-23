@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 400" width="980" height="400" role="img" aria-label="Write data in the good design and with the bug" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<rect width="980" height="400" fill="#ffffff"/>
+<text x="20" y="34" text-anchor="start" font-size="14" fill="#1b1b1b">The good design</text>
+<text x="158" y="60" text-anchor="end" font-size="12" fill="#505050">clk</text>
+<path d="M170 64h0v-18h24v18h24h0v-18h24v18h24h0v-18h24v18h24h0v-18h24v18h24h0v-18h24v18h24h0v-18h24v18h24h0v-18h24v18h24h0v-18h24v18h24" fill="none" stroke="#7a7a7a" stroke-width="1.3"/>
+<text x="158" y="92" text-anchor="end" font-size="12" fill="#505050">m_axi_wvalid</text>
+<text x="158" y="122" text-anchor="end" font-size="12" fill="#505050">m_axi_wdata</text>
+<path d="M170 78V78h48V78h48V78h48V78h48V78h48V78h48V78h48V78h48" fill="none" stroke="#1f3864" stroke-width="1.8"/>
+<rect x="171" y="107" width="46" height="20" rx="3" fill="#eaf0fa" stroke="#8eaadb"/>
+<text x="194" y="121" text-anchor="middle" font-size="12" fill="#1b1b1b">1</text>
+<rect x="219" y="107" width="46" height="20" rx="3" fill="#eaf0fa" stroke="#8eaadb"/>
+<text x="242" y="121" text-anchor="middle" font-size="12" fill="#1b1b1b">2</text>
+<rect x="267" y="107" width="46" height="20" rx="3" fill="#eaf0fa" stroke="#8eaadb"/>
+<text x="290" y="121" text-anchor="middle" font-size="12" fill="#1b1b1b">3</text>
+<rect x="315" y="107" width="46" height="20" rx="3" fill="#eaf0fa" stroke="#8eaadb"/>
+<text x="338" y="121" text-anchor="middle" font-size="12" fill="#1b1b1b">4</text>
+<rect x="363" y="107" width="46" height="20" rx="3" fill="#eaf0fa" stroke="#8eaadb"/>
+<text x="386" y="121" text-anchor="middle" font-size="12" fill="#1b1b1b">5</text>
+<rect x="411" y="107" width="46" height="20" rx="3" fill="#eaf0fa" stroke="#8eaadb"/>
+<text x="434" y="121" text-anchor="middle" font-size="12" fill="#1b1b1b">6</text>
+<rect x="459" y="107" width="46" height="20" rx="3" fill="#eaf0fa" stroke="#8eaadb"/>
+<text x="482" y="121" text-anchor="middle" font-size="12" fill="#1b1b1b">7</text>
+<rect x="507" y="107" width="46" height="20" rx="3" fill="#eaf0fa" stroke="#8eaadb"/>
+<text x="530" y="121" text-anchor="middle" font-size="12" fill="#1b1b1b">8</text>
+<text x="580" y="92" text-anchor="start" font-size="14" fill="#1b1b1b">8 beats in 8 cycles</text>
+<text x="580" y="114" text-anchor="start" font-size="12" fill="#505050">m_axi_wready is 1 all the time</text>
+<text x="20" y="180" text-anchor="start" font-size="14" fill="#1b1b1b">With the bug wr_half_rate</text>
+<text x="158" y="206" text-anchor="end" font-size="12" fill="#505050">clk</text>
+<path d="M170 210h0v-18h24v18h24h0v-18h24v18h24h0v-18h24v18h24h0v-18h24v18h24h0v-18h24v18h24h0v-18h24v18h24h0v-18h24v18h24h0v-18h24v18h24" fill="none" stroke="#7a7a7a" stroke-width="1.3"/>
+<text x="158" y="238" text-anchor="end" font-size="12" fill="#505050">m_axi_wvalid</text>
+<text x="158" y="268" text-anchor="end" font-size="12" fill="#505050">m_axi_wdata</text>
+<path d="M170 224V224h48V242h48V224h48V242h48V224h48V242h48V224h48V242h48" fill="none" stroke="#1f3864" stroke-width="1.8"/>
+<rect x="171" y="253" width="46" height="20" rx="3" fill="#eaf0fa" stroke="#8eaadb"/>
+<text x="194" y="267" text-anchor="middle" font-size="12" fill="#1b1b1b">1</text>
+<rect x="267" y="253" width="46" height="20" rx="3" fill="#eaf0fa" stroke="#8eaadb"/>
+<text x="290" y="267" text-anchor="middle" font-size="12" fill="#1b1b1b">2</text>
+<rect x="363" y="253" width="46" height="20" rx="3" fill="#eaf0fa" stroke="#8eaadb"/>
+<text x="386" y="267" text-anchor="middle" font-size="12" fill="#1b1b1b">3</text>
+<rect x="459" y="253" width="46" height="20" rx="3" fill="#eaf0fa" stroke="#8eaadb"/>
+<text x="482" y="267" text-anchor="middle" font-size="12" fill="#1b1b1b">4</text>
+<text x="580" y="238" text-anchor="start" font-size="14" fill="#1b1b1b">4 beats in 8 cycles</text>
+<text x="580" y="260" text-anchor="start" font-size="12" fill="#505050">m_axi_wready is 1 all the time</text>
+<text x="20" y="310" text-anchor="start" font-size="14" fill="#1b1b1b">copy_4096: cycles for a COPY of 4096 bytes</text>
+<text x="158" y="336" text-anchor="end" font-size="13" fill="#1b1b1b">good</text>
+<path d="M170 322h294.70a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-294.70z" fill="#257de0"/>
+<text x="476.7" y="337" text-anchor="start" font-size="13" fill="#1b1b1b">515</text>
+<text x="158" y="364" text-anchor="end" font-size="13" fill="#1b1b1b">with the bug</text>
+<path d="M170 350h591.08a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-591.08z" fill="#257de0"/>
+<text x="773.08" y="365" text-anchor="start" font-size="13" fill="#1b1b1b">1,026</text>
+<line x1="170" y1="318" x2="170" y2="378" stroke="#7a7a7a"/>
+<line x1="541.2" y1="316" x2="541.2" y2="380" stroke="#505050" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="547.2" y="393" text-anchor="start" font-size="12" fill="#505050">the limit of PERF-02: 640</text>
+</svg>

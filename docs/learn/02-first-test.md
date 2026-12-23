@@ -74,6 +74,8 @@ A log without an error is not enough. A test that never started has no error eit
 
 Each of the three sources sees what the others cannot:
 
+![Three sources of evidence, and one verdict](../diagrams/verdict_sources.svg)
+
 | Source | Alone, it misses |
 | --- | --- |
 | The exit code | Errors of UVM. The run still ends with 0 |

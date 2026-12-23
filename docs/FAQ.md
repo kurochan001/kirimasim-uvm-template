@@ -10,10 +10,10 @@ Questions met while building and using the environment. Each milestone adds its 
 | [Setting up](#setting-up) | tools, versions, systems, outputs, messages of `dv.py` |
 | [Your own project](#your-own-project) | what stays and what you write, a new test, a new register, a new bus, a new command, a newer template |
 | [Running tests](#running-tests) | pass and fail, failures, seeds, builds, speed |
-| [Checks](#checks) | the scoreboard, the model, assertions, an unclear specification |
+| [Checks](#checks) | which kind of check answers what, the scoreboard, the model, assertions, an unclear specification |
 | [Coverage](#coverage) | missed bins, exclusions, refused runs |
 | [The item table and the plan](#the-item-table-and-the-plan) | quotes, editing in Excel, the TOML copies, the sign-off |
-| [Formal checks and planted bugs](#formal-checks-and-planted-bugs) | bounded results, planted bugs |
+| [Formal checks and planted bugs](#formal-checks-and-planted-bugs) | bounded results, the whole design, planted bugs |
 | [Limits of the tools](#limits-of-the-tools) | constructs that kirimasim refuses, and what to write instead |
 | [AI assistants](#ai-assistants) | what to give, what not, and how to check it |
 | [Contributing](#contributing) | issues, checks before a push, documents |
@@ -199,6 +199,24 @@ Passing a large array that is a member of a class by reference, or copying one, 
 
 ## Checks
 
+### Which kind of check do I need?
+
+Each kind answers another question. A design needs several of them, and none replaces another:
+
+| Check | Its question | A pass means | It says nothing about |
+| --- | --- | --- | --- |
+| Simulation with a scoreboard | Is the result right in this run? | No difference in the cases that ran | Cases that no run has tried |
+| Assertion in a simulation | Is the rule kept in each cycle? | The same, for the rule | The same, and a rule whose case never came |
+| Coverage | Which cases have occurred? | The case has occurred | Whether the result was right then |
+| Limit of the performance | Is it fast enough? | The value is within its limit, under the conditions of the specification | Other conditions |
+| Formal check of properties | Can any input break the rule? | None within the depth, or none at all with an [invariant](GLOSSARY.md#invariant) | Later cycles, and what the assumptions forbid |
+| [Equivalence check](GLOSSARY.md#equivalence-check) | Do two modules give the same outputs? | They do, for every input | Whether both are right |
+| [UNR](GLOSSARY.md#unr) | Can this missed point be reached at all? | There is an answer: a way, or a proof that there is none | Whether the point matters |
+| Planted bug | Would the checks notice? | They notice this bug | Other bugs |
+| Review by a person | Is this what we want? | A person says so | It has to be done again after a change |
+
+The [assessment](strategy/assessment-rules.md) drafts candidates for each block, and a person chooses in the sheet `strategy`.
+
 ### The scoreboard reports an error. Is the design wrong?
 
 Not always. The design, the [scoreboard](GLOSSARY.md#scoreboard), the [reference model](GLOSSARY.md#reference-model) and the test can each be wrong. Compare all of them with the specification, which is the only judge. In M4 two assertions turned out to be too strict, and the design was right ([record](notes/m2-formal.md#properties-changed-in-m4)).
@@ -287,6 +305,10 @@ Nothing is known. An answer depends on the time that a checker gets, so run the 
 That no input breaks the property within the depth. A bug that needs more cycles is not excluded. So the report names the depth, and a [bounded check](GLOSSARY.md#bounded-check) is never counted as a proof.
 
 The exception is a target that begins in any state of an [invariant](GLOSSARY.md#invariant), and shows this invariant itself. Its result holds after any number of cycles. The sheet `strategy` says which blocks are checked in this way.
+
+### Can I check the whole design formally?
+
+For a few cycles after the reset, with a model of the outside around it, the [wrapper](GLOSSARY.md#wrapper). In the example 24 samples are enough for one short command. This shows whether the blocks are connected as each of them asks. It does not replace the regression: long transfers, full queues and the data itself are out of sight. Begin with the small blocks. The [guide](guide/formal-tools.md#a-block-with-other-blocks-inside) has the steps.
 
 ### What are the planted bugs for?
 

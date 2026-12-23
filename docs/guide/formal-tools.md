@@ -81,6 +81,8 @@ python3 scripts/dv.py formal --out work/formal
 python3 scripts/dv.py formal --block cmd_dma_irq --out work/formal_irq
 ```
 
+![What dv.py formal does with a target](../diagrams/formal_run.svg)
+
 One line for each target says how many assertions hold and how many covers are reached, and below it stands everything that keeps the target from passing:
 
 ```text
@@ -106,6 +108,18 @@ The limits are 20 seconds for one question and 240 seconds for one target on one
 3. Run it. Then plant a bug, and see that a property breaks ([mutants](../manual/REFERENCE.md#head-of-a-mutant)).
 
 Two ways lead to a result that is worth something.
+
+![Two ways to begin: from a reset, or from any sound state](../diagrams/formal_start.svg)
+
+| | From a reset | From any sound state |
+| --- | --- | --- |
+| The first sample | In reset | In reset, or in any state that fits `sound` |
+| What you write beside the properties | One assumption | The invariant `sound`, which often takes longer than the properties |
+| The result holds | For the number of samples after the reset | After any number of cycles |
+| Samples | As many as the case needs, such as 16 | 2. The covers may need more |
+| Good for | Blocks whose cases come soon after the reset, and blocks with others inside | Timers, counters, and rules about a long wait |
+
+Begin with the first way. Take the second one when a case that matters lies beyond the samples that the checkers reach.
 
 ### From a reset
 
@@ -149,7 +163,11 @@ ap_sound: assert property (@(posedge clk) rst_n && started_q |-> sound);
 
 The checkers take one file. When a block in [blocks.toml](../strategy/blocks.toml) has several sources, `dv.py formal` joins them in their order into `<out>/<target>/made/design.sv`. The RTL stays as it is, and the joined file is not committed.
 
-A small block assumes something about its inputs. This is its [contract](../GLOSSARY.md#contract). In a check of the block alone the contract has to be taken as given. Inside a parent it would be taken as given too, and a parent that breaks it would look right. So the properties of the inner blocks change in the joined file:
+A small block assumes something about its inputs. This is its [contract](../GLOSSARY.md#contract). In a check of the block alone the contract has to be taken as given. Inside a parent it would be taken as given too, and a parent that breaks it would look right.
+
+![The contract of a block, alone, inside its parent, and in a wrapper](../diagrams/contract.svg)
+
+So the properties of the inner blocks change in the joined file:
 
 | In a module below the top | In the joined file |
 | --- | --- |
@@ -202,11 +220,19 @@ The instances of one module share its text. So a contract in `formal_assumed` ha
 
 ### A model of the outside
 
-A memory that answers in order is a short model, but the memory of the simulation does not answer in order. Such a simplification does not belong in the RTL, where the simulation would break it. Put it into a wrapper: a module with the block, the model, and properties on the ports of the block. Name its file in `formal_wrapper`. The module has the name of the file, and the clock and the reset have the names that they have in the block.
+A memory that answers in order is a short model, but the memory of the simulation does not answer in order. Such a simplification does not belong in the RTL, where the simulation would break it. Put it into a [wrapper](../GLOSSARY.md#wrapper): a module with the block, the model, and properties on the ports of the block. Name its file in `formal_wrapper`. The module has the name of the file, and the clock and the reset have the names that they have in the block.
 
 [pair_env.sv](../../tests/formal/pair_env.sv) is an example. The assumptions of the block itself are contracts in this target, so a model that breaks one of them shows. Say in the head of the file what the model leaves out. The path in `formal_assumed` begins below the block, not below the wrapper.
 
-In the example, [cmd_dma_top_env.sv](../../tb/formal/cmd_dma_top_env.sv) stands around the whole design, with a bus master and a memory ([record](../notes/formal-files-proposal.md#step-f3-cmd_dma_top)). kirimasim takes no variable index inside a property, so the model gives such a value a name first. Without this no counterexample can be replayed.
+In the example, [cmd_dma_top_env.sv](../../tb/formal/cmd_dma_top_env.sv) stands around the whole design, with a bus master and a memory ([record](../notes/formal-files-proposal.md#step-f3-cmd_dma_top)). kirimasim takes no variable index inside a property, so the model gives such a value a name first. Without this no counterexample can be replayed ([tool gap G4](../notes/tool-gaps.md#g4-a-variable-index-inside-a-concurrent-assertion)).
+
+A wrapper is easier to write when each of its parts allows too much at first. The counterexamples then show which rule is missing:
+
+| Part | Begin with | Add a rule when |
+| --- | --- | --- |
+| Bus master | Any access in any cycle, as long as the protocol of the bus holds | A counterexample does something that the specification forbids to software |
+| Memory | Any wait, any response, any data. It only counts what it owes | The design gets an answer that it has not asked for |
+| Properties of the ports | What the design promises to the outside | A planted bug breaks none of them |
 
 ### What a run says here
 

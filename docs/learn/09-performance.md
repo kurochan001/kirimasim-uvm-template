@@ -77,6 +77,10 @@ Use a copy of the repository, or undo the changes at the end. Do not read the fi
 - The read side is at half its rate too, but it only follows. A read is asked for when the FIFO has room, and the FIFO empties at the rate of the writes.
 - That leaves the write side. In the waveform `m_axi_wvalid` is 1 in every other cycle, while `m_axi_wready` is always 1.
 
+![Write data in the good design and with the bug](../diagrams/write_rate.svg)
+
+The upper two parts are drawn from the middle of a burst. The bars are the measured values.
+
 The data is right, so the scoreboard and the assertions of the bus have nothing to report. `dv.py sim` says `pass`, and the regression fails with `copy_4096: 1026 cycles is outside its limits`. PERF-03 fails too, with 9025 of 7168 cycles.
 
 ## Questions

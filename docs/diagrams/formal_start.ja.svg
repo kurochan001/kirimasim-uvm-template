@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 408" width="980" height="408" role="img" aria-label="始め方は 2 つ。リセットからと、健全な状態のどれからでも" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker></defs>
+<rect width="980" height="408" fill="#ffffff"/>
+<rect x="16" y="16" width="464" height="376" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="36" y="46" text-anchor="start" font-size="15" fill="#1b1b1b">リセットから</text>
+<text x="36" y="66" text-anchor="start" font-size="12" fill="#505050">am_reset</text>
+<rect x="36" y="82" width="300" height="220" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<polyline points="66,192 130,142" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="66,192 130,242" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="130,142 200,116" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="130,142 200,168" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="130,242 200,216" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="130,242 200,268" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="200,116 270,104" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="200,116 270,130" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="200,168 270,156" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="200,168 270,182" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="200,216 270,202" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="200,216 270,228" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="200,268 270,254" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="200,268 270,280" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="270,104 326,104" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="346,104 440,104" fill="none" stroke="#7a7a7a" stroke-width="1.1" stroke-dasharray="3 5"/>
+<polyline points="270,130 326,130" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="346,130 440,130" fill="none" stroke="#7a7a7a" stroke-width="1.1" stroke-dasharray="3 5"/>
+<polyline points="270,156 326,156" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="346,156 440,156" fill="none" stroke="#7a7a7a" stroke-width="1.1" stroke-dasharray="3 5"/>
+<polyline points="270,182 326,182" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="346,182 440,182" fill="none" stroke="#7a7a7a" stroke-width="1.1" stroke-dasharray="3 5"/>
+<polyline points="270,202 326,202" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="346,202 440,202" fill="none" stroke="#7a7a7a" stroke-width="1.1" stroke-dasharray="3 5"/>
+<polyline points="270,228 326,228" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="346,228 440,228" fill="none" stroke="#7a7a7a" stroke-width="1.1" stroke-dasharray="3 5"/>
+<polyline points="270,254 326,254" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="346,254 440,254" fill="none" stroke="#7a7a7a" stroke-width="1.1" stroke-dasharray="3 5"/>
+<polyline points="270,280 326,280" fill="none" stroke="#1f3864" stroke-width="1.1"/>
+<polyline points="346,280 440,280" fill="none" stroke="#7a7a7a" stroke-width="1.1" stroke-dasharray="3 5"/>
+<circle cx="66" cy="192" r="7" fill="#b03030"/>
+<circle cx="130" cy="142" r="4.5" fill="#1f3864"/>
+<circle cx="130" cy="242" r="4.5" fill="#1f3864"/>
+<circle cx="200" cy="116" r="4.5" fill="#1f3864"/>
+<circle cx="200" cy="168" r="4.5" fill="#1f3864"/>
+<circle cx="200" cy="216" r="4.5" fill="#1f3864"/>
+<circle cx="200" cy="268" r="4.5" fill="#1f3864"/>
+<circle cx="270" cy="104" r="4.5" fill="#1f3864"/>
+<circle cx="270" cy="130" r="4.5" fill="#1f3864"/>
+<circle cx="270" cy="156" r="4.5" fill="#1f3864"/>
+<circle cx="270" cy="182" r="4.5" fill="#1f3864"/>
+<circle cx="270" cy="202" r="4.5" fill="#1f3864"/>
+<circle cx="270" cy="228" r="4.5" fill="#1f3864"/>
+<circle cx="270" cy="254" r="4.5" fill="#1f3864"/>
+<circle cx="270" cy="280" r="4.5" fill="#1f3864"/>
+<text x="66" y="222" text-anchor="middle" font-size="12" fill="#505050">リセット</text>
+<polyline points="336,82 336,302" fill="none" stroke="#b03030" stroke-width="2.4"/>
+<text x="336" y="322" text-anchor="middle" font-size="12" fill="#b03030">最後のサンプル</text>
+<text x="396" y="96" text-anchor="middle" font-size="12" fill="#505050">見えない</text>
+<text x="36" y="352" text-anchor="start" font-size="13" fill="#1b1b1b">サンプル数の範囲で、すべての道筋を調べる。</text>
+<text x="36" y="374" text-anchor="start" font-size="12" fill="#505050">始まってすぐのことに向く。1000 まで数えるものは見えない。</text>
+<rect x="500" y="16" width="464" height="376" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="520" y="46" text-anchor="start" font-size="15" fill="#1b1b1b">健全な状態のどれからでも</text>
+<text x="520" y="66" text-anchor="start" font-size="12" fill="#505050">am_first, ap_sound</text>
+<ellipse cx="750" cy="192" rx="150" ry="100" fill="#eef7ee" stroke="#5b8c5a" stroke-width="1.6"/>
+<text x="750" y="116" text-anchor="middle" font-size="13" fill="#1b1b1b">健全な状態</text>
+<circle cx="548" cy="192" r="7" fill="#b03030"/>
+<text x="548" y="222" text-anchor="middle" font-size="12" fill="#505050">リセット</text>
+<polyline points="558,192 640,192" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="576" y="180" text-anchor="middle" font-size="14" fill="#1b1b1b">1</text>
+<polyline points="657,188.4 713,159.6" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="727,161.8 783,208.2" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="797,209.6 835,174.4" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="650" cy="192" r="5.5" fill="#1f3864"/>
+<circle cx="720" cy="156" r="5.5" fill="#1f3864"/>
+<circle cx="790" cy="214" r="5.5" fill="#1f3864"/>
+<circle cx="842" cy="170" r="5.5" fill="#1f3864"/>
+<text x="750" y="174" text-anchor="middle" font-size="14" fill="#1b1b1b">2</text>
+<text x="750" y="252" text-anchor="middle" font-size="12" fill="#505050">1 サイクルで外に出ることはない</text>
+<circle cx="926" cy="120" r="5.5" fill="#ffffff" stroke="#7a7a7a" stroke-width="1.6"/>
+<text x="926" y="144" text-anchor="middle" font-size="12" fill="#505050">届かない</text>
+<text x="520" y="322" text-anchor="start" font-size="12" fill="#1b1b1b">1 リセットは健全な状態に入る。2 どのサイクルも中にとどまる。</text>
+<text x="520" y="352" text-anchor="start" font-size="13" fill="#1b1b1b">だから、2 サンプルの結果が何サイクル後でも成り立つ。</text>
+<text x="520" y="374" text-anchor="start" font-size="12" fill="#505050">健全な状態とは何かを、人が書く必要がある（不変条件）。</text>
+</svg>

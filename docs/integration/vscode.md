@@ -47,6 +47,8 @@ The command needs no terminal and asks nothing. It writes nothing into the templ
 
 ## The flow
 
+![The calls between a program and dv.py create](../diagrams/create_flow.svg)
+
 1. The user gives the name, the parent directory, and if wanted the copyright line and a Git repository.
 2. Call the command without `--apply`. An error with exit code 2 belongs to a field of the form: `INVALID_PROJECT_NAME` to the name, `INVALID_COPYRIGHT` to the copyright line, `INVALID_OUTPUT_PATH` to the directory. `OUTPUT_ALREADY_EXISTS` and `PERMISSION_DENIED` belong to the directory too.
 3. Show `project.output`, `template.revision`, `summary` and every warning, and let the user confirm.

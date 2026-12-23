@@ -43,6 +43,8 @@ for a person to review: cmd_dma_log.started_q_0_fall
 
 ## 答えを読む
 
+![届かなかった点から、することまで](../diagrams/unr_answers.ja.svg)
+
 | 答え | 意味 | すること |
 | --- | --- | --- |
 | `REACHABLE` | 検査器が道筋を見つけ、手を加えていないブロックで、kirimasim がその道筋どおりに点に届いた | テストを書く。`unr.md` の入力がその手がかりになる |

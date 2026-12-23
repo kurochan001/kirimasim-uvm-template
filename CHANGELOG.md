@@ -10,6 +10,7 @@ The versions of the template. A project made from it keeps the scripts that it w
 - `cmd_dma_wr` of the example has properties and is a formal target. Its logic is the same.
 - The whole design of the example, `cmd_dma_top`, is a formal target with a model of the outside in `tb/formal/`.
 - `dv.py vplan check` knows the labels of the formal targets, also those of inner blocks and wrappers.
+- 15 more figures, in English and Japanese, and new tables: which kind of check answers what, what each formal target of the example shows, and the two ways to begin a formal check.
 - `dv.py create` leaves no temporary directory when it is stopped just as it makes this directory.
 
 ## 0.0.0 (pre-release, 2026-12-23)

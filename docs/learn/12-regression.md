@@ -19,6 +19,10 @@ There are two kinds, and you need both:
 | A new failure means | The change broke something | The change broke something, or the seed found a case that nobody had tried |
 | A pass means | What worked before still works | The same, and a few more cases have been tried |
 
+![Fixed seeds repeat, new seeds explore](../diagrams/night_seeds.svg)
+
+Each box stands for all the cases that could occur, and each dot for a run. The fixed seeds try the same cases on each day. The new seeds add cases, and the open dots are those of the nights before.
+
 The seeds of a night come from one number, the [master seed](../GLOSSARY.md#master-seed). Write it down and you can repeat the night.
 
 ## What a report says, and what it does not

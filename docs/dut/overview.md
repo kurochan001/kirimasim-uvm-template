@@ -93,6 +93,8 @@ Software may ask for one interrupt for several completions. `INT_COALESCE` has a
 | 100 | 0, 10 | 100 cycles after the first one |
 | 0 | 0, 10 | Not at all, until two more have come |
 
+![When INT_STATUS.CPL is set, for a count of 4](../diagrams/irq_coalesce.svg)
+
 The timer starts with the first completion and not with the last one. The specification gives the engine up to 2 cycles more in each case. `irq` is 1 while a bit of `INT_STATUS` and the same bit of `INT_ENABLE` are 1.
 
 ## What an error stops
@@ -106,6 +108,8 @@ An error stops as little as possible. What stops is the smallest part that can s
 | Error while data is read or written | The command | Status of the completion entry, error log | Submit it again |
 | Error of a fetch | The queue. The command is not known, so no entry can report it | `SQ_STATUS[n].STOPPED`, error log | Disable and enable the queue. The same entry is fetched again |
 | Error while a completion entry is written | The engine. The completion queue cannot report its own failure | `STATUS.HALTED`, error log | Disable, wait until it is idle, set up the queues, enable |
+
+![How far an error reaches](../diagrams/error_reach.svg)
 
 Section 6.1 of the specification has this table with every register.
 
@@ -127,6 +131,28 @@ Section 6.1 of the specification has this table with every register.
 | `rtl/cmd_dma_stat.sv` | The counters of the statistics | 5.9 |
 | `rtl/cmd_dma_log.sv` | The error log | 6.5 |
 | `rtl/common/sync_fifo.sv` | The FIFO between the parts | - |
+
+## What the formal checks show
+
+Every block runs in the simulation of the whole design. Most of them are [formal targets](../GLOSSARY.md#formal-target) too, where a rule has to hold for every input:
+
+| Target | What is shown | Begins | Samples | Checkers |
+| --- | --- | --- | ---: | --- |
+| `cmd_dma_check` | The first check that fails gives the status, for every command | No state | 2 | Both |
+| `cmd_dma_arb` | A queue with commands gets its turn, and the weights hold | Any sound state | 2 | Both |
+| `cmd_dma_burst` | No burst crosses 4096 bytes or has more than 16 beats, and together they are the transfer | Any sound state | 2, covers 34 | Both |
+| `cmd_dma_irq` | The interrupt comes at the count, or at the timeout, not earlier and not later | Any sound state | 2 | Both |
+| `cmd_dma_stat` | The counters add what they should | Any state | 2 | Both |
+| `cmd_dma_cq` | No entry overwrites one that software has not read. The tail and the phase bit go round | Reset | 16 | Both |
+| `cmd_dma_log` | The error log keeps the first error, and says when another one came | Reset | 16 | Both |
+| `cmd_dma_regs` | The status bits are set, cleared and kept as the specification says | Reset | 16 | kirimasim-formal |
+| `sync_fifo` | The words come out in the order in which they went in | Reset | 16 | Both |
+| `cmd_dma_wr` | The bursts, the strobes and the end of a write, with its inner blocks | Reset | 12 | Both |
+| `cmd_dma_top` | The blocks are connected as each of them asks, and the rules of the AXI port hold | Reset | 24 | kirimasim-formal |
+| `crc32c_x8`, `crc32c_x16` | The fast CRC equals the simple one, for 8 and 16 bits | No state | 2 | Both |
+| `cmd_dma_crc_bytes` | One step over 1 to 8 bytes equals the same work done bit by bit | No state | 2 | Both |
+
+`cmd_dma_fetch` and `cmd_dma_rd` are no targets of their own yet. The check of `cmd_dma_top` has both inside. No checker shows in time that `crc32c_x64`, the CRC of 8 bytes, equals the simple one, so the simulation compares the two. The [guide to the formal checkers](../guide/formal-tools.md) says how to read a result, and the sheet `strategy` of the [plan workbook](../../vplan/cmd_dma_plan.xlsx) why each block has its methods.
 
 ## How the examples were checked
 

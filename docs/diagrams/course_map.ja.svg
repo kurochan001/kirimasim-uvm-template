@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 392" width="980" height="392" role="img" aria-label="講座の章" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker></defs>
+<rect width="980" height="392" fill="#ffffff"/>
+<rect x="20" y="20" width="940" height="52" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="490" y="41" text-anchor="middle" font-size="14" fill="#1b1b1b">0  クローンしたばかりのテンプレートを動かす</text>
+<text x="490" y="59" text-anchor="middle" font-size="12" fill="#505050">後の章のための設定もここで行う</text>
+<rect x="20" y="96" width="220" height="200" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="130" y="120" text-anchor="middle" font-size="13" fill="#1b1b1b">はじめ</text>
+<rect x="32" y="134" width="196" height="42" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="130" y="159" text-anchor="middle" font-size="13" fill="#1b1b1b">1  検証とは</text>
+<rect x="32" y="186" width="196" height="42" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="130" y="211" text-anchor="middle" font-size="13" fill="#1b1b1b">2  最初のテスト</text>
+<rect x="32" y="238" width="196" height="42" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="130" y="263" text-anchor="middle" font-size="13" fill="#1b1b1b">3  UVM の部品</text>
+<rect x="260" y="96" width="220" height="200" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="370" y="120" text-anchor="middle" font-size="13" fill="#1b1b1b">正しさを決めるもの</text>
+<rect x="272" y="134" width="196" height="42" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="370" y="159" text-anchor="middle" font-size="13" fill="#1b1b1b">4  レジスタモデル</text>
+<rect x="272" y="186" width="196" height="42" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="370" y="211" text-anchor="middle" font-size="13" fill="#1b1b1b">5  スコアボード</text>
+<rect x="272" y="238" width="196" height="42" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="370" y="263" text-anchor="middle" font-size="13" fill="#1b1b1b">6  アサーション</text>
+<polyline points="240,206 260,206" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="500" y="96" width="220" height="200" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="610" y="120" text-anchor="middle" font-size="13" fill="#1b1b1b">どの場合を、どの速さで</text>
+<rect x="512" y="134" width="196" height="42" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="610" y="159" text-anchor="middle" font-size="13" fill="#1b1b1b">7  乱数とシード</text>
+<rect x="512" y="186" width="196" height="42" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="610" y="211" text-anchor="middle" font-size="13" fill="#1b1b1b">8  カバレッジ</text>
+<rect x="512" y="238" width="196" height="42" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="610" y="263" text-anchor="middle" font-size="13" fill="#1b1b1b">9  性能</text>
+<polyline points="480,206 500,206" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="740" y="96" width="220" height="200" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="850" y="120" text-anchor="middle" font-size="13" fill="#1b1b1b">シミュレーションの先</text>
+<rect x="752" y="134" width="196" height="42" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="850" y="159" text-anchor="middle" font-size="13" fill="#1b1b1b">10  フォーマル検証</text>
+<rect x="752" y="186" width="196" height="42" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="850" y="211" text-anchor="middle" font-size="13" fill="#1b1b1b">11  届かない点と UNR</text>
+<polyline points="720,206 740,206" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="130,72 130,96" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="850,296 850,322" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="20" y="322" width="940" height="52" rx="5" fill="#eef7ee" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="490" y="343" text-anchor="middle" font-size="14" fill="#1b1b1b">12  回帰、報告、進み具合、サインオフ</text>
+<text x="490" y="361" text-anchor="middle" font-size="12" fill="#505050">ここまでのすべてを合わせる</text>
+</svg>

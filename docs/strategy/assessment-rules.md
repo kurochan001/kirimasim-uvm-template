@@ -4,6 +4,8 @@
 
 `dv.py assess` gathers facts about each block and drafts candidates for its verification methods ([plan](../PLAN.md#51-block-assessment-decision-support), section 5.1). This page has the facts, the rules and the format of `assess.json`. With both formal checkers the script measures every fact of M6. Without them these facts have the state `not_run`, and the rule S1 alone gives a candidate. The option `--unr` adds the facts of M7, for the blocks that kirimasim-unr is asked about. Numbers in the example are invented.
 
+![From the facts about a block to the method that people choose](../diagrams/assess_flow.svg)
+
 The assessment decides nothing. People read the draft, choose, and write their reasons in the strategy sheet.
 
 ## Input

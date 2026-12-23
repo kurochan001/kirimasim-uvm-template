@@ -47,6 +47,8 @@ kirimasim-vscode の開発者に向けた文書です。New UVM Project ボタ�
 
 ## 流れ
 
+![プログラムと dv.py create のやり取り](../diagrams/create_flow.ja.svg)
+
 1. 利用者が、名前と親ディレクトリを入力します。必要なら、著作権の行と、Git リポジトリを作るかどうかも選びます。
 2. `--apply` なしで呼びます。終了コード 2 のエラーは、フォームの欄に対応します。`INVALID_PROJECT_NAME` は名前、`INVALID_COPYRIGHT` は著作権の行、`INVALID_OUTPUT_PATH` はディレクトリです。`OUTPUT_ALREADY_EXISTS` と `PERMISSION_DENIED` も、ディレクトリの欄のものです。
 3. `project.output`、`template.revision`、`summary`、すべての警告を見せ、利用者に確かめてもらいます。

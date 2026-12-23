@@ -46,7 +46,8 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Write a status report, and check its figures | [Prompt](ai/PROMPT_REPORT.md), [user manual](manual/USER_MANUAL.md#compare-the-figures-of-a-report) |
 | Understand why a run failed | [User manual](manual/USER_MANUAL.md#when-a-run-fails), [description of the environment](guide/environment.md#where-an-error-shows), [chapter 5 of the course](learn/05-scoreboard.md) |
 | Measure the performance, or explain a missed limit | [User manual](manual/USER_MANUAL.md#measure-the-performance), [chapter 9 of the course](learn/09-performance.md) |
-| Check a small block formally, or add a formal target | [Guide to the formal checkers](guide/formal-tools.md), [chapter 10 of the course](learn/10-formal.md) |
+| Choose between simulation, assertions, formal checks and the others | [FAQ](FAQ.md#which-kind-of-check-do-i-need) |
+| Check a block formally, or add a formal target | [Guide to the formal checkers](guide/formal-tools.md), [chapter 10 of the course](learn/10-formal.md) |
 | Ask whether a missed point can be reached | [Guide to points that no test reached](guide/unr.md), [chapter 11 of the course](learn/11-unr.md) |
 | Start an agent for a new bus | [User manual](manual/USER_MANUAL.md#start-an-agent-for-a-new-bus), [step 8 of the guide](guide/building.md#step-8-the-agents), the [prompt](ai/PROMPT_AGENT.md) |
 | Simulate a part, or check with planted bugs | [User manual](manual/USER_MANUAL.md#simulate-the-parts) |
@@ -77,6 +78,14 @@ Some questions are answered faster by a figure:
 | Which checks run on each system | [User manual](manual/USER_MANUAL.md#run-every-check) |
 | Where to look first when a run has failed | [User manual](manual/USER_MANUAL.md#when-a-run-fails) |
 | What a regression reads, runs and writes | [User manual](manual/USER_MANUAL.md#run-a-regression) |
+| What you write, what the commands make, and what stays | [Use the template for your own design](ADAPTING.md#what-to-replace-and-what-to-keep) |
+| One run of `dv.py formal`, and what each answer leads to | [Guide to the formal checkers](guide/formal-tools.md#run-the-checks) |
+| From a reset, or from any sound state | [Guide to the formal checkers](guide/formal-tools.md#add-a-target) |
+| The contract of a block, alone, in its parent and in a wrapper | [Guide to the formal checkers](guide/formal-tools.md#a-block-with-other-blocks-inside) |
+| From a missed point to what to do with it | [Guide to points that no test reached](guide/unr.md#read-the-answers) |
+| From the facts about a block to its methods | [Rules of the assessment](strategy/assessment-rules.md) |
+| What goes into a sign-off record, and who decides | [Guide to sign-off records](signoff/README.md#what-a-record-holds) |
+| The calls between a program and `dv.py create` | [Calling dv.py create from VS Code](integration/vscode.md#the-flow) |
 | The way of a draft of an assistant | [Guide to AI assistants](guide/ai.md#steps-for-each-draft) |
-| The blocks, the queues and the bursts of the example | [cmd_dma at a glance](dut/overview.md) |
-| Verdict, phases, register values, a planted bug, `\|->` and `\|=>`, missed bins | [Course for beginners](learn/README.md) |
+| The blocks, the queues, the bursts, the interrupt and the errors of the example | [cmd_dma at a glance](dut/overview.md) |
+| The map of the course, verdict, evidence, phases, register values, a planted bug, weights, seeds, write rate, `\|->` and `\|=>`, missed bins | [Course for beginners](learn/README.md) |

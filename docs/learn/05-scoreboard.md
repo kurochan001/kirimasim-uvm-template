@@ -15,6 +15,15 @@ Somebody who has not seen the RTL wrote the model from the specification. If one
 
 The model cannot know the order in which the engine takes the commands of two queues, or when an entry is written. The scoreboard learns the order from the bus, and checks it against the rules. The [description of the environment](../guide/environment.md#from-a-command-to-its-check) shows the whole way.
 
+Each part knows only what it needs, and this makes the comparison worth something:
+
+| Part | It knows | It does not know |
+| --- | --- | --- |
+| Reference model | What a command has to do, from the specification | The clock, the bus, the order of the queues, the code of the design |
+| Scoreboard | The commands that were given, and what the monitors saw on the buses | Why the design did something. It reads no signal inside it for a verdict |
+| Test | What it asked for | Whether the data and the entries were right. It leaves this to the scoreboard |
+| Design | Everything that it does | What was expected of it |
+
 ## Exercise
 
 You plant a bug and look for its cause, as if you did not know it. Use a copy of the repository, or undo the patch at the end.

@@ -16,7 +16,7 @@ A [formal check](../GLOSSARY.md#formal-verification) takes the assertions of [ch
 | | Simulation | Formal check |
 | --- | --- | --- |
 | Inputs | Those that the test gives | All that the assumptions allow |
-| Size | The whole design | Small blocks |
+| Size | The whole design | Small blocks. The whole design for a few cycles after the reset |
 | Length | Thousands of cycles | A few samples |
 | A pass means | This run has found nothing | No input breaks the assertion within these samples |
 
@@ -24,7 +24,9 @@ A [formal check](../GLOSSARY.md#formal-verification) takes the assertions of [ch
 
 "Within these samples" is the weak point. From a reset, 16 samples never see the end of a timeout of 1000 cycles.
 
-There is a way around it. Describe what is true of the state of the block at all times, an [invariant](../GLOSSARY.md#invariant). While completions wait with stable settings and the timeout enabled, `age_q + timer_q == timeout_q + 1`. The wait starts with `age_q` at 1 and `timer_q` at the configured timeout. See the [example in the tutorial](00-run-template.md#7-formal-verification). Two checks establish the invariant.
+![Two ways to begin: from a reset, or from any sound state](../diagrams/formal_start.svg)
+
+The right side of the figure is a way around it. Describe what is true of the state of the block at all times, an [invariant](../GLOSSARY.md#invariant). While completions wait with stable settings and the timeout enabled, `age_q + timer_q == timeout_q + 1`. The wait starts with `age_q` at 1 and `timer_q` at the configured timeout. See the [example in the tutorial](00-run-template.md#7-formal-verification). Two checks establish the invariant.
 
 1. A reset leads to a state that fits the description.
 2. From each state that fits, one cycle leads to another one that fits.
@@ -34,6 +36,21 @@ It is like a staircase. If you can reach the first step, and from each step the 
 ## Two checkers
 
 Two programs use different solvers. Check the notes in the report to see whether both gave an answer. For example, only kirimasim-formal checks the 18 assertions of `cmd_dma_regs`. The pinned native checker rejects the two packed dimensions of its ports. When one says "holds" and the other shows a counterexample, one of them is wrong, and the block does not pass. Each counterexample is also repeated in the simulator, which knows nothing of the checkers.
+
+## Blocks together
+
+A block that is right can still be connected wrongly. Each small block says what it asks of its surroundings: its [contract](../GLOSSARY.md#contract), such as "no push into a full FIFO". In the check of the block alone the contract is taken as given. Somebody has to check it, and there are two places for that:
+
+![The contract of a block, alone, inside its parent, and in a wrapper](../diagrams/contract.svg)
+
+- In every simulation. The assumptions of the block run there as assertions, for the cases that the tests bring.
+- In a formal check of the parent. The contracts are assertions there, for every input, but only for a few cycles after the reset.
+
+The example has both. `cmd_dma_wr` is checked with its three inner blocks, and `cmd_dma_top` with all blocks and a model of the bus master and the memory around it ([guide](../guide/formal-tools.md#a-block-with-other-blocks-inside)). To see it on a design that fits on one page, run this and read [pair.sv](../../tests/formal/pair.sv):
+
+```sh
+python3 scripts/dv.py formal --blocks tests/formal/blocks.toml --block pair --out work/formal_pair
+```
 
 ## Exercise
 
@@ -83,10 +100,12 @@ In step 5 `ap_in_time`, `ap_not_early` and `ap_at_time` break. In our run the fi
 2. An assertion holds, and its cover is unreached. What do you know?
 3. One checker says that an assertion holds, and the other has no answer in time. Is this a pass? And when neither has one?
 4. All 8 assertions of `cmd_dma_irq` hold. Can the interrupt of the whole design still be wrong?
+5. The check of the whole design passes with 24 samples. Why does the project still check the small blocks alone?
 
 ## Answers
 
 1. The check begins in every state that fits the description, also in those just before the end of a long time. `ap_sound` shows that the block never leaves these states.
 2. Little. The case that the assertion speaks of may never happen under the assumptions, and then the assertion holds without having said anything. Look at the assumptions and at the number of samples first.
 3. The first is a pass with a note, because nothing confirms the one answer. The second is none: nothing is known. Run the target again with nothing else beside it.
-4. Yes. The check sees the block alone. The wires around it, the registers that hold the settings, and the moment in which a completion is announced belong to other blocks. The tests on the whole design look at them.
+4. Yes. The check sees the block alone. The wires around it, the registers that hold the settings, and the moment in which a completion is announced belong to other blocks. The tests on the whole design look at them, and the check of `cmd_dma_top` does so for its first cycles.
+5. 24 samples hold one short command and the beginning of the next one. A timeout of 1000 cycles or a transfer of 33 bursts is out of sight there. The small blocks that begin in any sound state have no such limit.

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 496" width="980" height="496" role="img" aria-label="届かなかった点から、することまで" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b03030"/></marker></defs>
+<rect width="980" height="496" fill="#ffffff"/>
+<rect x="20" y="188" width="150" height="84" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="95" y="216" text-anchor="middle" font-size="14" fill="#1b1b1b">届かなかった点</text>
+<text x="95" y="234" text-anchor="middle" font-size="12" fill="#505050">回帰のどの実行も</text>
+<text x="95" y="252" text-anchor="middle" font-size="12" fill="#505050">届いていない</text>
+<rect x="210" y="188" width="150" height="84" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="285" y="216" text-anchor="middle" font-size="14" fill="#1b1b1b">dv.py unr</text>
+<text x="285" y="234" text-anchor="middle" font-size="12" fill="#505050">道があるか、</text>
+<text x="285" y="252" text-anchor="middle" font-size="12" fill="#505050">ない証明があるか</text>
+<polyline points="170,230 210,230" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="360,230 384,230" fill="none" stroke="#1f3864" stroke-width="1.6"/>
+<polyline points="384,53 384,413" fill="none" stroke="#1f3864" stroke-width="1.6"/>
+<polyline points="384,53 408,53" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="408" y="20" width="288" height="66" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="552" y="48" text-anchor="middle" font-size="13" fill="#1b1b1b">REACHABLE</text>
+<text x="552" y="66" text-anchor="middle" font-size="12" fill="#505050">道がある。シミュレータも届いた</text>
+<polyline points="696,53 720,53" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="720" y="20" width="240" height="66" rx="5" fill="#eef7ee" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="840" y="57" text-anchor="middle" font-size="12" fill="#1b1b1b">その入力でテストを書く</text>
+<polyline points="384,143 408,143" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="408" y="110" width="288" height="66" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="552" y="138" text-anchor="middle" font-size="13" fill="#1b1b1b">UNREACHABLE</text>
+<text x="552" y="156" text-anchor="middle" font-size="12" fill="#505050">ない証明がある。別のプログラムも確認した</text>
+<polyline points="696,143 720,143" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="720" y="110" width="240" height="66" rx="5" fill="#f7f0fb" stroke="#7a4b9a" stroke-width="1.4"/>
+<text x="840" y="147" text-anchor="middle" font-size="12" fill="#1b1b1b">人が、証明とその仮定を読んで決める</text>
+<polyline points="384,233 408,233" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="408" y="200" width="288" height="66" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="552" y="228" text-anchor="middle" font-size="13" fill="#1b1b1b">INCONCLUSIVE</text>
+<text x="552" y="246" text-anchor="middle" font-size="12" fill="#505050">深さの中に道がなく、証明もない</text>
+<polyline points="696,233 720,233" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="720" y="200" width="240" height="66" rx="5" fill="#fff6e5" stroke="#b9812a" stroke-width="1.4"/>
+<text x="840" y="237" text-anchor="middle" font-size="12" fill="#1b1b1b">穴のまま。深くするか、テストを書く</text>
+<polyline points="384,323 408,323" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="408" y="290" width="288" height="66" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="552" y="318" text-anchor="middle" font-size="13" fill="#1b1b1b">UNSUPPORTED</text>
+<text x="552" y="336" text-anchor="middle" font-size="12" fill="#505050">この種類の点は扱えない</text>
+<polyline points="696,323 720,323" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="720" y="290" width="240" height="66" rx="5" fill="#fff6e5" stroke="#b9812a" stroke-width="1.4"/>
+<text x="840" y="327" text-anchor="middle" font-size="12" fill="#1b1b1b">穴のまま。dv.py formal かテストで</text>
+<polyline points="384,413 408,413" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="408" y="380" width="288" height="66" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="552" y="408" text-anchor="middle" font-size="13" fill="#1b1b1b">ERROR</text>
+<text x="552" y="426" text-anchor="middle" font-size="12" fill="#505050">プログラムどうしの矛盾か、計画の誤り</text>
+<polyline points="696,413 720,413" fill="none" stroke="#b03030" stroke-width="1.6" marker-end="url(#r)"/>
+<rect x="720" y="380" width="240" height="66" rx="5" fill="#fdeeee" stroke="#b03030" stroke-width="1.4"/>
+<text x="840" y="417" text-anchor="middle" font-size="12" fill="#1b1b1b">先に直す。答えには数えない</text>
+<text x="20" y="478" text-anchor="start" font-size="12" fill="#505050">スクリプトが除外することはない。テストが届くか人が決めるまで、点は報告に残る。</text>
+</svg>

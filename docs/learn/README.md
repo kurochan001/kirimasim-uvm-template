@@ -22,6 +22,8 @@ Start by [running the template from a fresh clone](00-run-template.md). Chapters
 | [11](11-unr.md) | Missed coverage and UNR | Written |
 | [12](12-regression.md) | Regression, reports, progress and sign-off | Written |
 
+![The chapters of the course](../diagrams/course_map.svg)
+
 What you do in each chapter, and what you need for it:
 
 | Chapter | You will | Tools for the exercise |

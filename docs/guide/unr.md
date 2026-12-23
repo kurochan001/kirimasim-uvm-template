@@ -43,6 +43,8 @@ for a person to review: cmd_dma_log.started_q_0_fall
 
 ## Read the answers
 
+![From a missed point to what to do with it](../diagrams/unr_answers.svg)
+
 | Answer | What it means | What to do |
 | --- | --- | --- |
 | `REACHABLE` | A checker found a way, and kirimasim reached the point on it, on the unchanged block | Write a test. The inputs in `unr.md` are the idea for it |

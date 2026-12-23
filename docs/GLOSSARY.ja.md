@@ -14,7 +14,7 @@
 | チェック | [スコアボード](#scoreboard)、[参照モデル](#reference-model)、[DPI-C](#dpi-c)、[オープン配列](#open-array)、[チェッカー](#checker)、[bind](#bind)、[SVA](#sva)、[アサーション](#assertion)、[プロパティ](#property)、[サンプル値](#sampled-value)、[空虚な合格](#vacuous-pass)、[X](#x) |
 | 入力 | [入力](#stimulus)、[ダイレクトテスト](#directed-test)、[制約付きランダム](#constrained-random)、[制約](#constraint)、[シード](#seed)、[目標](#goal) |
 | カバレッジ | [カバレッジ](#coverage)、[機能カバレッジ](#functional-coverage)、[コードカバレッジ](#code-coverage)、[カバーグループ](#covergroup)、[カバーポイント](#coverpoint)、[ビン](#bin)、[クロス](#cross)、[cover property](#cover-property)、[証跡](#evidence) |
-| フォーマル | [フォーマル検証](#formal-verification)、[仮定](#assumption)、[有界の検査](#bounded-check)、[深さ](#depth)、[不変条件](#invariant)、[証明](#proof)、[反例](#counterexample)、[到達例](#witness)、[等価性の検査](#equivalence-check)、[マイター](#miter)、[再生](#replay)、[UNR](#unr) |
+| フォーマル | [フォーマル検証](#formal-verification)、[フォーマルの対象](#formal-target)、[仮定](#assumption)、[契約](#contract)、[包み](#wrapper)、[サンプル](#sample)、[有界の検査](#bounded-check)、[深さ](#depth)、[不変条件](#invariant)、[証明](#proof)、[反例](#counterexample)、[到達例](#witness)、[等価性の検査](#equivalence-check)、[マイター](#miter)、[再生](#replay)、[UNR](#unr) |
 | 性能 | [性能モニタ](#performance-monitor)、[レイテンシ](#latency)、[スループット](#throughput)、[上限](#limit) |
 | 実行 | [ビルド](#build)、[保存 SIR](#saved-sir)、[ティア](#tier)、[結果のファイル](#result-file)、[判定](#verdict)、[波形](#waveform)、[スモークテスト](#smoke-test)、[回帰](#regression)、[夜間回帰](#nightly-regression)、[マスターシード](#master-seed)、[ランナー](#runner)、[タグ](#tag)、[固定した版](#pinned-version)、[ミュータント](#mutant)、[実行の入口](#entry-point)、[終了値](#exit-code)、[実行しない](#not-run) |
 | バス | [APB](#apb)、[ウェイトステート](#wait-state)、[AXI4](#axi4)、[ハンドシェイク](#handshake)、[送り手と受け手](#source-and-sink)、[バースト](#burst)、[ビート](#beat)、[ストローブ](#strobe)、[応答](#response)、[未完了](#outstanding)、[インターリーブ](#interleaving)、[バックプレッシャー](#back-pressure) |
@@ -29,6 +29,9 @@
 | [機能カバレッジ](#functional-coverage)、[コードカバレッジ](#code-coverage) | 人が名前を付けた場合。設計にある行。どちらにも、相手にしか見えないものがある |
 | [モニタ](#monitor)、[チェッカー](#checker)、[スコアボード](#scoreboard) | 1 つのバスで起きたことを見る。規則をサイクルごとに確かめる。コマンド全体を、すべきことと比べる |
 | [有界の検査](#bounded-check)、[証明](#proof) | 決めた深さまで成り立つ。いつまでも成り立つ |
+| [仮定](#assumption)、[契約](#contract)、[不変条件](#invariant) | 検査が前提とするもの。ブロックが入力について置く仮定。ブロックが自分の状態について保つもの |
+| [サンプル](#sample)、サイクル | 検査器が信号を見る瞬間。瞬間と瞬間の間の時間。2 サンプルの間は 1 サイクルになる |
+| テストベンチ、[包み](#wrapper) | シミュレーションで、選んだ入力を与える。フォーマルの検査で、外側が与えうるすべての入力を許す |
 | [反例](#counterexample)、[到達例](#witness) | 性質を破る入力。cover に届く入力 |
 | [アイテム](#item)、[検証項目](#verification-item) | UVM のトランザクション。検証項目表の 1 行 |
 | [フェーズ](#phase)、[フェーズビット](#phase-bit)、[APB](#apb) のフェーズ | UVM のシミュレーションの段階。完了エントリのビット。1 回のアクセスの 2 つのサイクル |
@@ -207,6 +210,10 @@ SystemVerilog と C・C++ の関数が互いに呼び出すためのインタフ
 
 フェッチ。cmd_dma が投入[キュー](#queue)からコマンドを 1 つ読み出す[バースト](#burst)。仕様書の 5.3 節。
 
+## Formal target
+
+フォーマルの対象。[blocks.toml](strategy/blocks.toml) にキー `formal` があるブロックか、比べる 2 つのモジュールの組。`dv.py formal` はすべてを、`--block` があればそれだけを調べる。
+
 ## Formal verification
 
 フォーマル検証。テストがたまたま試した入力だけでなく、許される入力のすべてを、決めた深さまで、または制限なしに調べる検査。ここでは、性質の[有界の検査](#bounded-check)、[等価性の検査](#equivalence-check)、[UNR](#unr)。計画の 8 節と 9 節で使う。
@@ -367,6 +374,10 @@ APB バスで、応答する側がアクセスの失敗を知らせる信号。`
 
 ランナー。kirimasim-regress がジョブごとに起動するスクリプト。`regress/runners/sim.py` は 1 つのテストを 1 つのシードで動かし、`evidence.py` は[証跡](#evidence)を判定する。
 
+## Sample
+
+サンプル。フォーマルの検査器が、クロックの立ち上がりの直前に、すべての信号を 1 回見ること。最初の番号は 0。サンプルの数が、検査の[深さ](#depth)になる。
+
 ## Sampled value
 
 サンプル値。クロックのエッジの直前の、信号の値。アサーションはこの値を見るので、あるエッジで起きた変化は次のエッジで見える。IEEE 1800-2023 の 16.5 節。
@@ -490,6 +501,10 @@ Write 1 to clear（1 を書くと 0 になる）。ハードウェアが 1 に�
 ## Witness
 
 到達例。カバーに到達する入力の列。[反例](#counterexample)と対になる。計画の 9 節で使う。
+
+## Wrapper
+
+包み。[フォーマルの対象](#formal-target)を囲むモジュール。バスマスターやメモリなど、外側のモデルと、ポートのプロパティを持つ。blocks.toml の `formal_wrapper` に書く。フォーマルの検査器だけが使う（[手引き](guide/formal-tools.ja.md#外側のモデル)）。
 
 ## X
 

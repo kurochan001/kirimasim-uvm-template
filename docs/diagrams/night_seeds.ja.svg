@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" width="980" height="430" role="img" aria-label="決まったシードは繰り返し、新しいシードは探る" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b03030"/></marker></defs>
+<rect width="980" height="430" fill="#ffffff"/>
+<text x="20" y="30" text-anchor="start" font-size="12" fill="#505050">模式図</text>
+<text x="20" y="90" text-anchor="start" font-size="15" fill="#1b1b1b">決まったシード</text>
+<text x="20" y="112" text-anchor="start" font-size="12" fill="#505050">検証項目表の 1、2、3 で、</text>
+<text x="20" y="130" text-anchor="start" font-size="12" fill="#505050">毎日同じ</text>
+<text x="300" y="30" text-anchor="middle" font-size="13" fill="#505050">月曜</text>
+<rect x="200" y="44" width="204" height="116" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<circle cx="340" cy="106" r="13" fill="#fdeeee" stroke="#b03030" stroke-width="1.4" stroke-dasharray="4 3"/>
+<circle cx="238" cy="78" r="5" fill="#1f3864"/>
+<circle cx="292" cy="114" r="5" fill="#1f3864"/>
+<circle cx="350" cy="74" r="5" fill="#1f3864"/>
+<text x="526" y="30" text-anchor="middle" font-size="13" fill="#505050">火曜</text>
+<rect x="426" y="44" width="204" height="116" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<circle cx="566" cy="106" r="13" fill="#fdeeee" stroke="#b03030" stroke-width="1.4" stroke-dasharray="4 3"/>
+<circle cx="464" cy="78" r="5" fill="#1f3864"/>
+<circle cx="518" cy="114" r="5" fill="#1f3864"/>
+<circle cx="576" cy="74" r="5" fill="#1f3864"/>
+<text x="752" y="30" text-anchor="middle" font-size="13" fill="#505050">水曜</text>
+<rect x="652" y="44" width="204" height="116" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<circle cx="792" cy="106" r="13" fill="#fdeeee" stroke="#b03030" stroke-width="1.4" stroke-dasharray="4 3"/>
+<circle cx="690" cy="78" r="5" fill="#1f3864"/>
+<circle cx="744" cy="114" r="5" fill="#1f3864"/>
+<circle cx="802" cy="74" r="5" fill="#1f3864"/>
+<text x="20" y="236" text-anchor="start" font-size="15" fill="#1b1b1b">新しいシード</text>
+<text x="20" y="258" text-anchor="start" font-size="12" fill="#505050">その晩のマスターシード</text>
+<text x="20" y="276" text-anchor="start" font-size="12" fill="#505050">から決まる</text>
+<rect x="200" y="190" width="204" height="116" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<circle cx="340" cy="252" r="13" fill="#fdeeee" stroke="#b03030" stroke-width="1.4" stroke-dasharray="4 3"/>
+<circle cx="224" cy="266" r="5" fill="#1f3864"/>
+<circle cx="318" cy="212" r="5" fill="#1f3864"/>
+<circle cx="376" cy="274" r="5" fill="#1f3864"/>
+<rect x="426" y="190" width="204" height="116" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<circle cx="566" cy="252" r="13" fill="#fdeeee" stroke="#b03030" stroke-width="1.4" stroke-dasharray="4 3"/>
+<circle cx="450" cy="266" r="4" fill="#ffffff" stroke="#8eaadb" stroke-width="1.5"/>
+<circle cx="544" cy="212" r="4" fill="#ffffff" stroke="#8eaadb" stroke-width="1.5"/>
+<circle cx="602" cy="274" r="4" fill="#ffffff" stroke="#8eaadb" stroke-width="1.5"/>
+<circle cx="488" cy="210" r="5" fill="#1f3864"/>
+<circle cx="534" cy="282" r="5" fill="#1f3864"/>
+<circle cx="614" cy="242" r="5" fill="#1f3864"/>
+<rect x="652" y="190" width="204" height="116" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<circle cx="792" cy="252" r="13" fill="#fdeeee" stroke="#b03030" stroke-width="1.4" stroke-dasharray="4 3"/>
+<circle cx="676" cy="266" r="4" fill="#ffffff" stroke="#8eaadb" stroke-width="1.5"/>
+<circle cx="770" cy="212" r="4" fill="#ffffff" stroke="#8eaadb" stroke-width="1.5"/>
+<circle cx="828" cy="274" r="4" fill="#ffffff" stroke="#8eaadb" stroke-width="1.5"/>
+<circle cx="714" cy="210" r="4" fill="#ffffff" stroke="#8eaadb" stroke-width="1.5"/>
+<circle cx="760" cy="282" r="4" fill="#ffffff" stroke="#8eaadb" stroke-width="1.5"/>
+<circle cx="840" cy="242" r="4" fill="#ffffff" stroke="#8eaadb" stroke-width="1.5"/>
+<circle cx="722" cy="280" r="5" fill="#1f3864"/>
+<circle cx="792" cy="252" r="5" fill="#b03030"/>
+<circle cx="672" cy="240" r="5" fill="#1f3864"/>
+<text x="884" y="92" text-anchor="start" font-size="12" fill="#505050">まだ誰も</text>
+<text x="884" y="110" text-anchor="start" font-size="12" fill="#505050">知らないバグ</text>
+<polyline points="882,100 808,104" fill="none" stroke="#b03030" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#r)"/>
+<text x="884" y="246" text-anchor="start" font-size="13" fill="#b03030">見つかった</text>
+<polyline points="882,250 808,250" fill="none" stroke="#b03030" stroke-width="1.2" marker-end="url(#r)"/>
+<text x="20" y="386" text-anchor="start" font-size="14" fill="#1b1b1b">見つけた後：</text>
+<rect x="200" y="350" width="204" height="60" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="302" y="375" text-anchor="middle" font-size="14" fill="#1b1b1b">再現する</text>
+<text x="302" y="393" text-anchor="middle" font-size="12" fill="#505050">同じテストと同じシード</text>
+<rect x="426" y="350" width="204" height="60" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="528" y="375" text-anchor="middle" font-size="14" fill="#1b1b1b">原因を直す</text>
+<text x="528" y="393" text-anchor="middle" font-size="12" fill="#505050">同じ実行が合格する</text>
+<polyline points="404,380 426,380" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="652" y="350" width="204" height="60" rx="5" fill="#eef7ee" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="754" y="375" text-anchor="middle" font-size="14" fill="#1b1b1b">場合を残す</text>
+<text x="754" y="393" text-anchor="middle" font-size="12" fill="#505050">そのシードか、ダイレクトテスト</text>
+<polyline points="630,380 652,380" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+</svg>

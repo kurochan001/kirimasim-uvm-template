@@ -14,7 +14,7 @@ It covers the whole way in the figure, step by step in the [guide to building an
 
 - A specification in Word, and two Excel workbooks: the items to verify, each with a quote of the specification, and the plan with its methods, risks and schedule. Scripts check them against each other.
 - A UVM environment with agents for APB, AXI4 and an interrupt, a register model, a scoreboard with a reference model in C++, coverage, and a performance monitor.
-- Formal checks of the small blocks with two checkers. Each counterexample is replayed in the simulator.
+- Formal checks of the small blocks with two checkers, and of the whole design for the first cycles after a reset. Each counterexample is replayed in the simulator.
 - For the points of the small blocks that no test reached: inputs that reach them, or a proof that none can, where kirimasim-unr finds one.
 - Regressions with new seeds every night, and one record on which a person decides about the sign-off.
 - Planted bugs that show whether the tests find anything.
@@ -33,6 +33,7 @@ It covers the whole way in the figure, step by step in the [guide to building an
 | Understand what `scripts/dv.py` does with a command | The [guide to dv.py](docs/guide/dv-py.md) |
 | Learn verification from the beginning | The [course for beginners](docs/learn/README.md) |
 | Start your own design | [Start your own project](#start-your-own-project), then [Use the template for your own design](docs/ADAPTING.md) |
+| Choose between the kinds of checks | [Which kind of check do I need?](docs/FAQ.md#which-kind-of-check-do-i-need) |
 | Find an answer or a word | The [FAQ](docs/FAQ.md) and the [glossary](docs/GLOSSARY.md) |
 
 The [documentation guide](docs/README.md) lists everything, by reader and by task.

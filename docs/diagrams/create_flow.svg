@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 480" width="980" height="480" role="img" aria-label="The calls between a program and dv.py create" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker></defs>
+<rect width="980" height="480" fill="#ffffff"/>
+<rect x="30" y="16" width="200" height="40" rx="5" fill="#f7f0fb" stroke="#7a4b9a" stroke-width="1.4"/>
+<text x="130" y="40" text-anchor="middle" font-size="14" fill="#1b1b1b">User</text>
+<polyline points="130,56 130,464" fill="none" stroke="#7a7a7a" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="360" y="16" width="200" height="40" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="460" y="40" text-anchor="middle" font-size="14" fill="#1b1b1b">Program</text>
+<polyline points="460,56 460,464" fill="none" stroke="#7a7a7a" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="720" y="16" width="200" height="40" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="820" y="40" text-anchor="middle" font-size="14" fill="#1b1b1b">dv.py create --json</text>
+<polyline points="820,56 820,464" fill="none" stroke="#7a7a7a" stroke-width="1.2" stroke-dasharray="4 4"/>
+<polyline points="130,92 457,92" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="295" y="84" text-anchor="middle" font-size="12" fill="#1b1b1b">name, parent directory</text>
+<polyline points="460,130 817,130" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="640" y="122" text-anchor="middle" font-size="12" fill="#1b1b1b">--name … --output …   (writes nothing)</text>
+<polyline points="820,168 463,168" fill="none" stroke="#1f3864" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="640" y="160" text-anchor="middle" font-size="12" fill="#1b1b1b">preview, planId, warnings   (exit code 0)</text>
+<polyline points="460,206 133,206" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="295" y="198" text-anchor="middle" font-size="12" fill="#1b1b1b">where, how many files, warnings</text>
+<polyline points="130,244 457,244" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="295" y="236" text-anchor="middle" font-size="12" fill="#1b1b1b">confirms</text>
+<polyline points="460,282 817,282" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="640" y="274" text-anchor="middle" font-size="12" fill="#1b1b1b">the same, --apply --expect-plan-id &lt;planId&gt;</text>
+<rect x="480" y="304" width="480" height="112" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="494" y="326" text-anchor="start" font-size="13" fill="#1b1b1b">One of three answers</text>
+<circle cx="500" cy="344" r="4" fill="#3f7a3e"/>
+<text x="512" y="348" text-anchor="start" font-size="13" fill="#1b1b1b">created</text>
+<text x="664" y="348" text-anchor="start" font-size="12" fill="#505050">the whole project is there: open it</text>
+<circle cx="500" cy="368" r="4" fill="#1f3864"/>
+<text x="512" y="372" text-anchor="start" font-size="13" fill="#1b1b1b">TEMPLATE_CHANGED</text>
+<text x="664" y="372" text-anchor="start" font-size="12" fill="#505050">nothing was made: preview again</text>
+<circle cx="500" cy="392" r="4" fill="#b03030"/>
+<text x="512" y="396" text-anchor="start" font-size="13" fill="#1b1b1b">another error</text>
+<text x="664" y="396" text-anchor="start" font-size="12" fill="#505050">nothing was made: show the message</text>
+<polyline points="480,360 463,360" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="460,446 133,446" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="295" y="438" text-anchor="middle" font-size="12" fill="#1b1b1b">the project, or what went wrong</text>
+</svg>

@@ -14,7 +14,7 @@ The terms of this repository: a short definition, where it is used, and the clau
 | Checks | [Scoreboard](#scoreboard), [Reference model](#reference-model), [DPI-C](#dpi-c), [Open array](#open-array), [Checker](#checker), [bind](#bind), [SVA](#sva), [Assertion](#assertion), [Property](#property), [Sampled value](#sampled-value), [Vacuous pass](#vacuous-pass), [X](#x) |
 | Stimulus | [Stimulus](#stimulus), [Directed test](#directed-test), [Constrained random](#constrained-random), [Constraint](#constraint), [Seed](#seed), [Goal](#goal) |
 | Coverage | [Coverage](#coverage), [Functional coverage](#functional-coverage), [Code coverage](#code-coverage), [Covergroup](#covergroup), [Coverpoint](#coverpoint), [Bin](#bin), [Cross](#cross), [Cover property](#cover-property), [Evidence](#evidence) |
-| Formal | [Formal verification](#formal-verification), [Assumption](#assumption), [Bounded check](#bounded-check), [Depth](#depth), [Invariant](#invariant), [Proof](#proof), [Counterexample](#counterexample), [Witness](#witness), [Equivalence check](#equivalence-check), [Miter](#miter), [Replay](#replay), [UNR](#unr) |
+| Formal | [Formal verification](#formal-verification), [Formal target](#formal-target), [Assumption](#assumption), [Contract](#contract), [Wrapper](#wrapper), [Sample](#sample), [Bounded check](#bounded-check), [Depth](#depth), [Invariant](#invariant), [Proof](#proof), [Counterexample](#counterexample), [Witness](#witness), [Equivalence check](#equivalence-check), [Miter](#miter), [Replay](#replay), [UNR](#unr) |
 | Performance | [Performance monitor](#performance-monitor), [Latency](#latency), [Throughput](#throughput), [Limit](#limit) |
 | Runs | [Build](#build), [Saved SIR](#saved-sir), [Tier](#tier), [Result file](#result-file), [Verdict](#verdict), [Waveform](#waveform), [Smoke test](#smoke-test), [Regression](#regression), [Nightly regression](#nightly-regression), [Master seed](#master-seed), [Runner](#runner), [Tag](#tag), [Pinned version](#pinned-version), [Mutant](#mutant), [Entry point](#entry-point), [Exit code](#exit-code), [Not run](#not-run) |
 | Buses | [APB](#apb), [Wait state](#wait-state), [AXI4](#axi4), [Handshake](#handshake), [Source and sink](#source-and-sink), [Burst](#burst), [Beat](#beat), [Strobe](#strobe), [Response](#response), [Outstanding](#outstanding), [Interleaving](#interleaving), [Back-pressure](#back-pressure) |
@@ -29,6 +29,9 @@ The terms of this repository: a short definition, where it is used, and the clau
 | [Functional](#functional-coverage) and [code coverage](#code-coverage) | Cases that people have named, and lines that the design has. Each is blind where the other sees |
 | [Monitor](#monitor), [checker](#checker), [scoreboard](#scoreboard) | Sees what happens on one bus. Checks rules in each cycle. Compares whole commands with what they should do |
 | [Bounded check](#bounded-check), [proof](#proof) | Holds up to a depth. Holds always |
+| [Assumption](#assumption), [contract](#contract), [invariant](#invariant) | What a check takes as given. The assumptions of a block on its inputs. What the block itself keeps true of its state |
+| [Sample](#sample), cycle | A moment at which the checkers look. The time between two of them: 2 samples have one cycle between them |
+| Testbench, [wrapper](#wrapper) | Gives chosen inputs in a simulation. Allows every input that the outside could give, for a formal check |
 | [Counterexample](#counterexample), [witness](#witness) | Inputs that break a property. Inputs that reach a cover |
 | [Item](#item), [verification item](#verification-item) | A transaction in UVM. A row of the item table |
 | [Phase](#phase), [phase bit](#phase-bit), the phases of [APB](#apb) | Steps of a UVM simulation. A bit of a completion entry. The two cycles of an access |
@@ -207,6 +210,10 @@ The part of UVM that creates objects. A test can tell it to give another class i
 
 The read [burst](#burst) with which cmd_dma brings one command from a submission [queue](#queue). Section 5.3 of the specification.
 
+## Formal target
+
+A block that has the key `formal` in [blocks.toml](strategy/blocks.toml), or a pair of modules that are compared. `dv.py formal` checks all of them, or those of `--block`.
+
 ## Formal verification
 
 Checks that look at every legal input up to a depth, or at every input at all, and not only at those that a test happens to try. Here: [bounded checks](#bounded-check) of properties, [equivalence checks](#equivalence-check) and [UNR](#unr). Used in sections 8 and 9 of the plan.
@@ -367,6 +374,10 @@ The JSON file that kirimasim writes with `--result`: how the run ended, its exit
 
 The script that kirimasim-regress starts for each job. `regress/runners/sim.py` runs one test with one seed, and `evidence.py` judges [evidence](#evidence).
 
+## Sample
+
+One look of a formal checker at all signals, just before a rising edge of the clock. The first one has the number 0. The number of samples is the [depth](#depth) of the check.
+
 ## Sampled value
 
 The value of a signal just before the clock edge. An assertion looks at these values, so a change made at an edge is seen at the next one. IEEE 1800-2023, 16.5.
@@ -490,6 +501,10 @@ The record of the signals over time. `--waves` writes it as `waves.fst`, in the 
 ## Witness
 
 A sequence of inputs that reaches a cover. The counterpart of a [counterexample](#counterexample). Used in section 9 of the plan.
+
+## Wrapper
+
+A module around a [formal target](#formal-target) with a model of the outside, such as a bus master and a memory, and with properties of the ports. `formal_wrapper` in blocks.toml names it. It is for the formal checkers alone ([guide](guide/formal-tools.md#a-model-of-the-outside)).
 
 ## X
 

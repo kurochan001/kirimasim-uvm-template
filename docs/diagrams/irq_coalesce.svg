@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 372" width="980" height="372" role="img" aria-label="When INT_STATUS.CPL is set, for a count of 4" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7a7a7a"/></marker></defs>
+<rect width="980" height="372" fill="#ffffff"/>
+<text x="20" y="52" text-anchor="start" font-size="14" fill="#1b1b1b">TIMEOUT 100</text>
+<text x="20" y="72" text-anchor="start" font-size="12" fill="#505050">four completions</text>
+<polyline points="178,60 918,60" fill="none" stroke="#7a7a7a" stroke-width="1.2" marker-end="url(#k)"/>
+<circle cx="190" cy="60" r="6" fill="#1f3864"/>
+<text x="190" y="46" text-anchor="middle" font-size="12" fill="#1b1b1b">1</text>
+<circle cx="246" cy="60" r="6" fill="#1f3864"/>
+<text x="246" y="46" text-anchor="middle" font-size="12" fill="#1b1b1b">2</text>
+<circle cx="302" cy="60" r="6" fill="#1f3864"/>
+<text x="302" y="46" text-anchor="middle" font-size="12" fill="#1b1b1b">3</text>
+<circle cx="358" cy="60" r="6" fill="#1f3864"/>
+<text x="347" y="46" text-anchor="middle" font-size="12" fill="#1b1b1b">4</text>
+<path d="M358 34v52" stroke="#3f7a3e" stroke-width="2.2"/>
+<text x="368" y="42" text-anchor="start" font-size="13" fill="#3f7a3e">CPL = 1</text>
+<text x="368" y="82" text-anchor="start" font-size="12" fill="#505050">the 4th completion</text>
+<text x="20" y="152" text-anchor="start" font-size="14" fill="#1b1b1b">TIMEOUT 100</text>
+<text x="20" y="172" text-anchor="start" font-size="12" fill="#505050">two completions</text>
+<polyline points="178,160 918,160" fill="none" stroke="#7a7a7a" stroke-width="1.2" marker-end="url(#k)"/>
+<rect x="190" y="155" width="560" height="10" fill="#fff6e5" stroke="#b9812a" stroke-width="1"/>
+<text x="470" y="182" text-anchor="middle" font-size="12" fill="#505050">the timer runs from the first completion</text>
+<circle cx="190" cy="160" r="6" fill="#1f3864"/>
+<text x="190" y="146" text-anchor="middle" font-size="12" fill="#1b1b1b">1</text>
+<circle cx="246" cy="160" r="6" fill="#1f3864"/>
+<text x="246" y="146" text-anchor="middle" font-size="12" fill="#1b1b1b">2</text>
+<path d="M750 134v52" stroke="#3f7a3e" stroke-width="2.2"/>
+<text x="760" y="142" text-anchor="start" font-size="13" fill="#3f7a3e">CPL = 1</text>
+<text x="760" y="182" text-anchor="start" font-size="12" fill="#505050">100 cycles after the first</text>
+<text x="20" y="252" text-anchor="start" font-size="14" fill="#1b1b1b">TIMEOUT 0</text>
+<text x="20" y="272" text-anchor="start" font-size="12" fill="#505050">two completions</text>
+<polyline points="178,260 918,260" fill="none" stroke="#7a7a7a" stroke-width="1.2" marker-end="url(#k)"/>
+<circle cx="190" cy="260" r="6" fill="#1f3864"/>
+<text x="190" y="246" text-anchor="middle" font-size="12" fill="#1b1b1b">1</text>
+<circle cx="246" cy="260" r="6" fill="#1f3864"/>
+<text x="246" y="246" text-anchor="middle" font-size="12" fill="#1b1b1b">2</text>
+<text x="270" y="282" text-anchor="start" font-size="12" fill="#b03030">not set: two more have to come</text>
+<polyline points="190,318 918,318" fill="none" stroke="#7a7a7a" stroke-width="1"/>
+<path d="M190 318v5" stroke="#7a7a7a"/>
+<text x="190" y="338" text-anchor="middle" font-size="12" fill="#505050">0</text>
+<path d="M246 318v5" stroke="#7a7a7a"/>
+<text x="246" y="338" text-anchor="middle" font-size="12" fill="#505050">10</text>
+<path d="M302 318v5" stroke="#7a7a7a"/>
+<text x="302" y="338" text-anchor="middle" font-size="12" fill="#505050">20</text>
+<path d="M358 318v5" stroke="#7a7a7a"/>
+<text x="358" y="338" text-anchor="middle" font-size="12" fill="#505050">30</text>
+<path d="M414 318v5" stroke="#7a7a7a"/>
+<text x="414" y="338" text-anchor="middle" font-size="12" fill="#505050">40</text>
+<path d="M470 318v5" stroke="#7a7a7a"/>
+<text x="470" y="338" text-anchor="middle" font-size="12" fill="#505050">50</text>
+<path d="M526 318v5" stroke="#7a7a7a"/>
+<text x="526" y="338" text-anchor="middle" font-size="12" fill="#505050">60</text>
+<path d="M582 318v5" stroke="#7a7a7a"/>
+<text x="582" y="338" text-anchor="middle" font-size="12" fill="#505050">70</text>
+<path d="M638 318v5" stroke="#7a7a7a"/>
+<text x="638" y="338" text-anchor="middle" font-size="12" fill="#505050">80</text>
+<path d="M694 318v5" stroke="#7a7a7a"/>
+<text x="694" y="338" text-anchor="middle" font-size="12" fill="#505050">90</text>
+<path d="M750 318v5" stroke="#7a7a7a"/>
+<text x="750" y="338" text-anchor="middle" font-size="12" fill="#505050">100</text>
+<path d="M806 318v5" stroke="#7a7a7a"/>
+<text x="806" y="338" text-anchor="middle" font-size="12" fill="#505050">110</text>
+<path d="M862 318v5" stroke="#7a7a7a"/>
+<text x="862" y="338" text-anchor="middle" font-size="12" fill="#505050">120</text>
+<path d="M918 318v5" stroke="#7a7a7a"/>
+<text x="918" y="338" text-anchor="middle" font-size="12" fill="#505050">130</text>
+<text x="918" y="358" text-anchor="end" font-size="12" fill="#505050">clock cycles after the first completion</text>
+<text x="20" y="358" text-anchor="start" font-size="12" fill="#505050">The engine may take up to 2 cycles more.</text>
+</svg>

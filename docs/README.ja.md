@@ -46,7 +46,8 @@
 | 状況報告を書き、数字を確かめる | [プロンプト](ai/PROMPT_REPORT.ja.md)、[ユーザーマニュアル](manual/USER_MANUAL.ja.md#報告書の数字を照合する) |
 | 実行が不合格になった理由を調べる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行が不合格のとき)、[検証環境の説明](guide/environment.ja.md#エラーの現れ方)、[講座の第 5 章](learn/05-scoreboard.ja.md) |
 | 性能を測る、上限を外れた理由を説明する | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#性能を測る)、[講座の第 9 章](learn/09-performance.ja.md) |
-| 小さなブロックをフォーマルで検査する、フォーマルの対象を増やす | [フォーマル検査器の手引き](guide/formal-tools.ja.md)、[講座の第 10 章](learn/10-formal.ja.md) |
+| シミュレーション、アサーション、フォーマルの検査などから選ぶ | [FAQ](FAQ.ja.md#どの種類の検査が要りますか) |
+| ブロックをフォーマルで検査する、フォーマルの対象を増やす | [フォーマル検査器の手引き](guide/formal-tools.ja.md)、[講座の第 10 章](learn/10-formal.ja.md) |
 | 取りこぼした点に届くことができるかを尋ねる | [どのテストも届かなかった点の手引き](guide/unr.ja.md)、[講座の第 11 章](learn/11-unr.ja.md) |
 | 新しいバスのエージェントを始める | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#新しいバスのエージェントを始める)、[ガイドの段階 8](guide/building.ja.md#段階-8エージェント)、[プロンプト](ai/PROMPT_AGENT.ja.md) |
 | 部品をシミュレーションする、入れたバグで確かめる | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#部品をシミュレーションする) |
@@ -77,6 +78,14 @@
 | OS ごとの検査範囲 | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#すべてのチェックを実行する) |
 | 実行が不合格のとき、最初に見るところ | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#実行が不合格のとき) |
 | 回帰が読むもの、動かすもの、書くもの | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#回帰を実行する) |
+| 自分で書くもの、コマンドが作るもの、残るもの | [自分の設計でテンプレートを使う](ADAPTING.ja.md#差し替えるものと残すもの) |
+| `dv.py formal` の 1 回の実行と、答えごとの行き先 | [フォーマル検査器の手引き](guide/formal-tools.ja.md#検査を走らせる) |
+| リセットから始めるか、健全な状態のどれからでも始めるか | [フォーマル検査器の手引き](guide/formal-tools.ja.md#対象を増やす) |
+| ブロックの契約。単体、親の中、包みの中 | [フォーマル検査器の手引き](guide/formal-tools.ja.md#中に別のブロックを持つブロック) |
+| 届かなかった点から、することまで | [どのテストも届かなかった点の手引き](guide/unr.ja.md#答えを読む) |
+| ブロックの事実から、手段を選ぶまで | [評価の規則](strategy/assessment-rules.ja.md) |
+| サインオフ記録に入るものと、決める人 | [サインオフ記録の手引き](signoff/README.ja.md#記録の内容) |
+| プログラムと `dv.py create` のやり取り | [VS Code から dv.py create を呼ぶ](integration/vscode.ja.md#流れ) |
 | アシスタントの下書きが通る道 | [AI アシスタントの手引き](guide/ai.ja.md#下書きごとの手順) |
-| 題材のブロック、キュー、バースト | [cmd_dma の概要](dut/overview.ja.md) |
-| 合否まで、フェーズ、レジスタの値、入れたバグ、`\|->` と `\|=>`、届かないビン | [初心者向けの講座](learn/README.ja.md) |
+| 題材のブロック、キュー、バースト、割り込み、エラー | [cmd_dma の概要](dut/overview.ja.md) |
+| 講座の地図、合否まで、証拠、重み、シード、書き込みの速さ、フェーズ、レジスタの値、入れたバグ、`\|->` と `\|=>`、届かないビン | [初心者向けの講座](learn/README.ja.md) |

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 400" width="980" height="400" role="img" aria-label="What goes into a sign-off record, and who decides" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7a4b9a"/></marker></defs>
+<rect width="980" height="400" fill="#ffffff"/>
+<rect x="20" y="16" width="220" height="60" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="130" y="41" text-anchor="middle" font-size="13" fill="#1b1b1b">Item table and plan</text>
+<text x="130" y="59" text-anchor="middle" font-size="12" fill="#505050">requirements, items, criteria</text>
+<polyline points="240,46 266,46" fill="none" stroke="#1f3864" stroke-width="1.6"/>
+<rect x="20" y="90" width="220" height="60" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="130" y="115" text-anchor="middle" font-size="13" fill="#1b1b1b">The final regression</text>
+<text x="130" y="133" text-anchor="middle" font-size="12" fill="#505050">summary.json</text>
+<polyline points="240,120 266,120" fill="none" stroke="#1f3864" stroke-width="1.6"/>
+<rect x="20" y="164" width="220" height="60" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="130" y="189" text-anchor="middle" font-size="13" fill="#1b1b1b">The last nightly runs</text>
+<text x="130" y="207" text-anchor="middle" font-size="12" fill="#505050">summary.json of each</text>
+<polyline points="240,194 266,194" fill="none" stroke="#1f3864" stroke-width="1.6"/>
+<rect x="20" y="238" width="220" height="60" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="130" y="263" text-anchor="middle" font-size="13" fill="#1b1b1b">The planted bugs</text>
+<text x="130" y="281" text-anchor="middle" font-size="12" fill="#505050">mutants.json</text>
+<polyline points="240,268 266,268" fill="none" stroke="#1f3864" stroke-width="1.6"/>
+<rect x="20" y="312" width="220" height="60" rx="5" fill="#f6f6f6" stroke="#7a7a7a" stroke-width="1.4"/>
+<text x="130" y="337" text-anchor="middle" font-size="13" fill="#1b1b1b">The reviews</text>
+<text x="130" y="355" text-anchor="middle" font-size="12" fill="#505050">docs/reviews/</text>
+<polyline points="240,342 266,342" fill="none" stroke="#1f3864" stroke-width="1.6"/>
+<polyline points="266,46 266,342" fill="none" stroke="#1f3864" stroke-width="1.6"/>
+<polyline points="266,194 292,194" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="292" y="156" width="130" height="76" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="357" y="180" text-anchor="middle" font-size="13" fill="#1b1b1b">dv.py signoff</text>
+<text x="357" y="198" text-anchor="middle" font-size="12" fill="#505050">copies, counts,</text>
+<text x="357" y="216" text-anchor="middle" font-size="12" fill="#505050">accepts nothing</text>
+<polyline points="422,194 456,194" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="456" y="16" width="270" height="356" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="472" y="42" text-anchor="start" font-size="15" fill="#1b1b1b">The record</text>
+<rect x="472" y="56" width="238" height="42" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="591" y="81" text-anchor="middle" font-size="12" fill="#1b1b1b">State: what is open</text>
+<rect x="472" y="107" width="238" height="42" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="591" y="132" text-anchor="middle" font-size="12" fill="#1b1b1b">What is signed off, results</text>
+<rect x="472" y="158" width="238" height="42" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="591" y="183" text-anchor="middle" font-size="12" fill="#1b1b1b">Criteria: column Found</text>
+<rect x="472" y="209" width="238" height="42" rx="5" fill="#f7f0fb" stroke="#7a4b9a" stroke-width="1.4"/>
+<text x="591" y="234" text-anchor="middle" font-size="12" fill="#1b1b1b">Criteria: column Met</text>
+<rect x="472" y="260" width="238" height="42" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="591" y="285" text-anchor="middle" font-size="12" fill="#1b1b1b">Known failures, requirements</text>
+<rect x="472" y="311" width="238" height="42" rx="5" fill="#f7f0fb" stroke="#7a4b9a" stroke-width="1.4"/>
+<text x="591" y="336" text-anchor="middle" font-size="12" fill="#1b1b1b">Decision, by, date</text>
+<rect x="790" y="150" width="170" height="96" rx="5" fill="#f7f0fb" stroke="#7a4b9a" stroke-width="1.4"/>
+<text x="875" y="175" text-anchor="middle" font-size="14" fill="#1b1b1b">A person</text>
+<text x="875" y="193" text-anchor="middle" font-size="12" fill="#505050">reads all of it, fills in</text>
+<text x="875" y="211" text-anchor="middle" font-size="12" fill="#505050">the empty cells,</text>
+<text x="875" y="229" text-anchor="middle" font-size="12" fill="#505050">and decides</text>
+<polyline points="790,180 758,180 758,230 710,230" fill="none" stroke="#7a4b9a" stroke-width="1.6" marker-end="url(#p)"/>
+<polyline points="790,216 758,216 758,332 710,332" fill="none" stroke="#7a4b9a" stroke-width="1.6" marker-end="url(#p)"/>
+</svg>

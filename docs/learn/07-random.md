@@ -27,6 +27,10 @@ What do the weights do? Their sum is 15, so the length 1 comes in 2 of 15 comman
 | 65 to 4095 | 20.0 % | 98.41 % | over 99.9 % | over 99.9 % |
 | 4096 | 6.7 % | 0.02 % | 93.7 % | 1.0 % |
 
+The second and the third column as a chart. Without the weights nearly every command has a length between 65 and 4095, and the edges stay empty:
+
+![Share of each range of lengths, with the weights and with equal chances](../diagrams/length_weights.svg)
+
 Random does not mean without a plan:
 
 - The legal values and the interesting ones are chosen by people, in the constraints.

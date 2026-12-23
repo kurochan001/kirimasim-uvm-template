@@ -25,6 +25,8 @@ The [agents leave out](guide/environment.md#what-the-agents-leave-out) some part
 
 ## What to replace and what to keep
 
+![What you write, what the commands make, and what stays](diagrams/adapt_parts.svg)
+
 | Part | What to do |
 | --- | --- |
 | `docs/dut/<name>_spec.docx`, `vplan/` | Write your own, from the empty files that `dv.py` makes |

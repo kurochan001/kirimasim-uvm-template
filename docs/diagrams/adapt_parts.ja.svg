@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" width="980" height="430" role="img" aria-label="自分で書くもの、コマンドが作るもの、残るもの" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker></defs>
+<rect width="980" height="430" fill="#ffffff"/>
+<rect x="16" y="16" width="948" height="104" rx="5" fill="#f7f0fb" stroke="#7a4b9a" stroke-width="1.4"/>
+<text x="32" y="44" text-anchor="start" font-size="15" fill="#1b1b1b">自分で書く</text>
+<text x="32" y="64" text-anchor="start" font-size="12" fill="#505050">自分の設計と、</text>
+<text x="32" y="82" text-anchor="start" font-size="12" fill="#505050">そのあるべき動き</text>
+<rect x="16" y="166" width="948" height="104" rx="5" fill="#eaf0fa" stroke="#8eaadb" stroke-width="1.4"/>
+<text x="32" y="194" text-anchor="start" font-size="15" fill="#1b1b1b">コマンドが作る</text>
+<text x="32" y="214" text-anchor="start" font-size="12" fill="#505050">上で書いたもの</text>
+<text x="32" y="232" text-anchor="start" font-size="12" fill="#505050">から作る</text>
+<rect x="16" y="316" width="948" height="98" rx="5" fill="#eef7ee" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="32" y="344" text-anchor="start" font-size="15" fill="#1b1b1b">そのまま残る</text>
+<text x="32" y="364" text-anchor="start" font-size="12" fill="#505050">どの設計でも</text>
+<text x="32" y="382" text-anchor="start" font-size="12" fill="#505050">同じもの</text>
+<rect x="184" y="34" width="176" height="68" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="272" y="63" text-anchor="middle" font-size="13" fill="#1b1b1b">仕様</text>
+<text x="272" y="81" text-anchor="middle" font-size="12" fill="#505050">docs/dut/*.docx</text>
+<rect x="378" y="34" width="176" height="68" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="466" y="63" text-anchor="middle" font-size="13" fill="#1b1b1b">レジスタの記述</text>
+<text x="466" y="81" text-anchor="middle" font-size="12" fill="#505050">rtl/regs/*_regs.toml</text>
+<rect x="572" y="34" width="176" height="68" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="660" y="63" text-anchor="middle" font-size="13" fill="#1b1b1b">RTL とブロックの一覧</text>
+<text x="660" y="81" text-anchor="middle" font-size="12" fill="#505050">rtl/, blocks.toml</text>
+<rect x="766" y="34" width="184" height="68" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="858" y="63" text-anchor="middle" font-size="13" fill="#1b1b1b">検証環境とテスト</text>
+<text x="858" y="81" text-anchor="middle" font-size="12" fill="#505050">tb/env, seq, tests, refmodel</text>
+<rect x="184" y="184" width="176" height="68" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="272" y="204" text-anchor="middle" font-size="13" fill="#1b1b1b">ブックと最初の行</text>
+<text x="272" y="222" text-anchor="middle" font-size="12" fill="#505050">dv.py vplan template,</text>
+<text x="272" y="240" text-anchor="middle" font-size="12" fill="#505050">registers</text>
+<rect x="378" y="184" width="176" height="68" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="466" y="213" text-anchor="middle" font-size="13" fill="#1b1b1b">レジスタ、モデル、表</text>
+<text x="466" y="231" text-anchor="middle" font-size="12" fill="#505050">gen_regs.py</text>
+<rect x="572" y="184" width="176" height="68" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="660" y="213" text-anchor="middle" font-size="13" fill="#1b1b1b">戦略のための事実</text>
+<text x="660" y="231" text-anchor="middle" font-size="12" fill="#505050">dv.py assess</text>
+<rect x="766" y="184" width="184" height="68" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="858" y="213" text-anchor="middle" font-size="13" fill="#1b1b1b">エージェントの骨組み</text>
+<text x="858" y="231" text-anchor="middle" font-size="12" fill="#505050">new_agent.py</text>
+<polyline points="272,102 272,184" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="466,102 466,184" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="660,102 660,184" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="858,184 858,102" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="184" y="332" width="176" height="66" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="272" y="360" text-anchor="middle" font-size="13" fill="#1b1b1b">エージェント</text>
+<text x="272" y="378" text-anchor="middle" font-size="12" fill="#505050">tb/agents/, tb/common/</text>
+<rect x="378" y="332" width="176" height="66" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="466" y="360" text-anchor="middle" font-size="13" fill="#1b1b1b">コマンド</text>
+<text x="466" y="378" text-anchor="middle" font-size="12" fill="#505050">scripts/, regress/</text>
+<rect x="572" y="332" width="176" height="66" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="660" y="360" text-anchor="middle" font-size="13" fill="#1b1b1b">検査</text>
+<text x="660" y="378" text-anchor="middle" font-size="12" fill="#505050">tools/, .github/workflows/</text>
+<rect x="766" y="332" width="184" height="66" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="858" y="360" text-anchor="middle" font-size="13" fill="#1b1b1b">切り替え</text>
+<text x="858" y="378" text-anchor="middle" font-size="12" fill="#505050">project.toml：規則の有無</text>
+<polyline points="466,332 466,252" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="478" y="296" text-anchor="start" font-size="12" fill="#505050">自分で動かす</text>
+</svg>

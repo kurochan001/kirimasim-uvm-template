@@ -21,7 +21,11 @@ The number is zero in both cases, so the coverage cannot tell them apart. People
 | `UNREACHABLE` | A proof, which other programs have checked | A person decides |
 | `INCONCLUSIVE` | Neither was found | The hole stays open |
 
-The third answer is the one that people misread. "Nothing found" is not "nothing there".
+The figure has the two other answers too. They say something about the tools and nothing about the point:
+
+![From a missed point to what to do with it](../diagrams/unr_answers.svg)
+
+`INCONCLUSIVE` is the answer that people misread. "Nothing found" is not "nothing there".
 
 ## What the answer is about
 

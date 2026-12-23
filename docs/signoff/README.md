@@ -6,6 +6,8 @@ At the sign-off a person decides that the verification of a design is enough. A 
 
 ## What a record holds
 
+![What goes into a sign-off record, and who decides](../diagrams/signoff_record.svg)
+
 | Section | Content | Where it comes from |
 | --- | --- | --- |
 | State | Every point that is open, as far as a script can see it | All the others |
