@@ -9,15 +9,15 @@
 | 分野 | 用語 |
 | --- | --- |
 | 計画 | [要求](#requirement)、[引用](#quote)、[検証項目](#verification-item)、[検証計画](#verification-plan)、[優先度](#priority)、[ブロック](#block)、[評価](#assessment)、[除外](#exclusion)、[サインオフ](#sign-off)、[妥当性確認](#validation) |
-| テストベンチと UVM | [テストベンチ](#testbench)、[UVM](#uvm)、[エージェント](#agent)、[受動のエージェント](#passive-agent)、[ドライバ](#driver)、[シーケンサ](#sequencer)、[シーケンス](#sequence)、[仮想シーケンス](#virtual-sequence)、[アイテム](#item)、[モニタ](#monitor)、[解析ポート](#analysis-port)、[仮想インターフェース](#virtual-interface)、[フェーズ](#phase)、[異議](#objection)、[ファクトリ](#factory) |
+| テストベンチと UVM | [テストベンチ](#testbench)、[UVM](#uvm)、[エージェント](#agent)、[受動のエージェント](#passive-agent)、[ドライバ](#driver)、[シーケンサ](#sequencer)、[シーケンス](#sequence)、[仮想シーケンス](#virtual-sequence)、[アイテム](#item)、[モニタ](#monitor)、[解析ポート](#analysis-port)、[仮想インターフェース](#virtual-interface)、[フェーズ](#phase)、[異議](#objection)、[ファクトリ](#factory)、[スケルトン](#skeleton) |
 | レジスタ | [レジスタモデル](#register-model)、[ミラー](#mirror)、[volatile](#volatile)、[アダプター](#adapter)、[プレディクタ](#predictor)、[PSLVERR](#pslverr) |
 | チェック | [スコアボード](#scoreboard)、[参照モデル](#reference-model)、[DPI-C](#dpi-c)、[オープン配列](#open-array)、[チェッカー](#checker)、[bind](#bind)、[SVA](#sva)、[アサーション](#assertion)、[プロパティ](#property)、[サンプル値](#sampled-value)、[空虚な合格](#vacuous-pass)、[X](#x) |
 | 入力 | [入力](#stimulus)、[ダイレクトテスト](#directed-test)、[制約付きランダム](#constrained-random)、[制約](#constraint)、[シード](#seed)、[目標](#goal) |
 | カバレッジ | [カバレッジ](#coverage)、[機能カバレッジ](#functional-coverage)、[コードカバレッジ](#code-coverage)、[カバーグループ](#covergroup)、[カバーポイント](#coverpoint)、[ビン](#bin)、[クロス](#cross)、[cover property](#cover-property)、[証跡](#evidence) |
-| フォーマル | [フォーマル検証](#formal-verification)、[仮定](#assumption)、[有界の検査](#bounded-check)、[深さ](#depth)、[不変条件](#invariant)、[証明](#proof)、[反例](#counterexample)、[到達例](#witness)、[等価性の検査](#equivalence-check)、[マイター](#miter)、[UNR](#unr) |
+| フォーマル | [フォーマル検証](#formal-verification)、[仮定](#assumption)、[有界の検査](#bounded-check)、[深さ](#depth)、[不変条件](#invariant)、[証明](#proof)、[反例](#counterexample)、[到達例](#witness)、[等価性の検査](#equivalence-check)、[マイター](#miter)、[再生](#replay)、[UNR](#unr) |
 | 性能 | [性能モニタ](#performance-monitor)、[レイテンシ](#latency)、[スループット](#throughput)、[上限](#limit) |
 | 実行 | [ビルド](#build)、[保存 SIR](#saved-sir)、[ティア](#tier)、[結果のファイル](#result-file)、[判定](#verdict)、[波形](#waveform)、[スモークテスト](#smoke-test)、[回帰](#regression)、[夜間回帰](#nightly-regression)、[マスターシード](#master-seed)、[ランナー](#runner)、[タグ](#tag)、[固定した版](#pinned-version)、[ミュータント](#mutant)、[実行の入口](#entry-point)、[終了値](#exit-code)、[実行しない](#not-run) |
-| バス | [APB](#apb)、[ウェイトステート](#wait-state)、[AXI4](#axi4)、[ハンドシェイク](#handshake)、[バースト](#burst)、[ビート](#beat)、[ストローブ](#strobe)、[応答](#response)、[未完了](#outstanding)、[インターリーブ](#interleaving)、[バックプレッシャー](#back-pressure) |
+| バス | [APB](#apb)、[ウェイトステート](#wait-state)、[AXI4](#axi4)、[ハンドシェイク](#handshake)、[送り手と受け手](#source-and-sink)、[バースト](#burst)、[ビート](#beat)、[ストローブ](#strobe)、[応答](#response)、[未完了](#outstanding)、[インターリーブ](#interleaving)、[バックプレッシャー](#back-pressure) |
 | 題材の cmd_dma | [DUT](#dut)、[キュー](#queue)、[ドアベル](#doorbell)、[フェッチ](#fetch)、[完了エントリ](#completion-entry)、[フェーズビット](#phase-bit)、[調停](#arbitration)、[ホスト](#host) |
 
 ## 混同しやすい言葉
@@ -109,7 +109,7 @@
 
 ## Checker
 
-チェッカー。設計についてのアサーションと cover を入れ、[bind](#bind) で取り付けるモジュール。題材の 2 つは `tb/sva/` にある。普通のモジュールで、言語の構文 `checker` ではない。
+チェッカー。設計についてのアサーションと cover を入れ、[bind](#bind) で取り付けるモジュール。題材のものは `tb/sva/` にある。普通のモジュールで、言語の構文 `checker` ではない。
 
 ## Code coverage
 
@@ -343,6 +343,10 @@ APB バスで、応答する側がアクセスの失敗を知らせる信号。`
 
 回帰。多くのテストを多くのシードで動かし、結果を 1 つの報告にまとめること。計画の 10 節で使う。
 
+## Replay
+
+再生。[反例](#counterexample)や[到達例](#witness)の入力で動かすシミュレーション。フォーマルのツールが言ったことが、kirimasim でも同じサンプルで起きなければならない。計画の 8.3 節で使う。
+
 ## Requirement
 
 要求。仕様書が求める動作 1 つ。シート `requirements` の 1 行で、[引用](#quote)を付ける。どの要求にも、[検証項目](#verification-item)が 1 つ以上要る。
@@ -387,9 +391,17 @@ APB バスで、応答する側がアクセスの失敗を知らせる信号。`
 
 サインオフ。検証が終わったという決定。計画で先に決めた基準に照らして、人が決める。残っているものは `dv.py vplan check --signoff` が見つける。人が判断するための[記録](signoff/README.ja.md)は `dv.py signoff` が書く。
 
+## Skeleton
+
+スケルトン。`scripts/new_agent.py` が新しいバスのために書く、[エージェント](#agent)のファイル一式。`valid` と `ready` の[ハンドシェイク](#handshake)用で、そのままで動く。`CHANGE` のある行に、自分用に変えるところが書いてある（[ユーザーマニュアル](manual/USER_MANUAL.ja.md#新しいバスのエージェントを始める)）。
+
 ## Smoke test
 
 スモークテスト。そもそも動くかどうかを見る短いテスト。最初に動かすのは `t_smoke` で、タグ `smoke` には 7 つある。
+
+## Source and sink
+
+送り手と受け手。[ハンドシェイク](#handshake)の両側。送り手は valid とデータを、受け手は ready を出す。[スケルトン](#skeleton)のエージェントは、どちらの役もできる。
 
 ## Stimulus
 

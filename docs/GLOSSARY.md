@@ -9,15 +9,15 @@ The terms of this repository: a short definition, where it is used, and the clau
 | Subject | Terms |
 | --- | --- |
 | Planning | [Requirement](#requirement), [Quote](#quote), [Verification item](#verification-item), [Verification plan](#verification-plan), [Priority](#priority), [Block](#block), [Assessment](#assessment), [Exclusion](#exclusion), [Sign-off](#sign-off), [Validation](#validation) |
-| Testbench and UVM | [Testbench](#testbench), [UVM](#uvm), [Agent](#agent), [Passive agent](#passive-agent), [Driver](#driver), [Sequencer](#sequencer), [Sequence](#sequence), [Virtual sequence](#virtual-sequence), [Item](#item), [Monitor](#monitor), [Analysis port](#analysis-port), [Virtual interface](#virtual-interface), [Phase](#phase), [Objection](#objection), [Factory](#factory) |
+| Testbench and UVM | [Testbench](#testbench), [UVM](#uvm), [Agent](#agent), [Passive agent](#passive-agent), [Driver](#driver), [Sequencer](#sequencer), [Sequence](#sequence), [Virtual sequence](#virtual-sequence), [Item](#item), [Monitor](#monitor), [Analysis port](#analysis-port), [Virtual interface](#virtual-interface), [Phase](#phase), [Objection](#objection), [Factory](#factory), [Skeleton](#skeleton) |
 | Registers | [Register model](#register-model), [Mirror](#mirror), [Volatile](#volatile), [Adapter](#adapter), [Predictor](#predictor), [PSLVERR](#pslverr) |
 | Checks | [Scoreboard](#scoreboard), [Reference model](#reference-model), [DPI-C](#dpi-c), [Open array](#open-array), [Checker](#checker), [bind](#bind), [SVA](#sva), [Assertion](#assertion), [Property](#property), [Sampled value](#sampled-value), [Vacuous pass](#vacuous-pass), [X](#x) |
 | Stimulus | [Stimulus](#stimulus), [Directed test](#directed-test), [Constrained random](#constrained-random), [Constraint](#constraint), [Seed](#seed), [Goal](#goal) |
 | Coverage | [Coverage](#coverage), [Functional coverage](#functional-coverage), [Code coverage](#code-coverage), [Covergroup](#covergroup), [Coverpoint](#coverpoint), [Bin](#bin), [Cross](#cross), [Cover property](#cover-property), [Evidence](#evidence) |
-| Formal | [Formal verification](#formal-verification), [Assumption](#assumption), [Bounded check](#bounded-check), [Depth](#depth), [Invariant](#invariant), [Proof](#proof), [Counterexample](#counterexample), [Witness](#witness), [Equivalence check](#equivalence-check), [Miter](#miter), [UNR](#unr) |
+| Formal | [Formal verification](#formal-verification), [Assumption](#assumption), [Bounded check](#bounded-check), [Depth](#depth), [Invariant](#invariant), [Proof](#proof), [Counterexample](#counterexample), [Witness](#witness), [Equivalence check](#equivalence-check), [Miter](#miter), [Replay](#replay), [UNR](#unr) |
 | Performance | [Performance monitor](#performance-monitor), [Latency](#latency), [Throughput](#throughput), [Limit](#limit) |
 | Runs | [Build](#build), [Saved SIR](#saved-sir), [Tier](#tier), [Result file](#result-file), [Verdict](#verdict), [Waveform](#waveform), [Smoke test](#smoke-test), [Regression](#regression), [Nightly regression](#nightly-regression), [Master seed](#master-seed), [Runner](#runner), [Tag](#tag), [Pinned version](#pinned-version), [Mutant](#mutant), [Entry point](#entry-point), [Exit code](#exit-code), [Not run](#not-run) |
-| Buses | [APB](#apb), [Wait state](#wait-state), [AXI4](#axi4), [Handshake](#handshake), [Burst](#burst), [Beat](#beat), [Strobe](#strobe), [Response](#response), [Outstanding](#outstanding), [Interleaving](#interleaving), [Back-pressure](#back-pressure) |
+| Buses | [APB](#apb), [Wait state](#wait-state), [AXI4](#axi4), [Handshake](#handshake), [Source and sink](#source-and-sink), [Burst](#burst), [Beat](#beat), [Strobe](#strobe), [Response](#response), [Outstanding](#outstanding), [Interleaving](#interleaving), [Back-pressure](#back-pressure) |
 | The example cmd_dma | [DUT](#dut), [Queue](#queue), [Doorbell](#doorbell), [Fetch](#fetch), [Completion entry](#completion-entry), [Phase bit](#phase-bit), [Arbitration](#arbitration), [Host](#host) |
 
 ## Words that are easily mixed up
@@ -109,7 +109,7 @@ Several [beats](#beat) that follow one address. cmd_dma uses 1 to 16 beats, and 
 
 ## Checker
 
-A module that holds assertions and covers about a design, and is attached to it with [bind](#bind). The two of the example are in `tb/sva/`. They are ordinary modules, and not the construct `checker` of the language.
+A module that holds assertions and covers about a design, and is attached to it with [bind](#bind). Those of the example are in `tb/sva/`. They are ordinary modules, and not the construct `checker` of the language.
 
 ## Code coverage
 
@@ -343,6 +343,10 @@ Objects of UVM that stand for the registers of the design, with their addresses,
 
 A run of many tests with many seeds, whose results are gathered in one report. Used in section 10 of the plan.
 
+## Replay
+
+A simulation with the inputs of a [counterexample](#counterexample) or of a [witness](#witness). It has to show in kirimasim what the formal tool said, at the same sample. Used in section 8.3 of the plan.
+
 ## Requirement
 
 One behaviour that the specification demands, as a row of the sheet `requirements`, with a [quote](#quote). Each needs at least one [verification item](#verification-item).
@@ -387,9 +391,17 @@ The component of UVM between the [sequences](#sequence) and the [driver](#driver
 
 The decision that the verification is finished, made by people against the criteria that the plan has fixed before. `dv.py vplan check --signoff` finds what is still open, and `dv.py signoff` writes the [record](signoff/README.md) on which a person decides.
 
+## Skeleton
+
+The files of an [agent](#agent) that `scripts/new_agent.py` writes for a new bus. They work as they are, for a [handshake](#handshake) with valid and ready, and the lines with `CHANGE` say what to make your own ([user manual](manual/USER_MANUAL.md#start-an-agent-for-a-new-bus)).
+
 ## Smoke test
 
 A short test that shows whether anything works at all. `t_smoke` is the first one to run, and the tag `smoke` names seven such tests.
+
+## Source and sink
+
+The two sides of a [handshake](#handshake). The source sets valid and the data, and the sink sets ready. An agent of the [skeleton](#skeleton) plays either side.
 
 ## Stimulus
 

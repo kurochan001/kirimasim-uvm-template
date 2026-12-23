@@ -11,7 +11,7 @@ What to replace, what to keep, and where the template does not fit. The [guide t
 | Your design has | What the template offers |
 | --- | --- |
 | One clock and a synchronous reset, active low | Everything |
-| Several clocks, or an asynchronous reset | The simulation can take one `clk_rst_if` for each clock. The generated register block and the formal targets have one clock and a synchronous reset. Not tried |
+| Several clocks, or an asynchronous reset | [Out of scope](PLAN.md#19-out-of-scope). The generated register block, the formal targets and kirimasim-unr need one clock and a synchronous reset. A simulation with one `clk_rst_if` for each clock may work. Not tried |
 | Registers on APB with 32 bits of data | The register block, the register model, a C header and the table, all from one description |
 | Registers on another bus | The register model, the C header and the table from the description. The register block speaks APB alone, and the bus needs an agent and an adapter. Not tried |
 | No registers | Leave out step 2 of the guide. Not tried |

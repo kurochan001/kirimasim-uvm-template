@@ -8,7 +8,7 @@ Questions met while building and using the environment. Each milestone adds its 
 | --- | --- |
 | [General](#general) | what is here, what it can do, the licence |
 | [Setting up](#setting-up) | tools, versions, systems, outputs, messages of `dv.py` |
-| [Your own project](#your-own-project) | what stays and what you write, a new test, a new register, a new command |
+| [Your own project](#your-own-project) | what stays and what you write, a new test, a new register, a new bus, a new command, a newer template |
 | [Running tests](#running-tests) | pass and fail, failures, seeds, builds, speed |
 | [Checks](#checks) | the scoreboard, the model, assertions, an unclear specification |
 | [Coverage](#coverage) | missed bins, exclusions, refused runs |
@@ -22,7 +22,7 @@ Questions met while building and using the environment. Each milestone adds its 
 
 ### What can I do with this repository now?
 
-Run the DMA example, compare its [performance](manual/USER_MANUAL.md#measure-the-performance) with the limits, check small blocks with the [formal tools](guide/formal-tools.md), and ask for each [point that no test reached](guide/unr.md) whether an input can reach it. For your own design, start with a specification and the two workbooks. The [plan](PLAN.md#15-milestones) schedules the reports and the sign-off for M8.
+Run the DMA example, compare its [performance](manual/USER_MANUAL.md#measure-the-performance) with the limits, check small blocks with the [formal tools](guide/formal-tools.md), and ask for each [point that no test reached](guide/unr.md) whether an input can reach it. A nightly regression runs all of it, and a [record](signoff/README.md) collects what a person needs for the sign-off. For your own design, start with [Use the template for your own design](ADAPTING.md).
 
 ### What do I do first after copying the template?
 
@@ -30,7 +30,7 @@ Run `python3 scripts/dv.py init --name <your block>`. It shows what it would rem
 
 ### Is this ready for a real project?
 
-Parts of it. The specification, the item table, the plan, the agents, the environment and the regression work, and `dv.py init` makes a project out of a copy. The performance monitor and the formal checks of the small blocks work too. `dv.py unr` takes the points that a regression missed to kirimasim-unr. `dv.py regress --tag nightly` runs all of it with new seeds, and `dv.py signoff` writes the record for the sign-off. The first release comes with M9 ([plan](PLAN.md#15-milestones)). Nobody has tried the steps with "Use this template" on GitHub yet.
+It has been used for two small designs, and by nobody but its makers. The example has the whole way from the specification to the record for the sign-off, and a [second design](notes/m9-second-design.md) went the same way without a change of a script. [ADAPTING.md](ADAPTING.md) says where the template does not fit. Two things have not been tried yet: a large design, and the steps with "Use this template" on GitHub.
 
 ### Why is the example a DMA engine?
 
@@ -135,6 +135,14 @@ Run it alone with `dv.py sim --test <name>` first. Then plant a bug that it shou
 
 In the register description first, and then run `scripts/gen_regs.py`. Change the table in the Word file too, and take it in with `vplan diff` and `vplan extract`. `dv.py vplan registers` corrects the generated rows, and `dv.py vplan check` compares the description with the specification.
 
+### My design has a bus for which there is no agent. Where do I start?
+
+With `python3 scripts/new_agent.py <name>`. It writes an agent for a handshake with valid and ready, and its two tests, which pass before you change anything. Then make the protocol yours, one step at a time, and run both tests after each step ([user manual](manual/USER_MANUAL.md#start-an-agent-for-a-new-bus)).
+
+### How do I get a correction of the template into my project?
+
+By hand. There is no command for it yet. Compare `scripts/`, `regress/runners/`, `tools/` and `tb/common/` with a newer copy ([ADAPTING.md](ADAPTING.md#take-in-a-later-version-of-the-template)).
+
 ### Which checks can I switch off?
 
 The six about the form of the repository, such as the licence lines and the pairs of languages. A new project starts with them off. They are keys of `project.toml` ([reference](manual/REFERENCE.md#settings-of-the-repository)). The checks of the verification have no switch.
@@ -155,7 +163,7 @@ A test that waits for something that never comes would not end. With `--max-time
 
 ### Is `--uvm-dpi` the default?
 
-Yes, from M0 on. UVM 2020.3.2 passed the trials with it, without a UVM warning. With `UVM_NO_DPI` the same tests pass too, with 2 warnings, and UVM says that it may drop that mode. It stays as a fallback ([results](notes/m0-probes.md#test-selection-and-uvms-dpi)).
+Yes. UVM 2020.3.2 passed the trials with it, without a UVM warning. With `UVM_NO_DPI` the same tests pass too, with 2 warnings, and UVM says that it may drop that mode. It stays as a fallback ([results](notes/m0-probes.md#test-selection-and-uvms-dpi)).
 
 ### A run has failed. Where do I begin?
 
@@ -201,7 +209,7 @@ A wrong write of the design would be in the memory too, and would become the exp
 
 ### Why does the reference model know nothing of time?
 
-Because the specification leaves much of the timing open. A model with cycles would fail designs that are right. The times that the specification does fix are checked apart: by assertions, by tests and, from M5, by the performance monitor.
+Because the specification leaves much of the timing open. A model with cycles would fail designs that are right. The times that the specification does fix are checked apart: by assertions, by tests and by the performance monitor.
 
 ### My assertion passes in every run. Is the rule proven?
 
@@ -282,7 +290,7 @@ The exception is a target that begins in any state of an [invariant](GLOSSARY.md
 
 ### What are the planted bugs for?
 
-They test the tests. A check that never fails may be right, or blind. Of the 38 [mutants](GLOSSARY.md#mutant), the check aimed at each finds it, and the functional tests alone find 36 as of 2026-12-20. One of the other two cannot be seen at the pins, and a property finds it ([record](notes/m4-environment.md)). The other one only makes the design slow, and a limit of the item table finds it ([record](notes/m5-performance.md)).
+They test the tests. A check that never fails may be right, or blind. The example has 40 [mutants](GLOSSARY.md#mutant), and the check aimed at each finds it ([record](notes/m8-regression.md)). Two of them show why one kind of check is not enough. One cannot be seen at the pins, and a property finds it ([record](notes/m4-environment.md)). Another only makes the design slow, and a limit of the item table finds it ([record](notes/m5-performance.md)).
 
 ### A test of the performance passes, and the design is too slow. Why?
 
