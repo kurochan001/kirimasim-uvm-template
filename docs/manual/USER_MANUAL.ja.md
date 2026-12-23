@@ -33,13 +33,14 @@
 | [回帰を計画に足す](#回帰の結果を足す) | `dv.py vplan progress <ディレクトリ>` | openpyxl、kirimasim-regress | シート `progress` の 1 行 |
 | [サインオフ記録を書く](#サインオフ記録を書く) | `dv.py signoff --regression <ディレクトリ> --out <記録>` | openpyxl、kirimasim-regress | 日英の記録 |
 | [報告書の数字を照合する](#報告書の数字を照合する) | `dv.py figures <報告書>` | - | 何も書かない |
+| [新しいバスのエージェントを始める](#新しいバスのエージェントを始める) | `new_agent.py <name>` | - | エージェントと 2 つのテスト |
 | [部品をシミュレーションする](#部品をシミュレーションする) | `tests/sims/run.py` | kirimasim。DPI-C には C++、一部のテストには UVM も | `--out` のディレクトリ |
 | [入れたバグで確かめる](#入れたバグで確かめる) | `mutate.py` | kirimasim、コマンド `patch`。一部は UVM と kirimasim-regress も | `--out` のディレクトリ |
 | [フォーマルの対象を検査する](#フォーマルの対象を検査する) | `dv.py formal` | kirimasim と 2 つのフォーマル検査器 | `--out` のディレクトリ |
 | [取りこぼした点について尋ねる](#取りこぼした点について尋ねる) | `dv.py unr` | kirimasim、kirimasim-unr、2 つのフォーマル検査器。証明には証明書の検査器も | `--out` のディレクトリ |
 | [すべてのチェックを実行する](#すべてのチェックを実行する) | `tools/local_ci.py` | 上のすべて | `work/` |
 
-`dv.py`、`gen_regs.py`、`mutate.py` は `scripts/` にあります。`dv.py` と `local_ci.py` の終了値は次のとおりです。
+`dv.py`、`gen_regs.py`、`new_agent.py`、`mutate.py` は `scripts/` にあります。`dv.py` と `local_ci.py` の終了値は次のとおりです。
 
 | 終了値 | `dv.py` | `tools/local_ci.py` |
 | --- | --- | --- |
@@ -423,6 +424,25 @@ python3 scripts/gen_crc.py
 
 題材の設計のためのスクリプトです。64 ビットのデータを 1 回で処理する `rtl/crc/crc32c_x64.v` と、1 ビットずつの処理を並べた `rtl/crc/crc32c_ref.v` を書きます。`--check` を付けると、比べるだけで何も書きません。`--width 8 --out <ディレクトリ>` は、別の幅の 2 つを書きます。等価性の検査の試行に使います。
 
+## 新しいバスのエージェントを始める
+
+APB、AXI4 メモリ、割り込みのエージェントは `tb/agents/` にあります。ほかのバスには、次のコマンドが、最初から動くスケルトンを書きます。
+
+```sh
+python3 scripts/new_agent.py stream --payload data:8 last:1
+python3 tests/sims/run.py --out work/sims --only stream stream_rules
+```
+
+名前は、すべてのファイルとクラスの先頭に付きます。`--payload` には、1 回の転送が運ぶ信号を、幅とともに並べます。幅は 64 ビットまでです。スケルトンは `valid` と `ready` のハンドシェイクを話し、送り側にも受け側にもなります。次の 3 つからできています。
+
+| ファイル | 内容 |
+| --- | --- |
+| `tb/agents/<name>/` | アサーションを持つインターフェースと、エージェントのクラス |
+| `tests/sims/agents/tb_<name>.sv`、`tb_<name>_rules.sv` | 自己テストと、規則を 1 つずつ破るテスト |
+| `tests/sims/sims_<name>.py` | 両方のテストを `tests/sims/run.py` のシミュレーションにするもの。`tools/local_ci.py` でも動く |
+
+使うバスがこのハンドシェイクなら、エージェントはこれで完成です。違うときは、`CHANGE` のある行が、プロトコルに合わせて書き換える場所です。1 つ変えるたびに、両方のテストを動かします。このコマンドは、すでにあるファイルを上書きしません。運ぶ信号が違うポートが 2 つある環境では、エージェントも 2 つ要るので、別々の名前を付けます。
+
 ## 部品をシミュレーションする
 
 ```sh
@@ -442,6 +462,7 @@ python3 tests/sims/run.py --out work/sims
 | `learn_apb` | [講座の第 3 章](../learn/03-uvm-blocks.ja.md)の演習 |
 | `learn_mirror` | [講座の第 4 章](../learn/04-register-model.ja.md)の演習 |
 | `scoreboard` | エンジンの役が誤りを 1 つずつ入れ、[スコアボード](../guide/environment.ja.md#スコアボードのテスト)がそれを報告しなければならない |
+| `new_agent` | `scripts/new_agent.py` のスケルトン 2 つ。それぞれの自己テストと規則テスト |
 | `reuse` | 2 つ目の設計 `tests/reuse/` のレジスタテスト。共有の部品だけを使う |
 | `gaps` | [未対応の例](../notes/tool-gaps.ja.md)の診断と、修正済み 9 例の実行結果を照合する。DPI-C の例は C++ でライブラリをビルドする |
 

@@ -1,0 +1,94 @@
+// Plays the source: offers the items of the sequence, and fills in how each one ended.
+// Every finished item, also one that a reset ended, goes to rsp_port as well.
+class {{name}}_driver extends uvm_driver #({{name}}_item);
+  `uvm_component_utils({{name}}_driver)
+
+  {{name}}_cfg         cfg;
+  virtual {{name}}_if  vif;
+  protected realtime   last_edge = -1;   // the time of the last clock edge that this driver waited for
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+  endfunction
+
+  task run_phase(uvm_phase phase);
+    vif = cfg.vif;
+    clear_bus();
+    forever begin
+      seq_item_port.get_next_item(req);
+      // An item that is ready at the edge of the last transfer starts there, without an idle cycle.
+      // Any other waits for the next edge, so that every change of a signal follows a clock edge.
+      if ($realtime != last_edge) next_edge();
+      drive(req);
+      seq_item_port.item_done();
+      rsp_port.write(req);
+    end
+  endtask
+
+  protected task next_edge();
+    @(vif.cb);
+    last_edge = $realtime;
+  endtask
+
+  protected function bit in_reset();
+    return vif.cb.rst_n !== 1'b1;
+  endfunction
+
+  protected task clear_bus();
+    vif.valid <= 1'b0;
+{{each}}
+    vif.{{signal}} <= '0;
+{{end}}
+  endtask
+
+  // CHANGE: how your protocol makes one transfer
+  protected task drive({{name}}_item tr);
+    automatic int unsigned gap = tr.idle;
+    tr.waits       = 0;
+    tr.was_reset   = 1'b0;
+    tr.timed_out   = 1'b0;
+    tr.has_unknown = 1'b0;
+
+    // A reset here only delays the offer: nothing of it is on the bus yet.
+    while (in_reset() || gap != 0) begin
+      if (!in_reset()) gap--;
+      next_edge();
+    end
+
+    `uvm_info("{{NAME}}_DRIVE", tr.convert2string(), UVM_HIGH)
+    vif.valid <= 1'b1;
+{{each}}
+    vif.{{signal}} <= tr.{{signal}};
+{{end}}
+    next_edge();
+    tr.start_cycle = vif.cb.cycle;
+
+    // Until the transfer, a reset, or the limit. An unknown ready counts as a wait; the monitor reports it.
+    while (!in_reset() && vif.cb.ready !== 1'b1) begin
+      tr.waits++;
+      if (tr.waits > cfg.max_waits) begin
+        tr.timed_out = 1'b1;
+        break;
+      end
+      next_edge();
+    end
+    tr.end_cycle = vif.cb.cycle;
+    tr.was_reset = in_reset();
+
+    if (tr.timed_out) give_up(tr);
+    else if (tr.was_reset) clear_bus();
+    else vif.valid <= 1'b0;   // the payload keeps its values: they have no meaning without valid
+  endtask
+
+  // The protocol has no way to end an offer without ready, so this breaks it, and the next item can go on.
+  // The assertions are off for that one cycle: the error is reported here already.
+  protected task give_up({{name}}_item tr);
+    automatic bit checks_on = vif.checks_on;
+    `uvm_error("{{NAME}}_LIMIT", $sformatf("gave up after %0d waits: %s", tr.waits, tr.convert2string()))
+    vif.checks_on = 1'b0;
+    clear_bus();
+    next_edge();
+    vif.checks_on = checks_on;
+  endtask
+
+endclass

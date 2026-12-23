@@ -1,0 +1,54 @@
+// One transfer. A sequence chooses the first part; the driver and the monitor fill in the second.
+class {{name}}_item extends uvm_sequence_item;
+
+{{each}}
+  rand bit {{range}}{{signal}};
+{{end}}
+  rand int unsigned idle;   // idle cycles before the offer; the driver adds more when the item comes late
+
+  int unsigned waits;         // cycles in which valid was 1 and ready was not
+  bit          was_reset;     // a reset ended the offer: no transfer
+  bit          timed_out;     // more waits than the configuration allows
+  bit          has_unknown;   // X or Z where the protocol needs a value: do not trust the values
+  int unsigned start_cycle;   // clock edge that sees the offer first, counted by the interface
+  int unsigned end_cycle;     // clock edge that sees the transfer, the reset, or the last wait
+
+  // Soft, so that a sequence can choose otherwise
+  constraint c_idle { soft idle dist {0 := 3, [1:4] :/ 2}; }
+
+  `uvm_object_utils_begin({{name}}_item)
+{{each}}
+    `uvm_field_int({{signal}}, UVM_DEFAULT)
+{{end}}
+    `uvm_field_int(was_reset,   UVM_DEFAULT)
+    `uvm_field_int(timed_out,   UVM_DEFAULT)
+    `uvm_field_int(has_unknown, UVM_DEFAULT)
+    // Timing says when, not what: two equal transfers may differ in it.
+    `uvm_field_int(idle,        UVM_DEFAULT | UVM_DEC | UVM_NOCOMPARE)
+    `uvm_field_int(waits,       UVM_DEFAULT | UVM_DEC | UVM_NOCOMPARE)
+    `uvm_field_int(start_cycle, UVM_DEFAULT | UVM_DEC | UVM_NOCOMPARE)
+    `uvm_field_int(end_cycle,   UVM_DEFAULT | UVM_DEC | UVM_NOCOMPARE)
+  `uvm_object_utils_end
+
+  function new(string name = "{{name}}_item");
+    super.new(name);
+  endfunction
+
+  // The transfer happened, and its values can be used.
+  function bit completed();
+    return !was_reset && !timed_out && !has_unknown;
+  endfunction
+
+  function string convert2string();
+    automatic string s = "";
+{{each}}
+    s = {s, $sformatf("{{signal}}=%h ", {{signal}})};
+{{end}}
+    s = {s, $sformatf("waits=%0d idle=%0d cycles=%0d..%0d", waits, idle, start_cycle, end_cycle)};
+    if (was_reset)   s = {s, " RESET"};
+    if (timed_out)   s = {s, " TIMED_OUT"};
+    if (has_unknown) s = {s, " UNKNOWN"};
+    return s;
+  endfunction
+
+endclass

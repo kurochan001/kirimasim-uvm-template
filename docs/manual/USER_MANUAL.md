@@ -33,13 +33,14 @@ Run every command from the top of the repository. The column Needs names what th
 | [Add a regression to the plan](#add-the-results-of-a-regression) | `dv.py vplan progress <directory>` | openpyxl, kirimasim-regress | A row of the sheet `progress` |
 | [Write the sign-off record](#write-the-sign-off-record) | `dv.py signoff --regression <directory> --out <record>` | openpyxl, kirimasim-regress | The record in both languages |
 | [Compare the figures of a report](#compare-the-figures-of-a-report) | `dv.py figures <report>` | - | Nothing |
+| [Start an agent for a new bus](#start-an-agent-for-a-new-bus) | `new_agent.py <name>` | - | The agent and its two tests |
 | [Simulate the parts](#simulate-the-parts) | `tests/sims/run.py` | kirimasim, C++ for DPI-C and UVM for some | The directory of `--out` |
 | [Check with planted bugs](#check-with-planted-bugs) | `mutate.py` | kirimasim, the command `patch`, and for some UVM and kirimasim-regress | The directory of `--out` |
 | [Check the formal targets](#check-the-formal-targets) | `dv.py formal` | kirimasim and both formal checkers | The directory of `--out` |
 | [Ask about the missed points](#ask-about-the-missed-points) | `dv.py unr` | kirimasim, kirimasim-unr and both formal checkers. For proofs also the checkers of certificates | The directory of `--out` |
 | [Run every check](#run-every-check) | `tools/local_ci.py` | All of the above | `work/` |
 
-`dv.py`, `gen_regs.py` and `mutate.py` are in `scripts/`. `dv.py` and `local_ci.py` use these exit codes:
+`dv.py`, `gen_regs.py`, `new_agent.py` and `mutate.py` are in `scripts/`. `dv.py` and `local_ci.py` use these exit codes:
 
 | Exit code | `dv.py` | `tools/local_ci.py` |
 | --- | --- | --- |
@@ -423,6 +424,25 @@ python3 scripts/gen_crc.py
 
 This script belongs to the example design. It writes `rtl/crc/crc32c_x64.v`, which takes 64 bits of data in one step, and `rtl/crc/crc32c_ref.v`, which is built from steps of one bit. With `--check` it compares them and writes nothing. `--width 8 --out <directory>` writes both for another width, for the trials of the equivalence check.
 
+## Start an agent for a new bus
+
+APB, the AXI4 memory and an interrupt have their agents in `tb/agents/`. For another bus this command writes a skeleton that works from the first minute:
+
+```sh
+python3 scripts/new_agent.py stream --payload data:8 last:1
+python3 tests/sims/run.py --out work/sims --only stream stream_rules
+```
+
+The name becomes the prefix of every file and class. `--payload` lists the signals that a transfer carries, each with its width of at most 64 bits. The skeleton speaks a handshake with `valid` and `ready`, as a source and as a sink. It has three parts:
+
+| Files | Content |
+| --- | --- |
+| `tb/agents/<name>/` | The interface with its assertions, and the classes of the agent |
+| `tests/sims/agents/tb_<name>.sv`, `tb_<name>_rules.sv` | The self-test, and the test that breaks each rule |
+| `tests/sims/sims_<name>.py` | Both tests as simulations of `tests/sims/run.py`, and so of `tools/local_ci.py` |
+
+If your bus is such a handshake, the agent is ready. Otherwise the lines with `CHANGE` say what your protocol replaces. Change one thing at a time, and run both tests after each step. The command never writes over a file. An environment with two ports of different payloads needs two agents, so give each a name of its own.
+
 ## Simulate the parts
 
 ```sh
@@ -442,6 +462,7 @@ It simulates the parts of the template, each by itself. `--only <name>` runs som
 | `learn_apb` | The exercise of [chapter 3 of the course](../learn/03-uvm-blocks.md) |
 | `learn_mirror` | The exercise of [chapter 4 of the course](../learn/04-register-model.md) |
 | `scoreboard` | A played engine makes one fault at a time, and the [scoreboard](../guide/environment.md#how-the-scoreboard-is-tested) has to report it |
+| `new_agent` | Two skeletons of `scripts/new_agent.py`, each with its self-test and its rule test |
 | `reuse` | The register test of a second design, `tests/reuse/`, with the shared parts alone |
 | `gaps` | Check the remaining [diagnostics](../notes/tool-gaps.md) and the results of nine fixed examples, including a DPI-C call built with C++ |
 

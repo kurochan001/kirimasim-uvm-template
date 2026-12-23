@@ -1,0 +1,23 @@
+// Settings of one agent. The environment fills them in and puts the object into the uvm_config_db as "cfg".
+class {{name}}_cfg extends uvm_object;
+  `uvm_object_utils({{name}}_cfg)
+
+  virtual {{name}}_if vif;
+
+  // Read once, in the build phase
+  uvm_active_passive_enum is_active   = UVM_ACTIVE;
+  {{name}}_role_e         role        = {{NAME}}_SOURCE;   // for an active agent
+  bit                     coverage_on = 1'b1;
+  // 0 turns off the assertions of the interface and every judgement of the monitor. The driver still reports
+  // a transfer that it gives up. Two agents on one interface need the same value: the assertions are shared.
+  bit                     checks_on   = 1'b1;
+
+  // Read in each cycle, so that a test may change them at any time
+  int unsigned max_waits     = 1000;   // one more cycle without ready is an error. An active sink has no limit
+  int unsigned ready_percent = 50;     // an active sink is ready in so many of 100 cycles
+
+  function new(string name = "{{name}}_cfg");
+    super.new(name);
+  endfunction
+
+endclass

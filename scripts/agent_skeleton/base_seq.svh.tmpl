@@ -1,0 +1,13 @@
+// The common part of the sequences: one place for the end of a failed randomize().
+virtual class {{name}}_base_seq extends uvm_sequence #({{name}}_item);
+
+  function new(string name = "{{name}}_base_seq");
+    super.new(name);
+  endfunction
+
+  // Call as must(tr.randomize() with {...}): going on with old values would hide the conflict.
+  protected function void must(int randomized);
+    if (!randomized) `uvm_fatal("{{NAME}}_RANDOMIZE", {"randomize() failed in ", get_full_name()})
+  endfunction
+
+endclass

@@ -1,0 +1,22 @@
+// Plays the sink. It has settings and no sequence, because it only answers.
+// CHANGE: when your sink may be ready, and what else it drives.
+class {{name}}_sink extends uvm_component;
+  `uvm_component_utils({{name}}_sink)
+
+  {{name}}_cfg cfg;
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+  endfunction
+
+  task run_phase(uvm_phase phase);
+    virtual {{name}}_if vif;
+    vif = cfg.vif;
+    vif.ready <= 1'b0;
+    forever begin
+      @(vif.cb);
+      vif.ready <= vif.cb.rst_n === 1'b1 && $urandom_range(99) < cfg.ready_percent;
+    end
+  endtask
+
+endclass

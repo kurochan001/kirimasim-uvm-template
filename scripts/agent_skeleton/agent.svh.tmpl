@@ -1,0 +1,46 @@
+// An active source has a driver and a sequencer, and an active sink the sink alone. Every agent has the
+// monitor and, if wanted, the coverage.
+class {{name}}_agent extends uvm_agent;
+  `uvm_component_utils({{name}}_agent)
+
+  {{name}}_cfg                       cfg;
+  {{name}}_monitor                   monitor;
+  {{name}}_sequencer                 sequencer;   // these two only in an active source
+  {{name}}_driver                    driver;
+  {{name}}_sink                      sink;        // only in an active sink
+  {{name}}_coverage                  coverage;    // only when coverage_on
+  uvm_analysis_port #({{name}}_item) ap;          // the transfers of the monitor
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+    ap = new("ap", this);
+  endfunction
+
+  function void build_phase(uvm_phase phase);
+    if (!uvm_config_db #({{name}}_cfg)::get(this, "", "cfg", cfg)) `uvm_fatal("CFG", "no {{name}}_cfg with the name cfg")
+    if (cfg.vif == null) `uvm_fatal("CFG", "the {{name}}_cfg has no interface")
+    is_active = cfg.is_active;
+    cfg.vif.checks_on = cfg.checks_on;
+
+    monitor = {{name}}_monitor::type_id::create("monitor", this);
+    monitor.cfg = cfg;
+    if (cfg.coverage_on) coverage = {{name}}_coverage::type_id::create("coverage", this);
+    if (is_active == UVM_ACTIVE && cfg.role == {{NAME}}_SOURCE) begin
+      sequencer = {{name}}_sequencer::type_id::create("sequencer", this);
+      driver = {{name}}_driver::type_id::create("driver", this);
+      sequencer.cfg = cfg;
+      driver.cfg = cfg;
+    end
+    if (is_active == UVM_ACTIVE && cfg.role == {{NAME}}_SINK) begin
+      sink = {{name}}_sink::type_id::create("sink", this);
+      sink.cfg = cfg;
+    end
+  endfunction
+
+  function void connect_phase(uvm_phase phase);
+    monitor.ap.connect(ap);
+    if (coverage != null) monitor.ap.connect(coverage.analysis_export);
+    if (driver != null) driver.seq_item_port.connect(sequencer.seq_item_export);
+  endfunction
+
+endclass

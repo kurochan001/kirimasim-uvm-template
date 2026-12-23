@@ -1,0 +1,57 @@
+// The signals of {{name}} between one source and one sink, with the rules of the protocol.
+// CHANGE: the signals, and a rule for each sentence of your protocol. These are the rules of a handshake with
+// valid and ready: a transfer happens at a rising edge of clk where both are 1.
+interface {{name}}_if (input logic clk, input logic rst_n);
+
+  logic valid;   // the source offers a transfer
+  logic ready;   // the sink takes it
+{{each}}
+  logic {{range}}{{signal}};
+{{end}}
+
+  bit          checks_on = 1'b1;   // 0 turns every assertion off
+
+  // One count of clock edges, so that the driver and the monitor name the same cycle alike.
+  int unsigned cycle = 0;
+  always @(posedge clk) cycle <= cycle + 1;
+
+  // The only clocking block. It has no outputs: the drivers assign the signals after @(cb).
+  default clocking cb @(posedge clk);
+    default input #1step;
+    input rst_n, valid, ready, {{signals}}, cycle;
+  endclocking
+
+  // Everything that the source has to keep while it waits
+  wire [{{msb}}:0] payload = {{{signals}}};
+
+  // The edge that sees the reset already counts as reset, and an unknown rst_n counts as reset too.
+  // rst_n alone would not do: in a reset of one cycle it is high again when the assertions are evaluated.
+  logic live = 1'b0;
+  always @(posedge clk) live <= (rst_n === 1'b1);
+
+  default disable iff (!checks_on || !live);
+
+  // Known values
+
+  ap_valid_known: assert property (!$isunknown(valid))
+    else $error("ap_valid_known: valid is X or Z");
+
+  ap_ready_known: assert property (valid |-> !$isunknown(ready))
+    else $error("ap_ready_known: ready is X or Z while a transfer is offered");
+
+  ap_payload_known: assert property (valid |-> !$isunknown(payload))
+    else $error("ap_payload_known: a signal of the payload is X or Z while it is offered");
+
+  // Stable signals, from the offer to the transfer. An unknown valid is left to ap_valid_known.
+
+  ap_valid_hold: assert property (valid && !ready |=> valid !== 1'b0)
+    else $error("ap_valid_hold: valid falls before the transfer");
+
+  ap_payload_stable: assert property (valid && !ready |=> $stable(payload))
+    else $error("ap_payload_stable: the payload changes before the transfer");
+
+  // The rule looks at the reset itself, so only checks_on turns it off.
+  ap_reset_idle: assert property (disable iff (!checks_on) rst_n === 1'b0 |=> valid === 1'b0)
+    else $error("ap_reset_idle: valid is not 0 after a clock edge in reset");
+
+endinterface

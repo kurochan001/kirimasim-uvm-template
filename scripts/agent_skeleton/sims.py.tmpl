@@ -1,0 +1,21 @@
+"""The tests of the agent for {{name}}: `{{name}}` compares it with a record of the bus, and `{{name}}_rules` breaks each rule."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from sims_common import agent, rules
+
+AGENT = "tb/agents/{{name}}"
+FILES = [f"+incdir+{AGENT}", f"{AGENT}/{{name}}_if.sv", f"{AGENT}/{{name}}_agent_pkg.sv"]
+
+
+def self_test(work: Path) -> list[str]:
+    return agent(work, "{{name}}", FILES, seeds=(1, 2))
+
+
+def rule_test(work: Path) -> list[str]:
+    return rules(work, "{{name}}_rules", f"{AGENT}/{{name}}_if.sv", [])
+
+
+SIMS = {"{{name}}": self_test, "{{name}}_rules": rule_test}

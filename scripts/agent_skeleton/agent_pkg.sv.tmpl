@@ -1,0 +1,22 @@
+// UVM agent for {{name}}. Compile {{name}}_if.sv and the UVM package first.
+package {{name}}_agent_pkg;
+
+  import uvm_pkg::*;
+  `include "uvm_macros.svh"
+
+  // Which side of the bus an active agent plays
+  typedef enum {{{NAME}}_SOURCE, {{NAME}}_SINK} {{name}}_role_e;
+
+  `include "{{name}}_cfg.svh"
+  `include "{{name}}_item.svh"
+  `include "{{name}}_sequencer.svh"
+  `include "{{name}}_driver.svh"
+  `include "{{name}}_sink.svh"
+  `include "{{name}}_monitor.svh"
+  `include "{{name}}_coverage.svh"
+  `include "{{name}}_agent.svh"
+  `include "{{name}}_base_seq.svh"
+  `include "{{name}}_send_seq.svh"
+  `include "{{name}}_random_seq.svh"
+
+endpackage

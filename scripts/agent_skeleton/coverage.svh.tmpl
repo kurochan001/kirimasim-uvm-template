@@ -1,0 +1,36 @@
+// Coverage of the protocol alone. What the values mean to a design belongs to its environment.
+class {{name}}_coverage extends uvm_subscriber #({{name}}_item);
+  `uvm_component_utils({{name}}_coverage)
+
+  covergroup transfers with function sample({{name}}_item tr);
+    option.per_instance = 1;
+    cp_waits: coverpoint tr.waits { bins none = {0}; bins one = {1}; bins more = {[2:$]}; }
+    cp_idle:  coverpoint tr.idle  { bins none = {0}; bins one = {1}; bins more = {[2:$]}; }
+    waits_x_idle: cross cp_waits, cp_idle;
+    // CHANGE: the values that matter in your protocol
+{{each}}
+    cp_{{signal}}: coverpoint tr.{{signal}}{{bins}}
+{{end}}
+  endgroup
+
+  // How offers end. The values of one that did not complete say nothing, so only this group takes it.
+  covergroup endings with function sample({{name}}_item tr);
+    option.per_instance = 1;
+    cp_end: coverpoint {tr.was_reset, tr.timed_out} {
+      bins completed = {2'b00}; bins limit = {2'b01}; bins in_reset = {2'b10}; ignore_bins both = {2'b11};
+    }
+  endgroup
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+    transfers = new();
+    endings   = new();
+  endfunction
+
+  function void write({{name}}_item t);
+    if (t.has_unknown) return;   // its values are not those of the bus
+    endings.sample(t);
+    if (t.completed()) transfers.sample(t);
+  endfunction
+
+endclass

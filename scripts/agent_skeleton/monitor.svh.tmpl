@@ -1,0 +1,96 @@
+// Rebuilds each transfer from the bus alone and publishes it on ap when it has ended.
+// An offer that a reset or the limit of waits ended is published as well, with its mark.
+class {{name}}_monitor extends uvm_monitor;
+  `uvm_component_utils({{name}}_monitor)
+
+  {{name}}_cfg                       cfg;
+  virtual {{name}}_if                vif;
+  uvm_analysis_port #({{name}}_item) ap;
+
+  protected {{name}}_item tr;     // the open offer, or null
+  protected int unsigned  idle;   // idle cycles since the last transfer or reset
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+    ap = new("ap", this);
+  endfunction
+
+  task run_phase(uvm_phase phase);
+    vif = cfg.vif;
+    forever begin
+      @(vif.cb);
+      if (vif.cb.rst_n !== 1'b1)      reset_edge();
+      else if (vif.cb.valid === 1'b1) valid_edge();
+      else                            idle_edge();
+    end
+  endtask
+
+  // Reports X or Z, and marks the item, whose two-state copy shows 0 there.
+  protected function void unknown(string what);
+    if (tr != null) tr.has_unknown = 1'b1;
+    if (cfg.checks_on) `uvm_error("{{NAME}}_UNKNOWN", $sformatf("%s is X or Z in cycle %0d", what, vif.cb.cycle))
+  endfunction
+
+  protected function void publish();
+    `uvm_info("{{NAME}}_SEEN", tr.convert2string(), UVM_HIGH)
+    ap.write(tr);
+    tr   = null;
+    idle = 0;
+  endfunction
+
+  protected function void reset_edge();
+    if (tr != null) begin
+      tr.was_reset = 1'b1;
+      tr.end_cycle = vif.cb.cycle;
+      publish();
+    end
+    idle = 0;
+  endfunction
+
+  protected function void valid_edge();
+    if (tr == null) begin
+      tr = {{name}}_item::type_id::create("tr");
+      tr.idle        = idle;
+      tr.start_cycle = vif.cb.cycle;
+{{each}}
+      if ($isunknown(vif.cb.{{signal}})) unknown("{{signal}}");
+      tr.{{signal}} = vif.cb.{{signal}};
+{{end}}
+    end
+    tr.end_cycle = vif.cb.cycle;
+
+    if (vif.cb.ready === 1'b1) begin
+      publish();
+      return;
+    end
+    if ($isunknown(vif.cb.ready)) unknown("ready");
+    tr.waits++;
+    // An active sink makes the source wait by its own choice.
+    if (tr.waits > cfg.max_waits && !tr.timed_out && !(cfg.is_active == UVM_ACTIVE && cfg.role == {{NAME}}_SINK)) begin
+      tr.timed_out = 1'b1;
+      // In an active source the driver reports it, and gives up.
+      if (cfg.checks_on && cfg.is_active == UVM_PASSIVE)
+        `uvm_error("{{NAME}}_LIMIT", $sformatf("more than %0d waits: %s", cfg.max_waits, tr.convert2string()))
+    end
+  endfunction
+
+  protected function void idle_edge();
+    if ($isunknown(vif.cb.valid)) unknown("valid");
+    // The source ended the offer itself. After the limit that is the driver giving up.
+    if (tr != null) begin
+      if (tr.timed_out) publish();
+      else begin
+        if (cfg.checks_on)
+          `uvm_error("{{NAME}}_BROKEN", $sformatf("ended in cycle %0d without ready: %s", vif.cb.cycle, tr.convert2string()))
+        tr   = null;
+        idle = 0;
+      end
+    end
+    idle++;
+  endfunction
+
+  function void check_phase(uvm_phase phase);
+    if (tr != null && cfg.checks_on) `uvm_error("{{NAME}}_OPEN", {"the test ended in an offer: ", tr.convert2string()})
+  endfunction
+
+endclass

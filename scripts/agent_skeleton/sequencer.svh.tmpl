@@ -1,0 +1,11 @@
+// The configuration is here for sequences that need the interface or a setting.
+class {{name}}_sequencer extends uvm_sequencer #({{name}}_item);
+  `uvm_component_utils({{name}}_sequencer)
+
+  {{name}}_cfg cfg;
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+  endfunction
+
+endclass

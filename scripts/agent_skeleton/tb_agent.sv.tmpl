@@ -1,0 +1,474 @@
+// Self-test of the agent for {{name}}. The recorder below writes its own record of each bus, and the test
+// compares the record with the items of the monitors and of the driver. An error that a part provokes is caught
+// and counted, so every error in the log is a failure.
+// CHANGE: the recorder, the taker and the giver, from the specification of your protocol and not from the agent.
+
+package {{name}}_record_pkg;
+  typedef struct {
+    bit [{{msb}}:0] payload;
+    int unsigned waits;
+    bit          was_reset;
+    bit          withdrawn;
+    int unsigned start_cycle;
+    int unsigned end_cycle;
+    int unsigned idle;
+    bit          after_reset;   // a reset came since the last transfer
+  } record_t;
+endpackage
+
+module {{name}}_recorder ({{name}}_if bus);
+  import {{name}}_record_pkg::*;
+  record_t     log[$];
+  record_t     now;
+  bit          open = 1'b0;
+  bit          after_reset = 1'b1;
+  int unsigned cycle = 0;   // its own count, not that of the interface
+  int unsigned idle = 0;
+
+  function automatic void close();
+    log.push_back(now);
+    open        = 1'b0;
+    idle        = 0;
+    after_reset = 1'b0;
+  endfunction
+
+  always @(posedge bus.clk) begin
+    if (bus.rst_n !== 1'b1) begin
+      if (open) begin
+        now.was_reset = 1'b1;
+        now.end_cycle = cycle;
+        close();
+      end
+      idle        = 0;
+      after_reset = 1'b1;
+    end
+    else if (bus.valid === 1'b1) begin
+      if (!open) begin
+        now = '{default: 0};
+        now.start_cycle = cycle;
+        now.idle        = idle;
+        now.after_reset = after_reset;
+        open = 1'b1;
+      end
+      now.payload   = {{{bus_signals}}};
+      now.end_cycle = cycle;
+      if (bus.ready === 1'b1) close();
+      else now.waits++;
+    end
+    else begin
+      if (open) begin
+        now.withdrawn = 1'b1;
+        close();
+      end
+      idle++;
+    end
+    cycle++;
+  end
+endmodule
+
+// A sink for the driver
+module {{name}}_taker ({{name}}_if bus);
+  int force_waits = -1;   // waits of each offer, or -1 for random ones
+  int seen = 0;           // waits of the open offer
+  always @(posedge bus.clk) begin
+    if (bus.rst_n === 1'b1 && bus.valid === 1'b1 && bus.ready !== 1'b1) seen++;
+    else seen = 0;
+    if (bus.rst_n !== 1'b1)  bus.ready <= 1'b0;
+    else if (force_waits < 0) bus.ready <= 1'($urandom_range(1));
+    else                      bus.ready <= force_waits == 0 || seen == force_waits;
+  end
+endmodule
+
+// A source for the sink of the agent
+module {{name}}_giver ({{name}}_if bus);
+  bit run = 1'b0;
+  always @(posedge bus.clk) begin
+    if (bus.rst_n !== 1'b1) bus.valid <= 1'b0;
+    else if (bus.valid !== 1'b1 || bus.ready === 1'b1) begin
+      bus.valid <= run && $urandom_range(2) != 0;
+{{each}}
+      bus.{{signal}} <= {{random}};
+{{end}}
+    end
+  end
+endmodule
+
+module tb;
+  import uvm_pkg::*;
+  `include "uvm_macros.svh"
+  import {{name}}_agent_pkg::*;
+  import {{name}}_record_pkg::*;
+
+  logic clk   = 1'b0;
+  logic rst_n = 1'b0;
+  int   checks = 0;
+  always #5 clk = ~clk;
+
+  {{name}}_if bus (.clk, .rst_n);      // the agent is the source
+  {{name}}_if back (.clk, .rst_n);     // the agent is the sink
+  {{name}}_if silent (.clk, .rst_n);   // nobody drives it, so everything on it is X
+  {{name}}_taker    taker (.bus);
+  {{name}}_giver    giver (.bus(back));
+  {{name}}_recorder on_bus (.bus);
+  {{name}}_recorder on_back (.bus(back));
+
+  // Keeps every item of one source.
+  class {{name}}_listener extends uvm_subscriber #({{name}}_item);
+    `uvm_component_utils({{name}}_listener)
+    {{name}}_item items[$];
+    function new(string name, uvm_component parent);
+      super.new(name, parent);
+    endfunction
+    function void write({{name}}_item t);
+      items.push_back(t);
+    endfunction
+  endclass
+
+  // Turns the errors that a part provokes into notes, and counts them.
+  class expected_errors extends uvm_report_catcher;
+    int due[string];
+    function new(string name = "expected_errors");
+      super.new(name);
+    endfunction
+    function action_e catch();
+      if (get_severity() == UVM_ERROR && due.exists(get_id()) && due[get_id()] > 0) begin
+        due[get_id()]--;
+        set_severity(UVM_INFO);
+        set_message({"(expected error) ", get_message()});
+      end
+      return THROW;
+    endfunction
+  endclass
+
+  class t_{{name}} extends uvm_test;
+    `uvm_component_utils(t_{{name}})
+
+    {{name}}_cfg      cfg, passive_cfg, sink_cfg, silent_cfg;
+    {{name}}_agent    agent, passive, sink, unchecked;
+    {{name}}_listener seen, seen_passive, seen_back, driven;
+    expected_errors   errors;
+
+    function new(string name, uvm_component parent);
+      super.new(name, parent);
+    endfunction
+
+    function void build_phase(uvm_phase phase);
+      cfg = {{name}}_cfg::type_id::create("cfg");
+      cfg.vif = bus;
+      passive_cfg = {{name}}_cfg::type_id::create("passive_cfg");
+      passive_cfg.vif = bus;
+      passive_cfg.is_active = UVM_PASSIVE;
+      passive_cfg.coverage_on = 1'b0;
+      sink_cfg = {{name}}_cfg::type_id::create("sink_cfg");
+      sink_cfg.vif = back;
+      sink_cfg.role = {{NAME}}_SINK;
+      silent_cfg = {{name}}_cfg::type_id::create("silent_cfg");
+      silent_cfg.vif = silent;
+      silent_cfg.is_active = UVM_PASSIVE;
+      silent_cfg.checks_on = 1'b0;   // neither the monitor nor the assertions may report the X
+      uvm_config_db #({{name}}_cfg)::set(this, "agent", "cfg", cfg);
+      uvm_config_db #({{name}}_cfg)::set(this, "passive", "cfg", passive_cfg);
+      uvm_config_db #({{name}}_cfg)::set(this, "sink", "cfg", sink_cfg);
+      uvm_config_db #({{name}}_cfg)::set(this, "unchecked", "cfg", silent_cfg);
+      agent        = {{name}}_agent::type_id::create("agent", this);
+      passive      = {{name}}_agent::type_id::create("passive", this);
+      sink         = {{name}}_agent::type_id::create("sink", this);
+      unchecked    = {{name}}_agent::type_id::create("unchecked", this);
+      seen         = {{name}}_listener::type_id::create("seen", this);
+      seen_passive = {{name}}_listener::type_id::create("seen_passive", this);
+      seen_back    = {{name}}_listener::type_id::create("seen_back", this);
+      driven       = {{name}}_listener::type_id::create("driven", this);
+      errors       = new();
+      uvm_report_cb::add(null, errors);
+      uvm_root::get().set_timeout(900us);   // a hang ends here, before the limit of the simulator
+    endfunction
+
+    function void connect_phase(uvm_phase phase);
+      agent.ap.connect(seen.analysis_export);
+      passive.ap.connect(seen_passive.analysis_export);
+      sink.ap.connect(seen_back.analysis_export);
+      agent.driver.rsp_port.connect(driven.analysis_export);
+    endfunction
+
+    function void expect_that(bit ok, string what);
+      checks++;
+      if (!ok) `uvm_error("SELF_TEST", {"not so: ", what})
+    endfunction
+
+    function void start_part(string name);
+      $display("PART %s:", name);
+    endfunction
+
+    // The errors due must have come by the end of the part that provokes them.
+    task end_part();
+      repeat (2) @(bus.cb);
+      foreach (errors.due[id])
+        expect_that(errors.due[id] == 0, $sformatf("every expected error %s came (%0d missing)", id, errors.due[id]));
+      errors.due.delete();
+    endtask
+
+    // The answer of the taker from the next offer on. One clock edge, so that an earlier ready is gone.
+    task waits(int count);
+      taker.force_waits = count;
+      @(posedge clk);
+    endtask
+
+    task series(int unsigned count, int unsigned max_idle = 4);
+      automatic {{name}}_random_seq seq = {{name}}_random_seq::type_id::create("seq");
+      seq.count    = count;
+      seq.max_idle = max_idle;
+      seq.start(agent.sequencer);
+    endtask
+
+    task send(output {{name}}_item tr);
+      automatic {{name}}_send_seq seq = {{name}}_send_seq::type_id::create("seq");
+{{each}}
+      seq.{{signal}} = {{random}};
+{{end}}
+      seq.start(agent.sequencer);
+      tr = seq.tr;
+{{each}}
+      expect_that(tr.{{signal}} == seq.{{signal}}, "the item has the {{signal}} of the sequence");
+{{end}}
+    endtask
+
+    task run_phase(uvm_phase phase);
+      phase.raise_objection(this);
+      fork
+        begin   // the reset is the test's, so the first item must wait for its end
+          repeat (3) @(posedge clk);
+          rst_n <= 1'b1;
+        end
+      join_none
+      random_series();
+      no_idle_cycles();
+      resets();
+      limit();
+      unknown_values();
+      broken_off();
+      sink_side();
+      open_end();
+      phase.drop_objection(this);
+    endtask
+
+    task random_series();
+      automatic int waited = 0;
+      start_part("random series");
+      series(300);
+      foreach (on_bus.log[i]) waited += (on_bus.log[i].waits != 0);
+      expect_that(on_bus.log[0].start_cycle > 3, "the first offer waited for the end of the reset");
+      expect_that(on_bus.log.size() == 300, "the recorder saw 300 transfers");
+      expect_that(waited > 10 && waited < 290, "the series has transfers with and without waits");
+      end_part();
+    endtask
+
+    task no_idle_cycles();
+      automatic int first = on_bus.log.size();
+      start_part("no idle cycles");
+      waits(0);
+      series(20, 0);
+      expect_that(on_bus.log.size() - first == 20, "the recorder saw 20 transfers");
+      for (int i = first + 1; i < on_bus.log.size(); i++)
+        expect_that(on_bus.log[i].start_cycle == on_bus.log[i-1].end_cycle + 1, "a transfer follows without an idle cycle");
+      waits(-1);
+      end_part();
+    endtask
+
+    task pulse_reset(int cycles);
+      rst_n <= 1'b0;
+      repeat (cycles) @(posedge clk);
+      rst_n <= 1'b1;
+    endtask
+
+    // Each reset strikes another moment: a wait, the first edge of an offer, idle.
+    task resets();
+      automatic int first = on_bus.log.size(), first_driven = driven.items.size(), in_wait = 0, in_driver = 0;
+      start_part("resets");
+      waits(5);
+      fork
+        series(12);
+        begin
+          for (int length = 1; length <= 4; length += 3) begin   // one cycle, then four
+            do @(posedge clk); while (!(bus.valid && bus.ready === 1'b0));
+            pulse_reset(length);
+            @(posedge clk);
+            @(posedge bus.valid);   // just after an edge, so the next edge sees the offer and the reset
+            pulse_reset(length);
+          end
+        end
+      join
+      pulse_reset(2);   // idle
+      waits(-1);
+      for (int i = first; i < on_bus.log.size(); i++) in_wait += on_bus.log[i].was_reset;
+      for (int i = first_driven; i < driven.items.size(); i++) in_driver += driven.items[i].was_reset;
+      expect_that(in_wait == 2, "the recorder saw two resets in a wait");
+      expect_that(in_driver == 4, "the driver marked four items, two of them with a reset at the first edge");
+      expect_that(driven.items.size() - first_driven == 12, "the series came to its end");
+      end_part();
+    endtask
+
+    task limit();
+      {{name}}_item tr;
+      start_part("limit of waits");
+      cfg.max_waits         = 4;
+      passive_cfg.max_waits = 4;
+      waits(4);
+      send(tr);
+      expect_that(tr.completed() && tr.waits == 4, "four waits are allowed");
+      @(bus.cb);
+      waits(5);
+      errors.due["{{NAME}}_LIMIT"] = 2;   // one from the driver, one from the passive monitor
+      send(tr);
+      expect_that(tr.timed_out && !tr.completed(), "the fifth wait ends the offer");
+      expect_that(bus.checks_on, "the assertions are on again");
+      waits(0);
+      send(tr);
+      expect_that(tr.completed(), "the next transfer completes");
+      cfg.max_waits         = 1000;
+      passive_cfg.max_waits = 1000;
+      waits(-1);
+      end_part();
+    endtask
+
+    // The assertions are off in these parts, because their errors cannot be caught. The rule test shows them.
+    // A signal is X from the middle of the first cycle of an offer. The items hold 0 there, as the record does.
+    task unknown_values();
+      start_part("unknown values");
+      bus.checks_on     = 1'b0;
+      waits(1);
+      for (int i = 0; i < {{count}} + 2; i++) begin
+        automatic {{name}}_item tr;
+        errors.due["{{NAME}}_UNKNOWN"] = 2;
+        fork
+          if (i != 0) send(tr);
+          begin
+            if (i == 0) @(negedge clk);
+            else do @(negedge clk); while (bus.valid !== 1'b1);
+            case (i)
+              0: begin bus.valid = 1'bx; @(negedge clk); bus.valid = 1'b0; end
+              1: bus.ready = 1'bx;
+{{each}}
+              {{index}} + 2: bus.{{signal}} = 'x;
+{{end}}
+            endcase
+          end
+        join
+        repeat (2) @(bus.cb);
+        expect_that(errors.due["{{NAME}}_UNKNOWN"] == 0, $sformatf("both monitors report the unknown value %0d", i));
+        if (i != 0) expect_that(seen.items[$].has_unknown, "the monitor marks an unknown value");
+      end
+      waits(-1);
+      bus.checks_on     = 1'b1;
+      end_part();
+    endtask
+
+    // The source drops an offer. The driver never does, so the test drives the bus itself.
+    // The monitors publish no item for it, so it also leaves the record.
+    task broken_off();
+      start_part("broken off");
+      bus.checks_on     = 1'b0;
+      waits(5);
+      errors.due["{{NAME}}_BROKEN"] = 2;
+      bus.valid <= 1'b1;
+{{each}}
+      bus.{{signal}} <= '0;
+{{end}}
+      repeat (3) @(posedge clk);
+      bus.valid <= 1'b0;
+      repeat (2) @(posedge clk);
+      expect_that(on_bus.log[on_bus.log.size()-1].withdrawn, "the recorder saw the offer end without ready");
+      void'(on_bus.log.pop_back());
+      waits(-1);
+      bus.checks_on     = 1'b1;
+      end_part();
+    endtask
+
+    // The agent is the sink on the other bus. Its setting decides how long the giver waits.
+    task sink_side();
+      int first;
+      start_part("sink");
+      giver.run = 1'b1;
+      repeat (300) @(posedge clk);
+      sink_cfg.ready_percent = 100;
+      rst_n <= 1'b0;
+      repeat (2) @(posedge clk);
+      expect_that(back.ready === 1'b0, "the sink is not ready in a reset");
+      rst_n <= 1'b1;
+      repeat (3) @(posedge clk);
+      first = on_back.log.size();
+      repeat (50) @(posedge clk);
+      expect_that(on_back.log.size() > first + 10, "transfers go on with a sink that is always ready");
+      for (int i = first + 1; i < on_back.log.size(); i++) expect_that(on_back.log[i].waits == 0, "nobody waits for a sink that is always ready");
+      sink_cfg.ready_percent = 0;
+      sink_cfg.max_waits     = 4;      // no limit for its own choice
+      repeat (3) @(posedge clk);
+      first = on_back.log.size();
+      repeat (50) @(posedge clk);
+      expect_that(on_back.log.size() == first, "nothing is taken with ready_percent = 0");
+      sink_cfg.ready_percent = 50;
+      giver.run = 1'b0;
+      repeat (50) @(posedge clk);
+      expect_that(!on_back.open && on_back.log.size() == first + 1, "the last offer was taken");
+      end_part();
+    endtask
+
+    // The test ends in an offer that nobody has taken. The monitors say so after this phase.
+    task open_end();
+      start_part("open at the end");
+      waits(50);
+      errors.due["{{NAME}}_OPEN"] = 2;
+      fork begin automatic {{name}}_item tr; send(tr); end join_none
+      do @(posedge clk); while (!bus.valid);
+      repeat (3) @(posedge clk);
+    endtask
+
+    // Compares the items of one source with the record, field by field.
+    function void compare(string source, {{name}}_item items[$], record_t log[$], input bit is_driver = 1'b0);
+      expect_that(items.size() == log.size(), $sformatf("%s has as many transfers as the recorder: %0d and %0d", source, items.size(), log.size()));
+      foreach (items[i]) if (i < log.size()) begin
+        automatic record_t       r  = log[i];
+        automatic {{name}}_item tr = items[i];
+        automatic bit same = tr.was_reset == r.was_reset && tr.timed_out == r.withdrawn && tr.waits == r.waits
+          && tr.start_cycle == r.start_cycle && tr.end_cycle == r.end_cycle;
+        // The driver does not see an X that the test puts over its value.
+        if (!(is_driver && on_x(tr))) same = same && {{{tr_signals}}} == r.payload;
+        // The driver has the idle cycles that the sequence asked for, and adds more when an item comes late.
+        if (is_driver) same = same && (r.after_reset || tr.idle <= r.idle);
+        else           same = same && tr.idle == r.idle;
+        checks++;
+        if (!same) `uvm_error("COMPARE", $sformatf("%s, transfer %0d: %s\n  the recorder has %p", source, i, tr.convert2string(), r))
+      end
+    endfunction
+
+    function bit on_x({{name}}_item tr);
+      foreach (seen.items[i]) if (seen.items[i].start_cycle == tr.start_cycle) return seen.items[i].has_unknown;
+      return 1'b0;
+    endfunction
+
+    function void check_phase(uvm_phase phase);
+      {{name}}_item offered[$];
+      expect_that(errors.due["{{NAME}}_OPEN"] == 0, "both monitors report the open offer");
+      // A reset at the first edge of an offer: the recorder, in reset too, never saw it.
+      foreach (driven.items[i])
+        if (!(driven.items[i].was_reset && driven.items[i].start_cycle == driven.items[i].end_cycle)) offered.push_back(driven.items[i]);
+      compare("the active monitor", seen.items, on_bus.log);
+      compare("the passive monitor", seen_passive.items, on_bus.log);
+      compare("the driver", offered, on_bus.log, 1'b1);
+      compare("the monitor of the sink", seen_back.items, on_back.log);
+      expect_that(passive.driver == null && passive.sequencer == null && passive.sink == null && passive.coverage == null, "a passive agent has the monitor alone");
+      expect_that(sink.driver == null && sink.sequencer == null && agent.sink == null, "each role has its own driver");
+      expect_that(agent.coverage.transfers.waits_x_idle.get_inst_coverage() == 100.0, "the coverage has every pair of waits and idle cycles");
+      expect_that(agent.coverage.endings.get_inst_coverage() == 100.0, "the coverage has every end of an offer");
+    endfunction
+
+    function void report_phase(uvm_phase phase);
+      $display("CHECKS %0d", checks);
+      `uvm_info("SELF_TEST", $sformatf("coverage: transfers %0.1f%%, endings %0.1f%%",
+        agent.coverage.transfers.get_inst_coverage(), agent.coverage.endings.get_inst_coverage()), UVM_LOW)
+    endfunction
+
+  endclass
+
+  initial run_test();
+
+endmodule

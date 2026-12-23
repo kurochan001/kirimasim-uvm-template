@@ -1,0 +1,23 @@
+// A series of random transfers.
+class {{name}}_random_seq extends {{name}}_base_seq;
+  `uvm_object_utils({{name}}_random_seq)
+
+  rand int unsigned count;
+  int unsigned      max_idle = 4;   // 0 gives transfers without an idle cycle between them
+
+  constraint c_count { soft count inside {[10:50]}; }
+
+  function new(string name = "{{name}}_random_seq");
+    super.new(name);
+  endfunction
+
+  task body();
+    repeat (count) begin
+      automatic {{name}}_item tr = {{name}}_item::type_id::create("tr");
+      start_item(tr);
+      must(tr.randomize() with {idle <= max_idle;});
+      finish_item(tr);
+    end
+  endtask
+
+endclass

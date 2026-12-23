@@ -1,0 +1,25 @@
+// One transfer with the values of the caller. The item stays in tr, with how it ended.
+class {{name}}_send_seq extends {{name}}_base_seq;
+  `uvm_object_utils({{name}}_send_seq)
+
+{{each}}
+  bit {{range}}{{signal}};
+{{end}}
+  int unsigned idle = 0;
+  {{name}}_item tr;
+
+  function new(string name = "{{name}}_send_seq");
+    super.new(name);
+  endfunction
+
+  task body();
+    tr = {{name}}_item::type_id::create("tr");
+    start_item(tr);
+{{each}}
+    tr.{{signal}} = {{signal}};
+{{end}}
+    tr.idle = idle;
+    finish_item(tr);
+  endtask
+
+endclass

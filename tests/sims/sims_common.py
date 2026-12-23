@@ -6,9 +6,11 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 from pathlib import Path
 from typing import Callable, Sequence
 
+import new_agent as skeleton
 import sim
 import toolchain
 from harness import PART, ROOT, NotRun, counted, finished, simulate, sources, uvm, wrong_parts
@@ -16,6 +18,7 @@ from harness import PART, ROOT, NotRun, counted, finished, simulate, sources, uv
 APB = "tb/agents/apb"
 AXI4 = "tb/agents/axi4_mem"
 IRQ = "tb/agents/irq"
+TESTS = "tests/sims/agents"
 APB_FILES = [f"+incdir+{APB}", f"{APB}/apb_if.sv", f"{APB}/apb_agent_pkg.sv"]
 AXI4_FILES = [f"+incdir+{AXI4}", f"{AXI4}/axi4_pkg.sv", f"{AXI4}/axi4_if.sv", f"{AXI4}/axi4_mem_agent_pkg.sv"]
 IRQ_FILES = [f"{IRQ}/irq_if.sv", f"{IRQ}/irq_agent_pkg.sv"]
@@ -25,11 +28,11 @@ def sync_fifo(work: Path) -> list[str]:
     return counted(work, "sync_fifo", [*sources("sync_fifo"), "tests/sims/fifo/tb_sync_fifo.sv", "--seed=1"])
 
 
-def agent(work: Path, name: str, files: list[str], seeds: Sequence[int] = (1,)) -> list[str]:
-    """The self-test t_<name> of an agent, in tests/sims/agents/tb_<name>.sv."""
+def agent(work: Path, name: str, files: list[str], seeds: Sequence[int] = (1,), tests: str = TESTS) -> list[str]:
+    """The self-test t_<name> of an agent, in the file tb_<name>.sv of the directory tests."""
     reasons = []
     for seed in seeds:
-        code, log, result = simulate(work, f"{name}_{seed}", [*uvm(), *files, f"tests/sims/agents/tb_{name}.sv", f"+UVM_TESTNAME=t_{name}", f"--seed={seed}"])
+        code, log, result = simulate(work, f"{name}_{seed}", [*uvm(), *files, f"{tests}/tb_{name}.sv", f"+UVM_TESTNAME=t_{name}", f"--seed={seed}"])
         found = finished(code, result) + wrong_parts(log)
         if f"Running test t_{name}..." not in log or not re.search(r"^CHECKS [1-9]\d*$", log, re.MULTILINE):
             found.append(f"t_{name} did not run, or it has no count of checks")
@@ -37,9 +40,9 @@ def agent(work: Path, name: str, files: list[str], seeds: Sequence[int] = (1,)) 
     return reasons
 
 
-def rules(work: Path, name: str, interface: str, files: list[str]) -> list[str]:
-    """The rule test tests/sims/agents/tb_<name>.sv. Each assertion of the interface needs a part that breaks it."""
-    code, log, result = simulate(work, name, [*files, interface, f"tests/sims/agents/tb_{name}.sv"])
+def rules(work: Path, name: str, interface: str, files: list[str], tests: str = TESTS) -> list[str]:
+    """The rule test, in the file tb_<name>.sv of the directory tests. Each assertion of the interface needs a part that breaks it."""
+    code, log, result = simulate(work, name, [*files, interface, f"{tests}/tb_{name}.sv"])
     labels = set(re.findall(r"\b(ap_\w+)\s*:\s*assert\b", (ROOT / interface).read_text(encoding="utf-8")))
     broken = {label for line in log.splitlines() if (found := PART.match(line)) for label in found[2].split()}
     return finished(code, result) + wrong_parts(log) + [f"no part breaks {label}" for label in sorted(labels - broken)]
@@ -63,6 +66,20 @@ def irq(work: Path) -> list[str]:
 
 def axi4_rules(work: Path) -> list[str]:
     return rules(work, "axi4_rules", f"{AXI4}/axi4_if.sv", [f"{AXI4}/axi4_pkg.sv"])
+
+
+def new_agent(work: Path) -> list[str]:
+    """The skeletons that scripts/new_agent.py writes pass their own tests, before anybody changes them."""
+    reasons = []
+    for name, payload in (("skeleton_a", ["data:8", "last:1"]), ("skeleton_b", ["word:64"])):
+        root = work / name
+        shutil.rmtree(root, ignore_errors=True)
+        skeleton.write(root, skeleton.files(name, skeleton.signals(payload), ()))
+        home, tests = f"{root}/tb/agents/{name}", f"{root}/tests/sims/agents"
+        files = [f"+incdir+{home}", f"{home}/{name}_if.sv", f"{home}/{name}_agent_pkg.sv"]
+        found = agent(work, name, files, tests=tests) + rules(work, f"{name}_rules", files[1], [], tests)
+        reasons += [f"{name}: {reason}" for reason in found]
+    return reasons
 
 
 def gaps(work: Path) -> list[str]:
@@ -131,4 +148,5 @@ def reuse(work: Path) -> list[str]:
 
 
 SIMS: dict[str, Callable[[Path], list[str]]] = {
-    "sync_fifo": sync_fifo, "gaps": gaps, "apb": apb, "apb_rules": apb_rules, "axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "irq": irq, "reuse": reuse}
+    "sync_fifo": sync_fifo, "gaps": gaps, "apb": apb, "apb_rules": apb_rules, "axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "irq": irq,
+    "new_agent": new_agent, "reuse": reuse}

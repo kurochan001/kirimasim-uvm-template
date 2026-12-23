@@ -277,7 +277,7 @@ An [agent](../GLOSSARY.md#agent) plays the other side of one bus, and watches it
 ### What to do
 
 1. For APB and AXI4, take the agents of `tb/agents/`. They name no design. Change the widths in `axi4_pkg.sv` if yours differ.
-2. For another bus, write the signals, the role, the settings and what may be left out on one page. Draft the agent by hand or with an AI assistant and the [prompt](../ai/PROMPT_AGENT.md).
+2. For another bus, write the signals, the role, the settings and what may be left out on one page. Start from the skeleton of [`scripts/new_agent.py`](../manual/USER_MANUAL.md#start-an-agent-for-a-new-bus), whose tests pass before you change anything. Change it by hand, or with an AI assistant and the [prompt](../ai/PROMPT_AGENT.md).
 3. Write the interface first, with the rules of the bus as assertions. Then the driver and the monitor.
 4. Test the agent without your design. A self-test plays the other side, and a rule test breaks each assertion.
 5. Plant faults in the agent, above all in what it reports: an unknown value, an error response, a transfer without an end.
@@ -302,6 +302,7 @@ Two rules were wrong at first and are worth a look in any interface. An assertio
 - 57 faults were planted in the agents, once, by hand. The first versions of the tests missed 15 of them. The tests were extended, and find all now.
 - A session without sight of the assertions wrote 139 parts that break a rule. Two were not reported, because a rule on AxCACHE was missing. It was added. None of its 58 legal parts was reported ([record](../notes/m3-trials.md)).
 - `regs_model` drives the generated registers through `apb_agent`. Its own small driver is gone.
+- The simulation `new_agent` writes two skeletons, and runs both tests of each. 41 faults were planted in one, once, by hand. The first version of its self-test missed one, a sink that is ready in a reset, and finds it now.
 
 ## Step 9: the environment, the tests and the first regression
 

@@ -11,6 +11,7 @@ With this prompt an AI assistant writes a [UVM](../GLOSSARY.md#uvm) [agent](../G
 - A specification of your organization is confidential, and the text of a protocol standard belongs to its publisher. Use only an assistant that your organization approves, and do not paste the text of a standard.
 - Write the brief: the signals with their widths, the role of the agent, the settings that the tests need, what may be left out, and the commands that compile and run on your simulator.
 - Open a new session. Give it the brief and one finished agent of your own as the model for the style, if you have one. Do not give it the design.
+- For a bus that is close to a handshake with valid and ready, let the session start from the files of [`scripts/new_agent.py`](../manual/USER_MANUAL.md#start-an-agent-for-a-new-bus), and change them where they say `CHANGE`. No session has tried this yet.
 
 ## The prompt
 
