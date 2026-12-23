@@ -46,7 +46,7 @@ A block that is right can still be connected wrongly. Each small block says what
 - In every simulation. The assumptions of the block run there as assertions, for the cases that the tests bring.
 - In a formal check of the parent. The contracts are assertions there, for every input, but only for a few cycles after the reset.
 
-The example has both. `cmd_dma_wr` is checked with its three inner blocks, and `cmd_dma_top` with all blocks and a model of the bus master and the memory around it ([guide](../guide/formal-tools.md#a-block-with-other-blocks-inside)). To see it on a design that fits on one page, run this and read [pair.sv](../../tests/formal/pair.sv):
+The example has both. `cmd_dma_rd` and `cmd_dma_wr` are checked with their inner blocks, and `cmd_dma_top` with all blocks and a model of the bus master and the memory around it ([guide](../guide/formal-tools.md#a-block-with-other-blocks-inside)). To see it on a design that fits on one page, run this and read [pair.sv](../../tests/formal/pair.sv):
 
 ```sh
 python3 scripts/dv.py formal --blocks tests/formal/blocks.toml --block pair --out work/formal_pair

@@ -147,12 +147,13 @@ Every block runs in the simulation of the whole design. Most of them are [formal
 | `cmd_dma_log` | The error log keeps the first error, and says when another one came | Reset | 16 | Both |
 | `cmd_dma_regs` | The status bits are set, cleared and kept as the specification says | Reset | 16 | kirimasim-formal |
 | `sync_fifo` | The words come out in the order in which they went in | Reset | 16 | Both |
+| `cmd_dma_rd` | The bursts of a read, the room for their data, the bytes that the CRC takes, and the errors, with its inner blocks | Reset | 9 | Both |
 | `cmd_dma_wr` | The bursts, the strobes and the end of a write, with its inner blocks | Reset | 12 | Both |
 | `cmd_dma_top` | The blocks are connected as each of them asks, and the rules of the AXI port hold | Reset | 24 | kirimasim-formal |
 | `crc32c_x8`, `crc32c_x16` | The fast CRC equals the simple one, for 8 and 16 bits | No state | 2 | Both |
 | `cmd_dma_crc_bytes` | One step over 1 to 8 bytes equals the same work done bit by bit | No state | 2 | Both |
 
-`cmd_dma_fetch` and `cmd_dma_rd` are no targets of their own yet. The check of `cmd_dma_top` has both inside. No checker shows in time that `crc32c_x64`, the CRC of 8 bytes, equals the simple one, so the simulation compares the two. The [guide to the formal checkers](../guide/formal-tools.md) says how to read a result, and the sheet `strategy` of the [plan workbook](../../vplan/cmd_dma_plan.xlsx) why each block has its methods.
+`cmd_dma_fetch` is no target of its own. The check of `cmd_dma_top` has it inside. No checker shows in time that `crc32c_x64`, the CRC of 8 bytes, equals the simple one, so the simulation compares the two. The [guide to the formal checkers](../guide/formal-tools.md) says how to read a result, and the sheet `strategy` of the [plan workbook](../../vplan/cmd_dma_plan.xlsx) why each block has its methods.
 
 ## How the examples were checked
 

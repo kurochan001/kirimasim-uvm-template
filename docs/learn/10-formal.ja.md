@@ -46,7 +46,7 @@
 - すべてのシミュレーション。ブロックの仮定はアサーションとして動き、テストが起こした場合について調べます。
 - 親のフォーマルの検査。契約はアサーションになり、どの入力についても調べます。ただし、リセットから数サイクルだけです。
 
-題材では両方を行います。`cmd_dma_wr` は中の 3 つのブロックと一緒に、`cmd_dma_top` はすべてのブロックと、周りのバスマスターとメモリのモデルと一緒に調べます（[手引き](../guide/formal-tools.ja.md#中に別のブロックを持つブロック)）。1 ページに収まる設計で試すには、次のコマンドを動かし、[pair.sv](../../tests/formal/pair.sv) を読みます。
+題材では両方を行います。`cmd_dma_rd` と `cmd_dma_wr` は中のブロックと一緒に、`cmd_dma_top` はすべてのブロックと、周りのバスマスターとメモリのモデルと一緒に調べます（[手引き](../guide/formal-tools.ja.md#中に別のブロックを持つブロック)）。1 ページに収まる設計で試すには、次のコマンドを動かし、[pair.sv](../../tests/formal/pair.sv) を読みます。
 
 ```sh
 python3 scripts/dv.py formal --blocks tests/formal/blocks.toml --block pair --out work/formal_pair

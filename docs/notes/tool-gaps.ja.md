@@ -291,7 +291,7 @@ G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi
 - 起きること：`.spare()` のように出力をつながないままにすると、終了値 2 で、`invalid or unsupported: unconnected port: spare` を出して終わります。ポートの並びから省いても同じです。kirimasim-formal-native の README に書かれた制限です。kirimasim-formal は受け付けます。
 - 再現例：[open_output.sv](tool-gaps/open_output.sv)。`kirimasim-formal-native open_output 3 docs/notes/tool-gaps/open_output.sv <新しいディレクトリ>` で確かめます。
 - `main` での確認：2026-12-23 に macOS arm64 で `9c8b877` を試しました。まだ断られます。
-- 影響：`cmd_dma_wr` と `cmd_dma_rd` は、中のブロックの出力をそれぞれ 4 つ、つながないままにしています。`cmd_dma_top` には 8 つあります。
+- 影響：`cmd_dma_top` は、中のブロックの出力を 8 つ、つながないままにしています。このため、読めるのは kirimasim-formal だけです。`cmd_dma_wr` と `cmd_dma_rd` にも 4 つずつありましたが、いまは下の回避策を使っています。
 - 回避策：名前を付けた信号につなぎ、誰も読まないようにします。または、[ブロックの一覧](../strategy/blocks.toml)に `refused_by = ["native"]` と書きます。
 
 ## G27 複数の信号につないだインスタンスの出力

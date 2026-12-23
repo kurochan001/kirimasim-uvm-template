@@ -201,7 +201,7 @@ The notes say what the result rests on. `pair` moves a word on only when the sec
 
 `python3 tests/formal/run.py --out <directory>` plants this bug and five others, and sees that each is found.
 
-In the example, [cmd_dma_wr](../../rtl/cmd_dma_wr.sv) is such a target, with a burst splitter and two FIFOs inside ([record](../notes/formal-files-proposal.md#step-f2-cmd_dma_wr)).
+In the example, [cmd_dma_wr](../../rtl/cmd_dma_wr.sv) and [cmd_dma_rd](../../rtl/cmd_dma_rd.sv) are such targets. Each has a burst splitter and two FIFOs inside, and the second one the step of the CRC too (records of [F2](../notes/formal-files-proposal.md#step-f2-cmd_dma_wr) and [F4](../notes/formal-files-proposal.md#step-f4-cmd_dma_rd)).
 
 ### Make a block with others inside a target
 

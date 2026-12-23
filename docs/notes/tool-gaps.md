@@ -291,7 +291,7 @@ Found on 2026-12-23, in the trial for [formal targets of several files](formal-f
 - What happens: an instance with an output that nobody connects, `.spare()`, ends with exit code 2 and `invalid or unsupported: unconnected port: spare`. Leaving the port out of the list gives the same. The README of kirimasim-formal-native names this limit. kirimasim-formal accepts the form.
 - Reproduction: [open_output.sv](tool-gaps/open_output.sv), with `kirimasim-formal-native open_output 3 docs/notes/tool-gaps/open_output.sv <new directory>`.
 - On `main`: at `9c8b877`, tried on 2026-12-23 on macOS arm64, the form is still refused.
-- Effect: `cmd_dma_wr` and `cmd_dma_rd` each leave four outputs of their inner blocks open, and `cmd_dma_top` leaves eight.
+- Effect: `cmd_dma_top` leaves eight outputs of its inner blocks open, so kirimasim-formal alone reads it. `cmd_dma_wr` and `cmd_dma_rd` left four each, and use the workaround now.
 - Workaround: a signal with a name, which nobody reads. Or `refused_by = ["native"]` in the [block list](../strategy/blocks.toml).
 
 ## G27 An output of an instance connected to several signals

@@ -201,7 +201,7 @@ pass  pair               8 samples  9 of 9 assertions hold, 9 of 9 covers are re
 
 `python3 tests/formal/run.py --out <ディレクトリ>` は、このバグとほかの 5 つの誤りを入れ、どれも見つかることを確かめます。
 
-題材では、バースト分割と 2 つの FIFO を中に持つ [cmd_dma_wr](../../rtl/cmd_dma_wr.sv) が、このような対象です（[記録](../notes/formal-files-proposal.ja.md#段階-f2cmd_dma_wr)）。
+題材では、[cmd_dma_wr](../../rtl/cmd_dma_wr.sv) と [cmd_dma_rd](../../rtl/cmd_dma_rd.sv) が、このような対象です。どちらも、バースト分割と 2 つの FIFO を中に持ちます。`cmd_dma_rd` には、CRC の 1 段もあります（[F2](../notes/formal-files-proposal.ja.md#段階-f2cmd_dma_wr) と [F4](../notes/formal-files-proposal.ja.md#段階-f4cmd_dma_rd) の記録）。
 
 ### 中に別のブロックを持つブロックを対象にする
 

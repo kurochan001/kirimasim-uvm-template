@@ -2,7 +2,7 @@
 
 [日本語](formal-files-proposal.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-23. State: the maintainer took the recommendation for all seven [questions](#questions-for-the-maintainer) on the same day. Step F1 is done: the [guide](../guide/formal-tools.md#a-block-with-other-blocks-inside) has the use, and [Decided while writing](#decided-while-writing) stands at the end. [F2](#step-f2-cmd_dma_wr) and [F3](#step-f3-cmd_dma_top) are done too. F4 is open. The text between is the proposal as it was approved, and "today" there is the time before F1.
+2026-12-23. State: the maintainer took the recommendation for all seven [questions](#questions-for-the-maintainer) on the same day. Step F1 is done: the [guide](../guide/formal-tools.md#a-block-with-other-blocks-inside) has the use, and [Decided while writing](#decided-while-writing) stands at the end. [F2](#step-f2-cmd_dma_wr), [F3](#step-f3-cmd_dma_top) and [F4](#step-f4-cmd_dma_rd) are done too. The text between is the proposal as it was approved, and "today" there is the time before F1.
 
 `dv.py formal` takes a block with one source file. So the checks end at the small blocks, and nothing shows formally that the design connects them in the way that they expect. This proposal takes blocks with other blocks inside, up to the top of the design. It is the second of the three steps towards formal checks of any circuit. The first one was the table and the waveform of a counterexample.
 
@@ -266,3 +266,37 @@ Results on macOS arm64:
 - No error of the design was found.
 
 What it does not show: 24 samples hold one short command and the beginning of the next one. Nine of the sixteen bugs that were tried stay hidden here, those of the statistics, the CRC and the content of an entry among them: no property speaks of these values. The simulation covers them, with the reference model.
+
+## Step F4: cmd_dma_rd
+
+Done on 2026-12-23. `cmd_dma_rd` is a formal target with the burst splitter, the two FIFOs and the step of the CRC inside. Its text has changed where the [table of the refused forms](#6-forms-that-kirimasim-formal-native-refuses) names it: the four outputs of the FIFOs that nobody reads have names now. The logic is the same.
+
+The block had no property. It has 15 now:
+
+| Section of the specification | Properties |
+| --- | --- |
+| 5.5 Data transfers | `ap_beats`, `ap_place`, `ap_form`, `ap_complete`, `ap_idle` |
+| 5.6 CRC | `ap_crc_start`, `ap_crc_waits`, `ap_crc_bytes` |
+| 6.2 Errors of data reads and data writes | `ap_stop` |
+| 6.5 Error log | `ap_error`, `ap_error_addr`, `ap_error_resp` |
+| None. The head of the source states it, so that RREADY can always be 1 | `ap_room`, `ap_asks`, `ap_kept` |
+
+Four assumptions stand for the outside. `am_start`: a transfer starts when the block is idle, with 1 to 4096 bytes. `am_take`: a burst is taken only when the block asks for one, and when fewer than 4 are outstanding. `am_beat`: the memory answers the bursts in the order of their addresses, each with its beats. `am_pop`: the writes take data only when there is some. Every simulation checks them. In the check of `cmd_dma_top` they are contracts, 36 there now in place of 32, and all of them hold.
+
+| Point | Choice | Reason |
+| --- | --- | --- |
+| The number of samples | 9, and not the 16 of the trial | At 9 both checkers answer every property. At 10 kirimasim-formal-native has no answer for `ap_asks` within 20 s. 9 samples hold a transfer and the next one, or the four bursts that take all the room of the FIFO |
+| The number of beats of a transfer | `ap_beats` compares it alone, at the start | When the model counted the beats in a way of its own, the later properties had no answer from kirimasim-formal-native |
+| The address of an error | The model keeps the addresses of up to four bursts | A sum of the beats says the same and takes longer |
+| The CRC | When it begins and moves, and which bytes count. Not its value | `cmd_dma_crc_bytes` shows the step, and the simulation compares the values |
+
+Results on macOS arm64:
+
+- 27 assertions hold and 12 covers are reached. kirimasim-formal takes 4 s, and kirimasim-formal-native 38 s. All 15 targets take less than 3 minutes.
+- Six of the assertions are contracts of the inner blocks. The case of each occurs.
+- `rd_crc_after_error` and `rd_stale_data` break a property at the samples 3 and 5. Both checkers find them, and the replay confirms them. These are the two bugs that were planted in this block.
+- Seventeen more faults, planted by hand in copies and tried with kirimasim-formal, are all found: among them a wrong address, a burst without room for its data, an early `idle`, a CRC that takes the bytes after the end of the source, and an error that only the last beat shows. Each of the 15 properties breaks for at least one fault or bug.
+- The whole regression passes at `c171c3d` as before: 323 simulations and 114 of the 117 items, in 20 minutes. The other three are the reviews. The tests reach the six new covers. It is the snapshot `f4-1` in the sheet `progress`.
+- No error of the design was found.
+
+What it does not show: 9 samples do not see the end of a burst of 16 beats, and so no burst that waited until the writes had taken data out. The values of the data and of the CRC are not compared. The simulation covers these, with the reference model.
