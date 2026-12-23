@@ -118,11 +118,7 @@ That step has begun. On 2026-12-23 the maintainer took the recommendation for al
 
 The maintainer gave the go for the push of F1 and for F2 on the same day. F1 was pushed as `d50ef08`, and the workflow [formal](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51304349672) passes there.
 
-F2 is done. `cmd_dma_wr` is a formal target with its inner blocks inside, 14 properties of its own and 12 samples ([record](docs/notes/formal-files-proposal.md#step-f2-cmd_dma_wr)). Its text changed at `b8bf7a3`, and its logic is the same. Three of its four planted bugs break a property. The regression passes there with 323 simulations and 114 of the 117 items, the snapshot `f2-1` in the sheet `progress`. These rows wait for the maintainer:
-
-- in the plan workbook, `cmd_dma_wr` of the sheet `strategy` and the risk R-03;
-- the last section of the reviews of the [RTL](docs/reviews/rtl-2026-12-23.md#after-the-change-of-cmd_dma_wr) and of the [missed code](docs/reviews/code-2026-12-23.md#after-the-change-of-cmd_dma_wr);
-- whether the criterion C-10, which names the formal targets, takes `cmd_dma_wr` too. The proposal is one change after F4, for all the new targets.
+F2 is done. `cmd_dma_wr` is a formal target with its inner blocks inside, 14 properties of its own and 12 samples ([record](docs/notes/formal-files-proposal.md#step-f2-cmd_dma_wr)). Its text changed at `b8bf7a3`, and its logic is the same. Three of its four planted bugs break a property. The regression passes there with 323 simulations and 114 of the 117 items, the snapshot `f2-1` in the sheet `progress`. F2 was pushed as `4fe1257`. On the same day the maintainer approved the row `cmd_dma_wr` of the sheet `strategy` and the risk R-03, as committed in `ad67af4`, and accepted the new rows of the reviews of the [RTL](docs/reviews/rtl-2026-12-23.md#after-the-change-of-cmd_dma_wr) and of the [missed code](docs/reviews/code-2026-12-23.md#after-the-change-of-cmd_dma_wr). They also decided that the criterion C-10, which names the formal targets, takes the new ones in one change after F4, and gave the go for F3.
 
 On 2026-12-22 the simulator moved to [0.7.1](docs/notes/kirimasim-0.7.1.md). The `gaps` check now runs nine former failures as positive tests. The sixth progress snapshot, `full-071`, records 53 passing items from 94 functional runs, seven evidence items and eight formal items. The regression runner now respects the job limit in the item table. Check [the remaining gaps](docs/notes/tool-gaps.md) against a release before removing workarounds.
 
@@ -209,7 +205,6 @@ At the maintainer's request of 2026-12-23, version 0.0.0 is published as a [pre-
 - At the same time, small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - The go for version 0.1.0.
 - A comparison of the assertions of the APB and AXI4 agents with the text of Arm, by a person (section 18 of the plan). On 2026-12-23 the maintainer decided that it comes after version 0.1.0.
-- The rows that F2 changed, and the criterion C-10 (above).
 - Whether the assessment becomes a repository of its own (section 5.1 of the plan). It worked for another design without a change of its code.
 - Whether the template is registered in kirima-meta.
 - Which new dependencies to admit, each just before use.

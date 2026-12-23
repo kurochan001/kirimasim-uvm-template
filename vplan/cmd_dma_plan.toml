@@ -127,8 +127,10 @@ open_facts = "accepts.unr; missed_covers"
 reason = "Follows the candidates. The block moves data and depends on the waits of three AXI channels, also after an error. An assertion checks in every test that no byte outside the destination is written (DATA-03), and the reference model compares the memory. The formal properties show the bursts, the order of the three channels, the strobes and the behaviour after an error for every wait and every order of events. They take the block with the burst splitter and the two FIFOs inside, and show that it keeps their assumptions. No item rests on them yet. No UNR: the tool reads the file of one block, and this one has others inside."
 limits = "The formal results begin in reset and end after 12 samples: a transfer of one beat, and the next one up to its end. They do not see the last beat of a burst of 16, and they do not compare WDATA. kirimasim-formal alone answers one property, ap_reads_first. In simulation only the waits and data that ran are shown. The block arrives in W4."
 owner = "verification engineer 1"
-status = "draft"
+status = "reviewed"
 drafted_by = "Claude, claude-opus-5-6"
+reviewed_by = "maintainer"
+review_date = "2026-12-23"
 
 [[strategy]]
 block_or_feature = "crc32c_ref"
@@ -538,6 +540,8 @@ mitigation = "T-02 measures each target again in W1 and W2, at the versions of t
 owner = "verification engineer 2"
 status = "open"
 drafted_by = "Claude, claude-opus-5-6"
+reviewed_by = "maintainer"
+review_date = "2026-12-23"
 
 [[risks]]
 id = "R-04"
