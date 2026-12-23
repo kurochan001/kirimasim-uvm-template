@@ -124,6 +124,8 @@ F3 is done. The whole design `cmd_dma_top` is a formal target with a model of th
 
 At the maintainer's request of the same day the documents got 15 more figures and new tables: the ways of `dv.py formal` and `dv.py unr`, the contract of a block, the map of the course, the [kinds of checks](docs/FAQ.md#which-kind-of-check-do-i-need), what each [formal target](docs/dut/overview.md#what-the-formal-checks-show) shows, and others. [docs/README.md](docs/README.md#figures) lists the figures. Each was rendered and looked at in both languages. All 14 formal targets passed again, in 3 minutes on macOS arm64.
 
+A second session on WSL2 had the same request at the same time. It added only what was missing: the section [After a change](docs/manual/USER_MANUAL.md#after-a-change), three tables of the manual, two answers of the FAQ and three figures. When a step, a limit or a workflow changes, look at its table and its figure too: no check compares the text inside a figure with the scripts.
+
 In the [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51311186153) for `bb9da14` the check `tests` failed on ubuntu-24.04. `dv.py create` left its temporary directory behind when the signal to stop came just as it made this directory. `17963ac` corrects it, with a test.
 
 On 2026-12-22 the simulator moved to [0.7.1](docs/notes/kirimasim-0.7.1.md). The `gaps` check now runs nine former failures as positive tests. The sixth progress snapshot, `full-071`, records 53 passing items from 94 functional runs, seven evidence items and eight formal items. The regression runner now respects the job limit in the item table. Check [the remaining gaps](docs/notes/tool-gaps.md) against a release before removing workarounds.
