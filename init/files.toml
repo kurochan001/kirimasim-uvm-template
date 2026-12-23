@@ -289,6 +289,8 @@ shared = [
   "tools/",
   ".gitignore",
   "LICENSE",
+  "docs/ADAPTING.ja.md",
+  "docs/ADAPTING.md",
   "docs/FAQ.ja.md",
   "docs/FAQ.md",
   "docs/GLOSSARY.ja.md",

@@ -94,6 +94,7 @@ def gaps(work: Path) -> list[str]:
             ("function_in_property", "unsupported: sampled operand of this form"),
             ("not_of_past", "unsupported: effectful sampled operand"),
             ("struct_member_in_property", "unsupported: nonintegral sampled operand"),
+            ("wide_random", "unsupported: rand variable wider than 64 bits"),
             ("last_of_queue", "unsupported: '$' in a select of a container of unpacked structures")):
         code, log, _ = simulate(work, f"gap_{name}", [f"docs/notes/tool-gaps/{name}.sv"])
         if code != 2 or message not in log:

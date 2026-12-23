@@ -4,7 +4,7 @@
 
 Checked with: kirimasim 0.7.1, UVM 2020.3.2.
 
-How this verification environment is built, step by step, in the order in which you would build one for your own design. Each step says what to do, what was decided here and why, and how it was checked. Each milestone of the [plan](../PLAN.md#15-milestones) adds its steps. The parts written so far go from the specification through performance measurement and formal checks.
+How this verification environment is built, step by step, in the order in which you would build one for your own design. Each step says what to do, what was decided here and why, and how it was checked. [ADAPTING.md](../ADAPTING.md) is the short map: what to replace, what to keep, and where the template does not fit.
 
 ## The steps at a glance
 
@@ -26,6 +26,7 @@ How this verification environment is built, step by step, in the order in which 
 | [11](#step-11-the-formal-checks-of-the-small-blocks) | Steps 3, 6 and 7, and both formal checkers | Results for every order of events, with replayed counterexamples of the planted bugs | `dv.py formal`, `mutate.py --formal` |
 | [12](#step-12-the-missed-coverage) | Steps 9 and 11, and kirimasim-unr | Tests for the cases that nobody had tried, and a decision for each point that stays open | `dv.py regress --evidence`, `dv.py unr`, then a review |
 | [13](#step-13-the-regression-the-reports-and-the-sign-off) | All of the above | One regression with new seeds every night, and one record that a person can decide on | `dv.py regress --tag nightly`, `mutate.py`, `dv.py signoff`, then a decision |
+| [14](#step-14-a-second-design) | A finished environment, and another small design | Shared parts that belong to no design | The checks and the regression of the second design, with the shared files unchanged |
 
 The order is that of the dependencies, and not a timetable. Steps 6, 7 and 8 can go on side by side. A question to the authors of the specification can come out of any step.
 
@@ -440,7 +441,7 @@ The parts are there: tests, evidence, formal targets, planted bugs. This step ma
 
 ### What to do
 
-1. Give every item of the table a row that a tool can judge. `dv.py vplan check` lists the items without a test. What only a person can judge, such as a rule for writing the RTL, gets the method `review` and a record in `docs/reviews/`.
+1. Give every item of the table a row that a tool can judge. `dv.py vplan check --signoff` lists the items without a test. What only a person can judge, such as a rule for writing the RTL, gets the method `review` and a record in `docs/reviews/`.
 2. Run the whole table with new seeds, several times: `dv.py regress --tag nightly`. The tests that passed with their fixed seeds now meet cases that you did not choose.
 3. Find the cause of each failure, in the design or in the test. A test that fails now and then teaches people to ignore failures, so correct it at once. Repeat it with the same seed, and add the seed to the table.
 4. Let the regression run every night. Set the variable `NIGHTLY` of the repository to `on`.
@@ -464,6 +465,32 @@ The parts are there: tests, evidence, formal targets, planted bugs. This step ma
 
 The [record of M8](../notes/m8-regression.md) has the runs, the failures that the new seeds found, and the times.
 
-## Next
+## Step 14: a second design
 
-Step 14, a second design, comes with M9.
+You need this step when you keep parts for the next project, or change the template itself. A project that uses the template once can leave it out.
+
+### What to do
+
+1. Choose a small design that differs from the first: another bus, no memory, another kind of result.
+2. Make a project for it in a directory outside the repository, with `dv.py create`, and run its checks before you add anything.
+3. Go through steps 1 to 13 with it. Write down each shared file that you have to change, and each text that speaks of the first design.
+4. Correct these in the shared parts, with a test for each, and not in the second project.
+5. Make the project again from the corrected parts, and copy only the files of the design into it. Compare the shared files: none may differ.
+6. Run the checks, the regression and the planted bugs there. Then run the regression of the first design again.
+
+### What was decided here
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Which design? | `pkt_sum`: two streams, registers, an interrupt, no memory | The parts that it shares with the example, APB and the interrupt, are those that a next design will share too |
+| Does it stay in the repository? | No, only the [record](../notes/m9-second-design.md) | A second example needs care with every change. The timer in `tests/reuse/` already checks the shared parts of the testbench every time |
+| Who does it? | The session that made the template | The aim was to find what is tied to the example. Whether the documents are enough is the question of the reader test |
+| When does it count as passed? | When the second project, made again, passes without a change of a shared file | A correction in the project alone would help nobody else |
+
+### How it was checked
+
+The [record of the second design](../notes/m9-second-design.md) has the numbers. Six errors of the shared parts came up, one of which the example had too. `scripts/assess.py` needed no change.
+
+## Read more
+
+[ADAPTING.md](../ADAPTING.md) has the short way for your own design, and the [user manual](../manual/USER_MANUAL.md) each command.

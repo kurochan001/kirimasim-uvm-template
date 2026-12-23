@@ -13,8 +13,8 @@
 | 題材の設計が初めての人 | [cmd_dma の概要](dut/overview.ja.md)、次に[仕様書](dut/cmd_dma_spec.ja.docx) |
 | テストベンチを使う人、変える人 | [検証環境の説明](guide/environment.ja.md) |
 | スクリプトを変える人 | [dv.py の手引き](guide/dv-py.ja.md)、次に [CONTRIBUTING.ja.md](../CONTRIBUTING.ja.md) |
-| テンプレートの複製で案件を始める人 | [ユーザーマニュアル](manual/USER_MANUAL.ja.md#複製から案件を作る)、次に[環境構築の手引き](guide/building.ja.md) |
-| 新しい設計の環境を作る人 | [環境構築の手引き](guide/building.ja.md)（段階は M1a から M9 で加わる）、次に[計画](PLAN.ja.md)の 4 節から 10 節 |
+| テンプレートの複製で案件を始める人 | [自分の設計でテンプレートを使う](ADAPTING.ja.md)、次に[ユーザーマニュアル](manual/USER_MANUAL.ja.md#複製から案件を作る) |
+| 新しい設計の環境を作る人 | [自分の設計でテンプレートを使う](ADAPTING.ja.md)、次に[環境構築の手引き](guide/building.ja.md)と[計画](PLAN.ja.md)の 4 節から 10 節 |
 | kirimasim-vscode など、別のプログラムからテンプレートを呼ぶ人 | [VS Code から dv.py create を呼ぶ](integration/vscode.ja.md)、次に[その JSON](integration/create-json.ja.md) |
 | 貢献する人 | [CONTRIBUTING.ja.md](../CONTRIBUTING.ja.md)、次に [HANDOFF.ja.md](../HANDOFF.ja.md) |
 | AI アシスタント | [AGENTS.ja.md](../AGENTS.ja.md)、次に [HANDOFF.ja.md](../HANDOFF.ja.md) と[計画](PLAN.ja.md) |
@@ -80,9 +80,3 @@
 | アシスタントの下書きが通る道 | [AI アシスタントの手引き](guide/ai.ja.md#下書きごとの手順) |
 | 題材のブロック、キュー、バースト | [cmd_dma の概要](dut/overview.ja.md) |
 | 合否まで、フェーズ、レジスタの値、入れたバグ、`\|->` と `\|=>`、届かないビン | [初心者向けの講座](learn/README.ja.md) |
-
-## これから加わる文書
-
-| 文書 | マイルストーン |
-| --- | --- |
-| 新しい設計にテンプレートを使う方法 `ADAPTING.md` | M9 |

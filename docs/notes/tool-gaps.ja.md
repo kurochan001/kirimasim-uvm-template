@@ -6,7 +6,7 @@
 
 2026-12-22 に [Linux x86-64 用の 0.7.1](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1)（`e7a1e0c8ec14`）で再確認しました。0.7.0 で失敗した再現例のうち、G8 と G10〜G17 の 9 件が動きました。残る 6 件は、いずれも終了値 2 で、下記の診断が出ます。このうち 5 件は Issue に `main` での修正が報告されています。G23 は 0.7.1 で新しく見つけました。固定版で再現例が動くまでは回避策を使います。
 
-G2 は macOS 用のアーカイブ、G5 は別の検査器、G18〜G22 は kirimasim-unr の制約です。表では[固定版](../../tools.lock.json)での結果と、2026-12-22 時点の Issue の状態を分けました。表の後に発見時の症状と回避策を残しています（[計画](../PLAN.ja.md)の原則 6）。ほかのリポジトリへの Issue は保守者の承認後に提出します。
+G2 は macOS 用のアーカイブ、G5 は別の検査器、G18〜G22 は kirimasim-unr、G24 はもう 1 つの検査器の制約です。表では[固定版](../../tools.lock.json)での結果と、2026-12-22 時点の Issue の状態を分けました。表の後に発見時の症状と回避策を残しています（[計画](../PLAN.ja.md)の原則 6）。ほかのリポジトリへの Issue は保守者の承認後に提出します。
 
 | 不足 | 初めて確認した版 | 固定版での結果 | Issue |
 | --- | --- | --- | --- |
@@ -33,10 +33,12 @@ G2 は macOS 用のアーカイブ、G5 は別の検査器、G18〜G22 は kirim
 | G21 生成ブロックの中のプロパティ | kirimasim-unr `c29566a`、kirimasim-formal `5cca453` | ブロック全体が `ERROR` | [kirimasim-unr #2](https://github.com/kurochan001/kirimasim-unr/issues/2)、[kirimasim-formal #8](https://github.com/kurochan001/kirimasim-formal/issues/8) 未解決 |
 | G22 証明された点のブロックにある、複数サイクルのアサーション | kirimasim-unr `c29566a` | `UNREACHABLE` だが、候補にならない | [kirimasim-unr #6](https://github.com/kurochan001/kirimasim-unr/issues/6) 未解決 |
 | G23 並行アサーションの中の、アンパック構造体のメンバー | kirimasim 0.7.1 | 未対応 | [kirimasim #345](https://github.com/kurochan001/kirimasim/issues/345) 未解決 |
+| G24 組み合わせ回路での、ベクタの一部への代入 | kirimasim-formal-native `1cecfc1` | 未対応（README に記載あり） | 未提出 |
+| G25 64 ビットを超える乱数変数と `default` の bin | kirimasim 0.7.1 | 未対応 | 未提出 |
 
-G1 の Issue は M0 以前、G4 の Issue は M2 以前からありました。G2 の Issue は 2026-12-19 に提出し、同日に解決しました。G3 と G5〜G17 の Issue は 2026-12-20 に、G18〜G22 の Issue は 2026-12-22 に、G23 の Issue は 2026-12-23 に提出しました。
+G1 の Issue は M0 以前、G4 の Issue は M2 以前からありました。G2 の Issue は 2026-12-19 に提出し、同日に解決しました。G3 と G5〜G17 の Issue は 2026-12-20 に、G18〜G22 の Issue は 2026-12-22 に、G23 の Issue は 2026-12-23 に提出しました。G24 と G25 は、保守者の判断を待っています。
 
-G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi_arrays`、G3、G4、G6〜G17、G23 は `python3 tests/sims/run.py --out work/gaps --only gaps` で再確認できます。新しい出力先を指定してください。G2 の確認には macOS arm64 で最初のコマンドを実行します。以下の追加確認では、再現例を一時的に変え、`--fail-on-error` を付けて実行しました。
+G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi_arrays`、G3、G4、G6〜G17、G23、G25 は `python3 tests/sims/run.py --out work/gaps --only gaps` で再確認できます。新しい出力先を指定してください。G2 の確認には macOS arm64 で最初のコマンドを実行します。以下の追加確認では、再現例を一時的に変え、`--fail-on-error` を付けて実行しました。
 
 ## G1 DPI-C のオープン配列に渡す動的配列とキュー
 
@@ -257,3 +259,21 @@ G1 と G2 は `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi
 - `main` の結果：2026-12-23 に、macOS arm64 で `ab81fb45836b` を試しました。配列の要素は、パック構造体のものも含めて動きます。アンパック構造体のメンバーは、まだ受け付けません。Issue で求めているのは、この形です。
 - 影響：チェッカは、自分の記録をプロパティの中で直接指せません。
 - 回避策：`assign` で専用の信号に値を渡し、プロパティではその信号を読みます。`cmd_dma_state_checker.sv` はこの方法を使っています。
+
+## G24 組み合わせ回路での、ベクタの一部への代入
+
+2026-12-23、[2 つ目の設計](m9-second-design.ja.md)のレジスタブロックで見つけました。
+
+- 起きること：`always_comb` の中でベクタに値を入れてから、`q[0] = a` のように一部のビットへ代入する場合です。kirimasim-formal-native は終了値 2 で、`invalid or unsupported: expected a signal` を出して終わります。README に「Assign whole signals」（信号の全体に代入する）とあり、文書に書かれた制限です。kirimasim-formal は受け付けます。
+- 再現例：[part_assignment.sv](tool-gaps/part_assignment.sv)。`kirimasim-formal-native part_assignment 2 docs/notes/tool-gaps/part_assignment.sv <新しいディレクトリ>` で確かめます。2 つの代入を `q = {7'h00, a}` に変えると、答えは `BOUNDED_SAFE` になります。
+- 影響：`scripts/gen_regs.py` が書くレジスタブロックは、どれも読み出しデータをこの形で作ります。そのため、2 つの検査器のうち 1 つだけがこのブロックを調べられます。
+- 回避策：[ブロックの一覧](../strategy/blocks.toml)に `refused_by = ["native"]` と書きます。kirimasim-formal の答えだけを使います。反例は、これまでどおり kirimasim で再生して確かめます。生成の形は変えていません。変えると、すべての設計の RTL が変わるからです。
+
+## G25 64 ビットを超える乱数変数と default の bin
+
+2026-12-23、データが 128 ビットのバスのエージェントで見つけました。
+
+- 起きること：クラスに `rand bit [127:0] data` があると、シミュレーションの前に終了値 2 で終わり、`unsupported: rand variable wider than 64 bits (not implemented yet)` を出します。この幅の coverpoint に `default` の bin を書いたときも、同じ種類のメッセージが出ます。
+- 再現例：[wide_random.sv](tool-gaps/wide_random.sv)。
+- 影響：`scripts/new_agent.py` は、64 ビットを超える信号を受け付けません。
+- 回避策：`rand bit [63:0] data[2]` のように、64 ビット以下のワードの乱数の配列にして、ドライバでつなぎます。2026-12-23 に 0.7.1 で試しました。

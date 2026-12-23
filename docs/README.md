@@ -13,8 +13,8 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | New to the example design | [cmd_dma at a glance](dut/overview.md), then the [specification](dut/cmd_dma_spec.docx) |
 | Using or changing the testbench | The [description of the environment](guide/environment.md) |
 | Changing the scripts | The [guide to dv.py](guide/dv-py.md), then [CONTRIBUTING.md](../CONTRIBUTING.md) |
-| Starting a project with a copy of the template | The [user manual](manual/USER_MANUAL.md#make-a-project-from-a-copy), then the [guide to building an environment](guide/building.md) |
-| Building an environment for a new design | The [guide to building an environment](guide/building.md), whose steps come with M1a to M9, then the [plan](PLAN.md), sections 4 to 10 |
+| Starting a project with a copy of the template | [Use the template for your own design](ADAPTING.md), then the [user manual](manual/USER_MANUAL.md#make-a-project-from-a-copy) |
+| Building an environment for a new design | [Use the template for your own design](ADAPTING.md), then the [guide to building an environment](guide/building.md) and the [plan](PLAN.md), sections 4 to 10 |
 | Calling the template from another program, such as kirimasim-vscode | [Calling dv.py create from VS Code](integration/vscode.md), then [its JSON](integration/create-json.md) |
 | Contributing | [CONTRIBUTING.md](../CONTRIBUTING.md), then [HANDOFF.md](../HANDOFF.md) |
 | An AI assistant | [AGENTS.md](../AGENTS.md), then [HANDOFF.md](../HANDOFF.md) and the [plan](PLAN.md) |
@@ -80,9 +80,3 @@ Some questions are answered faster by a figure:
 | The way of a draft of an assistant | [Guide to AI assistants](guide/ai.md#steps-for-each-draft) |
 | The blocks, the queues and the bursts of the example | [cmd_dma at a glance](dut/overview.md) |
 | Verdict, phases, register values, a planted bug, `\|->` and `\|=>`, missed bins | [Course for beginners](learn/README.md) |
-
-## Still to come
-
-| Document | Milestone |
-| --- | --- |
-| How to use the template for a new design, `ADAPTING.md` | M9 |

@@ -6,7 +6,7 @@ Checked with: kirimasim 0.7.1.
 
 On 2026-12-22, the [Linux x86-64 release](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1) (`e7a1e0c8ec14`) ran nine examples that failed on 0.7.0 (G8 and G10–G17). Six of the gaps found before remain in this release, and G23 was found with it. Each still gives exit code 2 and the diagnostic recorded below. Five of these have fixes on `main` reported in the linked issues. Keep the workarounds until the pinned release runs the examples.
 
-G2 concerns the macOS archive. G5 belongs to a separate checker, and G18 to G22 to kirimasim-unr. The table distinguishes the result with the [pinned tools](../../tools.lock.json) from the state of each issue on 2026-12-22. The original symptoms and workarounds follow the table ([principle 6](../PLAN.md#3-principles)). Filing an issue in another repository requires the maintainer's approval.
+G2 concerns the macOS archive. G5 belongs to a separate checker, G18 to G22 to kirimasim-unr, and G24 to the other checker. The table distinguishes the result with the [pinned tools](../../tools.lock.json) from the state of each issue on 2026-12-22. The original symptoms and workarounds follow the table ([principle 6](../PLAN.md#3-principles)). Filing an issue in another repository requires the maintainer's approval.
 
 | Gap | First seen with | Result with pinned tools | Issue |
 | --- | --- | --- | --- |
@@ -33,10 +33,12 @@ G2 concerns the macOS archive. G5 belongs to a separate checker, and G18 to G22 
 | G21 A property in a generate block | kirimasim-unr `c29566a`, kirimasim-formal `5cca453` | `ERROR` for the whole block | [kirimasim-unr #2](https://github.com/kurochan001/kirimasim-unr/issues/2), [kirimasim-formal #8](https://github.com/kurochan001/kirimasim-formal/issues/8) open |
 | G22 An assertion of several cycles in the block of a proved point | kirimasim-unr `c29566a` | `UNREACHABLE`, but no candidate | [kirimasim-unr #6](https://github.com/kurochan001/kirimasim-unr/issues/6) open |
 | G23 A member of an unpacked structure in a concurrent assertion | kirimasim 0.7.1 | Refused | [kirimasim #345](https://github.com/kurochan001/kirimasim/issues/345) open |
+| G24 An assignment to a part of a vector in combinational logic | kirimasim-formal-native `1cecfc1` | Refused, as its README says | Not filed |
+| G25 A random variable, or a `default` bin, of more than 64 bits | kirimasim 0.7.1 | Refused | Not filed |
 
-The issues for G1 and G4 were already open before M0 and M2 respectively. The issue for G2 was filed and closed on 2026-12-19. G3 and G5 to G17 were filed on 2026-12-20, G18 to G22 on 2026-12-22, and G23 on 2026-12-23.
+The issues for G1 and G4 were already open before M0 and M2 respectively. The issue for G2 was filed and closed on 2026-12-19. G3 and G5 to G17 were filed on 2026-12-20, G18 to G22 on 2026-12-22, and G23 on 2026-12-23. G24 and G25 wait for the maintainer's decision.
 
-Run `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi_arrays` for G1 and G2, and `python3 tests/sims/run.py --out work/gaps --only gaps` for G3, G4, G6–G17 and G23. Use a fresh output directory. For G2 run the first command on macOS arm64. The extra checks below used temporary variants of the examples with `--fail-on-error`.
+Run `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi_arrays` for G1 and G2, and `python3 tests/sims/run.py --out work/gaps --only gaps` for G3, G4, G6–G17, G23 and G25. Use a fresh output directory. For G2 run the first command on macOS arm64. The extra checks below used temporary variants of the examples with `--fail-on-error`.
 
 ## G1 Dynamic arrays and queues as open arrays of DPI-C
 
@@ -257,3 +259,21 @@ Found on 2026-12-23, with an assertion about the commands that the testbench hol
 - On `main`: at `ab81fb45836b`, tried on 2026-12-23 on macOS arm64, the elements of an array work, those of a packed structure too. A member of an unpacked structure is still refused, and the issue asks for this form.
 - Effect: a checker cannot name its own records in a property.
 - Workaround: give the value to a signal of its own with `assign`, and read this signal in the property. `cmd_dma_state_checker.sv` does so.
+
+## G24 An assignment to a part of a vector in combinational logic
+
+Found on 2026-12-23, with the register block of a [second design](m9-second-design.md).
+
+- What happens: an `always_comb` gives a vector a value and then assigns some of its bits, such as `q[0] = a`. kirimasim-formal-native ends with exit code 2 and `invalid or unsupported: expected a signal`. Its README names this limit: "Assign whole signals". kirimasim-formal accepts the form.
+- Reproduction: [part_assignment.sv](tool-gaps/part_assignment.sv), with `kirimasim-formal-native part_assignment 2 docs/notes/tool-gaps/part_assignment.sv <new directory>`. With `q = {7'h00, a}` in place of the two assignments the answer is `BOUNDED_SAFE`.
+- Effect: the read data of each register block that `scripts/gen_regs.py` writes is built this way, so only one of the two checkers can look at such a block.
+- Workaround: `refused_by = ["native"]` in the [block list](../strategy/blocks.toml). The answer of kirimasim-formal then stands alone, and the replay in kirimasim still checks each counterexample. The generator keeps its form, because a change would touch the RTL of every design.
+
+## G25 A random variable, or a default bin, of more than 64 bits
+
+Found on 2026-12-23, with an agent for a bus with 128 bits of data.
+
+- What happens: a class with `rand bit [127:0] data` ends the run before simulation, with exit code 2 and `unsupported: rand variable wider than 64 bits (not implemented yet)`. A `default` bin of a coverpoint of this width gives a message of the same kind.
+- Reproduction: [wide_random.sv](tool-gaps/wide_random.sv).
+- Effect: `scripts/new_agent.py` takes no signal of more than 64 bits.
+- Workaround: an array of random words of up to 64 bits, such as `rand bit [63:0] data[2]`, which the driver puts together. Tried on 2026-12-23 with 0.7.1.
