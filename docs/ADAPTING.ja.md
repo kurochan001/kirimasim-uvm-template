@@ -31,7 +31,7 @@
 | `rtl/`、`rtl/regs/<名前>_regs.toml` | 自分で書く。`rtl/common/sync_fifo.sv` は、使っても使わなくても、ブロックの一覧の記述とともに残す。使わないなら、シート `strategy` の行にそう書く |
 | `rtl/regs/*.sv`、`tb/ral/`、`docs/dut/registers.md` | `gen_regs.py` が作る。手で直さない |
 | `docs/strategy/blocks.toml` | 自分のブロックを足す |
-| `tb/env/`、`tb/seq/`、`tb/tests/`、`tb/refmodel/`、`tb/sva/`、`tb/tb_top.sv` | 自分で書く |
+| `tb/env/`、`tb/seq/`、`tb/tests/`、`tb/refmodel/`、`tb/sva/`、`tb/formal/`、`tb/tb_top.sv` | 自分で書く |
 | `tb/sim.toml` | 自分のファイル、最上位のモジュール、テストを並べる。スクリプトは、このファイルとブロックの一覧から設計を知る |
 | `tb/agents/` | 設計に要るものを残し、自分のものを横に足す |
 | `tb/common/` | 残す。クロックとリセット、レジスタへのアクセス、テストの目標がある |

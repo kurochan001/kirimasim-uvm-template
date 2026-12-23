@@ -2,7 +2,7 @@
 
 [日本語](formal-files-proposal.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-23. State: the maintainer took the recommendation for all seven [questions](#questions-for-the-maintainer) on the same day. Step F1 is done: the [guide](../guide/formal-tools.md#a-block-with-other-blocks-inside) has the use, and [Decided while writing](#decided-while-writing) stands at the end. [F2](#step-f2-cmd_dma_wr) is done too. F3 and F4 are open. The text between is the proposal as it was approved, and "today" there is the time before F1.
+2026-12-23. State: the maintainer took the recommendation for all seven [questions](#questions-for-the-maintainer) on the same day. Step F1 is done: the [guide](../guide/formal-tools.md#a-block-with-other-blocks-inside) has the use, and [Decided while writing](#decided-while-writing) stands at the end. [F2](#step-f2-cmd_dma_wr) and [F3](#step-f3-cmd_dma_top) are done too. F4 is open. The text between is the proposal as it was approved, and "today" there is the time before F1.
 
 `dv.py formal` takes a block with one source file. So the checks end at the small blocks, and nothing shows formally that the design connects them in the way that they expect. This proposal takes blocks with other blocks inside, up to the top of the design. It is the second of the three steps towards formal checks of any circuit. The first one was the table and the waveform of a counterexample.
 
@@ -221,3 +221,48 @@ Results on macOS arm64:
 - The whole regression passes at `b8bf7a3` as before: 323 simulations and 114 of the 117 items, in 14 minutes. The other three are the reviews. The tests reach the six new covers. It is the snapshot `f2-1` in the sheet `progress`.
 
 What it does not show: 12 samples do not see the last beat of a burst of 16, a long transfer, or a third transfer. The values of WDATA are not compared. The simulation covers these, with the reference model.
+
+## Step F3: cmd_dma_top
+
+Done on 2026-12-23. The whole design is a formal target, with [cmd_dma_top_env.sv](../../tb/formal/cmd_dma_top_env.sv) around it. No file of the RTL has changed.
+
+The wrapper has a bus master and a memory. They leave this out, and the simulation does it:
+
+- The memory answers reads and writes each in the order in which it took their addresses, and never mixes the beats of two bursts.
+- The wrapper has no rule on what software may write. `formal_assumed` names the one contract that needs such a rule: `u_cq.am_head` says that the head of the completion queue moves only over entries that the engine has written (section 9.2 of the specification).
+
+Everything else is free: every wait, every response, every word of the memory and so every command, and every access of the registers.
+
+The wrapper has 11 properties of the ports:
+
+| Section of the specification | Properties |
+| --- | --- |
+| 3 Clocks and reset | `ap_reset` |
+| 2.3 AXI4 | `ap_ar_stays`, `ap_aw_stays`, `ap_w_stays`, `ap_ar_form`, `ap_aw_form`, `ap_four_reads`, `ap_two_writes`, `ap_address_first` |
+| 5.7 Completion queue | `ap_entry_last` |
+| None. The model counts on RREADY and BREADY being 1 | `ap_ready` |
+
+| Point | Choice | Reason |
+| --- | --- | --- |
+| The number of samples | 24, as in the proposal | At 16 a third of the cases does not occur. At 20 all do. The bug `top_stop_kept` needs 23 |
+| The proposal asked for the contracts alone | Properties of the ports too | Four of the bugs below break no contract, and the time is nearly the same |
+| A variable index inside a property | The model gives the word a name first | kirimasim refuses the index, so no counterexample could be replayed |
+| The name of a contract in the item table | `dv.py vplan check` knows labels with a path, such as `u_dut.u_cq.am_clear`, and the labels of the wrapper | An item could not name them before. No item does yet |
+
+Results on macOS arm64:
+
+- 58 assertions hold and 37 covers are reached, in 36 s. 32 of the assertions are contracts of the inner blocks, and the case of each occurs. kirimasim-formal alone reads the design.
+- Four more bugs name a property now. None of them had one before, and the replay confirms each:
+
+| Bug | Property | Sample |
+| --- | --- | ---: |
+| `regs_enable_while_busy` | `u_dut.u_cq.am_clear`, a contract | 14 |
+| `top_fetch_not_counted` | `ap_four_reads` | 18 |
+| `entry_current_head` | `ap_w_stays` | 19 |
+| `top_stop_kept` | `u_dut.u_wr.am_start`, a contract | 22 |
+
+- Three bugs with a property in a block of their own break one here too: `cq_no_wait_for_response`, `burst_over_4k` and `wr_data_before_address`.
+- Ten more faults, planted by hand in copies of `cmd_dma_top`, are all found: among them a response that goes to the wrong block, a completion entry before the data has ended, and a missing connection of `clear`. Each of the 11 properties breaks for at least one fault or bug. The replay confirms every counterexample but three of one fault, where a register without a reset leaves an X.
+- No error of the design was found.
+
+What it does not show: 24 samples hold one short command and the beginning of the next one. Nine of the sixteen bugs that were tried stay hidden here, those of the statistics, the CRC and the content of an entry among them: no property speaks of these values. The simulation covers them, with the reference model.

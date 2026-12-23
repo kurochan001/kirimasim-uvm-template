@@ -8,6 +8,8 @@ The versions of the template. A project made from it keeps the scripts that it w
 
 - `dv.py formal` takes a block with other blocks inside. The assumptions of the inner blocks on their inputs become assertions there, so that a wrong connection shows ([guide](docs/guide/formal-tools.md#a-block-with-other-blocks-inside)). [blocks.toml](docs/strategy/blocks.toml) has two new keys, `formal_wrapper` and `formal_assumed`.
 - `cmd_dma_wr` of the example has properties and is a formal target. Its logic is the same.
+- The whole design of the example, `cmd_dma_top`, is a formal target with a model of the outside in `tb/formal/`.
+- `dv.py vplan check` knows the labels of the formal targets, also those of inner blocks and wrappers.
 - `dv.py create` leaves no temporary directory when it is stopped just as it makes this directory.
 
 ## 0.0.0 (pre-release, 2026-12-23)

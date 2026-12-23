@@ -206,6 +206,8 @@ pass  pair               8 samples  9 of 9 assertions hold, 9 of 9 covers are re
 
 [pair_env.sv](../../tests/formal/pair_env.sv) が例です。この対象では、ブロック自身の仮定も契約として調べるので、それを破るモデルは見つかります。モデルが何を省いたかは、ファイルの先頭に書きます。`formal_assumed` のパスは、包みからではなく、ブロックから数えます。
 
+題材では、[cmd_dma_top_env.sv](../../tb/formal/cmd_dma_top_env.sv) が、バスマスターとメモリのモデルで設計の全体を包みます（[記録](../notes/formal-files-proposal.ja.md#段階-f3cmd_dma_top)）。kirimasim は、プロパティの中で変数による添字を受け付けません。そこでモデルは、その値に先に名前を付けています。こうしないと、反例を再生できません。
+
 ### ここでだけ出る表示
 
 | 表示 | 意味 |

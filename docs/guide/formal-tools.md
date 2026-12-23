@@ -206,6 +206,8 @@ A memory that answers in order is a short model, but the memory of the simulatio
 
 [pair_env.sv](../../tests/formal/pair_env.sv) is an example. The assumptions of the block itself are contracts in this target, so a model that breaks one of them shows. Say in the head of the file what the model leaves out. The path in `formal_assumed` begins below the block, not below the wrapper.
 
+In the example, [cmd_dma_top_env.sv](../../tb/formal/cmd_dma_top_env.sv) stands around the whole design, with a bus master and a memory ([record](../notes/formal-files-proposal.md#step-f3-cmd_dma_top)). kirimasim takes no variable index inside a property, so the model gives such a value a name first. Without this no counterexample can be replayed.
+
 ### What a run says here
 
 | It says | It means |

@@ -26,6 +26,7 @@ The lower part consists of modules: the design and the interfaces with the signa
 | Coverage of the commands | `tb/env/` | Counts which cases have happened | Used by every test |
 | Sequences and tests | `tb/seq/`, `tb/tests/` | Say what the software does, one sequence for each test | 91 tests |
 | Checkers | `tb/sva/` | Assertions on the pins of the design, attached with `bind` | Used by every test |
+| Model of the outside | `tb/formal/` | A bus master and a memory around the design, for the [formal checkers](formal-tools.md#a-model-of-the-outside) alone | Used by no test |
 | `clk_rst_if`, `tb_util_pkg` | `tb/common/` | Clock and reset, register accesses with a look at their status, the goals of a test | Used by the second design too |
 | [Performance monitor](../GLOSSARY.md#performance-monitor) | `tb/env/` | Measures times and amounts, and compares the statistics registers with its own count | Used by every test |
 
