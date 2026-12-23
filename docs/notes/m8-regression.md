@@ -115,7 +115,7 @@ Other builds went on beside these runs. The last one is the snapshot `m8-2` in t
 
 The record was then written again at `677c3e2`, with the workbooks and the reviews of that day. The maintainer then accepted the last two rows of the review of the missed points and approved the new text of C-06 and C-08, so the scripts found no open point. The draft of the review of the missed code came after that. The maintainer accepted 16 of its rows, and decided to add a test for the last one.
 
-The record of now comes from the runs at `db035c2`. It has one open point: the row of the item STAT-04, which has the new test, waits for an approval. The record is not signed off.
+The record of now comes from the runs at `db035c2`. The maintainer approved the changed row of STAT-04 on the same day, so the scripts find no open point. The record is not signed off.
 
 ## Not confirmed
 

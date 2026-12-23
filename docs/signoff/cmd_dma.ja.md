@@ -6,9 +6,7 @@
 
 ## 状態
 
-1 点が開いたままです。
-
-- dv.py vplan check --signoff：1 × is not reviewed (STAT-04)
+スクリプトから見て、開いたままの点はありません。判断はまだです。
 
 ## 対象
 

@@ -128,7 +128,7 @@ M8 is written. The maintainer gave the go for it on 2026-12-23. It holds:
 - `dv.py figures` (`scripts/figures.py`), which compares the figures of a report with their sources, the [prompt](docs/ai/PROMPT_REPORT.md) for a status report, and its [trial](docs/notes/m8-trials.md);
 - a [draft](docs/reviews/rtl-2026-12-23.md) of the reviews for PORT-02, CLK-01 and PAR-02, chapter 12 of the course, step 13 of the guide to building an environment, and the tool gap G23, which is the issue #345 of kirimasim, filed on 2026-12-23 with the maintainer's go;
 - the [record](docs/notes/m8-regression.md): three nightly runs in a row at `db035c2` without a failure (C-03), then the regression with the seeds of the table, 323 simulations and 114 of the 117 items. It is the snapshot `m8-2` in the sheet `progress`. The other three items are the reviews, whose rows the maintainer accepted on the same day. `scripts/mutate.py` finds all 40 bugs;
-- the [sign-off record](docs/signoff/cmd_dma.md) of the example, which is not signed off. It has one open point: STAT-04 waits for a new approval;
+- the [sign-off record](docs/signoff/cmd_dma.md) of the example, which is not signed off. The scripts find no open point in it, and the decision is that of a person;
 - the [review of the missed code](docs/reviews/code-2026-12-23.md) for C-08, with a decision in every row. Its draft found a gap: no check looked at the upper bits of the statistics on their way to PRDATA. The test `t_stat_wrap` closed it.
 
 The nightly runs before these found errors in six tests and one in the scoreboard, and none in the design. When a nightly run fails, look at the record first: it says how each of them was found.
@@ -137,7 +137,7 @@ The first part of M8 was pushed as `6f8982f` on 2026-12-23. The checks pass in i
 
 M8 was pushed as `63202a3` on 2026-12-23. On the same day the maintainer approved the rows that M8 had changed, as committed there: 52 items, and C-06 of the plan workbook. They also decided that C-06 and C-08 ask for 100 % in the build with two queues alone. The two rows say so now. The maintainer approved their text, and accepted the last two rows of the review of the missed points, on the same day.
 
-The draft of the review of the missed code was pushed as `6e6f736` on 2026-12-23, and the checks pass in its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51195333582) on both systems. On the same day the maintainer accepted the 16 rows with that proposal and decided to add the test. The test changed the item STAT-04.
+The draft of the review of the missed code was pushed as `6e6f736` on 2026-12-23, and the checks pass in its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51195333582) on both systems. On the same day the maintainer accepted the 16 rows with that proposal and decided to add the test. The test changed the item STAT-04, which the maintainer approved again on that day, as committed in `db035c2`.
 
 On 2026-12-23 every check of `tools/local_ci.py` passed on WSL2 too, with Ubuntu 24.04.4 for x86-64 and the pinned tools ([plan](docs/PLAN.md#17-confirmed-trials-of-2026-12-19), section 17). The whole regression has not run there.
 
@@ -168,7 +168,7 @@ On 2026-12-23 every check of `tools/local_ci.py` passed on WSL2 too, with Ubuntu
 
 ## Open questions for the maintainer
 
-- The approval of the item STAT-04, which has the test `t_stat_wrap` beside its formal target now. After it, write the sign-off record again.
+- The decision on the [sign-off record](docs/signoff/cmd_dma.md) of the example. No tool reports C-17, the open risks with the impact high.
 - A save of both files of version 1.3 of the specification with Word. After it, see that the extracted text is the same, and run `dv.py vplan sources`.
 - Small files saved with Word itself, for the tests of the extractor: a cross-reference and a table inside a table.
 - Which new dependencies to admit, each just before use.

@@ -6,9 +6,7 @@
 
 ## State
 
-1 points are open:
-
-- dv.py vplan check --signoff: 1 × is not reviewed (STAT-04)
+No script sees an open point. The decision is still open.
 
 ## What is signed off
 
