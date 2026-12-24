@@ -6,6 +6,7 @@
 
 ## 未公開
 
+- テンプレートと新しく作る案件の両方で、[Makefile](docs/manual/USER_MANUAL.ja.md#makefile-の使い方) から `scripts/dv.py` を呼べるようにしました。従来の Python コマンドもそのまま使えます。
 - `dv.py formal` が、中に別のブロックを持つブロックを受け付けます。中のブロックが入力について置いた仮定は、そこではアサーションになるので、誤ったつなぎ方が分かります（[手引き](docs/guide/formal-tools.ja.md#中に別のブロックを持つブロック)）。[blocks.toml](docs/strategy/blocks.toml) に、キー `formal_wrapper` と `formal_assumed` が増えました。
 - 題材の `cmd_dma_wr` と `cmd_dma_rd` にプロパティを書き、フォーマルの対象にしました。論理は同じです。
 - 題材の設計の全体 `cmd_dma_top` が、`tb/formal/` にある外側のモデルに包まれて、フォーマルの対象になりました。

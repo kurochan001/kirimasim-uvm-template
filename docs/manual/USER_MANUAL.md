@@ -70,6 +70,27 @@ How long the longer commands took on 2026-12-23. The Mac has Apple silicon. The 
 
 The [guide to dv.py](../guide/dv-py.md) shows what each command does inside: the scripts it calls, the tools it starts, the files it reads and writes, and where each exit code comes from.
 
+## GNU Make shortcuts
+
+Run `make help` at the repository root to see the shortcuts. They call `scripts/dv.py` and use its build cache, logs and verdicts. You can switch between the two ways of running a test. Python commands work without Make. Projects made with `init` or `create` keep the Makefile. Use the build and test names from your own `tb/sim.toml`.
+
+| GNU Make | Equivalent command |
+| --- | --- |
+| `make fetch-uvm` | `python3 scripts/dv.py fetch-uvm` |
+| `make doctor` | `python3 scripts/dv.py doctor` |
+| `make build` | `python3 scripts/dv.py build` |
+| `make build BUILD=cmd_dma COV=1` | `python3 scripts/dv.py build --name cmd_dma --cov` |
+| `make run TEST=t_smoke` | `python3 scripts/dv.py sim --test t_smoke` |
+| `make sim TEST=t_smoke SEED=2 WAVES=1 COV=1 OUT=work/second` | `python3 scripts/dv.py sim --test t_smoke --seed 2 --waves --cov --out work/second` |
+| `make perf DIR=work/second` | `python3 scripts/dv.py perf work/second` |
+| `make cov-report DIR=work/second` | `python3 scripts/dv.py cov-report work/second` |
+| `make regress TAG=smoke JOBS=2 OUT=work/smoke-01` | `python3 scripts/dv.py regress --tag smoke --jobs 2 --out work/smoke-01` |
+
+- `run` and `sim` require `TEST`. They build as needed. The default seed is 1. To keep a previous run, select a different `OUT`.
+- Flags such as `WAVES` and `COV` take 1 to turn them on and 0 to turn them off. They are off by default.
+- `regress` takes a single tag, by default `smoke`. You can write `LIST` in place of `TAG`. The default output is `work/regress/<tag>`. Give each repeat a fresh `OUT`. Use `JOBS` for the number of parallel simulations.
+- Use `make -n run TEST=t_smoke` to preview the command. Set `PYTHON=.venv/bin/python` to choose an interpreter. When `dv.py` fails, Make also fails. Call Python directly if you need its exact exit code or other options.
+
 ## Set up
 
 ### What you need

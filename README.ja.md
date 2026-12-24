@@ -51,6 +51,8 @@ python3 scripts/dv.py sim --test t_smoke --seed 1 --out work/first
 
 最後の行に `pass  t_smoke  seed 1  work/first` と出ます。`doctor` が openpyxl と et-xmlfile を `MISSING` と表示しても、このテストは動きます。
 
+GNU Make を使う場合は、リポジトリのルートで `make run TEST=t_smoke SEED=1 OUT=work/first` としても同じテストが動きます。どちらも `scripts/dv.py` を使います。[Makefile の使い方](docs/manual/USER_MANUAL.ja.md#makefile-の使い方)と `make help` にコマンドの一覧があります。
+
 ## 自分の案件を始める
 
 複製したばかりのリポジトリには、題材の設計とそのテスト、このリポジトリの決まりが残っています。`dv.py init` がそれを取り除きます。

@@ -94,6 +94,8 @@ python3 scripts/dv.py doctor
 python3 scripts/dv.py sim --test t_smoke --seed 1 --cov --out work/first
 ```
 
+If you use GNU Make, you can replace the command above with `make run TEST=t_smoke SEED=1 COV=1 OUT=work/first`. Run just one of the two commands. They write the same files. See [GNU Make shortcuts](../manual/USER_MANUAL.md#gnu-make-shortcuts).
+
 The first run builds the RTL, the UVM testbench and the C++ reference model. The option `--seed 1` sets the random seed. The option `--cov` records coverage. Look for this line in the terminal.
 
 ```text
@@ -168,12 +170,14 @@ head -n 12 work/smoke-01/coverage/coverage.md
 git status --short
 ```
 
+With GNU Make, the first line of the block above is `make regress TAG=smoke JOBS=2 OUT=work/smoke-01`. Choose one way to start the regression. Both require a new directory.
+
 The warning `the item has no test` names three items that a person judges in a review. They are the `3 items not run` of the last line. The report says `This regression is partial` because the tag selects only some tests. Read `work/smoke-01/summary.md` for the results and `work/smoke-01/coverage/coverage.md` for coverage. Use a fresh output directory for another regression.
 
 | Selection | Passed | Covergroup bins | Cover statements | Line | Branch | Toggle |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `t_smoke`, seed 1 | 1/1 | 125/721 | 25/219 | 87.8% | 83.4% | 35.1% |
-| Seven tests tagged `smoke` | 11/11 | 411/721 | 80/219 | 93.0% | 91.2% | 87.0% |
+| `t_smoke`, seed 1 | 1/1 | 125/721 | 25/231 | 87.8% | 83.4% | 35.1% |
+| Seven tests tagged `smoke` | 11/11 | 411/721 | 85/231 | 93.0% | 91.2% | 87.0% |
 
 The name `t_smoke` selects one test. The tag `smoke` selects a group. For the whole regression with the formal checks, see [chapter 12](12-regression.md) and the [record of M8](../notes/m8-regression.md).
 

@@ -70,6 +70,27 @@
 
 各コマンドの中で何が起きるか、つまり呼ぶスクリプト、起動するツール、読み書きするファイル、各終了値の出どころは、[dv.py の手引き](../guide/dv-py.ja.md)にあります。
 
+## Makefile の使い方
+
+リポジトリのルートで `make help` を実行すると、GNU Make から呼べるコマンドの一覧が出ます。Makefile は `scripts/dv.py` を呼ぶので、途中で実行方法を切り替えても、ビルド結果、ログ、合否判定は共通です。Python から直接実行する場合は Make がなくても動きます。`init` や `create` で作った案件にも Makefile が残ります。ビルド名とテスト名には、その案件の `tb/sim.toml` にある名前を使います。
+
+| GNU Make | 同じ処理をする Python コマンド |
+| --- | --- |
+| `make fetch-uvm` | `python3 scripts/dv.py fetch-uvm` |
+| `make doctor` | `python3 scripts/dv.py doctor` |
+| `make build` | `python3 scripts/dv.py build` |
+| `make build BUILD=cmd_dma COV=1` | `python3 scripts/dv.py build --name cmd_dma --cov` |
+| `make run TEST=t_smoke` | `python3 scripts/dv.py sim --test t_smoke` |
+| `make sim TEST=t_smoke SEED=2 WAVES=1 COV=1 OUT=work/second` | `python3 scripts/dv.py sim --test t_smoke --seed 2 --waves --cov --out work/second` |
+| `make perf DIR=work/second` | `python3 scripts/dv.py perf work/second` |
+| `make cov-report DIR=work/second` | `python3 scripts/dv.py cov-report work/second` |
+| `make regress TAG=smoke JOBS=2 OUT=work/smoke-01` | `python3 scripts/dv.py regress --tag smoke --jobs 2 --out work/smoke-01` |
+
+- `run` と `sim` は同じ動作です。`TEST` は必須で、必要なビルドは自動で行います。シードの既定値は 1 です。前の実行結果を残すには、別の `OUT` を指定します。
+- `WAVES` や `COV` などのフラグは 1 で有効、0 または省略で無効です。
+- `regress` にはタグを 1 つ指定します。既定は `smoke` です。`TAG` の代わりに `LIST` も使えます。既定の出力先は `work/regress/<タグ>` です。同じ回帰を繰り返すときは、新しい `OUT` を指定します。並列数は `JOBS` で指定します。
+- `make -n run TEST=t_smoke` で実行前にコマンドを確認できます。`PYTHON=.venv/bin/python` で使用する Python を選べます。`dv.py` が失敗すると Make も失敗します。Python の終了値をそのまま使うときや、ほかのオプションを指定するときは、直接 `dv.py` を呼びます。
+
 ## 導入
 
 ### 必要なもの

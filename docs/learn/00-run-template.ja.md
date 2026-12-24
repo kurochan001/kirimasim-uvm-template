@@ -94,6 +94,8 @@ python3 scripts/dv.py doctor
 python3 scripts/dv.py sim --test t_smoke --seed 1 --cov --out work/first
 ```
 
+GNU Make を使う場合は、上のコマンドを `make run TEST=t_smoke SEED=1 COV=1 OUT=work/first` に置き換えられます。出力先もファイルも同じなので、どちらか一方を実行してください。詳しくは [Makefile の使い方](../manual/USER_MANUAL.ja.md#makefile-の使い方)をご覧ください。
+
 初回は RTL、UVM テストベンチ、C++ 参照モデルのビルドも行います。`--seed 1` で乱数の初期値を指定し、`--cov` でカバレッジも記録します。端末に次の行が出れば合格です。
 
 ```text
@@ -168,12 +170,14 @@ head -n 12 work/smoke-01/coverage/coverage.md
 git status --short
 ```
 
+GNU Make なら、上のブロックの 1 行目を `make regress TAG=smoke JOBS=2 OUT=work/smoke-01` に置き換えられます。回帰は新しい出力先を必要とするので、どちらか一方で実行します。
+
 警告 `the item has no test` に出る 3 項目は、人がレビューで判定するものです。最後の行の `3 items not run` も、この 3 項目です。結果に `This regression is partial` とあるのは、タグで一部のテストを選んだためです。実行したテストの成否は `work/smoke-01/summary.md`、カバレッジは `work/smoke-01/coverage/coverage.md` で確認します。同じ回帰をもう一度実行するときは、新しい出力先を指定します。
 
 | 実行した範囲 | 合格 | カバーグループ | cover 文 | 行 | 分岐 | トグル |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `t_smoke`、シード 1 | 1/1 | 125/721 | 25/219 | 87.8% | 83.4% | 35.1% |
-| `smoke` タグ、7 本 | 11/11 | 411/721 | 80/219 | 93.0% | 91.2% | 87.0% |
+| `t_smoke`、シード 1 | 1/1 | 125/721 | 25/231 | 87.8% | 83.4% | 35.1% |
+| `smoke` タグ、7 本 | 11/11 | 411/721 | 85/231 | 93.0% | 91.2% | 87.0% |
 
 `t_smoke` は 1 本のテスト名で、`smoke` はテストを選ぶタグです。フォーマル検査も含む回帰の全体は、[第 12 章](12-regression.ja.md)と [M8 の記録](../notes/m8-regression.ja.md)を参照してください。
 

@@ -6,6 +6,7 @@ The versions of the template. A project made from it keeps the scripts that it w
 
 ## Unreleased
 
+- The optional [Makefile](docs/manual/USER_MANUAL.md#gnu-make-shortcuts) calls `scripts/dv.py` in both the template and new projects. Existing Python commands are unchanged.
 - `dv.py formal` takes a block with other blocks inside. The assumptions of the inner blocks on their inputs become assertions there, so that a wrong connection shows ([guide](docs/guide/formal-tools.md#a-block-with-other-blocks-inside)). [blocks.toml](docs/strategy/blocks.toml) has two new keys, `formal_wrapper` and `formal_assumed`.
 - `cmd_dma_wr` and `cmd_dma_rd` of the example have properties and are formal targets. Their logic is the same.
 - The whole design of the example, `cmd_dma_top`, is a formal target with a model of the outside in `tb/formal/`.

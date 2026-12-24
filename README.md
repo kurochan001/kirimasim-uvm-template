@@ -51,6 +51,8 @@ python3 scripts/dv.py sim --test t_smoke --seed 1 --out work/first
 
 The last line of the output is `pass  t_smoke  seed 1  work/first`. `doctor` may report openpyxl and et-xmlfile as `MISSING`. This test runs without them.
 
+With GNU Make, you can run the same test from the repository root with `make run TEST=t_smoke SEED=1 OUT=work/first`. Both commands use `scripts/dv.py`. See [GNU Make shortcuts](docs/manual/USER_MANUAL.md#gnu-make-shortcuts) or run `make help`.
+
 ## Start your own project
 
 A copy still holds the example design, its tests and the rules of this repository. `dv.py init` takes them out:
