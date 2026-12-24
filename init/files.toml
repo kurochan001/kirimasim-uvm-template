@@ -224,6 +224,8 @@ development = [
   "CHANGELOG.md",
   "CONTRIBUTING.ja.md",
   "CONTRIBUTING.md",
+  "SECURITY.ja.md",
+  "SECURITY.md",
   "docs/diagrams/create_flow.ja.svg",
   "docs/diagrams/create_flow.svg",
   "docs/integration/PLAN.ja.md",
