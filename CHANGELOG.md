@@ -16,6 +16,7 @@ The versions of the template. A project made from it keeps the scripts that it w
 - `dv.py create` leaves no temporary directory when it is stopped just as it makes this directory.
 - `dv.py regress` says at its start when openpyxl is missing, with exit code 3. It named the TOML copy of the item table as the fault before.
 - `dv.py regress --wave-rerun` runs each failed job of the simulations a second time and writes its [waveforms](docs/manual/USER_MANUAL.md#get-the-waveforms-of-the-failures). The first result stands, and every number is the same as without the option. An item table from an earlier version needs one more row for it in its sheet `defaults`: `wave_arg` with the value `--waves`.
+- `dv.py` starts with Python 3.11 again, the oldest version that it accepts. Two scripts needed 3.12, also in 0.0.0, so each command stopped with a `SyntaxError`.
 
 ## 0.0.0 (pre-release, 2026-12-23)
 

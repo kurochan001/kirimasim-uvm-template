@@ -132,6 +132,21 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(len(self.reasons(("ap_a",), ("cp_a",), **found)), 1)
 
 
+class MiterTest(unittest.TestCase):
+    def test_two_modules_side_by_side(self) -> None:
+        ports = [{"name": name, "direction": way, "width": width} for name, way, width in (("a", "input", 8), ("b", "input", 1), ("y", "output", 4), ("z", "output", 1))]
+        with tempfile.TemporaryDirectory() as work, mock.patch.object(assess, "inspect", return_value={"ports": {"state": "measured", "value": ports}}):
+            source = Path(work, "both.v")
+            source.write_text("module one; endmodule\nmodule two; endmodule\n", encoding="utf-8")
+            target = formal.miter("pair", ("one", "two"), [source], Path(work), Path("kirimasim"), Path(work, "out"))
+            text = target.source.read_text(encoding="utf-8")
+        self.assertEqual(text.splitlines()[-12:], [
+            "module miter (", "  input logic clk,", "  input logic [7:0] a,", "  input logic [0:0] b", ");",
+            "  wire [3:0] a_y, b_y;", "  wire [0:0] a_z, b_z;",
+            "  one u_a (.a(a), .b(b), .y(a_y), .z(a_z));", "  two u_b (.a(a), .b(b), .y(b_y), .z(b_z));",
+            "  ap_same_y: assert property (@(posedge clk) a_y == b_y);", "  ap_same_z: assert property (@(posedge clk) a_z == b_z);", "endmodule"])
+
+
 class ReadTest(unittest.TestCase):
     def native(self, **changes: object) -> formal.Answer:
         data = {"schema": "kirimasim-formal/1", "top": "toy", "depth": 8, "status": "BOUNDED_SAFE", "assumptions": ["am_reset"],

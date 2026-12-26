@@ -165,8 +165,9 @@ def markdown(data: dict[str, Any]) -> str:
     if not data["failures"]:
         lines += ["None.", ""]
     for failure in data["failures"]:
+        log = f". Log: `{failure['log']}`" if failure.get("log") else ""
         lines.append(f"- {failure['item']}, {failure['test']}{'' if failure['seed'] is None else ', seed ' + str(failure['seed'])}: {failure['result']}"
-                     f"{', known issue ' + failure['known_issue'] if failure['known_issue'] else ''}. {failure['reason']}{f". Log: `{failure['log']}`" if failure.get('log') else ''}")
+                     f"{', known issue ' + failure['known_issue'] if failure['known_issue'] else ''}. {failure['reason']}{log}")
         lines += [f"  - {run['run']}: {run['reason']}. Again: `{run['again']}`" for run in failure["runs"]]
         if rerun := failure.get("rerun"):  # a summary of an earlier version has no such key
             lines.append(f"  - Run again with waveforms: {rerun['result']}{', so the failure does not come every time' if rerun['result'] == 'pass' else ''}. "

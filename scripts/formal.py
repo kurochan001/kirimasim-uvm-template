@@ -238,8 +238,9 @@ def miter(name: str, tops: Sequence[str], sources: Sequence[Path], root: Path, k
     lines = [path.read_text(encoding="utf-8").rstrip() + "\n" for path in sources]
     lines += ["module miter (", "  input logic clk,", ",\n".join(f"  input logic [{port['width'] - 1}:0] {port['name']}" for port in given), ");"]
     lines += [f"  wire [{port['width'] - 1}:0] a_{port['name']}, b_{port['name']};" for port in made]
-    lines += [f"  {top} u_{side} ({', '.join([*(f'.{port['name']}({port['name']})' for port in given), *(f'.{port['name']}({side}_{port['name']})' for port in made)])});"
-              for side, top in zip("ab", tops)]
+    for side, top in zip("ab", tops):
+        pins = [f".{port['name']}({port['name']})" for port in given] + [f".{port['name']}({side}_{port['name']})" for port in made]
+        lines.append(f"  {top} u_{side} ({', '.join(pins)});")
     lines += [f"  ap_same_{port['name']}: assert property (@(posedge clk) a_{port['name']} == b_{port['name']});" for port in made]
     path = out / "miter.sv"
     path.write_text("\n".join([*lines, "endmodule", ""]), encoding="utf-8")

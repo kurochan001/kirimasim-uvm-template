@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """Tests of scripts/dv.py and scripts/toolchain.py, with a small archive in place of the UVM release."""
 
+import ast
 import contextlib
 import io
 import os
@@ -9,11 +10,13 @@ import stat
 import sys
 import tarfile
 import tempfile
+import tokenize
 import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
 
 import dv  # noqa: E402
 import toolchain  # noqa: E402
@@ -135,6 +138,49 @@ class DoctorTest(unittest.TestCase):
             self.assertIn("needed_from", entry, name)
             self.assertTrue("version" in entry or "commit" in entry, name)
         self.assertRegex(lock["uvm"]["archive_sha256"], r"^[0-9a-f]{64}$")
+
+
+class OldestPythonTest(unittest.TestCase):
+    """The oldest Python that tools.lock.json accepts can read every script. The checks run with a newer one, which reads more."""
+
+    def refused(self, text, oldest):
+        """The lines of a script that the oldest Python cannot read."""
+        try:
+            ast.parse(text, feature_version=oldest)
+        except SyntaxError as error:
+            return [error.lineno]
+        # feature_version leaves the f-strings out. Before 3.12 the braces of one take no quote of the string around them, no
+        # backslash, no comment and, without three quotes, no end of line (PEP 701). Python 3.11 itself has refused these above
+        found, around = set(), []
+        for token in tokenize.generate_tokens(io.StringIO(text).readline):
+            kind = tokenize.tok_name[token.type]
+            if kind == "FSTRING_END":
+                around.pop()
+            strings = around[:-1] if kind == "FSTRING_MIDDLE" else around  # its own text stands outside the braces
+            taken = any(quote in token.string or len(quote) == 1 and "\n" in token.string for quote in strings)
+            if oldest < (3, 12) and strings and (taken or kind == "COMMENT" or "\\" in token.string):
+                found.add(token.start[0])
+            if kind == "FSTRING_START":
+                around.append(token.string.lstrip("fFrR"))
+        return sorted(found)
+
+    def test_what_the_oldest_one_reads(self):
+        for text in (r'''f"{', '.join(a)}\n{b['c']:>{width}} it's {{}}"''', '''f"{f'{a}'}"''', '''f"""{b["c"]}\n{\na}"""'''):
+            with self.subTest(text):
+                self.assertEqual(self.refused(text, (3, 11)), [])
+
+    def test_what_only_a_newer_one_reads(self):
+        for text in ('''f"{b["c"]}"''', '''f"{f"{a}"}"''', '''f"{f'say "{a}"'}"''', r'''f"{'\n'.join(a)}"''', '''f"""{a  # why\n}"""''', '''f"{\na}"''', "type A = int"):
+            with self.subTest(text):
+                self.assertTrue(self.refused(text, (3, 11)))
+                if sys.version_info >= (3, 12):
+                    self.assertEqual(self.refused(text, (3, 12)), [])
+
+    def test_every_script(self):
+        oldest = tuple(int(part) for part in toolchain.load_lock()["python"]["minimum"].split("."))
+        scripts = [path for place in ("docs", "regress", "scripts", "tests", "tools") for path in sorted((ROOT / place).rglob("*.py"))]
+        found = {path.relative_to(ROOT).as_posix(): self.refused(path.read_text(encoding="utf-8"), oldest) for path in scripts}
+        self.assertEqual({path: lines for path, lines in found.items() if lines}, {})
 
 
 if __name__ == "__main__":
