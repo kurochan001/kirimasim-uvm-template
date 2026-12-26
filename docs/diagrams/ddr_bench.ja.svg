@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" width="980" height="560" role="img" aria-label="DDR コントローラの検証環境" font-family="Arial, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif" font-size="14" fill="#1b1b1b">
+<!-- Copyright (c) 2026 The kirimasim-uvm-template Authors. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f3864"/></marker><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#23704e"/></marker></defs>
+<rect width="980" height="560" fill="#ffffff"/>
+<rect x="20" y="20" width="940" height="300" rx="8" fill="#f3f6fc" stroke="#8eaadb" stroke-width="1.6"/>
+<text x="34" y="43" font-size="15" fill="#1f3864">UVM のテストと環境</text>
+<rect x="40" y="58" width="150" height="58" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="115.0" y="83.5" text-anchor="middle" font-size="14">C のドライバー</text>
+<text x="115.0" y="100.5" text-anchor="middle" font-size="12" fill="#505050">起動とメモリ試験</text>
+<rect x="210" y="58" width="150" height="58" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="285.0" y="83.5" text-anchor="middle" font-size="14">シーケンス</text>
+<text x="285.0" y="100.5" text-anchor="middle" font-size="12" fill="#505050">転送と設定</text>
+<rect x="400" y="58" width="170" height="58" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="485.0" y="83.5" text-anchor="middle" font-size="14">スコアボード</text>
+<text x="485.0" y="100.5" text-anchor="middle" font-size="12" fill="#505050">データと場所</text>
+<rect x="600" y="58" width="160" height="58" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="680.0" y="83.5" text-anchor="middle" font-size="14">性能モニター</text>
+<text x="680.0" y="100.5" text-anchor="middle" font-size="12" fill="#505050">転送量とレイテンシ</text>
+<rect x="780" y="58" width="160" height="58" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="860.0" y="83.5" text-anchor="middle" font-size="14">カバレッジ</text>
+<text x="860.0" y="100.5" text-anchor="middle" font-size="12" fill="#505050">コマンドの組</text>
+<rect x="78" y="152" width="112" height="54" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="134.0" y="175.5" text-anchor="middle" font-size="14">レジスタモデル</text>
+<text x="134.0" y="192.5" text-anchor="middle" font-size="12" fill="#505050">生成したもの</text>
+<rect x="40" y="242" width="150" height="58" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="115.0" y="267.5" text-anchor="middle" font-size="14">apb_agent</text>
+<text x="115.0" y="284.5" text-anchor="middle" font-size="12" fill="#505050">今のもの</text>
+<rect x="210" y="242" width="150" height="58" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="285.0" y="267.5" text-anchor="middle" font-size="14">axi4_mgr</text>
+<text x="285.0" y="284.5" text-anchor="middle" font-size="12" fill="#505050">新規、AXI4 を駆動</text>
+<rect x="400" y="242" width="170" height="58" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="485.0" y="267.5" text-anchor="middle" font-size="14">dfi_mon</text>
+<text x="485.0" y="284.5" text-anchor="middle" font-size="12" fill="#505050">コマンドを読む</text>
+<rect x="600" y="242" width="160" height="58" rx="5" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+<text x="680.0" y="267.5" text-anchor="middle" font-size="14">ddr_rules</text>
+<text x="680.0" y="284.5" text-anchor="middle" font-size="12" fill="#505050">状態と制限</text>
+<rect x="780" y="242" width="160" height="58" rx="5" fill="#ffffff" stroke="#b3402a" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="860.0" y="267.5" text-anchor="middle" font-size="14">ddr_rules</text>
+<text x="860.0" y="284.5" text-anchor="middle" font-size="12" fill="#505050">同じ検査を端子で</text>
+<polyline points="58,116 58,242" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="134,242 134,206" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="285,116 285,242" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="330,242 330,180 430,180 430,116" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="485,242 485,116" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="540,242 540,180 680,180 680,116" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="680,180 860,180 860,116" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="680" cy="180" r="3" fill="#1f3864"/>
+<polyline points="570,271 600,271" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="20" y="348" width="940" height="140" rx="8" fill="#eef7ee" stroke="#5b8c5a" stroke-width="1.6"/>
+<text x="505" y="371" font-size="15" fill="#2f5d2e">設計と、その外側</text>
+<rect x="40" y="392" width="320" height="74" rx="5" fill="#fff7e6" stroke="#b58900" stroke-width="1.4"/>
+<text x="200.0" y="425.5" text-anchor="middle" font-size="14">ddr_mc</text>
+<text x="200.0" y="442.5" text-anchor="middle" font-size="12" fill="#505050">仕様書から書くコントローラ</text>
+<rect x="600" y="392" width="130" height="74" rx="5" fill="#ffffff" stroke="#5b8c5a" stroke-width="1.4"/>
+<text x="665.0" y="425.5" text-anchor="middle" font-size="14">ddr_phy</text>
+<text x="665.0" y="442.5" text-anchor="middle" font-size="12" fill="#505050">PHY のモデル</text>
+<rect x="820" y="392" width="120" height="74" rx="5" fill="#ffffff" stroke="#b3402a" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="880.0" y="417.0" text-anchor="middle" font-size="14">ddr_dram</text>
+<text x="880.0" y="434.0" text-anchor="middle" font-size="12" fill="#505050">DRAM の</text>
+<text x="880.0" y="451.0" text-anchor="middle" font-size="12" fill="#505050">モデル</text>
+<polyline points="115,300 115,392" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="123" y="340" font-size="12" fill="#1f3864">APB</text>
+<polyline points="285,300 285,392" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="293" y="340" font-size="12" fill="#1f3864">AXI4</text>
+<polyline points="360,420 600,420" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<circle cx="485" cy="420" r="3" fill="#1f3864"/>
+<polyline points="485,420 485,300" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="480" y="441" text-anchor="middle" font-size="12" fill="#1f3864">コマンドとデータ</text>
+<text x="480" y="457" text-anchor="middle" font-size="12" fill="#1f3864">1 クロックに 4 フェーズ</text>
+<polyline points="730,420 820,420" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<circle cx="775" cy="420" r="3" fill="#1f3864"/>
+<polyline points="775,420 775,334 860,334 860,300" fill="none" stroke="#1f3864" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="775" y="441" text-anchor="middle" font-size="12" fill="#1f3864">CK, DQS,</text>
+<text x="775" y="457" text-anchor="middle" font-size="12" fill="#1f3864">DQ</text>
+<rect x="40" y="509" width="34" height="18" rx="3" fill="#ffffff" stroke="#b3402a" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="84" y="523" font-size="13">差し込み口。外のモデルとそのチェッカーが、この 2 か所に入れる。</text>
+<text x="84" y="545" font-size="13">axi4_mgr のモニターも、性能モニターとカバレッジへ渡す。</text>
+</svg>

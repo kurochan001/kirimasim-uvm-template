@@ -2,7 +2,7 @@
 
 [日本語](HANDOFF.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-23 · For Claude Code and Codex
+2026-12-26 · For Claude Code and Codex
 
 ## Where the work stands
 
@@ -182,6 +182,8 @@ M9 was pushed as `5d3c40b` on 2026-12-23. All 15 checks of `tools/local_ci.py` p
 
 At the maintainer's request of 2026-12-23, version 0.0.0 is published as a [pre-release](https://github.com/kurochan001/kirimasim-uvm-template/releases/tag/v0.0.0), with the tag `v0.0.0` at `7a97d85`. The checks pass in its [run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51267790132) on both systems, on macOS at the second attempt: at the first one GitHub had no machine, and the job was cancelled before its first step.
 
+On 2026-12-26 the maintainer asked for a plan with a DDR memory controller as its subject. The [proposal](docs/ddr/PLAN.md) has the steps D0 to D10 and eight [questions](docs/ddr/PLAN.md#questions-for-the-maintainer). It rests on a trial outside this repository, it changes none of the milestones, and nothing of it has begun.
+
 ## First work
 
 1. Read [AGENTS.md](AGENTS.md) and the whole [plan](docs/PLAN.md).
@@ -200,6 +202,7 @@ At the maintainer's request of 2026-12-23, version 0.0.0 is published as a [pre-
 7. Close M9: the points below that wait for the maintainer, then version 0.1.0. The pre-release 0.0.0 is no go for it. Do not tag or publish it without the maintainer's go.
 8. The formal targets of several files are done, with the [steps](docs/notes/formal-files-proposal.md#steps) F1 to F4. More targets, such as `cmd_dma_fetch`, need a proposal first.
 9. Go on with the integration only as its [plan](docs/integration/PLAN.md) says. U0 to U3 are done, and U4 to U9 each need a proposal first. A change of an option, a code or a member of the JSON goes into the command, the schema, the examples, the tests and the pages of `docs/integration/` in both languages together. A change of a meaning needs version 2 of the contract.
+10. Begin nothing of the [DDR project](docs/ddr/PLAN.md) before the maintainer has answered its questions.
 
 ## Where the tools are
 
@@ -216,6 +219,7 @@ At the maintainer's request of 2026-12-23, version 0.0.0 is published as a [pre-
 - A comparison of the assertions of the APB and AXI4 agents with the text of Arm, by a person (section 18 of the plan). On 2026-12-23 the maintainer decided that it comes after version 0.1.0.
 - Whether the assessment becomes a repository of its own (section 5.1 of the plan). It worked for another design without a change of its code.
 - Which new dependencies to admit, each just before use.
+- The eight [questions](docs/ddr/PLAN.md#questions-for-the-maintainer) of the DDR project.
 
 ## Not confirmed
 
