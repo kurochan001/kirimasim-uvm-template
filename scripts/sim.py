@@ -44,8 +44,9 @@ COVERGROUPS = re.compile(r"^\s*covergroup\s+(\w+)", re.MULTILINE)
 
 BUILD_KEYS = {"name": str, "base": str, "top": str, "design": str, "files": list, "include": list, "defines": list, "dpi": list, "scope": str, "fails": str}
 TEST_KEYS = {"name": str, "build": str, "kind": str, "max_time": str}
+WAVES = "waves.fst"
 # What a run writes. They are taken away before it, so that an old file can never pass for a new one
-OUTPUTS = ("run.log", "result.json", "run.json", "coverage.json", "waves.fst", perf.PERF_FILE, perf.MEASUREMENTS_FILE)
+OUTPUTS = ("run.log", "result.json", "run.json", "coverage.json", WAVES, perf.PERF_FILE, perf.MEASUREMENTS_FILE)
 
 
 @dataclass(frozen=True)
@@ -330,7 +331,7 @@ def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = Fals
         if coverage:
             command += [*coverage_options(build), f"--coverage={out / 'coverage.json'}"]
         if waves:
-            command.append(f"--wave={out / 'waves.fst'}")
+            command.append(f"--wave={out / WAVES}")
         late = False
         with open(out / "run.log", "wb") as log:
             try:

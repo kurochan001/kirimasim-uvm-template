@@ -46,6 +46,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--depth", type=int, default=0, help="the least number of samples that the item asks for")
     parser.add_argument("--jobs", type=int, default=2, help="the number of checkers at a time (default: 2)")
     parser.add_argument("--out", type=Path, required=True, help="the directory for the result")
+    parser.add_argument("--waves", action="store_true", help="for the second run of a failed job. It changes nothing here")
     options = parser.parse_args(argv)
     if options.asserts and not options.cover:
         parser.error("an assertion needs a --cover, which shows that its case occurs")

@@ -64,7 +64,7 @@ Excel のブックです。空のブックは `dv.py vplan template --kind items
 | `questions` | 仕様書が決めていない点 | `dv.py` |
 | `drafting` | 行を下書きした回 | `dv.py` |
 | `builds` | kirimasim-regress の形。このテンプレートのランナーには要らない | kirimasim-regress |
-| `defaults` | 項目：`timeout`（`25m`）、`out_arg`（`--out`）、`junit`（`junit.xml`）、`seed_arg`（`--seed={seed}`）。行に別の値がないテストすべてに効く。後の 3 つは、ランナーにこのまま要る | kirimasim-regress |
+| `defaults` | 項目：`timeout`（`25m`）、`out_arg`（`--out`）、`junit`（`junit.xml`）、`seed_arg`（`--seed={seed}`）、`wave_arg`（`--waves`）。行に別の値がないテストすべてに効く。後の 4 つは、ランナーにこのまま要る | kirimasim-regress |
 | `about` | 項目：`name`、`source.spec`、`source.spec_sha256`、`source.registers` | `dv.py` と kirimasim-regress |
 
 ### requirements の列
@@ -322,7 +322,7 @@ git とスクリプトのためのものです。正本はブックです。初�
 
 | スクリプト | オプション | すること |
 | --- | --- | --- |
-| `sim.py` | `--test <名前> ...`、`--build <名前>` | 1 つ以上のテストを、ジョブのシードで実行する。`--build` を付けると、テストに書いてあるものとは別のビルドで実行する。すべてのテストが合格したとき、ジョブが合格する |
+| `sim.py` | `--test <名前> ...`、`--build <名前>` | 1 つ以上のテストを、ジョブのシードで実行する。`--build` を付けると、テストに書いてあるものとは別のビルドで実行する。すべてのテストが合格したとき、ジョブが合格する。`--waves` を付けると、テストごとに波形を書く |
 | `build.py` | `--build <名前> ...` | ビルドする。キー `fails` のあるビルドは、そのとおりに断られれば合格 |
 | `evidence.py` | [項目の証跡](#項目の証跡) | 回帰のカバレッジを読む |
 | `formal.py` | [項目のフォーマルの性質](#項目のフォーマルの性質) | 2 つの検査器に尋ねる |

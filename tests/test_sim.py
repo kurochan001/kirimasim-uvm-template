@@ -6,6 +6,8 @@ import contextlib
 import io
 import json
 import os
+import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,6 +18,7 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts")]
 
+import items  # noqa: E402
 import junit  # noqa: E402
 import sim  # noqa: E402
 from toolchain import ToolError  # noqa: E402
@@ -247,6 +250,23 @@ class RunnerTest(Base):
                 with mock.patch.object(sim, "run", return_value=sim.Outcome(True, [], self.work / "out")) as run:
                     self.assertEqual(self.run_it(*common, *args)[0], 0)
                     self.assertEqual(run.call_args.kwargs["timeout"], expected)
+
+    def test_waveforms_are_written_when_they_are_asked_for(self):
+        (self.work / "sim.toml").write_text(LIST, encoding="utf-8")
+        for arguments in ((), ("--waves",)):
+            with mock.patch.object(sim, "run", return_value=sim.Outcome(True, [], self.work / "out")) as run:
+                self.assertEqual(self.run_it("--file", self.work / "sim.toml", "--test", "t_b", "--out", self.work / "out", *arguments)[0], 0)
+            self.assertIs(run.call_args.kwargs["waves"], bool(arguments))
+
+    def test_every_runner_takes_what_the_defaults_of_the_item_table_give(self):
+        """A failed job of any runner can run again with wave_arg, and a runner that refuses it would fail for that alone."""
+        given = [value for field, value in items.DEFAULTS if field in ("out_arg", "wave_arg")]
+        self.assertEqual(given, ["--out", "--waves"])
+        for path in sorted((ROOT / "regress/runners").glob("*.py")):
+            said = subprocess.run([sys.executable, str(path), "--help"], capture_output=True, text=True).stdout
+            for option in given:
+                with self.subTest(path.name, option=option):
+                    self.assertRegex(said, re.escape(option) + r"\b")
 
     def test_exit_codes_and_the_result(self):
         (self.work / "sim.toml").write_text(LIST, encoding="utf-8")

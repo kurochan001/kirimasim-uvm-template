@@ -58,6 +58,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--group", nargs="+", default=[], metavar="NAME", help="covergroups that must be complete")
     parser.add_argument("--summary", type=Path, default=os.environ.get("DV_COVERAGE"), help="summary.json of dv.py cov-report (default: DV_COVERAGE)")
     parser.add_argument("--out", type=Path, required=True, help="the directory for the result")
+    parser.add_argument("--waves", action="store_true", help="for the second run of a failed job. It changes nothing here")
     options = parser.parse_args(argv)
     if not (options.asserts or options.cover or options.group):
         parser.error("name something with --assert, --cover or --group")

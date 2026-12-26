@@ -64,7 +64,7 @@ An Excel workbook. An empty one comes from `dv.py vplan template --kind items`, 
 | `questions` | Point that the specification leaves open | `dv.py` |
 | `drafting` | Session that drafted rows | `dv.py` |
 | `builds` | As kirimasim-regress has it. The runners of this template do not need it | kirimasim-regress |
-| `defaults` | Field: `timeout` (`25m`), `out_arg` (`--out`), `junit` (`junit.xml`), `seed_arg` (`--seed={seed}`). They hold for every test whose row says nothing else. The runners need the last three as they are | kirimasim-regress |
+| `defaults` | Field: `timeout` (`25m`), `out_arg` (`--out`), `junit` (`junit.xml`), `seed_arg` (`--seed={seed}`), `wave_arg` (`--waves`). They hold for every test whose row says nothing else. The runners need the last four as they are | kirimasim-regress |
 | `about` | Field: `name`, `source.spec`, `source.spec_sha256`, `source.registers` | `dv.py` and kirimasim-regress |
 
 ### Columns of requirements
@@ -322,7 +322,7 @@ The regression starts a script of `regress/runners/` for each job. The column Sc
 
 | Script | Options | What it does |
 | --- | --- | --- |
-| `sim.py` | `--test <name> ...`, `--build <name>` | Runs one or more tests with the seed of the job. `--build` runs them on another build than their own. The job passes when every test passes |
+| `sim.py` | `--test <name> ...`, `--build <name>` | Runs one or more tests with the seed of the job. `--build` runs them on another build than their own. The job passes when every test passes. With `--waves` each test writes its waveforms |
 | `build.py` | `--build <name> ...` | Makes the builds. A build with the key `fails` passes when it is refused as the key says |
 | `evidence.py` | [Evidence for an item](#evidence-for-an-item) | Reads the coverage of the regression |
 | `formal.py` | [Formal properties for an item](#formal-properties-for-an-item) | Asks both checkers |

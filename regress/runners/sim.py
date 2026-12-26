@@ -8,6 +8,9 @@
 With several tests it runs one after the other, each in a directory of its own below --out, and passes when all do.
 This is for a row of the item table that repeats tests on another build.
 
+With --waves each test writes waves.fst too. The field wave_arg of the item table gives this option to the second run of
+a failed job (dv.py regress --wave-rerun). The other runners take the option too, and it changes nothing there.
+
 It builds the testbench when there is no build that fits the sources, runs the test with coverage, and judges the
 run as `dv.py sim` does. Exit codes: 0 the test passed, 1 it failed, 2 the command line is wrong, 3 a tool is missing.
 """
@@ -39,6 +42,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--timeout", type=int, default=limit, help="seconds for the simulator (default: the job limit, or 600 when run alone)")
     parser.add_argument("--file", type=Path, default=sim.SIM_FILE, help="the list of the testbenches and tests (default: tb/sim.toml)")
     parser.add_argument("--no-cov", action="store_true", help="measure no coverage")
+    parser.add_argument("--waves", action="store_true", help=f"write {sim.WAVES} too")
     options = parser.parse_args(argv)
     try:
         builds, tests = sim.load(options.file)
@@ -47,7 +51,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         outcomes = []
         for test, build in zip(chosen, on):
             out = options.out if len(chosen) == 1 else options.out / test.name
-            outcomes.append(sim.run(build, test, options.seed, out, coverage=not options.no_cov, timeout=options.timeout))
+            outcomes.append(sim.run(build, test, options.seed, out, coverage=not options.no_cov, waves=options.waves, timeout=options.timeout))
             print("\n".join(sim.describe(test, options.seed, outcomes[-1], options.file, build.name)), flush=True)
     except NotRun as error:
         print(f"sim.py: not run: {error}", file=sys.stderr)

@@ -27,6 +27,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--build", nargs="+", required=True, metavar="NAME", help="the names of the builds")
     parser.add_argument("--out", type=Path, required=True, help="the directory for the results")
     parser.add_argument("--file", type=Path, default=sim.SIM_FILE, help="the list of the testbenches and tests (default: tb/sim.toml)")
+    parser.add_argument("--waves", action="store_true", help="for the second run of a failed job. It changes nothing here")
     options = parser.parse_args(argv)
     cases: dict[str, list[str]] = {}
     try:

@@ -127,7 +127,7 @@ GUIDE: tuple[tuple[str, str, str, str], ...] = (
     ("drafting", "date", "One row for each session that drafted rows", "下書きをした回ごとに 1 行"),
     ("drafting", "sections", "The sections that the session drafted, such as 1 to 10", "その回に下書きした節。例：1 から 10"),
     ("builds", "name", "One row for each build of the design and its environment. Empty in a draft", "設計と環境のビルドごとに 1 行。下書きでは空"),
-    ("defaults", "field", "What every test takes unless its row says otherwise. The runners of regress/runners need out_arg, seed_arg and junit as they are. Change timeout as you like", "行に書かれていないとき、すべてのテストが使う値。regress/runners のランナーには out_arg、seed_arg、junit がこのまま要る。timeout は変えてよい"),
+    ("defaults", "field", "What every test takes unless its row says otherwise. The runners of regress/runners need out_arg, seed_arg, junit and wave_arg as they are. Change timeout as you like", "行に書かれていないとき、すべてのテストが使う値。regress/runners のランナーには out_arg、seed_arg、junit、wave_arg がこのまま要る。timeout は変えてよい"),
     ("about", "field", "name, source.spec, source.spec_sha256 and source.registers. The commands fill them", "name、source.spec、source.spec_sha256、source.registers。コマンドが書く"),
 )
 
@@ -349,7 +349,8 @@ def _fit_table(sheet: Any, last: int) -> None:
 # The empty workbook -----------------------------------------------------------------------------------------
 
 # What the runners of regress/runners/ need. Without out_arg and seed_arg kirimasim-regress gives them no directory and no seed.
-DEFAULTS = (("timeout", "25m"), ("out_arg", "--out"), ("junit", "junit.xml"), ("seed_arg", "--seed={seed}"))
+# Without wave_arg the second run of a failed job (dv.py regress --wave-rerun) is the same as the first, and leaves no waveform.
+DEFAULTS = (("timeout", "25m"), ("out_arg", "--out"), ("junit", "junit.xml"), ("seed_arg", "--seed={seed}"), ("wave_arg", "--waves"))
 
 
 def new_workbook(japanese: bool, name: str, about: dict[str, str] | None = None) -> Any:

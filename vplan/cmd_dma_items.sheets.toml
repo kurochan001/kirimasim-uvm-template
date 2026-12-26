@@ -5061,6 +5061,10 @@ value = "25m"
 field = "junit"
 value = "junit.xml"
 
+[[defaults]]
+field = "wave_arg"
+value = "--waves"
+
 [[about]]
 field = "name"
 value = "cmd_dma"

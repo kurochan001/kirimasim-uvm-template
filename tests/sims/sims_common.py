@@ -139,13 +139,15 @@ def gaps(work: Path) -> list[str]:
 
 
 def reuse(work: Path) -> list[str]:
-    """The register test of a second design. It has the shared parts alone, and runs as dv.py sim runs a test."""
+    """The register test of a second design. It has the shared parts alone, and runs as dv.py sim --waves runs a test."""
     path = ROOT / "tests/reuse/sim.toml"
     builds, tests = sim.load(path)
     try:
-        return sim.run(builds["timer"], tests["t_timer_regs"], 1, work / "reuse", timeout=300).reasons
+        outcome = sim.run(builds["timer"], tests["t_timer_regs"], 1, work / "reuse", waves=True, timeout=300)
     except toolchain.NotRun as error:
         raise NotRun(str(error)) from error
+    waves = outcome.out / sim.WAVES
+    return outcome.reasons + ([] if waves.is_file() and waves.stat().st_size else [f"there is no {sim.WAVES}"])
 
 
 SIMS: dict[str, Callable[[Path], list[str]]] = {
