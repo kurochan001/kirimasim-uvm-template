@@ -183,7 +183,7 @@ Yes. They share one build, and a process that has to build waits until the other
 
 ### With what do I open `waves.fst`?
 
-With any viewer that reads the format FST, such as [Surfer](https://gitlab.com/surfer-project/surfer). The file can become large, so write it for one failing run, and not for a regression.
+With any viewer that reads the format FST, such as [Surfer](https://gitlab.com/surfer-project/surfer). Write it for the runs that fail, and not for every run of a regression: `dv.py sim --waves` for one of them, and `dv.py regress --wave-rerun` for [each failure](manual/USER_MANUAL.md#get-the-waveforms-of-the-failures).
 
 ### Is `--tier=native` faster?
 

@@ -27,18 +27,43 @@ import toolchain
 from toolchain import ROOT, NotRun, ToolError
 
 SCHEMA = "kirimasim-uvm-template.coverage-summary/1"
+RESULTS = "kirimasim-regress.results/1"
 PROPERTY = re.compile(r"^\s*\w+\s*:\s*(assert|assume|cover)\b")
 SECTION = re.compile(r"^\s*// Properties -+\s*$")     # what follows in the file serves its properties alone
 MOST_MISSED = 40                # points of one instance that the Markdown report names
 
 
+def read_results(regression: Path) -> list[dict[str, Any]]:
+    """The attempts that kirimasim-regress recorded in the directory of a regression. A failed job has two after a rerun with waveforms."""
+    path = regression / "results.jsonl"
+    try:
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    except (OSError, ValueError) as error:
+        raise ToolError(f"{regression.name}/{path.name}: {error}") from error
+    if wrong := [row.get("schema") for row in rows if row.get("schema") != RESULTS]:
+        raise ToolError(f"{regression.name}/{path.name}: the schema is {wrong[0]!r}, not {RESULTS!r}")
+    return rows
+
+
+def reruns(directory: Path) -> set[Path]:
+    """The attempts below a directory that repeated a failed job for its waveforms (dv.py regress --wave-rerun). They are no further
+    simulations. When the directory itself lies in such an attempt, somebody asks for this one."""
+    whole = directory.resolve()
+    regressions = [path.parent for path in whole.rglob("regression.json")] + [parent for parent in whole.parents if (parent / "regression.json").is_file()]
+    found = {place / row["directory"] for place in regressions if (place / "results.jsonl").is_file() for row in read_results(place) if row.get("wave")}
+    return found - {whole, *whole.parents}
+
+
 def find_runs(directories: Iterable[Path]) -> list[tuple[Path, dict[str, Any]]]:
-    """Every run with coverage below the directories, with its record."""
+    """Every run with coverage below the directories, with its record, but for the reruns with waveforms."""
     found = []
     for directory in directories:
         if not directory.is_dir():
             raise ToolError(f"there is no directory {directory}")
+        left_out = reruns(directory)
         for path in sorted(directory.rglob("run.json")):
+            if not left_out.isdisjoint(path.resolve().parents):
+                continue
             record = _read(path, sim.RUN_SCHEMA)
             if record["coverage"]:
                 found.append((path.parent, record))

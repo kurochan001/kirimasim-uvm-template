@@ -327,6 +327,8 @@ The regression starts a script of `regress/runners/` for each job. The column Sc
 | `evidence.py` | [Evidence for an item](#evidence-for-an-item) | Reads the coverage of the regression |
 | `formal.py` | [Formal properties for an item](#formal-properties-for-an-item) | Asks both checkers |
 
+Do not write `--waves` into the column Args. The second run of a failed job gets it from `wave_arg` ([manual](USER_MANUAL.md#get-the-waveforms-of-the-failures)). Each runner takes it, and only `sim.py` does something with it.
+
 ## Lines of a log
 
 The test prints them in its report phase, and `scripts/verdict.py` reads them. A missing line is a failure.
@@ -363,7 +365,7 @@ The digest covers the options, the versions of the tools and the content of ever
 | --- | --- |
 | `summary.json` | The schema `kirimasim-uvm-template.regression/1`, below |
 | `summary.md` | The same for people, with the failures first |
-| `junit.xml` | The jobs of all steps, for a CI system |
+| `junit.xml` | The jobs of all steps, for a CI system. With `--wave-rerun` the second run of a failed job is a case of its own, such as `t_smoke/1/attempt-2` |
 | `sim/report.xlsx`, and the same in `evidence` and `formal` | The Excel report of kirimasim-regress for each step |
 
 | Key | Content |
@@ -372,13 +374,14 @@ The digest covers the options, the versions of the tools and the content of ever
 | `source.commit`, `source.changed` | The commit at the start, and whether a file differed from it. Both are `null` outside Git |
 | `tools` | The version of each tool |
 | `master_seed` | The number from which the new seeds come, or `null` when the seeds are those of the item table |
-| `parts.<step>` | The tags, the start and the end, `jobs`, and `results` with the number of jobs of each class |
+| `parts.<step>` | The tags, the start and the end, `jobs`, and `results` with the number of jobs of each class. No number of this file counts the second run of a failed job |
 | `partial` | Whether a part of the regression did not finish |
 | `items` | The verdict of each item, over all steps |
 | `simulations.runs`, `.passed` | The number of simulations. A job with several tests has several |
 | `formal` | For assertions and covers, how many got each answer |
 | `coverage.<build>` | The number of runs, and pairs of points reached and all points: `covergroups`, `covers`, `line`, `branch`, `toggle` |
 | `failures` | The step, item, test, seed, result and reason of each failed job, and the command that repeats each run |
+| `failures[].rerun` | With `--wave-rerun`: `result`, the class of the second run, and `waves`, the paths of its waveforms from the directory of this file. A test that passed both times is not named. Otherwise `null` |
 | `seeds` | The seeds of each test |
 
 ## Measured values

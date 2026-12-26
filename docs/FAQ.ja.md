@@ -183,7 +183,7 @@ git の対象外である `work/` に入ります。すべて消してかまい�
 
 ### `waves.fst` は何で開きますか
 
-[Surfer](https://gitlab.com/surfer-project/surfer) など、FST 形式を読めるビューアで開きます。ファイルは大きくなるので、回帰ではなく、不合格の実行 1 つのために書きます。
+[Surfer](https://gitlab.com/surfer-project/surfer) など、FST 形式を読めるビューアで開きます。回帰のすべての実行ではなく、不合格の実行のために書きます。1 つなら `dv.py sim --waves`、[不合格のすべて](manual/USER_MANUAL.ja.md#不合格の波形を残す)なら `dv.py regress --wave-rerun` です。
 
 ### `--tier=native` のほうが速いですか
 

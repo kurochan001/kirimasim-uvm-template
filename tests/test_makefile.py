@@ -65,9 +65,9 @@ class MakefileTest(unittest.TestCase):
         for tag in ("TAG=smoke", "LIST=smoke"):
             args = self.make("regress", tag, "JOBS=3", "OUT=work/out")
             self.assertEqual(args, ["regress", "--tag", "smoke", "--jobs", "3", "--out", "work/out"])
-        args = self.make("regress", "TAG=functional", "MASTER_SEED=79", "EVIDENCE=1", "FORMAL=1")
+        args = self.make("regress", "TAG=functional", "MASTER_SEED=79", "EVIDENCE=1", "FORMAL=1", "WAVE_RERUN=1")
         self.assertEqual(args, ["regress", "--tag", "functional", "--out", "work/regress/functional",
-                                "--master-seed", "79", "--evidence", "--formal"])
+                                "--master-seed", "79", "--evidence", "--formal", "--wave-rerun"])
 
     def test_setup_and_reports(self):
         self.assertEqual(self.make("doctor"), ["doctor"])

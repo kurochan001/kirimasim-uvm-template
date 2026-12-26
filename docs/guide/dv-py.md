@@ -165,14 +165,14 @@ The commands of `dv.py vplan` keep the [verification item table](../GLOSSARY.md#
 - `cov-report` merges the coverage of the passing runs below the directories it gets, and lists the points that no run of any build reached.
 - `perf` prints what the performance monitor of a run measured.
 - `regress` runs a [regression](../GLOSSARY.md#regression). The [user manual](../manual/USER_MANUAL.md#run-a-regression) has a figure of it:
-  1. It refuses an `--out` that exists, a TOML copy that is not that of the item table (`plan check`), and a tag that no row has.
+  1. It refuses an `--out` that exists, a TOML copy that is not that of the item table (`plan check`), a tag that no row has, and `--wave-rerun` with a table that has no `wave_arg`.
   2. With `--tag nightly` it looks for both checkers first, and draws a master seed. `--master-seed` gives one for any tag.
   3. It builds the testbenches of the selected rows, with coverage.
-  4. kirimasim-regress runs the tests with the tags of `--tag` into `<out>/sim`. For each run it starts a [runner](../GLOSSARY.md#runner) of `regress/runners/`, which calls `sim.py`. When kirimasim-regress marks a job with `KIRIMASIM_REGRESS_JOB`, the item table's `timeout` limits the job. The runner sets a separate simulator limit only for an explicit `--timeout`.
-  5. `cov-report` merges their coverage into `<out>/coverage`.
+  4. kirimasim-regress runs the tests with the tags of `--tag` into `<out>/sim`. For each run it starts a [runner](../GLOSSARY.md#runner) of `regress/runners/`, which calls `sim.py`. When kirimasim-regress marks a job with `KIRIMASIM_REGRESS_JOB`, the item table's `timeout` limits the job. The runner sets a separate simulator limit only for an explicit `--timeout`. With `--wave-rerun`, kirimasim-regress starts each failed job once more, with the words of `wave_arg` from the item table behind its command: `--waves`. Its results have a row for each of the two attempts, and the key `wave` marks the second one.
+  5. `cov-report` merges their coverage into `<out>/coverage`. It leaves out the attempts that `results.jsonl` marks with `wave`.
   6. With `--evidence`, kirimasim-regress judges the items that rest on assertions and covers into `<out>/evidence`, and the runners read the merged coverage.
   7. With `--formal`, it judges the items that rest on a formal target into `<out>/formal`, last and one at a time, because the answer of a checker depends on the time that it gets.
-  8. kirimasim-regress writes `report.xlsx` for each step, and `regression.py` adds the steps up in `summary.json`, `summary.md` and `junit.xml` ([format](../manual/REFERENCE.md#summary-of-a-regression)).
+  8. kirimasim-regress writes `report.xlsx` for each step, and `regression.py` adds the steps up in `summary.json`, `summary.md` and `junit.xml` ([format](../manual/REFERENCE.md#summary-of-a-regression)). It counts the first attempt of each job, and names the second one below the failure.
   9. The exit code is 1 when any of these steps failed.
 - `signoff` reads the summary of a regression, those of nightly ones, `mutants.json`, both workbooks and the tables of `docs/reviews/`, and writes the [sign-off record](../signoff/README.md). It runs nothing again, and leaves the decisions to a person.
 - `figures` compares the figures of a report with the files that they come from ([format](../manual/REFERENCE.md#figures-of-a-report)).

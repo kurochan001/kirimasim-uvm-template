@@ -496,7 +496,7 @@ A cycle in which the completer of APB holds PREADY at 0 and makes the requester 
 
 ## Waveform
 
-The record of the signals over time. `--waves` writes it as `waves.fst`, in the format FST, for a viewer. VCD is an older format for the same.
+The record of the signals over time. `--waves` writes it as `waves.fst`, in the format FST, for a viewer. `dv.py regress --wave-rerun` writes it for each failed job. VCD is an older format for the same.
 
 ## Witness
 

@@ -3,8 +3,10 @@
 """Tests of scripts/regression.py and of what `dv.py regress` hands to kirimasim-regress."""
 
 import contextlib
+import importlib.util
 import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -17,10 +19,13 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import cov_report  # noqa: E402
 import dv  # noqa: E402
+import items  # noqa: E402
 import progress  # noqa: E402
 import regression  # noqa: E402
 import sim  # noqa: E402
+import toolchain  # noqa: E402
 from toolchain import NotRun, ToolError  # noqa: E402
 
 SOURCE = {"commit": "0123456789abcdef", "changed": False}
@@ -35,19 +40,21 @@ class Case(unittest.TestCase):
         self.out = Path(work.name).resolve() / "night"
 
     def part(self, name, jobs, master=None):
-        """A saved part. Each job is (item, test, class, simulations, more keys)."""
+        """A saved part. Each job is (item, test, class, simulations, more keys), and each simulation (passed, reason) and the test, when it has another name."""
         directory = self.out / name
         directory.mkdir(parents=True)
         (directory / "regression.json").write_text(json.dumps({"schema": progress.REGRESSION, "finished": True, "selection": {"tags": ["functional"]}, "master_seed": master,
                                                                "start": "2026-12-23T00:00:00Z", "end": "2026-12-23T00:01:00Z"}), encoding="utf-8")
         lines = []
         for item, test, verdict, runs, more in jobs:
-            place = directory / "runs" / test
-            for number, (passed, reason) in enumerate(runs):
+            place = directory / more.get("directory", f"runs/{test}")
+            for number, (passed, reason, *name) in enumerate(runs):
                 (place / f"out{number}").mkdir(parents=True)
-                record = {"schema": sim.RUN_SCHEMA, "test": test, "build": "one", "seed": 7 + number, "passed": passed, "reasons": [reason] if reason else []}
+                record = {"schema": sim.RUN_SCHEMA, "test": name[0] if name else test, "build": "one", "seed": 7 + number, "passed": passed, "reasons": [reason] if reason else []}
                 (place / f"out{number}/run.json").write_text(json.dumps(record), encoding="utf-8")
-            lines.append(json.dumps({"schema": regression.RESULTS, "item": item, "test": test, "seed": 7, "class": verdict, "reason": "", "first_error": "", "directory": f"runs/{test}", **more}))
+                if more.get("wave"):
+                    (place / f"out{number}" / sim.WAVES).touch()
+            lines.append(json.dumps({"schema": cov_report.RESULTS, "item": item, "test": test, "seed": 7, "class": verdict, "reason": "", "first_error": "", "directory": f"runs/{test}", **more}))
         (directory / "results.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
         (directory / "junit.xml").write_text(f'<testsuite name="x" tests="{len(jobs)}" failures="0"/>', encoding="utf-8")
 
@@ -84,6 +91,33 @@ class SummaryTest(Case):
         found = self.gather({"A": "pass", "B": "fail"})["failures"][0]
         self.assertEqual((found["reason"], found["log"].startswith("evidence/"), found["log"].endswith("/output.log")), ("cp_a never matched", True, True))
         self.assertEqual([regression._cause(job) for job in ({"reason": "exit code 1"}, {"reason": "timeout", "first_error": "x: y"}, {"first_error": "y"}, {})], ["exit code 1", "timeout", "y", ""])
+
+    def test_a_rerun_with_waveforms_changes_no_number(self):
+        failed, passed, again = ("A", "t_a", "fail", [(False, "wrong")], {}), ("B", "t_b", "pass", [(True, "")], {}), {"wave": True, "directory": "runs/t_a-2"}
+        found = []
+        for jobs in ([failed, passed], [failed, ("A", "t_a", "fail", [(False, "wrong")], again), passed]):
+            self.part("sim", jobs)
+            found.append(self.gather({"A": "fail", "B": "pass"}))
+            shutil.rmtree(self.out)
+        self.assertEqual([summary["failures"][0].pop("rerun") for summary in found], [None, {"result": "fail", "waves": ["sim/runs/t_a-2/out0/waves.fst"]}])
+        self.assertEqual(found[0], found[1])
+        self.assertEqual(len(found[1]["failures"]), 1)
+
+    def test_a_failure_stays_one_when_its_rerun_passes(self):
+        self.part("sim", [("A", "t_a", "fail", [(False, "wrong")], {}), ("A", "t_a", "pass", [(True, "")], {"wave": True, "directory": "runs/t_a-2"})])
+        found = self.gather({"A": "fail"})
+        self.assertEqual((found["parts"]["sim"]["results"], found["simulations"]), ({"fail": 1}, {"runs": 1, "passed": 0}))
+        self.assertIn("  - Run again with waveforms: pass, so the failure does not come every time. `sim/runs/t_a-2/out0/waves.fst`\n", regression.markdown(found))
+        del found["failures"][0]["rerun"]           # as in a summary of an earlier version
+        self.assertNotIn("Run again", regression.markdown(found))
+
+    def test_the_waveforms_that_a_failure_names(self):
+        """Of a job with several tests, not those that passed both times. A simulation that was stopped has no record."""
+        first = [(True, "", "t_good"), (False, "wrong", "t_bad"), (True, "", "t_late")]
+        self.part("sim", [("A", "s_a", "fail", first, {}), ("A", "s_a", "timeout", [(True, "", "t_good"), (True, "", "t_bad"), (True, "", "t_late")], {"wave": True, "directory": "runs/s_a-2"})])
+        (self.out / "sim/runs/s_a-2/out2/run.json").unlink()
+        found = self.gather({"A": "fail"})["failures"][0]["rerun"]
+        self.assertEqual(found, {"result": "timeout", "waves": ["sim/runs/s_a-2/out1/waves.fst", "sim/runs/s_a-2/out2/waves.fst"]})
 
     def test_the_reason_says_what_went_wrong(self):
         counts = ["the exit code is 1", "the result file counts 40 of assertion_failures"]
@@ -129,7 +163,7 @@ class CommandTest(Case):
         find = mock.Mock(side_effect=NotRun("kirimasim-formal is not found")) if missing else mock.Mock()
         package = mock.Mock() if openpyxl else None  # None: an import of it fails
         with mock.patch.object(dv.toolchain, "run_regress", run), mock.patch.object(dv, "run_build"), mock.patch.object(dv, "_builds_for"), mock.patch.object(dv, "_known_tags"), \
-                mock.patch.object(dv, "run_cov_report"), \
+                mock.patch.object(dv, "_known_waves"), mock.patch.object(dv, "run_cov_report"), \
                 mock.patch.object(dv, "_summarize"), mock.patch.object(dv.formal, "find", find), mock.patch.object(dv.items, "find_workbook", return_value=Path("vplan/x.xlsx")), \
                 mock.patch.dict(sys.modules, {"openpyxl": package}), \
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
@@ -148,6 +182,19 @@ class CommandTest(Case):
         runs = self.regress("--tag", "smoke", "--master-seed", "0")[1]
         self.assertEqual(len(runs), 1)
         self.assertEqual(runs[0][runs[0].index("--random-seeds"):], ["--random-seeds", "--master-seed", "0", "--tag", "smoke"])
+
+    def test_only_the_simulations_run_again_with_waveforms(self):
+        runs = self.regress("--tag", "smoke", "--evidence", "--formal", "--wave-rerun")[1]
+        self.assertEqual(["--wave-rerun" in words for words in runs], [True, False, False])
+
+    def test_a_rerun_needs_an_item_table_that_asks_for_waveforms(self):
+        copy = self.out.with_suffix(".toml")
+        for text in ('[defaults]\nwave_arg = ["--waves"]\n', '[[item]]\ntest = [{ name = "t_a", wave_arg = ["--waves"] }]\n'):
+            copy.write_text(text, encoding="utf-8")
+            dv._known_waves(copy)
+        copy.write_text('[defaults]\nout_arg = "--out"\n[[item]]\ntest = [{ name = "t_a" }]\n', encoding="utf-8")
+        with self.assertRaisesRegex(dv.ToolError, "has no field wave_arg"):
+            dv._known_waves(copy)
 
     def test_without_openpyxl_nothing_starts(self):
         self.assertEqual(self.regress("--tag", "smoke", openpyxl=False), (3, []))
@@ -177,12 +224,56 @@ test = [{ args = ["--build", "refused"], tags = ["long"] }, { args = ["--cover",
         with self.assertRaisesRegex(dv.ToolError, "no row of the item table has the tag shrt. It has: long, short"):
             dv._known_tags(copy, ["long", "shrt"])
 
-    def test_the_seeds_of_the_table(self):
-        self.assertNotIn("--random-seeds", self.regress("--tag", "functional")[1][0])
+    def test_the_seeds_of_the_table_and_no_rerun(self):
+        words = self.regress("--tag", "functional")[1][0]
+        self.assertEqual([option for option in ("--random-seeds", "--wave-rerun") if option in words], [])
 
     def test_nightly_with_another_tag_and_without_a_checker(self):
         self.assertEqual(self.regress("--tag", "nightly", "smoke"), (1, []))
         self.assertEqual(self.regress("--tag", "nightly", missing=True), (3, []))
+
+
+# A runner without a simulator. Both seeds of t_bad fail, and the second one passes when it runs again
+RUNNER = """
+import argparse, json, sys
+from pathlib import Path
+sys.path.insert(0, {scripts!r})
+import junit, sim
+parser = argparse.ArgumentParser()
+parser.add_argument("--test")
+parser.add_argument("--seed", type=int)
+parser.add_argument("--out", type=Path)
+parser.add_argument("--waves", action="store_true")
+options = parser.parse_args()
+passed = options.test == "t_good" or options.waves and options.seed == 2
+junit.write(options.out, "one", options.test, [] if passed else ["wrong"])
+(options.out / "run.json").write_text(json.dumps({{"schema": sim.RUN_SCHEMA, "test": options.test, "build": "one", "seed": options.seed, "passed": passed,
+                                                  "reasons": [] if passed else ["wrong"], "coverage": True}}))
+if options.waves:
+    (options.out / sim.WAVES).touch()
+sys.exit(0 if passed else 1)
+"""
+
+
+@unittest.skipUnless(toolchain.find_repository("kirimasim-regress") and importlib.util.find_spec("openpyxl"), "kirimasim-regress or openpyxl is not here")
+class RerunTest(Case):
+    """--wave-rerun of the real kirimasim-regress, with the defaults that a new item table has."""
+
+    def test_the_rerun_of_a_failed_job(self):
+        self.out.mkdir()
+        (self.out / "runner.py").write_text(RUNNER.format(scripts=str(ROOT / "scripts")), encoding="utf-8")
+        rows = ", ".join(f'{{ name = "{name}", script = "runner.py", args = ["--test", "{name}"], seeds = {seeds} }}' for name, seeds in (("t_bad", 2), ("t_good", 1)))
+        defaults = "\n".join(f"{field} = {json.dumps([value] if field == 'wave_arg' else value)}" for field, value in items.DEFAULTS)
+        (self.out / "toy.toml").write_text(f'[plan]\nname = "toy"\n[defaults]\n{defaults}\n[[item]]\nid = "A-01"\ntest = [{rows}]\n', encoding="utf-8")
+        done = toolchain.run_regress(["run", str(self.out / "toy.toml"), "--root", str(self.out), "--wave-rerun", "--out", str(self.out / "sim")])
+        self.assertEqual(done.returncode, 1, done.stderr)
+        found = regression.gather(self.out, dv._read_regression(self.out / "sim"), SOURCE, {})
+        self.assertEqual((found["items"], found["parts"]["sim"]["jobs"], found["parts"]["sim"]["results"]), ({"A-01": "fail"}, 3, {"fail": 2, "pass": 1}))
+        self.assertEqual((found["simulations"], found["seeds"]), ({"runs": 3, "passed": 1}, {"t_bad": [1, 2], "t_good": [1]}))
+        self.assertEqual({failure["seed"]: failure["rerun"] for failure in found["failures"]},
+                         {seed: {"result": result, "waves": [f"sim/runs/t_bad/{seed}/attempt-2/out/waves.fst"]} for seed, result in ((1, "fail"), (2, "pass"))})
+        self.assertEqual(len(cov_report.find_runs([self.out])), 3)
+        self.assertEqual(len(list(self.out.rglob(sim.WAVES))), 2)
 
 
 if __name__ == "__main__":

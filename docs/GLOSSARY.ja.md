@@ -496,7 +496,7 @@ Write 1 to clear（1 を書くと 0 になる）。ハードウェアが 1 に�
 
 ## Waveform
 
-波形。時間に沿った信号の記録。`--waves` を付けると、FST 形式の `waves.fst` を書き、ビューアで見る。VCD は、同じもののための古い形式。
+波形。時間に沿った信号の記録。`--waves` を付けると、FST 形式の `waves.fst` を書き、ビューアで見る。`dv.py regress --wave-rerun` は、不合格のジョブごとに書く。VCD は、同じもののための古い形式。
 
 ## Witness
 

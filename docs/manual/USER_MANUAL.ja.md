@@ -33,6 +33,7 @@
 | [テストベンチだけをビルドする](#テストを実行する) | `dv.py build` | kirimasim、UVM、C++ コンパイラ | `work/build/` |
 | [テストを実行する](#テストを実行する) | `dv.py sim --test <名前>` | kirimasim、UVM、C++ コンパイラ | `work/sim/<テスト>-<シード>/` |
 | [回帰を実行する](#回帰を実行する) | `dv.py regress --tag <タグ> --out <ディレクトリ>` | 上と同じものと、openpyxl、kirimasim-regress、kirimasim のソース | `--out` のディレクトリ |
+| [不合格の波形を残す](#不合格の波形を残す) | `dv.py regress --wave-rerun ...` | 上と同じもの | 不合格のジョブごとの `waves.fst` |
 | [すべての行を新しいシードで実行する](#夜間回帰を実行する) | `dv.py regress --tag nightly --out <ディレクトリ>` | 上と同じものと、フォーマルの検査器 2 つ | `--out` のディレクトリ |
 | [実行のカバレッジを足し合わせる](#回帰を実行する) | `dv.py cov-report <ディレクトリ>` | kirimasim、UVM、kirimasim のソース | `work/coverage/` |
 | [実行が測った値を見る](#性能を測る) | `dv.py perf <ディレクトリ>` | - | 何も書かない |
@@ -85,6 +86,7 @@
 | `make perf DIR=work/second` | `python3 scripts/dv.py perf work/second` |
 | `make cov-report DIR=work/second` | `python3 scripts/dv.py cov-report work/second` |
 | `make regress TAG=smoke JOBS=2 OUT=work/smoke-01` | `python3 scripts/dv.py regress --tag smoke --jobs 2 --out work/smoke-01` |
+| `make regress TAG=smoke WAVE_RERUN=1 OUT=work/smoke-02` | `python3 scripts/dv.py regress --tag smoke --out work/smoke-02 --wave-rerun` |
 
 - `run` と `sim` は同じ動作です。`TEST` は必須で、必要なビルドは自動で行います。シードの既定値は 1 です。前の実行結果を残すには、別の `OUT` を指定します。
 - `WAVES` や `COV` などのフラグは 1 で有効、0 または省略で無効です。
@@ -413,6 +415,25 @@ python3 scripts/dv.py cov-report work/sim --out work/coverage
 ```
 
 いまと違うソースの実行は断ります。カバレッジの点が違うかもしれないためです。
+
+### 不合格の波形を残す
+
+```sh
+python3 scripts/dv.py regress --tag smoke --wave-rerun --out work/regress/<名前>
+```
+
+不合格のジョブだけを、同じシードでもう一度実行し、[`waves.fst`](../FAQ.ja.md#wavesfst-は何で開きますか) を書きます。ファイルの場所は、`summary.md` の不合格の下に出ます。合格したジョブは、もう一度は実行しません。前の回帰の不合格 1 件だけなら、その `summary.md` にあるコマンドを使います。
+
+- 1 回目の結果が残ります。2 回目が合格しても、ジョブは不合格のままです。そのとき `summary.md` には、その不合格が毎回起きるわけではないことが出ます。
+- 2 回目は、ジョブにもシミュレーションにも数えず、カバレッジにも足しません。そのため、オプションがあってもなくても、数字は同じです。
+- 不合格のジョブには 2 倍の時間がかかります。時間の上限に達したジョブも同じです。そのジョブの波形には、止められたときまでが入ります。
+- どのタグでも使えます。`--evidence` と `--formal` の段階は、1 回だけ実行します。
+
+題材では、`smoke` のテストの波形は 17 KB から 0.6 MB、5 分近くかかるテストの波形は 3.8 MB です。カバレッジのファイルは、1 回の実行で 2.7 MB です。
+
+このオプションには、検証項目表のシート `defaults` に、項目 `wave_arg`、値 `--waves` の行が要ります。新しい表には入っています。なければ、コマンドは始めに止まります。前からある表には、この行を足して `dv.py vplan export` を実行します。Excel では、値を `'--waves` のようにアポストロフィから打ちます。数式にならないようにするためです。
+
+この節は、2026-12-27 に UVM 2020.3.1 で試しました。固定版で繰り返すことは、[計画](../PLAN.ja.md#18-未確認のことと確かめ方)にあります。
 
 ### 夜間回帰を実行する
 

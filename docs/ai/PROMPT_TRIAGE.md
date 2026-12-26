@@ -9,7 +9,7 @@ With this prompt an AI assistant sorts the failing runs of a regression, looks f
 ## Before you start
 
 - Logs, waveforms and the design of your organization are confidential. Use only an assistant that the organization approves for them.
-- Write the brief: the directory of the regression, the commands that repeat a run and that read a waveform, and the places of the specification, the design and the testbench.
+- Write the brief: the directory of the regression, the commands that repeat a run and that read a waveform, and the places of the specification, the design and the testbench. After a regression with [`--wave-rerun`](../manual/USER_MANUAL.md#get-the-waveforms-of-the-failures) the waveforms are there already, and its `summary.md` names them.
 - Open a new session in a copy of the sources that the regression ran with.
 
 ## The prompt

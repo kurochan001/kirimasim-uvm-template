@@ -15,7 +15,7 @@ help:
 	  'make run TEST=name [SEED=n] [WAVES=1] [COV=1] [OUT=dir]' \
 	  '         [BUILD=name] [FILE=path] [TIMEOUT=seconds]  (sim is an alias)' \
 	  'make regress [TAG=smoke] [JOBS=n] [OUT=new-dir] [MASTER_SEED=n]' \
-	  '             [EVIDENCE=1] [FORMAL=1]  (LIST is an alias for TAG)' \
+	  '             [EVIDENCE=1] [FORMAL=1] [WAVE_RERUN=1]  (LIST is an alias for TAG)' \
 	  'make cov-report DIR=run-dir [OUT=dir]' \
 	  'make perf DIR=run-dir [COMMANDS=n]' \
 	  'Defaults: seed 1, flags 0, regression output work/regress/<tag>.' \
@@ -46,7 +46,8 @@ run sim:
 tag = $(if $(TAG),$(if $(LIST),$(error Choose either TAG or LIST),$(TAG)),$(if $(LIST),$(LIST),smoke))
 regress_args = --tag $(call quote,$(tag)) $(call option,JOBS,jobs) \
                --out $(call quote,$(if $(OUT),$(OUT),work/regress/$(tag))) \
-               $(call option,MASTER_SEED,master-seed) $(call flag,EVIDENCE,evidence) $(call flag,FORMAL,formal)
+               $(call option,MASTER_SEED,master-seed) $(call flag,EVIDENCE,evidence) $(call flag,FORMAL,formal) \
+               $(call flag,WAVE_RERUN,wave-rerun)
 regress:
 	$(dv) regress $(regress_args)
 

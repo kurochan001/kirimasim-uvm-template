@@ -23,7 +23,7 @@
     python3 scripts/dv.py cov-report <directory> ... [--out <directory>]
     python3 scripts/dv.py unr --out <new directory> [--block <name> ...] [--coverage <directory>]
     python3 scripts/dv.py perf <run directory> [--commands <n>]
-    python3 scripts/dv.py regress --out <new directory> [--tag <tag> ...] [--evidence] [--formal] [--master-seed <n>]
+    python3 scripts/dv.py regress --out <new directory> [--tag <tag> ...] [--evidence] [--formal] [--master-seed <n>] [--wave-rerun]
     python3 scripts/dv.py signoff --regression <directory> [--nightly <directory> ...] [--mutants <file>] --out <file.md>
     python3 scripts/dv.py figures <report> --figures <file.toml> --source <name>=<file> ...
 
@@ -677,10 +677,11 @@ def run_perf(directory: Path, most: int) -> int:
     return 0
 
 
-def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, properties: bool, master_seed: int | None = None) -> int:
+def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, properties: bool, master_seed: int | None = None, wave_rerun: bool = False) -> int:
     """Run the tests of the item table with kirimasim-regress, merge their coverage, and judge what rests on it.
 
     `nightly` stands for every row of the table: the functional tests with new seeds, the evidence and the formal targets.
+    With `wave_rerun` each failed job of the simulations runs a second time, with waveforms. Its first result stands.
     """
     if out.exists():
         raise ToolError(f"{out} exists already. Name a new directory with --out")
@@ -699,11 +700,14 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
     if done.returncode != 0:
         raise ToolError(f"{copy} is not the copy of {workbook}. Run dv.py vplan export")
     _known_tags(copy, tags)
+    if wave_rerun:
+        _known_waves(copy)
     source = regression.source_state(toolchain.ROOT)
     run_build(_builds_for(copy, tags), True)
     common = ["run", str(copy), "--root", str(toolchain.ROOT), *(["--jobs", str(jobs)] if jobs else [])]
     seeds = ["--random-seeds", *(["--master-seed", str(master_seed)] if master_seed is not None else [])] if new_seeds else []
-    states = [toolchain.run_regress([*common, "--out", str(out / "sim"), *seeds, *(word for tag in tags for word in ("--tag", tag))], shown=True).returncode]
+    again = ["--wave-rerun"] if wave_rerun else []  # the other parts have no waveform
+    states = [toolchain.run_regress([*common, "--out", str(out / "sim"), *seeds, *again, *(word for tag in tags for word in ("--tag", tag))], shown=True).returncode]
     if not any((out / "sim").rglob("run.json")):
         raise ToolError("no simulation ran, so there is no coverage to merge")
     run_cov_report([out / "sim"], out / "coverage")
@@ -721,6 +725,14 @@ def _known_tags(copy: Path, tags: list[str]) -> None:
     known = {tag for item in tomllib.loads(copy.read_text(encoding="utf-8")).get("item", []) for row in item.get("test", []) for tag in row.get("tags", [])}
     if unknown := [tag for tag in tags if tag not in known]:
         raise ToolError(f"no row of the item table has the tag {', '.join(unknown)}. It has: {', '.join(sorted(known)) or 'none'}")
+
+
+def _known_waves(copy: Path) -> None:
+    """Refuse a rerun that would write no waveform, because the item table does not say how a runner is asked for one."""
+    table = tomllib.loads(copy.read_text(encoding="utf-8"))
+    if not any("wave_arg" in entry for entry in (table.get("defaults", {}), *(row for item in table.get("item", []) for row in item.get("test", [])))):
+        raise ToolError("the sheet defaults of the item table has no field wave_arg, so a rerun would write no waveform. Add it with the value --waves, "
+                        "as docs/manual/REFERENCE.md says, and run dv.py vplan export")
 
 
 def _builds_for(copy: Path, tags: list[str]) -> list[str] | None:
@@ -920,6 +932,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     regressed.add_argument("--tag", nargs="+", default=["smoke"], help="the tests with one of these tags (default: smoke). nightly: every row of the table, with new seeds")
     regressed.add_argument("--jobs", type=int, help="the number of runs at a time (default: the number of CPUs)")
     regressed.add_argument("--master-seed", type=int, help="derive new seeds from this number, instead of the seeds 1, 2, 3 and so on. nightly draws one when it is not named")
+    regressed.add_argument("--wave-rerun", action="store_true", help="run each failed job of the simulations a second time, with waveforms. The first result stands")
     regressed.add_argument("--formal", action="store_true", help="then judge the items that rest on a formal property or an equivalence. It needs both checkers")
     regressed.add_argument("--evidence", action="store_true", help="then judge the items that rest on assertions and covergroups. It needs the runs of every functional test")
     regressed.add_argument("--out", type=Path, required=True, help="a new directory for the results")
@@ -948,7 +961,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if options.command == "cov-report":
             return run_cov_report(options.directories, options.out)
         if options.command == "regress":
-            return run_regress(options.tag, options.jobs, options.out, options.evidence, options.formal, options.master_seed)
+            return run_regress(options.tag, options.jobs, options.out, options.evidence, options.formal, options.master_seed, options.wave_rerun)
         if options.command == "sim":
             return run_sim(options)
         if options.command == "figures":

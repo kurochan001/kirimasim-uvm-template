@@ -4,6 +4,9 @@
 
 kirimasim-regress runs each part and judges it. This module adds the parts up and names what the results rest on:
 the commit, the versions of the tools and the seeds. It writes no absolute path, so a summary may leave the machine.
+
+A failed job that ran again for its waveforms (dv.py regress --wave-rerun) counts once, with its first result. The summary
+names the second one, with the waveforms, beside the failure.
 """
 
 from __future__ import annotations
@@ -22,7 +25,6 @@ from toolchain import ToolError
 
 SCHEMA = "kirimasim-uvm-template.regression/1"
 PARTS = ("sim", "evidence", "formal")
-RESULTS = "kirimasim-regress.results/1"
 
 
 def source_state(root: Path) -> dict[str, Any]:
@@ -48,10 +50,9 @@ def gather(out: Path, verdicts: progress.Regression, source: dict[str, Any], too
         if not directory.is_dir():
             continue
         record = _load(directory / "regression.json", progress.REGRESSION)
-        jobs = [json.loads(line) for line in (directory / "results.jsonl").read_text(encoding="utf-8").splitlines() if line]
-        wrong = [job.get("schema") for job in jobs if job.get("schema") != RESULTS]
-        if wrong:
-            raise ToolError(f"{name}/results.jsonl: the schema is {wrong[0]!r}, not {RESULTS!r}")
+        rows = cov_report.read_results(directory)
+        jobs = [row for row in rows if not row.get("wave")]
+        repeated = {(row["item"], row["test"], row["seed"]): row for row in rows if row.get("wave")}
         parts[name] = {"tags": record["selection"]["tags"], "start": record["start"], "end": record["end"], "jobs": len(jobs),
                        "results": dict(Counter(job["class"] for job in jobs))}
         if name == "sim":
@@ -67,7 +68,8 @@ def gather(out: Path, verdicts: progress.Regression, source: dict[str, Any], too
             failed = [{"run": f"{run['test']}, {run['build']}, seed {run['seed']}", "reason": _telling(run["reasons"]), "again": again(run)}
                       for run in runs if not run["passed"]]
             failures.append({"part": name, "item": job["item"], "test": job["test"], "seed": job["seed"], "result": job["class"], "known_issue": job.get("known_issue"),
-                             "reason": _plain(_cause(job)), "log": "" if failed else f"{name}/{job['directory']}/output.log", "runs": [entry | {"reason": _plain(entry["reason"])} for entry in failed]})
+                             "reason": _plain(_cause(job)), "log": "" if failed else f"{name}/{job['directory']}/output.log", "runs": [entry | {"reason": _plain(entry["reason"])} for entry in failed],
+                             "rerun": _rerun(directory, repeated.get((job["item"], job["test"], job["seed"])), runs)})
     summary = out / "coverage" / "summary.json"
     return {"schema": SCHEMA, "run": out.name, "date": verdicts.day.isoformat(), "source": source, "tools": tools, "master_seed": master, "parts": parts,
             "partial": verdicts.partial, "items": verdicts.items, "simulations": {"runs": len(simulations), "passed": sum(simulations)},
@@ -78,6 +80,23 @@ def gather(out: Path, verdicts: progress.Regression, source: dict[str, Any], too
 
 def again(run: dict[str, Any]) -> str:
     return " ".join(["python3 scripts/dv.py sim", "--test", run["test"], "--build", run["build"], "--seed", str(run["seed"]), "--waves"])
+
+
+def _rerun(part: Path, row: dict[str, Any] | None, first: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The result of the second attempt of a failed job, and its waveforms. None when the job ran once.
+
+    A job with several tests has a waveform of each. Those of the simulations that passed both times are left out. A
+    simulation that was stopped has no record, but it may have begun its waveform.
+    """
+    if row is None:
+        return None
+    passed, waves = {run["test"] for run in first if run["passed"]}, []
+    for path in sorted((part / row["directory"]).rglob(sim.WAVES)):
+        record = path.with_name("run.json")
+        run = _load(record, sim.RUN_SCHEMA) if record.is_file() else None
+        if run is None or not run["passed"] or run["test"] not in passed:
+            waves.append(path.relative_to(part.parent).as_posix())
+    return {"result": row["class"], "waves": waves}
 
 
 def _cause(job: dict[str, Any]) -> str:
@@ -149,6 +168,9 @@ def markdown(data: dict[str, Any]) -> str:
         lines.append(f"- {failure['item']}, {failure['test']}{'' if failure['seed'] is None else ', seed ' + str(failure['seed'])}: {failure['result']}"
                      f"{', known issue ' + failure['known_issue'] if failure['known_issue'] else ''}. {failure['reason']}{f". Log: `{failure['log']}`" if failure.get('log') else ''}")
         lines += [f"  - {run['run']}: {run['reason']}. Again: `{run['again']}`" for run in failure["runs"]]
+        if rerun := failure.get("rerun"):  # a summary of an earlier version has no such key
+            lines.append(f"  - Run again with waveforms: {rerun['result']}{', so the failure does not come every time' if rerun['result'] == 'pass' else ''}. "
+                         + (", ".join(f"`{path}`" for path in rerun["waves"]) or "No waveform was written"))
     lines += [""] if data["failures"] else []
     lines += ["## Tools", "", *(f"- {name}: {version}" for name, version in data["tools"].items()), ""]
     return "\n".join(lines)

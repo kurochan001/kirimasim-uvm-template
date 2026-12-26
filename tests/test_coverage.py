@@ -107,6 +107,23 @@ class SummaryTest(Base):
             cov_report.find_runs([self.work / "runs"])
 
 
+    def test_a_rerun_with_waveforms_is_no_further_run(self):
+        """kirimasim-regress repeats a failed job in a directory beside the first one, and says so in its results."""
+        for number in (1, 2):
+            self.run_of(f"t_a/attempt-{number}", passed=False)
+        (self.work / "runs/regression.json").touch()
+        rows = [json.dumps({"schema": cov_report.RESULTS, "directory": f"t_a/attempt-{number}", "wave": number == 2}) for number in (1, 2)]
+        (self.work / "runs/results.jsonl").write_text("\n".join(rows) + "\n", encoding="utf-8")
+        for place in (".", "runs", "runs/t_a"):
+            with self.subTest(place):
+                self.assertEqual([path.name for path, _ in cov_report.find_runs([self.work / place])], ["attempt-1"])
+        # Somebody who names the rerun itself gets it
+        self.assertEqual(len(cov_report.find_runs([self.work / "runs/t_a/attempt-2"])), 1)
+        (self.work / "runs/results.jsonl").write_text('{"schema": "other/1"}\n', encoding="utf-8")
+        with self.assertRaisesRegex(ToolError, "runs/results.jsonl: the schema is 'other/1'"):
+            cov_report.find_runs([self.work / "runs"])
+
+
 class ReportTest(Base):
     def report(self, digest="d"):
         (self.work / "build").mkdir(exist_ok=True)

@@ -33,6 +33,7 @@ Run every command from the top of the repository. The column Needs names what th
 | [Build the testbench alone](#run-a-test) | `dv.py build` | kirimasim, UVM, a C++ compiler | `work/build/` |
 | [Run a test](#run-a-test) | `dv.py sim --test <name>` | kirimasim, UVM, a C++ compiler | `work/sim/<test>-<seed>/` |
 | [Run a regression](#run-a-regression) | `dv.py regress --tag <tag> --out <directory>` | The same, openpyxl, kirimasim-regress and the sources of kirimasim | The directory of `--out` |
+| [Get the waveforms of the failures](#get-the-waveforms-of-the-failures) | `dv.py regress --wave-rerun ...` | The same | `waves.fst` of each failed job |
 | [Run every row with new seeds](#run-the-nightly-regression) | `dv.py regress --tag nightly --out <directory>` | The same, and both formal checkers | The directory of `--out` |
 | [Add the coverage of runs](#run-a-regression) | `dv.py cov-report <directory>` | kirimasim, UVM and the sources of kirimasim | `work/coverage/` |
 | [See what a run measured](#measure-the-performance) | `dv.py perf <directory>` | - | Nothing |
@@ -85,6 +86,7 @@ Run `make help` at the repository root to see the shortcuts. They call `scripts/
 | `make perf DIR=work/second` | `python3 scripts/dv.py perf work/second` |
 | `make cov-report DIR=work/second` | `python3 scripts/dv.py cov-report work/second` |
 | `make regress TAG=smoke JOBS=2 OUT=work/smoke-01` | `python3 scripts/dv.py regress --tag smoke --jobs 2 --out work/smoke-01` |
+| `make regress TAG=smoke WAVE_RERUN=1 OUT=work/smoke-02` | `python3 scripts/dv.py regress --tag smoke --out work/smoke-02 --wave-rerun` |
 
 - `run` and `sim` require `TEST`. They build as needed. The default seed is 1. To keep a previous run, select a different `OUT`.
 - Flags such as `WAVES` and `COV` take 1 to turn them on and 0 to turn them off. They are off by default.
@@ -413,6 +415,25 @@ python3 scripts/dv.py cov-report work/sim --out work/coverage
 ```
 
 Runs of other sources than the present ones are refused, since their points may be others.
+
+### Get the waveforms of the failures
+
+```sh
+python3 scripts/dv.py regress --tag smoke --wave-rerun --out work/regress/<name>
+```
+
+Each failed job runs a second time with the same seed, and writes [`waves.fst`](../FAQ.md#with-what-do-i-open-wavesfst). `summary.md` names the file below the failure. A job that passed does not run again. For one failure of an earlier regression, use the command that its `summary.md` gives.
+
+- The first result stands. When the second run passes, the job still counts as failed, and `summary.md` says that the failure does not come every time.
+- The second run is no further job and no further simulation, and its coverage is not added. So the numbers are the same with and without the option.
+- A failed job takes its time twice, also one that reached its limit of time. The waveform of such a job goes up to the moment at which it was stopped.
+- The option works with every tag. The steps of `--evidence` and `--formal` run once.
+
+In the example the waveforms of the tests of `smoke` have 17 KB to 0.6 MB, and that of a test of nearly five minutes has 3.8 MB. The coverage file of each run has 2.7 MB.
+
+The option needs the field `wave_arg` with the value `--waves` in the sheet `defaults` of the item table. A new table has it, and without it the command stops at its start. To an older table, add the row and run `dv.py vplan export`. In Excel, type an apostrophe before the value, as in `'--waves`, so that it does not become a formula.
+
+This section was tried on 2026-12-27 with UVM 2020.3.1. The [plan](../PLAN.md#18-not-confirmed-and-how-to-check) says what is left to repeat with the pinned version.
 
 ### Run the nightly regression
 

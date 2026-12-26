@@ -165,14 +165,14 @@ dv.py: vplan/ has 0 files *_items.xlsx. Name the item table with --workbook
 - `cov-report` は、渡したディレクトリの下にある、合格した実行のカバレッジを足し合わせ、どのビルドのどの実行も届かなかった点を並べます。
 - `perf` は、実行の性能モニタが測った値を表示します。
 - `regress` は[回帰](../GLOSSARY.ja.md#regression)を実行します。その図は[ユーザーマニュアル](../manual/USER_MANUAL.ja.md#回帰を実行する)にあります。
-  1. すでにある `--out`、検証項目表と違う TOML の写し（`plan check`）、どの行にもないタグを断ります。
+  1. すでにある `--out`、検証項目表と違う TOML の写し（`plan check`）、どの行にもないタグ、`wave_arg` のない表での `--wave-rerun` を断ります。
   2. `--tag nightly` のときは、先に 2 つの検査器を探し、マスターシードを引きます。`--master-seed` を使うと、どのタグでも指定できます。
   3. 選んだ行に要るテストベンチを、カバレッジ付きでビルドします。
-  4. kirimasim-regress が、`--tag` のタグを持つテストを `<out>/sim` に実行します。実行ごとに `regress/runners/` の[ランナー](../GLOSSARY.ja.md#runner)を起動し、ランナーが `sim.py` を呼びます。回帰ツールが環境変数 `KIRIMASIM_REGRESS_JOB` を付けたジョブでは、項目表の `timeout` が実時間の上限です。ランナーに `--timeout` を明示した場合だけ、シミュレータにも別の上限を設けます。
-  5. `cov-report` が、それらのカバレッジを `<out>/coverage` に足し合わせます。
+  4. kirimasim-regress が、`--tag` のタグを持つテストを `<out>/sim` に実行します。実行ごとに `regress/runners/` の[ランナー](../GLOSSARY.ja.md#runner)を起動し、ランナーが `sim.py` を呼びます。回帰ツールが環境変数 `KIRIMASIM_REGRESS_JOB` を付けたジョブでは、項目表の `timeout` が実時間の上限です。ランナーに `--timeout` を明示した場合だけ、シミュレータにも別の上限を設けます。`--wave-rerun` を付けると、kirimasim-regress は、不合格のジョブを、検証項目表の `wave_arg` の語（`--waves`）をコマンドの後ろに足して、もう一度起動します。結果のファイルには 2 回分の行が並び、2 回目の行にはキー `wave` の印が付きます。
+  5. `cov-report` が、それらのカバレッジを `<out>/coverage` に足し合わせます。`results.jsonl` に `wave` の印がある実行は除きます。
   6. `--evidence` を付けると、kirimasim-regress が、アサーションとカバーに基づく項目を `<out>/evidence` に判定します。ランナーは足し合わせたカバレッジを読みます。
   7. `--formal` を付けると、フォーマルの対象に基づく項目を `<out>/formal` に判定します。検査器の答えは与えられた時間で変わるので、これは最後に、1 つずつ実行します。
-  8. kirimasim-regress が段階ごとに `report.xlsx` を書き、`regression.py` がすべての段階を `summary.json`、`summary.md`、`junit.xml` にまとめます（[形式](../manual/REFERENCE.ja.md#回帰のまとめ)）。
+  8. kirimasim-regress が段階ごとに `report.xlsx` を書き、`regression.py` がすべての段階を `summary.json`、`summary.md`、`junit.xml` にまとめます（[形式](../manual/REFERENCE.ja.md#回帰のまとめ)）。ジョブごとに 1 回目だけを数え、2 回目は不合格の下に載せます。
   9. どれかの段階が失敗すれば、終了値は 1 です。
 - `signoff` は、回帰のまとめ、夜間回帰のまとめ、`mutants.json`、2 つのブック、`docs/reviews/` の表を読み、[サインオフ記録](../signoff/README.ja.md)を書きます。何も実行し直さず、判断は人に任せます。
 - `figures` は、報告書の数字を出典のファイルと比べます（[形式](../manual/REFERENCE.ja.md#報告書の数字)）。
