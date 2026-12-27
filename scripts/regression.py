@@ -45,6 +45,7 @@ def gather(out: Path, verdicts: progress.Regression, source: dict[str, Any], too
     """What the parts below `out` found. `verdicts` are those of kirimasim-regress for the items, over all parts."""
     parts, failures, seeds, simulations, formal = {}, [], {}, [], Counter()
     master = None
+    sync_runs = sync_active = 0
     for name in PARTS:
         directory = out / name
         if not directory.is_dir():
@@ -62,6 +63,9 @@ def gather(out: Path, verdicts: progress.Regression, source: dict[str, Any], too
             simulations += [run["passed"] for run in runs]
             for run in runs:
                 seeds.setdefault(run["test"], set()).add(run["seed"])
+                if run.get("sync_random"):
+                    sync_runs += 1
+                    sync_active += bool(run.get("sync_stages"))
             formal.update((seen["kind"], seen["status"]) for seen in (job.get("formal") or {}).get("observations", []))
             if job["class"] == "pass":
                 continue
@@ -75,11 +79,13 @@ def gather(out: Path, verdicts: progress.Regression, source: dict[str, Any], too
             "partial": verdicts.partial, "items": verdicts.items, "simulations": {"runs": len(simulations), "passed": sum(simulations)},
             "formal": {kind: {status: count for (of, status), count in sorted(formal.items()) if of == kind} for kind in sorted({kind for kind, _ in formal})},
             "coverage": _coverage(cov_report.read_summary(summary)) if summary.is_file() else {}, "failures": failures,
+            "sync_random": {"requested": sync_runs, "active": sync_active},
             "seeds": {test: sorted(found) for test, found in sorted(seeds.items())}}
 
 
 def again(run: dict[str, Any]) -> str:
-    return " ".join(["python3 scripts/dv.py sim", "--test", run["test"], "--build", run["build"], "--seed", str(run["seed"]), "--waves"]) + sim.mode_args(run.get("uvm", "accellera"))
+    command = " ".join(["python3 scripts/dv.py sim", "--test", run["test"], "--build", run["build"], "--seed", str(run["seed"]), "--waves"])
+    return command + sim.mode_args(run.get("uvm", "accellera"), run.get("sync_random", False))
 
 
 def _rerun(part: Path, row: dict[str, Any] | None, first: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -149,6 +155,9 @@ def markdown(data: dict[str, Any]) -> str:
     lines = [f"# Regression {data['run']}", "", f"{data['date']}, on {where}.", ""]
     if data["master_seed"] is not None:
         lines += [f"The seeds are new. The master seed {data['master_seed']} gives them again: `--master-seed {data['master_seed']}`.", ""]
+    sync = data.get("sync_random", {})
+    if sync.get("requested"):
+        lines += [f"With `--sync-random`, {sync['active']} of {sync['requested']} simulations reported synchronizer depths. See `sync_stages` in each `run.json`.", ""]
     if data["partial"]:
         lines += ["This regression is partial: it did not run every test of the item table.", ""]
     lines += ["| Items | Count |", "| --- | --- |", *(f"| {name} | {number} |" for name, number in count(data["items"].values()).items()), ""]

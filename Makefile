@@ -13,13 +13,13 @@ help:
 	  'make doctor' \
 	  'make fetch-uvm [ARCHIVE=path]' \
 	  'make build [BUILD=name] [COV=1] [FILE=path]' \
-	  'make run TEST=name [SEED=n] [WAVES=1] [COV=1] [OUT=dir]' \
+	  'make run TEST=name [SYNC_RANDOM=1] [SEED=n] [WAVES=1] [COV=1] [OUT=dir]' \
 	  '         [BUILD=name] [FILE=path] [TIMEOUT=seconds]  (sim is an alias)' \
-	  'make regress [TAG=smoke] [JOBS=n] [OUT=new-dir] [MASTER_SEED=n]' \
+	  'make regress [TAG=smoke] [SYNC_RANDOM=1] [JOBS=n] [OUT=new-dir] [MASTER_SEED=n]' \
 	  '             [EVIDENCE=1] [FORMAL=1] [WAVE_RERUN=1]  (LIST is an alias for TAG)' \
 	  'make cov-report DIR=run-dir [OUT=dir]' \
 	  'make perf DIR=run-dir [COMMANDS=n]' \
-	  'Defaults: seed 1, flags 0, regression output work/regress/<tag>.' \
+	  'Defaults: seed 1 (fresh with SYNC_RANDOM=1), flags 0, regression output work/regress/<tag>.' \
 	  'Use make -n to preview a command, or python3 scripts/dv.py --help for the full CLI.'
 
 # Quote each value as one argument, including paths with spaces or apostrophes.
@@ -42,7 +42,7 @@ sim_args = --test $(call required,TEST) $(call option,SEED,seed) \
            $(call flag,WAVES,waves) $(call flag,COV,cov) $(call option,OUT,out) \
            $(call option,BUILD,build) $(call option,FILE,file) $(call option,TIMEOUT,timeout)
 run sim:
-	$(dv) sim $(sim_args) $(call option,UVM,uvm)
+	$(dv) sim $(sim_args) $(call option,UVM,uvm) $(call flag,SYNC_RANDOM,sync-random)
 
 tag = $(if $(TAG),$(if $(LIST),$(error Choose either TAG or LIST),$(TAG)),$(if $(LIST),$(LIST),smoke))
 regress_args = --tag $(call quote,$(tag)) $(call option,JOBS,jobs) \
@@ -50,7 +50,7 @@ regress_args = --tag $(call quote,$(tag)) $(call option,JOBS,jobs) \
                $(call option,MASTER_SEED,master-seed) $(call flag,EVIDENCE,evidence) $(call flag,FORMAL,formal) \
                $(call flag,WAVE_RERUN,wave-rerun)
 regress:
-	$(dv) regress $(regress_args) $(call option,UVM,uvm)
+	$(dv) regress $(regress_args) $(call option,UVM,uvm) $(call flag,SYNC_RANDOM,sync-random)
 
 cov-report:
 	$(dv) cov-report $(call required,DIR) $(call option,OUT,out)

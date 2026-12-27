@@ -14,6 +14,7 @@ import fcntl
 import hashlib
 import json
 import re
+import secrets
 import subprocess
 import tomllib
 from dataclasses import dataclass, replace
@@ -84,6 +85,7 @@ class Outcome:
     passed: bool
     reasons: list[str]
     out: Path
+    sync_stages: dict[str, int] | None = None
 
 
 # The list of the builds and the tests ------------------------------------------------------------------------
@@ -329,7 +331,36 @@ def _shown(path: Path) -> str:
 # Runs ------------------------------------------------------------------------------------------------------------
 
 
-def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = False, waves: bool = False, timeout: int | None = TIMEOUT) -> Outcome:
+def run_seed(seed: int | None, sync_random: bool) -> int:
+    """Only an opt-in run without an explicit seed draws a new simulation seed."""
+    if seed is None:
+        return secrets.randbits(32) if sync_random else 1
+    if not 0 <= seed < 2**64:
+        raise ToolError("the seed must be an unsigned 64-bit integer")
+    return seed
+
+
+def sync_arguments(seed: int) -> list[str]:
+    return ["+DV_SYNC_RANDOM", f"+DV_SYNC_SEED={seed}"]
+
+
+def sync_depths(log: str, seed: int) -> dict[str, int]:
+    """Keep the choices made by dv_sync_bit, independently of initial block order."""
+    stages = {}
+    for line in log.splitlines():
+        if not line.startswith("DV_SYNC "):
+            continue
+        found = re.fullmatch(r"DV_SYNC id=(.+) seed=([0-9]+) stages=([123])", line)
+        if not found or found[2] != str(seed):
+            raise ToolError(f"invalid synchronizer record for seed {seed}: {line}")
+        if found[1] in stages:
+            raise ToolError(f"duplicate synchronizer ID {found[1]}. Use a unique SYNC_ID or leave it empty for the instance path")
+        stages[found[1]] = int(found[3])
+    return dict(sorted(stages.items()))
+
+
+def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = False, waves: bool = False, timeout: int | None = TIMEOUT,
+        sync_random: bool = False) -> Outcome:
     """Run one test with one seed and judge it. The directory `out` gets the log, the results and the coverage."""
     kirimasim, _ = tools(build.uvm)
     out = out.resolve()
@@ -339,6 +370,8 @@ def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = Fals
     with ready(build, coverage) as (directory, build_digest, _):
         command = [str(kirimasim), f"--load-sir={directory / 'design.sir'}", "--uvm-dpi", f"+UVM_TESTNAME={test.name}", "+UVM_NO_RELNOTES", f"--seed={seed}",
                    "--fail-on-error", f"--max-time={test.max_time}", f"--result={out / 'result.json'}", f"+PERF_FILE={out / perf.PERF_FILE}"]
+        if sync_random:
+            command += sync_arguments(seed)
         if build.dpi:
             command += ["-sv_lib", str(directory / "libdpi")]
         if coverage:
@@ -356,14 +389,21 @@ def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = Fals
     reasons = [*([f"the run was stopped after {timeout} s"] if late else []), *judged.reasons]
     if coverage and not (out / "coverage.json").is_file():
         reasons.append("the run wrote no coverage file")
+    stages = {}
+    if sync_random:
+        try:
+            stages = sync_depths(text, seed)
+        except ToolError as error:
+            reasons.append(str(error))
     try:
         perf.hand_over(out)
     except ToolError as error:
         reasons.append(str(error))
     record = {"schema": RUN_SCHEMA, "test": test.name, "build": build.name, "uvm": build.uvm, "seed": seed, "passed": not reasons, "reasons": reasons,
+              "sync_random": sync_random, "sync_stages": stages,
               "error_ids": judged.error_ids, "coverage": coverage, "digest": build_digest}
     (out / "run.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return Outcome(not reasons, reasons, out)
+    return Outcome(not reasons, reasons, out, stages if sync_random else None)
 
 
 def named(path: Path, entries: dict[str, Any], name: str) -> Any:
@@ -381,25 +421,34 @@ def chosen(path: Path, builds: dict[str, Build], test: Test, name: str | None) -
     return build
 
 
-def mode_args(uvm: str) -> str:
-    return "" if uvm == "accellera" else f" --uvm {uvm}"
+def mode_args(uvm: str, sync_random: bool = False) -> str:
+    return ("" if uvm == "accellera" else f" --uvm {uvm}") + (" --sync-random" if sync_random else "")
 
 
-def again(test: Test, seed: int, path: Path, build: str = "", timeout: int = TIMEOUT, *, uvm: str = "accellera") -> str:
+def again(test: Test, seed: int, path: Path, build: str = "", timeout: int = TIMEOUT, *, uvm: str = "accellera",
+          sync_random: bool = False) -> str:
     """The command that repeats a run with waveforms."""
     return (f"python3 scripts/dv.py sim --test {test.name} --seed {seed} --waves" + (f" --build {build}" if build not in ("", test.build) else "")
-            + ("" if path.resolve() == SIM_FILE else f" --file {_shown(path.resolve())}") + ("" if timeout == TIMEOUT else f" --timeout {timeout}") + mode_args(uvm))
+            + ("" if path.resolve() == SIM_FILE else f" --file {_shown(path.resolve())}") + ("" if timeout == TIMEOUT else f" --timeout {timeout}") + mode_args(uvm, sync_random))
 
 
 def describe(test: Test, seed: int, outcome: Outcome, path: Path = SIM_FILE, build: str = "", timeout: int = TIMEOUT, *, uvm: str = "accellera") -> list[str]:
     place = f"  {build}" if build not in ("", test.build) else ""
     lines = [f"{'pass' if outcome.passed else 'FAIL'}  {test.name}{place}  seed {seed}  {_shown(outcome.out)}"]
+    randomized = outcome.sync_stages is not None
+    if randomized:
+        if outcome.sync_stages:
+            lines.append(f"  {len(outcome.sync_stages)} synchronizers: see sync_stages in run.json")
+        else:
+            lines.append("  warning: no dv_sync_bit instances reported a depth. No synchronization delay was verified")
     if not outcome.passed:
-        lines += [f"  {reason}" for reason in outcome.reasons] + [f"  again with waveforms: {again(test, seed, path, build, timeout, uvm=uvm)}"]
+        repeat = again(test, seed, path, build, timeout, uvm=uvm, sync_random=randomized)
+        lines += [f"  {reason}" for reason in outcome.reasons] + [f"  again with waveforms: {repeat}"]
     return lines
 
 
-def default_out(test: Test, seed: int, build: str = "", *, uvm: str = "accellera") -> Path:
+def default_out(test: Test, seed: int, build: str = "", *, uvm: str = "accellera", sync_random: bool = False) -> Path:
     name = test.name if build in ("", test.build) else f"{test.name}-{build}"
     mode = "" if uvm == "accellera" else f"-{uvm}"
-    return ROOT / "work" / "sim" / f"{name}{mode}-{seed}"
+    sync = "-sync" if sync_random else ""
+    return ROOT / "work" / "sim" / f"{name}{mode}{sync}-{seed}"

@@ -55,6 +55,8 @@ With GNU Make, you can run the same test from the repository root with `make run
 
 To try [Kirima UVM](https://github.com/kurochan001/kirima-uvm), run `make fetch-uvm UVM=kirima` and then `make run TEST=t_smoke UVM=kirima`. Accellera UVM stays the default. See [how to select compatible or fix mode](docs/manual/USER_MANUAL.md#use-kirima-uvm).
 
+[Try the synchronizer example](docs/manual/USER_MANUAL.md#vary-synchronizer-depth) with `make run FILE=tests/sims/sync.toml TEST=t_sync SYNC_RANDOM=1 SEED=42`. Each of twelve synchronizers draws its own depth of one to three stages.
+
 ## Start your own project
 
 A copy still holds the example design, its tests and the rules of this repository. `dv.py init` takes them out:

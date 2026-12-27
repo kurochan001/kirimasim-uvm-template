@@ -89,7 +89,7 @@
 | `make regress TAG=smoke JOBS=2 OUT=work/smoke-01` | `python3 scripts/dv.py regress --tag smoke --jobs 2 --out work/smoke-01` |
 | `make regress TAG=smoke WAVE_RERUN=1 OUT=work/smoke-02` | `python3 scripts/dv.py regress --tag smoke --out work/smoke-02 --wave-rerun` |
 
-- `run` と `sim` は同じ動作です。`TEST` は必須で、必要なビルドは自動で行います。シードの既定値は 1 です。前の実行結果を残すには、別の `OUT` を指定します。
+- `run` と `sim` は同じ動作です。`TEST` は必須で、必要なビルドは自動で行います。シードの既定値は通常 1 で、`SYNC_RANDOM=1` なら自動で選びます。前の実行結果を残すには、別の `OUT` を指定します。
 - `WAVES` や `COV` などのフラグは 1 で有効、0 または省略で無効です。
 - `regress` にはタグを 1 つ指定します。既定は `smoke` です。`TAG` の代わりに `LIST` も使えます。既定の出力先は `work/regress/<タグ>` です。同じ回帰を繰り返すときは、新しい `OUT` を指定します。並列数は `JOBS` で指定します。
 - `make -n run TEST=t_smoke` で実行前にコマンドを確認できます。`PYTHON=.venv/bin/python` で使用する Python を選べます。`dv.py` が失敗すると Make も失敗します。Python の終了値をそのまま使うときや、ほかのオプションを指定するときは、直接 `dv.py` を呼びます。
@@ -354,6 +354,7 @@ pass  t_smoke  seed 1  work/sim/t_smoke-1
 | オプション | 意味 |
 | --- | --- |
 | `--seed <n>` | 別の[シード](../GLOSSARY.ja.md#seed)。既定は 1 |
+| `--sync-random` | [シンクロナイザーごとに 1〜3 段を選ぶ](#シンクロナイザーの段数を変える)。シードを省くと毎回新しい値を選ぶ |
 | `--waves` | `waves.fst` も書く |
 | `--cov` | 機能カバレッジとコードカバレッジを測る。このためのビルドは別にできる |
 | `--build <名前>` | テストに書いてあるものとは別の、`tb/sim.toml` のビルド。`cmd_dma_1sq` など |
@@ -364,6 +365,38 @@ pass  t_smoke  seed 1  work/sim/t_smoke-1
 不合格のときは、理由と、同じ実行を波形付きで繰り返すコマンドを表示します。メッセージの意味は[検証環境の説明](../guide/environment.ja.md#エラーの現れ方)に、ディレクトリのファイルは[リファレンス](REFERENCE.ja.md#実行のファイル)にあります。
 
 `dv.py build` は、ビルドだけをします。たくさん実行する前に、分けて行う価値があります。`--name <ビルド>` で、一部のビルドだけを作れます。
+
+### シンクロナイザーの段数を変える
+
+`tb/common/dv_sync_bit.sv` は、1 ビットの非同期レベル信号を受信側クロックの立ち上がりで取り込むモデルです。通常は 2 段です。`--sync-random`（Make では `SYNC_RANDOM=1`）を付けると、シミュレーション開始時に各インスタンスが個別に 1、2、3 段のいずれかを選びます。リセットをかけても段数は変わりません。別々に抽選するため、偶然同じ段数になることもあります。
+
+次のどちらかで UVM の例を実行できます。取得済みの Kirima UVM を使う場合は、Make には `UVM=kirima`、Python には `--uvm kirima` を追加します。
+
+```sh
+make run FILE=tests/sims/sync.toml TEST=t_sync SYNC_RANDOM=1 SEED=42
+python3 scripts/dv.py sim --file tests/sims/sync.toml --test t_sync --sync-random --seed 42 --waves
+```
+
+この例では、12 個のインスタンスに 2 回リセットをかけ、入力の立ち上がりと立ち下がりが実際に何クロック後に出力に現れるかを調べます。`work/sim/t_sync-sync-42/run.log` の先頭 3 個の選択結果は次のとおりです。
+
+```text
+DV_SYNC id=request seed=42 stages=2
+DV_SYNC id=tb_sync_top.u_tb.g_sync[1].u_sync seed=42 stages=3
+DV_SYNC id=tb_sync_top.u_tb.g_sync[2].u_sync seed=42 stages=1
+```
+
+シードを省くと毎回新しいシードを選びます。表示された値を指定すれば、刺激と段数を再現できます。段数は、符号なし 64 ビットのシミュレーションシードと各インスタンスの階層名（`%m`）から決めます。テストベンチの乱数を消費しません。インスタンスを追加しても、階層名が変わらない箇所の段数は変わりません。階層名の変更後も段数を保ちたいときは、初めから `#(.SYNC_ID("rx_ready"))` のように一意の固定名を付けます。ランダム化時に識別子が重複すると実行は不合格になります。全インスタンスの段数は `run.json` の `sync_stages` で確認できます。
+
+自分の設計では、`tb/sim.toml` のビルドの `files` に `tb/common/dv_sync_bit.sv` を加えます。たとえば要求と応答の同期化箇所で、シミュレーション時に次のようにつなぎます。
+
+```systemverilog
+dv_sync_bit u_req (.clk(dst_clk), .rst_n(dst_rst_n), .async_i(req_async), .sync_o(req_sync));
+dv_sync_bit u_ack (.clk(src_clk), .rst_n(src_rst_n), .async_i(ack_async), .sync_o(ack_sync));
+```
+
+遅延が二重にかからないように、既存のシンクロナイザーと置き換えて使います。リセットは受信側クロックに同期した負論理で、全段を 0 にします。合成には製品用の回路を使ってください。このモデルで検証できるのはデジタル信号の到着時刻のずれです。メタステーブル状態の発生や CDC の安全性は判定できません。複数ビットのデータを 1 ビットずつ独立に同期化する用途には使えません。単一クロックの例題 `cmd_dma` には該当箇所がありません。モデルがない実行でランダム化を指定すると警告を出し、段数の一覧は空になります。
+
+`dv.py regress --sync-random` では、`--master-seed`（Make では `MASTER_SEED`）を省くとマスターシードを自動で選びます。各ジョブにはそのジョブのシードを使います。検証項目表でシードを列挙した行は、その値を保ちます。単体で再現するときは、ジョブのシードと `--sync-random`、同じ UVM モードを指定します。波形付きの再実行でも指定を引き継ぎます。部品テスト `python3 tests/sims/run.py --only sync_bit --out work/sync-test` は kirimasim だけで動きます。
 
 ### 実行が不合格のとき
 
@@ -562,6 +595,7 @@ python3 tests/sims/run.py --out work/sims
 | シミュレーション | 内容 |
 | --- | --- |
 | `sync_fifo` | FIFO に乱数の入力を与え、キューと比べる |
+| `sync_bit` | 12 個の同期化回路で、既定の 2 段、ランダム時の 1〜3 段とシードによる再現を確認する |
 | `regs_access`、`regs_model` | 生成したレジスタブロック。後者は UVM のレジスタモデルとともに動かす |
 | `blocks` | 制御の小さなブロックに乱数の入力を与え、規則をそのプロパティで確かめる |
 | `dma_1`、`dma_2`、`dma_4` | サブミッションキューが 1、2、4 本の設計全体を、参照モデルと比べる |

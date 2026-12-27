@@ -34,7 +34,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="sim.py", description="Run one test of tb/sim.toml, or several, with one seed.")
     parser.add_argument("--test", nargs="+", required=True, metavar="NAME", help="the names of the tests")
     parser.add_argument("--build", help="run them on this build instead of their own ones")
-    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--sync-random", action="store_true", default=os.environ.get("DV_SYNC_RANDOM") == "1")
     parser.add_argument("--out", type=Path, required=True, help="the directory for the log, the results and the coverage")
     # kirimasim-regress enforces the item table's wall time for the whole job.
     # A second, shorter limit here stopped t_cq_wrap before its 25 minutes were up.
@@ -46,13 +47,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--uvm", choices=UVM_MODES, default=os.environ.get("DV_UVM", "accellera"))
     options = parser.parse_args(argv)
     try:
+        options.seed = sim.run_seed(options.seed, options.sync_random)
         builds, tests = sim.load(options.file, uvm=options.uvm)
         chosen = [sim.named(options.file, tests, name) for name in dict.fromkeys(options.test)]
         on = [sim.chosen(options.file, builds, test, options.build) for test in chosen]
         outcomes = []
         for test, build in zip(chosen, on):
             out = options.out if len(chosen) == 1 else options.out / test.name
-            outcomes.append(sim.run(build, test, options.seed, out, coverage=not options.no_cov, waves=options.waves, timeout=options.timeout))
+            outcomes.append(sim.run(build, test, options.seed, out, coverage=not options.no_cov, waves=options.waves, timeout=options.timeout,
+                                    sync_random=options.sync_random))
             print("\n".join(sim.describe(test, options.seed, outcomes[-1], options.file, build.name, uvm=options.uvm)), flush=True)
     except NotRun as error:
         print(f"sim.py: not run: {error}", file=sys.stderr)

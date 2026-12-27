@@ -80,6 +80,12 @@ class MakefileTest(unittest.TestCase):
         self.assertEqual(self.make("perf", "DIR=run", "COMMANDS=5"), ["perf", "run", "--commands", "5"])
         self.assertEqual(self.make("cov-report", "DIR=run", "OUT=cov"), ["cov-report", "run", "--out", "cov"])
 
+    def test_random_sync_is_opt_in(self):
+        self.assertEqual(self.make("run", "TEST=t_sync", "SEED=0", "SYNC_RANDOM=1", "UVM=kirima"),
+                         ["sim", "--test", "t_sync", "--seed", "0", "--uvm", "kirima", "--sync-random"])
+        self.assertEqual(self.make("regress", "SYNC_RANDOM=1", "MASTER_SEED=42")[-3:], ["--master-seed", "42", "--sync-random"])
+        self.assertIsNone(self.make("run", "TEST=t_sync", "SYNC_RANDOM=2", success=False))
+
     def test_bad_input_and_failed_command(self):
         self.assertIsNone(self.make("run", success=False))
         self.assertIsNone(self.make("run", "TEST=t_read", "WAVES=bad", success=False))

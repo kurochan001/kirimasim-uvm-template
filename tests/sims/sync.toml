@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# Independent of the example DUT. The test also runs in a new project.
+schema = "kirimasim-uvm-template.sim/1"
+
+[[build]]
+name = "sync_bit"
+top = "tb_sync_top"
+files = ["tb/common/dv_sync_bit.sv", "tests/sims/sync_bit_tb.sv", "tests/sims/sync_uvm.sv"]
+
+[[test]]
+name = "t_sync"
+build = "sync_bit"
+kind = "uvm"
+max_time = "1us"

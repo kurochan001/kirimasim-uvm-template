@@ -89,7 +89,7 @@ Run `make help` at the repository root to see the shortcuts. They call `scripts/
 | `make regress TAG=smoke JOBS=2 OUT=work/smoke-01` | `python3 scripts/dv.py regress --tag smoke --jobs 2 --out work/smoke-01` |
 | `make regress TAG=smoke WAVE_RERUN=1 OUT=work/smoke-02` | `python3 scripts/dv.py regress --tag smoke --out work/smoke-02 --wave-rerun` |
 
-- `run` and `sim` require `TEST`. They build as needed. The default seed is 1. To keep a previous run, select a different `OUT`.
+- `run` and `sim` require `TEST`. They build as needed. The seed defaults to 1 unless `SYNC_RANDOM=1` draws a fresh one. To keep a previous run, select a different `OUT`.
 - Flags such as `WAVES` and `COV` take 1 to turn them on and 0 to turn them off. They are off by default.
 - `regress` takes a single tag, by default `smoke`. You can write `LIST` in place of `TAG`. The default output is `work/regress/<tag>`. Give each repeat a fresh `OUT`. Use `JOBS` for the number of parallel simulations.
 - Use `make -n run TEST=t_smoke` to preview the command. Set `PYTHON=.venv/bin/python` to choose an interpreter. When `dv.py` fails, Make also fails. Call Python directly if you need its exact exit code or other options.
@@ -354,6 +354,7 @@ pass  t_smoke  seed 1  work/sim/t_smoke-1
 | Option | Meaning |
 | --- | --- |
 | `--seed <n>` | Another [seed](../GLOSSARY.md#seed). The default is 1 |
+| `--sync-random` | [Draw one to three stages per synchronizer](#vary-synchronizer-depth). A fresh seed is drawn when omitted |
 | `--waves` | Write `waves.fst` too |
 | `--cov` | Measure functional and code coverage. The testbench has a build of its own for this |
 | `--build <name>` | Another build of `tb/sim.toml` than that of the test, such as `cmd_dma_1sq` |
@@ -364,6 +365,38 @@ pass  t_smoke  seed 1  work/sim/t_smoke-1
 A failure names the reasons, and the command that repeats the run with waveforms. The [description of the environment](../guide/environment.md#where-an-error-shows) says what each message means, and the [reference](REFERENCE.md#files-of-a-run) which files the directory has.
 
 `dv.py build` only builds. This is worth a separate step before many runs. `--name <build>` makes some of the builds.
+
+### Vary synchronizer depth
+
+The model `tb/common/dv_sync_bit.sv` samples one asynchronous level on rising edges of the destination clock. It normally uses two stages. With `--sync-random` (`SYNC_RANDOM=1`), each instance draws one, two or three stages at the start of a simulation. The depth stays fixed through resets. Two instances may draw the same number.
+
+Try either command with the UVM demo. To use Kirima UVM after fetching it, add `UVM=kirima` to Make or `--uvm kirima` to Python.
+
+```sh
+make run FILE=tests/sims/sync.toml TEST=t_sync SYNC_RANDOM=1 SEED=42
+python3 scripts/dv.py sim --file tests/sims/sync.toml --test t_sync --sync-random --seed 42 --waves
+```
+
+The demo checks twelve instances over two resets. It checks both transitions of the input and the actual latency at each output. In `work/sim/t_sync-sync-42/run.log` the first three choices are:
+
+```text
+DV_SYNC id=request seed=42 stages=2
+DV_SYNC id=tb_sync_top.u_tb.g_sync[1].u_sync seed=42 stages=3
+DV_SYNC id=tb_sync_top.u_tb.g_sync[2].u_sync seed=42 stages=1
+```
+
+For a fresh draw, omit the seed. Repeat with the printed seed to reproduce the stimulus and depths. The draw is a function of the unsigned 64-bit simulation seed and the instance path (`%m`). It consumes no random numbers from the testbench. Adding an instance leaves all other draws unchanged if their paths stay the same. To keep a draw across a rename, set a unique stable parameter such as `#(.SYNC_ID("rx_ready"))` from the start. A duplicate ID fails the randomized run. The full mapping is in `run.json` under `sync_stages`.
+
+For your own design, add `tb/common/dv_sync_bit.sv` to the build's `files` in `tb/sim.toml`. Instantiate it in the simulation version of each level synchronizer. For example:
+
+```systemverilog
+dv_sync_bit u_req (.clk(dst_clk), .rst_n(dst_rst_n), .async_i(req_async), .sync_o(req_sync));
+dv_sync_bit u_ack (.clk(src_clk), .rst_n(src_rst_n), .async_i(ack_async), .sync_o(ack_sync));
+```
+
+Use it in place of the existing synchronizer so the two delays do not add up. Reset is synchronous, active low, and clears all stages to zero. Use the production synchronizer for synthesis. This exercise varies digital latency only. It cannot predict metastability or establish CDC safety. Do not use separate instances to transfer the bits of a data bus. The single-clock `cmd_dma` example contains no such crossings. A requested run with no model reports a warning and an empty mapping.
+
+On `dv.py regress --sync-random` the regression draws a master seed unless you give `--master-seed` (`MASTER_SEED` in Make). The runner uses each job's actual seed. Rows with explicit seed lists keep them. Replay a job with its seed, `--sync-random` and the same UVM mode. Wave reruns keep these choices. The part test `python3 tests/sims/run.py --only sync_bit --out work/sync-test` needs only kirimasim.
 
 ### When a run fails
 
@@ -562,6 +595,7 @@ It simulates the parts of the template, each by itself. `--only <name>` runs som
 | Simulation | What it does |
 | --- | --- |
 | `sync_fifo` | Random inputs for the FIFO, which is compared with a queue |
+| `sync_bit` | Check two default stages, random depths of one to three and seed replay on twelve synchronizers |
 | `regs_access`, `regs_model` | The generated register block, and the block with the register model of UVM |
 | `blocks` | Random inputs for the small blocks with control logic, whose properties check the rules |
 | `dma_1`, `dma_2`, `dma_4` | The whole design with 1, 2 and 4 submission queues against the reference model |

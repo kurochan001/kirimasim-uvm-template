@@ -6,6 +6,9 @@
 
 ## 未公開
 
+- [UVM ライブラリ](docs/manual/USER_MANUAL.ja.md#kirima-uvm-を使う)に、Kirima UVM 2020.3.2-1 の互換モードと修正モードも選べます。
+- [1 ビットのシンクロナイザーモデル](docs/manual/USER_MANUAL.ja.md#シンクロナイザーの段数を変える)は既定で 2 段です。`--sync-random` を付けると、各インスタンスがシードと識別子から 1〜3 段を選びます。再現用に選択結果を記録します。
+
 - テンプレートと新しく作る案件の両方で、[Makefile](docs/manual/USER_MANUAL.ja.md#makefile-の使い方) から `scripts/dv.py` を呼べるようにしました。従来の Python コマンドもそのまま使えます。
 - `dv.py formal` が、中に別のブロックを持つブロックを受け付けます。中のブロックが入力について置いた仮定は、そこではアサーションになるので、誤ったつなぎ方が分かります（[手引き](docs/guide/formal-tools.ja.md#中に別のブロックを持つブロック)）。[blocks.toml](docs/strategy/blocks.toml) に、キー `formal_wrapper` と `formal_assumed` が増えました。
 - 題材の `cmd_dma_wr` と `cmd_dma_rd` にプロパティを書き、フォーマルの対象にしました。論理は同じです。

@@ -123,6 +123,39 @@ class ListTest(Base):
                     self.assertLessEqual({test.build for test in tests.values()}, set(builds))
 
 
+class SynchronizerTest(Base):
+    def test_seed_selection_and_limits(self):
+        with mock.patch.object(sim.secrets, "randbits", return_value=123) as draw:
+            self.assertEqual(sim.run_seed(None, False), 1)
+            self.assertEqual(sim.run_seed(0, True), 0)
+            self.assertEqual(sim.run_seed(2**64 - 1, True), 2**64 - 1)
+            self.assertEqual(sim.run_seed(None, True), 123)
+            draw.assert_called_once_with(32)
+        for seed in (-1, 2**64):
+            with self.assertRaisesRegex(ToolError, "unsigned 64-bit"):
+                sim.run_seed(seed, True)
+        self.assertEqual(sim.sync_arguments(0), ["+DV_SYNC_RANDOM", "+DV_SYNC_SEED=0"])
+
+    def test_distinct_keys_same_depth_and_order_independence(self):
+        a, b = "DV_SYNC id=tb.g[0].u seed=9 stages=2", "DV_SYNC id=ready seed=9 stages=2"
+        for lines in ((a, b), (b, a)):
+            self.assertEqual(sim.sync_depths("\n".join(("UVM_INFO", *lines)), 9), {"ready": 2, "tb.g[0].u": 2})
+        with self.assertRaisesRegex(ToolError, "duplicate synchronizer ID"):
+            sim.sync_depths(a + "\n" + a, 9)
+        for line in (a.replace("stages=2", "stages=4"), a.replace("seed=9", "seed=8"), "DV_SYNC id="):
+            with self.assertRaisesRegex(ToolError, "invalid synchronizer record"):
+                sim.sync_depths(line, 9)
+
+    def test_replay_and_missing_model(self):
+        test = sim.Test("t_sync", "sync_bit", "uvm", "1us")
+        out = sim.default_out(test, 42, uvm="kirima", sync_random=True)
+        self.assertEqual(out.name, "t_sync-kirima-sync-42")
+        outcome = sim.Outcome(False, ["failed"], out, {})
+        lines = sim.describe(test, 42, outcome, ROOT / "tests/sims/sync.toml", uvm="kirima")
+        self.assertIn("no dv_sync_bit", lines[1])
+        self.assertIn("--seed 42 --waves --file tests/sims/sync.toml --uvm kirima --sync-random", lines[-1])
+
+
 class NamesTest(Base):
     SOURCE = ("  ap_one: assert property (@(posedge clk) a);\n  ap_two: assert property (@(posedge clk) a\n    |-> b)\n"
               "    else $error(\"ap_two: b\");\n  cp_x: cover property (@(posedge clk) a);\n  am_y: assume property (@(posedge clk) a);\n  covergroup cg_z;\n")
@@ -268,6 +301,14 @@ class RunnerTest(Base):
                 with mock.patch.object(sim, "run", return_value=sim.Outcome(True, [], self.work / "out")) as run:
                     self.assertEqual(self.run_it(*common, *args)[0], 0)
                     self.assertEqual(run.call_args.kwargs["timeout"], expected)
+
+    def test_regression_passes_the_library_and_sync_seed_on_a_wave_rerun(self):
+        with mock.patch.dict(os.environ, {"DV_UVM": "kirima-fix", "DV_SYNC_RANDOM": "1"}), \
+                mock.patch.object(sim, "run", return_value=sim.Outcome(True, [], self.work, {"a": 2})) as run:
+            code, _ = self.run_it("--file", ROOT / "tests/sims/sync.toml", "--test", "t_sync", "--out", self.work, "--seed", "0", "--waves")
+        self.assertEqual(code, 0)
+        self.assertEqual((run.call_args.args[0].uvm, run.call_args.args[2]), ("kirima-fix", 0))
+        self.assertTrue(run.call_args.kwargs["waves"] and run.call_args.kwargs["sync_random"])
 
     def test_waveforms_are_written_when_they_are_asked_for(self):
         (self.work / "sim.toml").write_text(LIST, encoding="utf-8")

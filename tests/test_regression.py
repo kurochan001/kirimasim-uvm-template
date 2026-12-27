@@ -75,6 +75,16 @@ class SummaryTest(Case):
         for wanted in ("the commit 0123456789ab.", "`--master-seed 99`", "| pass | 2 |\n| not run | 1 |", "2 of 2 simulations passed.", "None."):
             self.assertIn(wanted, text)
 
+    def test_sync_summary_distinguishes_a_run_without_a_model(self):
+        self.part("sim", [("A", "t_a", "pass", [(True, ""), (True, "")], {})])
+        for n, stages in enumerate(({"req": 1, "ack": 3}, {})):
+            path = self.out / f"sim/runs/t_a/out{n}/run.json"
+            run = json.loads(path.read_text(encoding="utf-8"))
+            path.write_text(json.dumps({**run, "sync_random": True, "sync_stages": stages}), encoding="utf-8")
+        data = self.gather({"A": "pass"})
+        self.assertEqual(data["sync_random"], {"requested": 2, "active": 1})
+        self.assertIn("1 of 2 simulations reported synchronizer depths", regression.markdown(data))
+
     def test_a_failure_names_its_simulation_and_no_absolute_path(self):
         self.part("sim", [("A", "t_a", "fail", [(True, ""), (False, f"rtl {HOME}/rtl/a.sv(3): wrong\nmore")], {"reason": f"exit code 1 in {HOME}/out"})])
         found = self.gather({"A": "fail"}, partial=True, source={"commit": None, "changed": None})
@@ -205,6 +215,14 @@ class CommandTest(Case):
         copy.write_text('[defaults]\nout_arg = "--out"\n[[item]]\ntest = [{ name = "t_a" }]\n', encoding="utf-8")
         with self.assertRaisesRegex(dv.ToolError, "has no field wave_arg"):
             dv._known_waves(copy)
+
+    def test_random_sync_uses_the_regression_seed_schedule_and_replay_flags(self):
+        code, runs = self.regress("--sync-random", "--uvm", "kirima", "--wave-rerun")
+        self.assertEqual(code, 0)
+        self.assertIn("--random-seeds", runs[0])
+        self.assertEqual(self.environments, [{"DV_SYNC_RANDOM": "1", "DV_UVM": "kirima"}])
+        record = {"test": "t_a", "build": "one", "seed": 42, "uvm": "kirima", "sync_random": True}
+        self.assertIn("--seed 42 --waves --uvm kirima --sync-random", regression.again(record))
 
     def test_without_openpyxl_nothing_starts(self):
         self.assertEqual(self.regress("--tag", "smoke", openpyxl=False), (3, []))

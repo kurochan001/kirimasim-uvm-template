@@ -357,6 +357,8 @@ The test prints them in its report phase, and `scripts/verdict.py` reads them. A
 
 The digest covers the options, the versions of the tools and the content of every file of the build. `dv.py cov-report` uses it to refuse runs of other sources.
 
+In `run.json`, `uvm` is `accellera`, `kirima` or `kirima-fix`. The flag `sync_random` records the request and `sync_stages` maps IDs to depths. When requested, the runner passes `+DV_SYNC_RANDOM +DV_SYNC_SEED=<n>` with the same number as `--seed`. Each model emits one line `DV_SYNC id=<key> seed=<n> stages=<depth>`. Without the flag the depth is two and the map is empty.
+
 ## Summary of a regression
 
 `dv.py regress` writes these files into the directory of `--out`. They have no absolute path.
@@ -374,6 +376,7 @@ The digest covers the options, the versions of the tools and the content of ever
 | `source.commit`, `source.changed` | The commit at the start, and whether a file differed from it. Both are `null` outside Git |
 | `tools` | The version of each tool |
 | `master_seed` | The number from which the new seeds come, or `null` when the seeds are those of the item table |
+| `sync_random.requested`, `.active` | Simulations that requested random depths, and how many of them reported at least one depth |
 | `parts.<step>` | The tags, the start and the end, `jobs`, and `results` with the number of jobs of each class. No number of this file counts the second run of a failed job |
 | `partial` | Whether a part of the regression did not finish |
 | `items` | The verdict of each item, over all steps |

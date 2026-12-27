@@ -24,6 +24,32 @@ AXI4_FILES = [f"+incdir+{AXI4}", f"{AXI4}/axi4_pkg.sv", f"{AXI4}/axi4_if.sv", f"
 IRQ_FILES = [f"{IRQ}/irq_if.sv", f"{IRQ}/irq_agent_pkg.sv"]
 
 
+def sync_bit(work: Path) -> list[str]:
+    """Check latency in SV and compare the per-instance choices across launches here."""
+    files = ["tb/common/dv_sync_bit.sv", "tests/sims/sync_bit_tb.sv"]
+    reasons = counted(work, "sync_fixed", files)
+    if sim.sync_depths((work / "sync_fixed.log").read_text(encoding="utf-8"), 1):
+        reasons.append("the fixed test drew depths")
+    draws = {}
+    for index, seed in enumerate([42, *range(32), 2**32, 2**64 - 1, 42]):
+        name = f"sync_draw_{index}"
+        reasons += counted(work, name, [*files, f"--seed={seed}", *sim.sync_arguments(seed)])
+        chosen = sim.sync_depths((work / f"{name}.log").read_text(encoding="utf-8"), seed)
+        if len(chosen) != 12 or "request" not in chosen:
+            reasons.append(f"seed {seed}: expected 12 unique IDs including request")
+        if seed in draws and chosen != draws[seed]:
+            reasons.append(f"seed {seed}: the same instance has another depth on replay")
+        draws[seed] = chosen
+    if set(draws[42].values()) != {1, 2, 3}:
+        reasons.append("seed 42: expected all three depths in the same simulation")
+    if draws[0] == draws[2**32]:
+        reasons.append("the upper half of the seed had no effect")
+    for key in draws[42]:
+        if {row.get(key) for row in draws.values()} != {1, 2, 3}:
+            reasons.append(f"{key}: expected every depth across seeds")
+    return reasons
+
+
 def sync_fifo(work: Path) -> list[str]:
     return counted(work, "sync_fifo", [*sources("sync_fifo"), "tests/sims/fifo/tb_sync_fifo.sv", "--seed=1"])
 
@@ -151,5 +177,5 @@ def reuse(work: Path) -> list[str]:
 
 
 SIMS: dict[str, Callable[[Path], list[str]]] = {
-    "sync_fifo": sync_fifo, "gaps": gaps, "apb": apb, "apb_rules": apb_rules, "axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "irq": irq,
+    "sync_bit": sync_bit, "sync_fifo": sync_fifo, "gaps": gaps, "apb": apb, "apb_rules": apb_rules, "axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "irq": irq,
     "new_agent": new_agent, "reuse": reuse}

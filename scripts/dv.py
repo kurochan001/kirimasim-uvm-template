@@ -4,8 +4,8 @@
 
     python3 scripts/dv.py init --name <block> [--copyright <line>] [--list] [--apply]
     python3 scripts/dv.py create --name <block> --output <new directory> [--json] [--apply] ...
-    python3 scripts/dv.py doctor
-    python3 scripts/dv.py fetch-uvm [--archive <file>]
+    python3 scripts/dv.py doctor [--uvm accellera|kirima|kirima-fix]
+    python3 scripts/dv.py fetch-uvm [--archive <file>] [--uvm <mode>]
     python3 scripts/dv.py vplan extract <file.docx> [--out <directory>] [--check]
     python3 scripts/dv.py vplan template --kind items|plan --out <file.xlsx> [--headings ja] [--check]
     python3 scripts/dv.py vplan registers [--registers <file.toml>]
@@ -18,12 +18,12 @@
     python3 scripts/dv.py vplan progress <regression directory> ... [--coverage <summary.json>] [--week <n>]
     python3 scripts/dv.py assess [--block <name> ...] [--out <directory>] [--max-depth <n>] [--unr <directory>]
     python3 scripts/dv.py formal --out <new directory> [--block <name> ...] [--checker native|fork] [--depth <n>]
-    python3 scripts/dv.py build [--name <build> ...] [--cov]
-    python3 scripts/dv.py sim --test <name> [--seed <n>] [--waves] [--cov] [--out <directory>]
+    python3 scripts/dv.py build [--name <build> ...] [--cov] [--uvm <mode>]
+    python3 scripts/dv.py sim --test <name> [--seed <n>] [--uvm <mode>] [--sync-random] [--waves] [--cov] [--out <directory>]
     python3 scripts/dv.py cov-report <directory> ... [--out <directory>]
     python3 scripts/dv.py unr --out <new directory> [--block <name> ...] [--coverage <directory>]
     python3 scripts/dv.py perf <run directory> [--commands <n>]
-    python3 scripts/dv.py regress --out <new directory> [--tag <tag> ...] [--evidence] [--formal] [--master-seed <n>] [--wave-rerun]
+    python3 scripts/dv.py regress --out <new directory> [--tag <tag> ...] [--uvm <mode>] [--sync-random] [--evidence] [--formal] [--master-seed <n>] [--wave-rerun]
     python3 scripts/dv.py signoff --regression <directory> [--nightly <directory> ...] [--mutants <file>] --out <file.md>
     python3 scripts/dv.py figures <report> --figures <file.toml> --source <name>=<file> ...
 
@@ -662,9 +662,10 @@ def run_sim(options: argparse.Namespace) -> int:
     builds, tests = sim.load(options.file, uvm=options.uvm)
     test = sim.named(options.file, tests, options.test)
     build = sim.chosen(options.file, builds, test, options.build)
-    outcome = sim.run(build, test, options.seed, options.out or sim.default_out(test, options.seed, build.name, uvm=options.uvm),
-                      coverage=options.cov, waves=options.waves, timeout=options.timeout)
-    print("\n".join(sim.describe(test, options.seed, outcome, options.file, build.name, options.timeout, uvm=options.uvm)))
+    seed = sim.run_seed(options.seed, options.sync_random)
+    out = options.out or sim.default_out(test, seed, build.name, uvm=options.uvm, sync_random=options.sync_random)
+    outcome = sim.run(build, test, seed, out, coverage=options.cov, waves=options.waves, timeout=options.timeout, sync_random=options.sync_random)
+    print("\n".join(sim.describe(test, seed, outcome, options.file, build.name, options.timeout, uvm=options.uvm)))
     return 0 if outcome.passed else 1
 
 
@@ -684,7 +685,7 @@ def run_perf(directory: Path, most: int) -> int:
 
 
 def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, properties: bool, master_seed: int | None = None, wave_rerun: bool = False,
-                *, uvm: str = "accellera") -> int:
+                *, uvm: str = "accellera", sync_random: bool = False) -> int:
     """Run the tests of the item table with kirimasim-regress, merge their coverage, and judge what rests on it.
 
     `nightly` stands for every row of the table: the functional tests with new seeds, the evidence and the formal targets.
@@ -692,7 +693,7 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
     """
     if out.exists():
         raise ToolError(f"{out} exists already. Name a new directory with --out")
-    new_seeds = master_seed is not None
+    new_seeds = master_seed is not None or sync_random
     if "nightly" in tags:
         if len(tags) > 1:
             raise ToolError("nightly stands for every row of the item table. Name it without another tag")
@@ -715,7 +716,8 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
     seeds = ["--random-seeds", *(["--master-seed", str(master_seed)] if master_seed is not None else [])] if new_seeds else []
     again = ["--wave-rerun"] if wave_rerun else []  # the other parts have no waveform
     simulation = [*common, "--out", str(out / "sim"), *seeds, *again, *(word for tag in tags for word in ("--tag", tag))]
-    states = [toolchain.run_regress(simulation, shown=True, environment={"DV_UVM": uvm}).returncode]
+    settings = {"DV_UVM": uvm, "DV_SYNC_RANDOM": "1" if sync_random else "0"}
+    states = [toolchain.run_regress(simulation, shown=True, environment=settings).returncode]
     if not any((out / "sim").rglob("run.json")):
         raise ToolError("no simulation ran, so there is no coverage to merge")
     run_cov_report([out / "sim"], out / "coverage")
@@ -768,6 +770,9 @@ def _summarize(out: Path, source: dict[str, Any], *, uvm: str = "accellera") -> 
     tools["uvm"] = uvm
     tools |= {name: toolchain.repository_commit(home)[:12] for name in ("kirimasim-regress", *formal.REPOSITORIES.values()) if (home := toolchain.find_repository(name))}
     data = regression.gather(out, progress.combine([_read_regression(part) for part in parts]), source, tools)
+    sync = data["sync_random"]
+    if sync["requested"]:
+        print(f"dv_sync_bit reported depths in {sync['active']} of {sync['requested']} simulations with --sync-random")
     for path in regression.write(out, data):
         print(path)
     print(", ".join(f"{number} items {name}" for name, number in regression.count(data["items"].values()).items()))
@@ -926,7 +931,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     built.add_argument("--cov", action="store_true", help="for runs with coverage")
     simulated = commands.add_parser("sim", help="run one test of tb/sim.toml and judge it")
     simulated.add_argument("--test", required=True, help="the name of the test")
-    simulated.add_argument("--seed", type=int, default=1, help="the seed of the random values (default: 1)")
+    simulated.add_argument("--seed", type=int, help="simulation seed (default: 1, or a fresh seed with --sync-random)")
     simulated.add_argument("--build", help="run it on this build instead of its own one")
     simulated.add_argument("--waves", action="store_true", help="write waves.fst")
     simulated.add_argument("--cov", action="store_true", help="measure functional and code coverage")
@@ -945,6 +950,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     regressed.add_argument("--formal", action="store_true", help="then judge the items that rest on a formal property or an equivalence. It needs both checkers")
     regressed.add_argument("--evidence", action="store_true", help="then judge the items that rest on assertions and covergroups. It needs the runs of every functional test")
     regressed.add_argument("--out", type=Path, required=True, help="a new directory for the results")
+    for command in (simulated, regressed):
+        command.add_argument("--sync-random", action="store_true", help="draw 1, 2 or 3 stages once per dv_sync_bit instance from the simulation seed")
     for command in (diagnosed, fetch, built, simulated, regressed):
         command.add_argument("--uvm", choices=toolchain.UVM_MODES, default="accellera",
                              help="UVM library (default: accellera). kirima is compatible, kirima-fix enables KIRIMA_UVM_FIX_ALL")
@@ -973,7 +980,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         if options.command == "cov-report":
             return run_cov_report(options.directories, options.out)
         if options.command == "regress":
-            return run_regress(options.tag, options.jobs, options.out, options.evidence, options.formal, options.master_seed, options.wave_rerun, uvm=options.uvm)
+            return run_regress(options.tag, options.jobs, options.out, options.evidence, options.formal, options.master_seed, options.wave_rerun,
+                               uvm=options.uvm, sync_random=options.sync_random)
         if options.command == "sim":
             return run_sim(options)
         if options.command == "figures":
