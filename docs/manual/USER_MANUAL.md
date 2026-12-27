@@ -191,6 +191,8 @@ git -C kirimasim checkout 52b90da9e71db162c4394e8cb304a5aff1f72f81
 export KIRIMA_TOOLS="$PWD"
 ```
 
+With another version of kirimasim than the pinned one, check its sources out at the commit that `"$KIRIMASIM" --version` names.
+
 The two formal checkers have to be built. The [guide to the formal checkers](../guide/formal-tools.md#build-them) has the steps. Only the check `formal`, the items with the tag `formal` and `dv.py unr` need them. `dv.py unr` also uses the [checkers of certificates](../guide/unr.md#what-you-need) when they are there.
 
 ### The variables of the environment
@@ -839,6 +841,7 @@ The summary has one word for each check:
 | `is not the copy of` | The workbook changed after the last export. Run `dv.py vplan export` |
 | `have changed since its runs` | The coverage comes from other sources. Run the regression again |
 | `the sources of kirimasim are not found` | [Clone them](#the-other-tools-of-the-series) at the commit of `tools.lock.json` |
+| `the sources of kirimasim are at` | [Check them out](#the-other-tools-of-the-series) at the commit of `tools.lock.json`, or at that of the simulator in use |
 | `differs from the release` | A file of UVM was changed. Move the directory away and fetch again |
 | `gap G2: this kirimasim executable does not export the functions of svdpi.h` | The macOS archive of 0.6.2 has this gap. Use the pinned version. See the [tool gaps](../notes/tool-gaps.md) |
 | `cannot open DPI library` | `-sv_lib` takes the name without its suffix. The file ends in `.so` on Linux and in `.dylib` on macOS |

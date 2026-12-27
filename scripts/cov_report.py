@@ -87,14 +87,17 @@ def read_summary(path: Path) -> dict[str, Any]:
 
 
 def merge_tool() -> Path:
-    """tools/merge_coverage.py of kirimasim. The release archive does not hold it, so it comes from a clone."""
-    entry = toolchain.load_lock()["kirimasim"]
+    """tools/merge_coverage.py of kirimasim. The release archive does not hold it, so it comes from a clone. The clone fits at the commit
+    of tools.lock.json, and at that of the simulator in use: kirimasim-main.yml builds the latest one, whose files may have a newer form."""
     home = toolchain.find_repository("kirimasim")
     if home is None:
         raise NotRun("the sources of kirimasim are not found. Clone them at the commit of tools.lock.json into the directory of KIRIMA_TOOLS")
-    commit = toolchain.repository_commit(home)
-    if commit != entry["commit"]:
-        raise NotRun(f"the sources of kirimasim are at {commit[:12]}, not at {entry['commit'][:12]} of tools.lock.json")
+    commit, pinned = toolchain.repository_commit(home), toolchain.load_lock()["kirimasim"]["commit"]
+    executable = toolchain.find_kirimasim()
+    used = toolchain.kirimasim_version(executable)[1] if executable else pinned
+    if commit != pinned and not commit.startswith(used):
+        other = "" if pinned.startswith(used) else f", and not at {used} of the simulator in use"
+        raise NotRun(f"the sources of kirimasim are at {commit[:12]}, not at {pinned[:12]} of tools.lock.json{other}")
     return home / "tools" / "merge_coverage.py"
 
 

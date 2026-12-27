@@ -33,7 +33,7 @@ Ubuntu 24.04.5 with two virtual CPUs and Python 3.13:
 | Comparison with 0.7.1 | `t_backpressure` with the seeds 1 to 3, and again with the constraint of [chapter 7](../learn/07-random.md): both versions hit the same 721 bins as often, and print the same log |
 | Course | The figures of the chapters 2 to 6 and 9 came out as they stand there. Those of the chapters 7 and 8 did not ([below](#not-confirmed)) |
 
-The [run of `kirimasim-main.yml`](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51998828306) of the same day used the pinned UVM 2020.3.2 on ubuntu-24.04, with a `main` of kirimasim six commits after the release (`3cc747303988`). All its 217 jobs passed too. The workflow failed after them: `dv.py regress` adds up the coverage only with the sources of the pinned commit, and this workflow has those of `main`. This is a fault of the workflow and not of the simulator. It is still open.
+The [run of `kirimasim-main.yml`](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51998828306) of the same day used the pinned UVM 2020.3.2 on ubuntu-24.04, with a `main` of kirimasim six commits after the release (`3cc747303988`). All its 217 jobs passed too. The workflow failed after them: `dv.py regress` adds up the coverage only with the sources of the pinned commit, and this workflow has those of `main`. This is a fault of the workflow and not of the simulator. It was corrected later on the same day ([plan](../PLAN.md#17-confirmed-trials-of-2026-12-19), section 17).
 
 ## When changing the pin
 

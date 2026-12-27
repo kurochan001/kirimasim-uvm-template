@@ -191,6 +191,8 @@ git -C kirimasim checkout 52b90da9e71db162c4394e8cb304a5aff1f72f81
 export KIRIMA_TOOLS="$PWD"
 ```
 
+固定した版と違う kirimasim を使うときは、そのソースを、`"$KIRIMASIM" --version` が示すコミットに合わせます。
+
 2 つのフォーマル検査器は、ビルドが必要です。手順は[フォーマル検査器の手引き](../guide/formal-tools.ja.md#ビルドする)にあります。要るのは、チェック `formal`、タグ `formal` の項目、`dv.py unr` だけです。`dv.py unr` は、[証明書の検査器](../guide/unr.ja.md#必要なもの)があればそれも使います。
 
 ### 環境変数
@@ -839,6 +841,7 @@ python3 tools/local_ci.py
 | `is not the copy of` | 最後の書き出しのあとでブックが変わった。`dv.py vplan export` を実行する |
 | `have changed since its runs` | カバレッジが違うソースのもの。回帰をやり直す |
 | `the sources of kirimasim are not found` | `tools.lock.json` のコミットで[クローンする](#シリーズのほかのツール) |
+| `the sources of kirimasim are at` | ソースを、`tools.lock.json` のコミットか、使っているシミュレータのコミットに[合わせる](#シリーズのほかのツール) |
 | `differs from the release` | UVM のファイルが変更されている。ディレクトリを移してから取得し直す |
 | `gap G2: this kirimasim executable does not export the functions of svdpi.h` | 0.6.2 の macOS 用アーカイブにある不足。固定した版を使う。[ツールの不足](../notes/tool-gaps.ja.md)を参照 |
 | `cannot open DPI library` | `-sv_lib` には拡張子なしの名前を渡す。ファイルの拡張子は Linux が `.so`、macOS が `.dylib` |

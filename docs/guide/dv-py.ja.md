@@ -104,7 +104,7 @@ dv.py: not run: the UVM release is not here: run dv.py fetch-uvm
 | C++ コンパイラ | `CXX`。なければ `c++` | `NotRun`。DPI-C のライブラリをビルドできない |
 | openpyxl | 初めてブックを開くときの import。`regress` は、ビルドの前に試す | `NotRun`。入れるためのコマンドを示す |
 
-kirimasim-regress はパッケージとしては入れません。`toolchain.run_regress` が、そのクローンから `python -m kirimasim_regress` として、`dv.py` と同じ Python で起動します。そのとき、クローンの `src/` を `PYTHONPATH` に置きます。`cov-report` は、`tools.lock.json` と違うコミットの kirimasim のソースを受け付けません。そのソースの `tools/merge_coverage.py` を実行するからです。
+kirimasim-regress はパッケージとしては入れません。`toolchain.run_regress` が、そのクローンから `python -m kirimasim_regress` として、`dv.py` と同じ Python で起動します。そのとき、クローンの `src/` を `PYTHONPATH` に置きます。`cov-report` は、kirimasim のソースにある `tools/merge_coverage.py` を実行します。受け付けるソースは、`tools.lock.json` のコミットか、使っているシミュレータのコミットのものだけです。
 
 ## パス
 

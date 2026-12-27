@@ -204,12 +204,27 @@ class EvidenceTest(unittest.TestCase):
 
 
 class ToolTest(unittest.TestCase):
-    def test_the_clone_has_to_be_at_the_pinned_commit(self):
-        with mock.patch.object(cov_report.toolchain, "find_repository", return_value=None), self.assertRaisesRegex(NotRun, "are not found"):
-            cov_report.merge_tool()
-        with mock.patch.object(cov_report.toolchain, "find_repository", return_value=Path("/clone")), \
-                mock.patch.object(cov_report.toolchain, "repository_commit", return_value="0" * 40), self.assertRaisesRegex(NotRun, "not at"):
-            cov_report.merge_tool()
+    PINNED = cov_report.toolchain.load_lock()["kirimasim"]["commit"]
+    NEWER, OTHER = "5" * 40, "0" * 40
+
+    def merge_tool(self, sources, simulator):
+        """The program from a clone at one commit, for a simulator of another one. None stands for what is not there."""
+        with mock.patch.multiple(cov_report.toolchain, find_repository=lambda name: Path("/clone") if sources else None, repository_commit=lambda path: sources,
+                                 find_kirimasim=lambda: Path("/bin/kirimasim") if simulator else None, kirimasim_version=lambda path: ("0.0.0", simulator[:12])):
+            return cov_report.merge_tool()
+
+    def test_the_clone_is_at_the_pinned_commit_or_at_that_of_the_simulator(self):
+        for sources, simulator in ((self.PINNED, self.PINNED), (self.NEWER, self.NEWER), (self.PINNED, self.NEWER), (self.PINNED, None)):
+            with self.subTest(sources=sources, simulator=simulator):
+                self.assertEqual(self.merge_tool(sources, simulator), Path("/clone/tools/merge_coverage.py"))
+
+    def test_any_other_clone_is_refused(self):
+        pinned = f"^the sources of kirimasim are at 000000000000, not at {self.PINNED[:12]} of tools.lock.json"
+        for simulator, more in ((self.PINNED, ""), (None, ""), (self.NEWER, ", and not at 555555555555 of the simulator in use")):
+            with self.subTest(simulator=simulator), self.assertRaisesRegex(NotRun, pinned + more + "$"):
+                self.merge_tool(self.OTHER, simulator)
+        with self.assertRaisesRegex(NotRun, "are not found"):
+            self.merge_tool(None, self.PINNED)
 
 
 if __name__ == "__main__":
