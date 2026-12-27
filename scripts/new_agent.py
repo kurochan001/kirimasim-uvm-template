@@ -27,7 +27,7 @@ SKELETON = Path(__file__).resolve().parent / "agent_skeleton"
 AGENT_FILES = ("if.sv", "agent_pkg.sv", "cfg.svh", "item.svh", "sequencer.svh", "driver.svh", "sink.svh", "monitor.svh",
                "coverage.svh", "agent.svh", "base_seq.svh", "send_seq.svh", "random_seq.svh")
 NAME = re.compile(r"[a-z][a-z0-9]*(_[a-z0-9]+)*")
-WIDEST = 64   # of a random variable in kirimasim 0.7.1
+WIDEST = 64   # of a random variable in kirimasim 0.7.4
 SIGNAL = re.compile(r"([a-z][a-z0-9]*(?:_[a-z0-9]+)*):([1-9][0-9]{0,3})")
 # What the skeleton itself calls something, in the interface, in the item or in a class of UVM that it extends
 TAKEN = frozenset("""valid ready clk rst_n payload checks_on cycle cb live idle waits was_reset timed_out has_unknown start_cycle

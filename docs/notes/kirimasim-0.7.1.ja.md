@@ -2,7 +2,7 @@
 
 [English](kirimasim-0.7.1.md) · 英語版が正本です。
 
-確認した版：kirimasim 0.7.1、UVM 2020.3.2、kirimasim-regress ee3f6af。
+2026-12-22 に、kirimasim 0.7.1、UVM 2020.3.2、kirimasim-regress ee3f6af で実行しました。固定する版は、その後 [0.7.4](kirimasim-0.7.4.ja.md) に移りました。
 
 2026-12-22 にテンプレートの固定版を 0.7.0 から [0.7.1](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1) に更新しました。配布バイナリとカバレッジ統合用のソースは、どちらもコミット `e7a1e0c8ec14` にそろえます。ハッシュの全桁は [tools.lock.json](../../tools.lock.json) にあります。
 

@@ -2,23 +2,25 @@
 
 [日本語](tool-gaps.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Checked with: kirimasim 0.7.1.
+Checked with: kirimasim 0.7.4.
 
-On 2026-12-22, the [Linux x86-64 release](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1) (`e7a1e0c8ec14`) ran nine examples that failed on 0.7.0 (G8 and G10–G17). Six of the gaps found before remain in this release, and G23 was found with it. Each still gives exit code 2 and the diagnostic recorded below. Five of these have fixes on `main` reported in the linked issues. Keep the workarounds until the pinned release runs the examples.
+On 2026-12-22, the [Linux x86-64 release](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1) (`e7a1e0c8ec14`) ran nine examples that failed on 0.7.0 (G8 and G10–G17). Six of the gaps found before remained in that release, and G23 was found with it.
 
-G2 concerns the macOS archive. G5 belongs to a separate checker, G18 to G22 to kirimasim-unr, and G24 and G26 to G29 to the other checker. The table distinguishes the result with the [pinned tools](../../tools.lock.json) from the state of each issue on 2026-12-22. The original symptoms and workarounds follow the table ([principle 6](../PLAN.md#3-principles)). Filing an issue in another repository requires the maintainer's approval.
+On 2026-12-27, the [Linux x86-64 release of 0.7.4](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.4) (`52b90da9e71d`) ran the examples of G4, G6, G7, G9 and G23, and G1 but for slices. Variants that have to fail did fail, at the expected edges. G3, G25 and the slices of G1 still end with exit code 2 and the diagnostic recorded below. The workarounds in the example design and its environment stay: they work with every version, and a change would need the whole regression again. New code can use the constructs directly.
+
+G2 concerns the macOS archive. G5 belongs to a separate checker, G18 to G22 to kirimasim-unr, and G24 and G26 to G29 to the other checker. The table distinguishes the result with the [pinned tools](../../tools.lock.json) from the state of each issue. The states of the issues of kirimasim are those of 2026-12-27, the others those of 2026-12-23. The original symptoms and workarounds follow the table ([principle 6](../PLAN.md#3-principles)). Filing an issue in another repository requires the maintainer's approval.
 
 | Gap | First seen with | Result with pinned tools | Issue |
 | --- | --- | --- | --- |
-| G1 Dynamic arrays and queues as open arrays of DPI-C | kirimasim 0.6.2 | Refused | [kirimasim #242](https://github.com/kurochan001/kirimasim/issues/242#issuecomment-7936312701) fixed on `main` |
+| G1 Dynamic arrays and queues as open arrays of DPI-C | kirimasim 0.6.2 | Runs in 0.7.4, but for slices of an array | [kirimasim #242](https://github.com/kurochan001/kirimasim/issues/242) closed |
 | G2 The macOS archive does not export the functions of `svdpi.h` | kirimasim 0.6.2, macOS arm64 archive | Fixed in 0.7.0 | [kirimasim #289](https://github.com/kurochan001/kirimasim/issues/289) closed |
 | G3 Arrays of queues of unpacked structures | kirimasim 0.7.0 | Refused | [kirimasim #299](https://github.com/kurochan001/kirimasim/issues/299) open |
-| G4 A variable index inside a concurrent assertion | kirimasim 0.7.0 | Refused | [kirimasim #228](https://github.com/kurochan001/kirimasim/issues/228#issuecomment-7934592324) fixed on `main` |
+| G4 A variable index inside a concurrent assertion | kirimasim 0.7.0 | Runs in 0.7.4 | [kirimasim #228](https://github.com/kurochan001/kirimasim/issues/228) closed |
 | G5 The time limits of the command line cannot be set | kirimasim-formal `5cca453` | Limits of 3 s and 25 s | [kirimasim-formal #6](https://github.com/kurochan001/kirimasim-formal/issues/6) open |
-| G6 A function call inside a concurrent assertion | kirimasim 0.7.0 | Refused | [kirimasim #308](https://github.com/kurochan001/kirimasim/issues/308#issuecomment-7934593811) fixed on `main` |
-| G7 The negation of `$past`, `$rose` or `$stable` in a concurrent assertion | kirimasim 0.7.0 | Refused | [kirimasim #309](https://github.com/kurochan001/kirimasim/issues/309#issuecomment-7934595682) fixed on `main` |
+| G6 A function call inside a concurrent assertion | kirimasim 0.7.0 | Runs in 0.7.4 | [kirimasim #308](https://github.com/kurochan001/kirimasim/issues/308) closed |
+| G7 The negation of `$past`, `$rose` or `$stable` in a concurrent assertion | kirimasim 0.7.0 | Runs in 0.7.4 | [kirimasim #309](https://github.com/kurochan001/kirimasim/issues/309) closed |
 | G8 `$past` with a gating expression | kirimasim 0.7.0 | Runs in 0.7.1 | [kirimasim #310](https://github.com/kurochan001/kirimasim/issues/310) closed |
-| G9 `$` as the index of a queue of unpacked structures | kirimasim 0.7.0 | Refused | [kirimasim #311](https://github.com/kurochan001/kirimasim/issues/311#issuecomment-7930342249) fixed on `main` |
+| G9 `$` as the index of a queue of unpacked structures | kirimasim 0.7.0 | Runs in 0.7.4 | [kirimasim #311](https://github.com/kurochan001/kirimasim/issues/311) closed |
 | G10 A member of a class with the name of an inherited virtual method | kirimasim 0.7.0 | Runs in 0.7.1 | [kirimasim #316](https://github.com/kurochan001/kirimasim/issues/316) closed |
 | G11 An array that is a member of a class as an open array of DPI-C | kirimasim 0.7.0 | Runs in 0.7.1 | [kirimasim #317](https://github.com/kurochan001/kirimasim/issues/317) closed |
 | G12 The assignment of a whole array to a member of a class | kirimasim 0.7.0 | Runs in 0.7.1 | [kirimasim #318](https://github.com/kurochan001/kirimasim/issues/318) closed |
@@ -32,7 +34,7 @@ G2 concerns the macOS archive. G5 belongs to a separate checker, G18 to G22 to k
 | G20 The fall of a register before its first reset | kirimasim-unr `c29566a` | `INCONCLUSIVE` | [kirimasim-unr #5](https://github.com/kurochan001/kirimasim-unr/issues/5) open |
 | G21 A property in a generate block | kirimasim-unr `c29566a`, kirimasim-formal `5cca453` | `ERROR` for the whole block | [kirimasim-unr #2](https://github.com/kurochan001/kirimasim-unr/issues/2), [kirimasim-formal #8](https://github.com/kurochan001/kirimasim-formal/issues/8) open |
 | G22 An assertion of several cycles in the block of a proved point | kirimasim-unr `c29566a` | `UNREACHABLE`, but no candidate | [kirimasim-unr #6](https://github.com/kurochan001/kirimasim-unr/issues/6) open |
-| G23 A member of an unpacked structure in a concurrent assertion | kirimasim 0.7.1 | Refused | [kirimasim #345](https://github.com/kurochan001/kirimasim/issues/345) open |
+| G23 A member of an unpacked structure in a concurrent assertion | kirimasim 0.7.1 | Runs in 0.7.4 | [kirimasim #345](https://github.com/kurochan001/kirimasim/issues/345) closed |
 | G24 An assignment to a part of a vector in combinational logic | kirimasim-formal-native `1cecfc1` | Refused, as its README says | [kirimasim-formal-native #14](https://github.com/kurochan001/kirimasim-formal-native/issues/14) open |
 | G25 A random variable, or a `default` bin, of more than 64 bits | kirimasim 0.7.1 | Refused | [kirimasim #349](https://github.com/kurochan001/kirimasim/issues/349) open |
 | G26 An open output of an instance | kirimasim-formal-native `1cecfc1` | Refused, as its README says | [kirimasim-formal-native #16](https://github.com/kurochan001/kirimasim-formal-native/issues/16) open |
@@ -48,10 +50,11 @@ Run `python3 docs/notes/m0-probes/run.py --out work/gap-dpi --only dpi_arrays` f
 
 Found on 2026-12-19, in the [trials of M0](m0-probes.md#dpi-c-with-open-arrays).
 
-- What happens: a dynamic array or a queue passed to an [open array](../GLOSSARY.md#open-array) ends the run before simulation, with exit code 2 and `unsupported: DPI-C open array actual without fixed unpacked storage (not implemented yet)`. A slice of a fixed-size array is refused with the same message. kirimasim's reference manual names fixed-size arrays alone as supported.
-- Reproduction: [gap_dynamic.sv](m0-probes/dpi_arrays/gap_dynamic.sv) and [gap_queue.sv](m0-probes/dpi_arrays/gap_queue.sv). The trial `dpi_arrays` checks the diagnostic for both on 0.7.1, as it did on 0.6.2 and 0.7.0. A separate check also confirmed the refusal of a slice (`data[0:2]` of a four-byte array).
+- In 0.7.4 a dynamic array and a queue go in: the CRC-32C of `'{1, 2, 3}` is `f130f21e` for both, and an empty array and one of 4096 bytes give the right values too. A slice of a fixed-size array, such as `data[0:2]`, is still refused, with exit code 2 and `unsupported: DPI-C open array actual without fixed unpacked storage (not implemented yet)`. An unsized `output` takes neither, as IEEE 1800-2023, 7.7, says according to the message. Nobody has compared this with the text.
+- Up to 0.7.1 a dynamic array or a queue passed to an [open array](../GLOSSARY.md#open-array) ended the run in the same way.
+- Reproduction: [gap_slice.sv](m0-probes/dpi_arrays/gap_slice.sv) for the slice. The trial `dpi_arrays` checks its diagnostic, and the values of [gap_dynamic.sv](m0-probes/dpi_arrays/gap_dynamic.sv) and [gap_queue.sv](m0-probes/dpi_arrays/gap_queue.sv).
 - Effect: the reference model (section 7.4 of the plan) takes data of 1 to 4096 bytes.
-- Workaround: pass a fixed-size array of the largest size, with the length as another argument. Arrays of fixed size work in both directions. The reference model of cmd_dma takes its data this way since M2, with arrays of 4096 bytes.
+- Workaround for a slice, and for versions before: pass a fixed-size array of the largest size, with the length as another argument. Arrays of fixed size work in both directions. The reference model of cmd_dma takes its data this way since M2, with arrays of 4096 bytes.
 
 ## G2 The macOS archive does not export the functions of svdpi.h
 
@@ -69,7 +72,7 @@ Found on 2026-12-19, in the [trials of M0](m0-probes.md#dpi-c-with-open-arrays).
 
 Found on 2026-12-19, while the testbench of cmd_dma was written.
 
-- What happens: a fixed-size array whose elements are queues of an unpacked structure stops the run before simulation, with exit code 2 and `unsupported: type 'struct{...}' (not implemented yet)`. The message names only the structure. Each of these works: a variable of the structure, one queue of it, an array of queues of `int`, an array of queues of a packed structure, and an array of queues of class handles. Tried again on 2026-12-20: dynamic and associative arrays of the structure are refused inside a fixed-size array too, and so is a queue of the structure as a member of another structure. A dynamic or associative array of such queues works.
+- What happens: a fixed-size array whose elements are queues of an unpacked structure stops the run before simulation, with exit code 2 and, in 0.7.4, `unsupported: a fixed-size array of queues of unpacked structures (not implemented yet)`. Up to 0.7.1 the message named only the structure. Each of these works: a variable of the structure, one queue of it, an array of queues of `int`, an array of queues of a packed structure, and an array of queues of class handles. Tried on 2026-12-20, and again with 0.7.4 on 2026-12-27: dynamic and associative arrays of the structure are refused inside a fixed-size array too, and so is a queue of the structure as a member of another structure. A dynamic or associative array of such queues works.
 - Reproduction: [array_of_queues.sv](tool-gaps/array_of_queues.sv).
 - Effect: a scoreboard often keeps one queue of expected transactions for each channel.
 - Workaround: a packed structure, where every member is integral. `tests/sims/dma/tb_dma.sv` does so.
@@ -78,10 +81,11 @@ Found on 2026-12-19, while the testbench of cmd_dma was written.
 
 Found on 2026-12-19, while the properties of the arbiter were written.
 
-- What happens: a property with `value[index]`, where `index` is a signal, stops the run before simulation, with exit code 2 and `unsupported: runtime selection in a sampled operand (not implemented yet)`. A constant index works.
+- In 0.7.4 the property runs. With `value` at `4'b1011` and an index that counts up, it failed at the two edges where the bit is 0, and at no other.
+- Up to 0.7.1 a property with `value[index]`, where `index` is a signal, stopped the run before simulation, with exit code 2 and `unsupported: runtime selection in a sampled operand (not implemented yet)`. A constant index works.
 - Reproduction: [sampled_index.sv](tool-gaps/sampled_index.sv).
 - Effect: properties about the chosen one of several requests.
-- Workaround: select the bit in an `assign` outside the property, and use that signal. Its sampled value is the same, as it changes with its inputs. `rtl/cmd_dma_arb.sv` does so.
+- Workaround for versions before: select the bit in an `assign` outside the property, and use that signal. Its sampled value is the same, as it changes with its inputs. `rtl/cmd_dma_arb.sv` does so.
 
 ## G5 Fixed time limits of kirimasim-formal
 
@@ -96,19 +100,21 @@ Found on 2026-12-20, in the [experiments with the checkers](m2-formal.md#the-sec
 
 Found on 2026-12-20, while the rules of the AXI4 interface were written.
 
-- What happens: a property that calls a function with signals as arguments stops the run before simulation, with exit code 2 and `unsupported: sampled operand of this form (not implemented yet)`. Constant arguments make no difference, and `$countones` is refused too. The system functions `$stable`, `$past` and `$isunknown` work.
+- In 0.7.4 the property runs, and `$countones` does too. With a value that counts up by one, `is_even(value)` failed at the edges with an odd value alone.
+- Up to 0.7.1 a property that calls a function with signals as arguments stopped the run before simulation, with exit code 2 and `unsupported: sampled operand of this form (not implemented yet)`. Constant arguments made no difference, and `$countones` was refused too. The system functions `$stable`, `$past` and `$isunknown` worked.
 - Reproduction: [function_in_property.sv](tool-gaps/function_in_property.sv).
 - Effect: rules that need some arithmetic, such as a burst that must not cross a 4 KiB boundary.
-- Workaround: call the function in an `assign` outside the property, and use that signal. Its sampled value is the same, as it changes with its inputs. `tb/agents/axi4_mem/axi4_if.sv` does so.
+- Workaround for versions before: call the function in an `assign` outside the property, and use that signal. Its sampled value is the same, as it changes with its inputs. `tb/agents/axi4_mem/axi4_if.sv` does so.
 
 ## G7 The negation of $past, $rose or $stable in a concurrent assertion
 
 Found on 2026-12-20, in the [trial of the APB agent](m3-trials.md).
 
-- What happens: a property with `!$past(b)`, `!$rose(b)` or `!$stable(b)` stops the run before simulation, with exit code 2 and `unsupported: effectful sampled operand (not implemented yet)`. The same holds for `~`, `-` and the reduction operators, and for `$fell`, `$changed` and `$sampled`. `!$isunknown(b)`, comparisons and operators with two operands work.
+- In 0.7.4 these properties run. With a `b` that changes before each edge, `!$past(b)` and `!$rose(b)` failed at every second edge, as they should, and `!$stable(b)` at none.
+- Up to 0.7.1 a property with `!$past(b)`, `!$rose(b)` or `!$stable(b)` stopped the run before simulation, with exit code 2 and `unsupported: effectful sampled operand (not implemented yet)`. The same held for `~`, `-` and the reduction operators, and for `$fell`, `$changed` and `$sampled`. `!$isunknown(b)`, comparisons and operators with two operands worked.
 - Reproduction: [not_of_past.sv](tool-gaps/not_of_past.sv).
 - Effect: many common properties. The message does not point at the negation, so the cause takes time to find.
-- Workaround: a comparison, such as `$past(b) == 1'b0`.
+- Workaround for versions before: a comparison, such as `$past(b) == 1'b0`.
 
 ## G8 $past with a gating expression
 
@@ -124,10 +130,11 @@ Found on 2026-12-20, in the [trial of the APB agent](m3-trials.md).
 
 Found on 2026-12-20, in the [trial of the APB agent](m3-trials.md).
 
-- What happens: `log[$].number`, where `log` is a queue of an unpacked structure, stops the run before simulation, with exit code 2 and `unsupported: '$' in a select of a container of unpacked structures (not implemented yet)`. So do `log[$]` and `log[$-1].number`, read or written. Queues of `int` and of packed structures work.
+- In 0.7.4 `log[$].number`, `log[$-1].number` and `log[$]` read the right entries, and an assignment to `log[$].number` changes the last one.
+- Up to 0.7.1 `log[$].number`, where `log` is a queue of an unpacked structure, stopped the run before simulation, with exit code 2 and `unsupported: '$' in a select of a container of unpacked structures (not implemented yet)`. So did `log[$]` and `log[$-1].number`, read or written. Queues of `int` and of packed structures worked.
 - Reproduction: [last_of_queue.sv](tool-gaps/last_of_queue.sv).
 - Effect: testbenches that look at the newest entry of a record.
-- Workaround: `log[log.size()-1].number`.
+- Workaround for versions before: `log[log.size()-1].number`.
 
 ## G10 A member of a class with the name of an inherited virtual method
 
@@ -258,11 +265,11 @@ Found on 2026-12-22, with covers added to `cmd_dma_irq` for an exercise.
 
 Found on 2026-12-23, with an assertion about the commands that the testbench holds in an array of structures.
 
-- What happens: an assertion reads a member of an unpacked structure, such as `entries[1].valid`. kirimasim ends with exit code 2 and `unsupported: nonintegral sampled operand`. An element of an unpacked array with a constant index gives the same message, also when the element is one bit or a packed structure. A variable of a packed structure works.
+- In 0.7.4 an assertion can read a member of an unpacked structure, of a variable and of an element of an array. `entries[1].valid`, which rises after the first edge, failed at that edge alone.
+- Up to 0.7.1 an assertion that reads such a member, such as `entries[1].valid`, ended the run with exit code 2 and `unsupported: nonintegral sampled operand`. An element of an unpacked array with a constant index gave the same message, also when the element is one bit or a packed structure. A variable of a packed structure worked.
 - Reproduction: [struct_member_in_property.sv](tool-gaps/struct_member_in_property.sv).
-- On `main`: at `ab81fb45836b`, tried on 2026-12-23 on macOS arm64, the elements of an array work, those of a packed structure too. A member of an unpacked structure is still refused, and the issue asks for this form.
 - Effect: a checker cannot name its own records in a property.
-- Workaround: give the value to a signal of its own with `assign`, and read this signal in the property. `cmd_dma_state_checker.sv` does so.
+- Workaround for versions before: give the value to a signal of its own with `assign`, and read this signal in the property. `cmd_dma_state_checker.sv` does so.
 
 ## G24 An assignment to a part of a vector in combinational logic
 
@@ -280,7 +287,7 @@ Found on 2026-12-23, with an agent for a bus with 128 bits of data.
 
 - What happens: a class with `rand bit [127:0] data` ends the run before simulation, with exit code 2 and `unsupported: rand variable wider than 64 bits (not implemented yet)`. A `default` bin of a coverpoint of this width gives a message of the same kind.
 - Reproduction: [wide_random.sv](tool-gaps/wide_random.sv).
-- On `main`: at `ab81fb45836b`, tried on 2026-12-23 on macOS arm64, both are still refused.
+- In 0.7.4, tried on 2026-12-27 on Linux x86-64, both are still refused.
 - Effect: `scripts/new_agent.py` takes no signal of more than 64 bits.
 - Workaround: an array of random words of up to 64 bits, such as `rand bit [63:0] data[2]`, which the driver puts together. Tried on 2026-12-23 with 0.7.1.
 

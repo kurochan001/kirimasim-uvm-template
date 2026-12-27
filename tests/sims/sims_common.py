@@ -89,13 +89,8 @@ def gaps(work: Path) -> list[str]:
         raise NotRun("kirimasim is not found")
     reasons = []
     for name, message in (
-            ("array_of_queues", "unsupported: type 'struct{"),
-            ("sampled_index", "unsupported: runtime selection in a sampled operand"),
-            ("function_in_property", "unsupported: sampled operand of this form"),
-            ("not_of_past", "unsupported: effectful sampled operand"),
-            ("struct_member_in_property", "unsupported: nonintegral sampled operand"),
-            ("wide_random", "unsupported: rand variable wider than 64 bits"),
-            ("last_of_queue", "unsupported: '$' in a select of a container of unpacked structures")):
+            ("array_of_queues", "unsupported: a fixed-size array of queues of unpacked structures"),
+            ("wide_random", "unsupported: rand variable wider than 64 bits")):
         code, log, _ = simulate(work, f"gap_{name}", [f"docs/notes/tool-gaps/{name}.sv"])
         if code != 2 or message not in log:
             reasons.append(f"{name}: expected exit code 2 and {message!r}, got exit code {code}")
@@ -108,6 +103,11 @@ def gaps(work: Path) -> list[str]:
     for path in (gate, branches):
         path.unlink(missing_ok=True)
     for name, expected, options in (
+            ("sampled_index", "done", []),
+            ("function_in_property", "done", []),
+            ("not_of_past", "done", []),
+            ("struct_member_in_property", "done", []),
+            ("last_of_queue", "done 3", []),
             ("past_with_gate", "done", [f"--coverage={gate}"]),
             ("member_hides_method", "done 3", []),
             ("member_array_to_dpi", "done 47", ["-sv_lib", str(library)]),

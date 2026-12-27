@@ -3,7 +3,7 @@
 [日本語](README.ja.md) · [Run from a clone](docs/learn/00-run-template.md) · [Documents](docs/README.md) · [Development plan](docs/PLAN.md) · [Handoff](HANDOFF.md) · [User manual](docs/manual/USER_MANUAL.md) · [Course](docs/learn/README.md) · [FAQ](docs/FAQ.md) · [Glossary](docs/GLOSSARY.md)
 
 [![Version: 0.0.0 pre-release](https://img.shields.io/badge/version-0.0.0%20pre--release-875400)](CHANGELOG.md)
-[![kirimasim 0.7.1](https://img.shields.io/badge/kirimasim-0.7.1-1f497d)](docs/notes/kirimasim-0.7.1.md)
+[![kirimasim 0.7.4](https://img.shields.io/badge/kirimasim-0.7.4-1f497d)](docs/notes/kirimasim-0.7.4.md)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
 A verification environment in UVM that runs on open-source tools alone. Run it on the example, a small DMA engine with command queues, or [make a project](#start-your-own-project) for a design of your own.
@@ -43,7 +43,7 @@ The [documentation guide](docs/README.md) lists everything, by reader and by tas
 This needs Linux x86-64 or macOS on Apple silicon, Python 3.12 or later, a C++ compiler and a release of kirimasim. The [tutorial](docs/learn/00-run-template.md) has the installation, and each line that you should see.
 
 ```sh
-export KIRIMASIM=/path/to/kirimasim-0.7.1-macos-arm64/bin/kirimasim   # or kirimasim-0.7.1-linux-x86_64
+export KIRIMASIM=/path/to/kirimasim-0.7.4-macos-arm64/bin/kirimasim   # or kirimasim-0.7.4-linux-x86_64
 python3 scripts/dv.py fetch-uvm
 python3 scripts/dv.py doctor
 python3 scripts/dv.py sim --test t_smoke --seed 1 --out work/first
@@ -80,7 +80,7 @@ Programs can call it too, and get an answer in JSON. The source of kirimasim-vsc
 
 ## Status
 
-There are 91 [UVM tests](docs/guide/environment.md) on kirimasim 0.7.1. The last three nightly runs with new seeds and the regression with fixed seeds passed all of their 323 simulations and 114 of the 117 items, 27 of them judged from assertions and covers and eight from formal checks ([record](docs/notes/m8-regression.md)). The other three items are reviews of the RTL by a person, which the maintainer [accepted](docs/reviews/rtl-2026-12-23.md) on 2026-12-23. See [tool gaps](docs/notes/tool-gaps.md) for the workarounds that still apply.
+There are 91 [UVM tests](docs/guide/environment.md). The last three nightly runs with new seeds and the regression with fixed seeds passed all of their 323 simulations and 114 of the 117 items, 27 of them judged from assertions and covers and eight from formal checks ([record](docs/notes/m8-regression.md)). These runs used kirimasim 0.7.1. With 0.7.4 the 323 simulations and the 27 items pass too ([check](docs/notes/kirimasim-0.7.4.md)). The other three items are reviews of the RTL by a person, which the maintainer [accepted](docs/reviews/rtl-2026-12-23.md) on 2026-12-23. See [tool gaps](docs/notes/tool-gaps.md) for the workarounds that still apply.
 
 The milestones M0 to M8 of the [plan](docs/PLAN.md#15-milestones) are done, but for two trials on GitHub: the weekly run with the `main` of kirimasim, and a project made with "Use this template". M9 has [tried the template on a second design](docs/notes/m9-second-design.md). Version 0.0.0 is a [pre-release](CHANGELOG.md), and 0.1.0 comes at the end of M9. The example is [not signed off](docs/signoff/README.md#the-example), on purpose: its record shows how the open points look.
 
@@ -120,7 +120,7 @@ The [user manual](docs/manual/USER_MANUAL.md#the-commands-at-a-glance) has all o
 
 | Tool | Role |
 | --- | --- |
-| [kirimasim 0.7.1](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1) | SystemVerilog simulator: UVM, DPI-C, assertions, coverage |
+| [kirimasim 0.7.4](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.4) | SystemVerilog simulator: UVM, DPI-C, assertions, coverage |
 | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | Regressions from a verification plan, with Excel reports |
 | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal) and [kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native) | Bounded model checking of assertions and covers |
 | [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | Witnesses for missed covers, and checked proofs of unreachability |

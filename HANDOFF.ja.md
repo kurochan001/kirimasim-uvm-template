@@ -6,7 +6,7 @@
 
 ## 現在地
 
-保守者は 2026-12-19 に計画 0.9 を承認し、[計画](docs/PLAN.ja.md)の 16 節のすべての行でおすすめを選びました。計画 0.10 にこれを、計画 0.11 に検証項目表のレイアウトを、計画 0.12 に計画のブックのレイアウトを、計画 0.13 に 2 つの検査器の実験を、計画 0.14 に 2 つのブックの TOML の写しを、計画 0.15 に記入例の 24 週を、計画 0.16 にどのエージェントがドライバとシーケンサを持つかを、計画 0.17 にマイルストーン M3b を、計画 0.18 に M4 の結果を、計画 0.19 に M5 の結果を、計画 0.20 に新しい 3 つのフォーマルの対象を、計画 0.21 に M6 の結果を、計画 0.22 にコマンド `dv.py create` を、計画 0.23 に 12 節のコマンドの表を記録しています。計画 0.24 ではシミュレータの版と CI の説明を更新しました。計画 0.25 には M7 の結果を記録し、計画 0.26 では M8 から UNR のランナーを外しました。計画 0.27 では、コマンド `signoff` と `figures`、オプション `--master-seed` を加えました。計画 0.28 には M8 の結果を記録しました。保守者は 2026-12-23 に両方を承認しました。計画 0.29 には、同じ日の保守者の求めで、WSL2 での検査の結果を記録しました。計画 0.30 には M9 の結果を、計画 0.31 には、中に別のブロックを持つフォーマルの対象を、計画 0.32 には、WSL2 での回帰の全体の結果を記録しました。計画 0.33 では `cmd_dma_wr` を、計画 0.34 では `cmd_dma_top` を、計画 0.35 では `cmd_dma_rd` を、フォーマルの対象にしました。計画 0.36 には、kirima-meta への登録の決定を記録しました。計画 0.37 では、オプション `--wave-rerun` を加えました。
+保守者は 2026-12-19 に計画 0.9 を承認し、[計画](docs/PLAN.ja.md)の 16 節のすべての行でおすすめを選びました。計画 0.10 にこれを、計画 0.11 に検証項目表のレイアウトを、計画 0.12 に計画のブックのレイアウトを、計画 0.13 に 2 つの検査器の実験を、計画 0.14 に 2 つのブックの TOML の写しを、計画 0.15 に記入例の 24 週を、計画 0.16 にどのエージェントがドライバとシーケンサを持つかを、計画 0.17 にマイルストーン M3b を、計画 0.18 に M4 の結果を、計画 0.19 に M5 の結果を、計画 0.20 に新しい 3 つのフォーマルの対象を、計画 0.21 に M6 の結果を、計画 0.22 にコマンド `dv.py create` を、計画 0.23 に 12 節のコマンドの表を記録しています。計画 0.24 ではシミュレータの版と CI の説明を更新しました。計画 0.25 には M7 の結果を記録し、計画 0.26 では M8 から UNR のランナーを外しました。計画 0.27 では、コマンド `signoff` と `figures`、オプション `--master-seed` を加えました。計画 0.28 には M8 の結果を記録しました。保守者は 2026-12-23 に両方を承認しました。計画 0.29 には、同じ日の保守者の求めで、WSL2 での検査の結果を記録しました。計画 0.30 には M9 の結果を、計画 0.31 には、中に別のブロックを持つフォーマルの対象を、計画 0.32 には、WSL2 での回帰の全体の結果を記録しました。計画 0.33 では `cmd_dma_wr` を、計画 0.34 では `cmd_dma_top` を、計画 0.35 では `cmd_dma_rd` を、フォーマルの対象にしました。計画 0.36 には、kirima-meta への登録の決定を記録しました。計画 0.37 では、オプション `--wave-rerun` を加えました。計画 0.38 では、固定する版を kirimasim 0.7.4 に移しました。
 
 M0 は終わりました。決まり（[CONTRIBUTING.ja.md](CONTRIBUTING.ja.md)）、[tools.lock.json](tools.lock.json)、`scripts/dv.py`（`doctor` と `fetch-uvm`）、`scripts/verdict.py`、`scripts/toolchain.py`、`tools/check_docs.py`、`tools/local_ci.py`、CI のワークフロー、単体試験、最初の文書（[案内](docs/README.ja.md)）、[M0 の試行](docs/notes/m0-probes.ja.md)があります。検査と試行は、UVM 2020.3.2 を使って、macOS arm64 と ubuntu-24.04 の [CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) で通ります。macOS でオープン配列の試行にソースビルドが必要だったのは 0.6.2 のときです（G2）。
 
@@ -186,6 +186,8 @@ M9 は、2026-12-23 に `5d3c40b` としてプッシュしました。`tools/loc
 
 2026-12-27 に、保守者が [issue 1](https://github.com/kurochan001/kirimasim-uvm-template/issues/1) の実施を認めました。`dv.py regress --wave-rerun` は、シミュレーションの不合格のジョブをもう一度実行し、その波形を書きます（[マニュアル](docs/manual/USER_MANUAL.ja.md#不合格の波形を残す)）。1 回目の結果が残り、まとめに波形の場所が載ります。そのために、検証項目表のシート `defaults` に項目 `wave_arg` を加えました。承認のある行は変えていません。試行には UVM 2020.3.1 を使いました。固定版で繰り返すことは、[計画の 18 節](docs/PLAN.ja.md#18-未確認のことと確かめ方)にあります。ワークフローは、このオプションを使いません。
 
+同じ日に、保守者の了承を得て、シミュレータを [0.7.4](docs/notes/kirimasim-0.7.4.ja.md) に移しました。検査 `gaps` は、14 の例を動くもの、2 つの例を拒否されるものとして扱います。Linux と UVM 2020.3.1 で、323 回のシミュレーションと、アサーションと cover で判定する 27 項目が合格し、カバレッジは前と同じでした。残っていることは、記録の[最後の節](docs/notes/kirimasim-0.7.4.ja.md#未確認)にあります。最初に確かめるのは、第 7 章と第 8 章の表です。固定版の UVM があるマシンが要ります。
+
 ## 最初の作業
 
 1. [AGENTS.md](AGENTS.ja.md) と[計画](docs/PLAN.ja.md)の全体を読みます。
@@ -199,7 +201,7 @@ M9 は、2026-12-23 に `5d3c40b` としてプッシュしました。`tools/loc
 4. 計画のブックを正しく保ちます。承認の後に変わった行には、新しい承認が要ります。計画のブックを変えるたびに `dv.py vplan check` と `dv.py vplan export` を動かし、TOML の写しと一緒にコミットします。検証項目表や仕様書を変えた後は、先に `dv.py vplan sources` を動かします。RTL を変えた後は、`mutants/` のパッチがまだ当たることを確かめます。当たらないものは `scripts/mutate.py` が拒否します。
 5. M3b を閉じます。M9 はプッシュしたので、いつでもできます。保守者は 1 回、「Use this template」で作ったリポジトリで README の手順を試します。
    新しいファイルには、`init/files.toml` の行が要ります。題材のファイルは分類 `example` に入れます。共通のファイルがそれを必要としてはいけません。
-6. M8 を閉じます。GitHub での `kirimasim-main.yml` の最初の実行（土曜日）を見て、そこで分かったことを直します。夜間回帰が不合格になったら、先にそれを見ます。
+6. M8 を閉じます。`kirimasim-main.yml` を直します。2026-12-27 の[最初の実行](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51998828306)では、217 ジョブがすべて合格しました。その後、`dv.py regress` が終了値 3 で止まりました。カバレッジの統合には固定したコミットのソースが要りますが、このワークフローにあるのは `main` のソースだからです。夜間回帰が不合格になったら、先にそれを見ます。
    テストか環境か RTL を変えたら、回帰の全体をもう一度動かします。`dv.py regress --tag functional --evidence --formal` の後に `dv.py vplan progress` です。フォーマルの検査と同時に、ほかのものを動かしてはいけません。
 7. M9 を閉じます。下にある、保守者を待つ点を済ませ、その後で版 0.1.0 を用意します。プレリリース 0.0.0 の依頼は、0.1.0 の了承ではありません。保守者の了承なしに、タグを付けたり公開したりしてはいけません。
 8. 複数のファイルでできたフォーマルの対象は、[段階](docs/notes/formal-files-proposal.ja.md#段階) F1 から F4 まで終わりました。`cmd_dma_fetch` のように対象を増やすときは、先に提案が要ります。
@@ -208,7 +210,7 @@ M9 は、2026-12-23 に `5d3c40b` としてプッシュしました。`tools/loc
 
 ## ツールの入手先
 
-- kirimasim：0.7.1 のリリースアーカイブ（Linux x86-64 は glibc 2.38 以降、macOS arm64）。kirimasim の USER_MANUAL の「Build and version」と「Use a release in CI」を見ます。`--tier=native` には C++20 のコンパイラが要ります。
+- kirimasim：0.7.4 のリリースアーカイブ（Linux x86-64 は glibc 2.38 以降、macOS arm64）。kirimasim の USER_MANUAL の「Build and version」と「Use a release in CI」を見ます。`--tier=native` には C++20 のコンパイラが要ります。
 - UVM 2020.3.2：Accellera の公式の配布元。SHA-256 は kirimasim-uvm-tests の `third_party/uvm.lock` に記録されています。アーカイブをその値と比べ、値の出どころを記録します。
 - kirimasim-regress、kirimasim-unr、kirimasim-formal、kirimasim-formal-native：このリポジトリの外に、`tools.lock.json` のコミットで clone し、各 README に従います。kirimasim-unr は M0（小さな試しのブロックでの `scan`）、kirimasim-regress は M1b（`plan validate` と `plan export`）、2 つの検査器は M2 の実験から使います。kirimasim-formal に要るものは、[記録](docs/notes/m2-formal.ja.md#kirimasim-formal-に要るもの)にあります。
 - M1 では、仕様書を手で編集するための Word か LibreOffice と、M1b と M1c の試行（計画の 6.5 節と 5.2 節）のための AI アシスタントを使います。どちらも、その材料、空のブック、プロンプトだけを見せた新しいセッションで行います。後のマイルストーンでも、2.1 節のほかの作業を同じように試し、`docs/ai/TRIALS.md` に記録します。リポジトリのどこからも AI のサービスは呼びません。

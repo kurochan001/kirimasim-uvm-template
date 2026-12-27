@@ -52,9 +52,9 @@ printf '%s\n' "$platform"
 Continue if you see `linux-x86_64` or `macos-arm64`. For `unsupported`, check the OS and CPU in step 1. Verify the SHA-256 of the download against [tools.lock.json](../../tools.lock.json) in your clone.
 
 ```sh
-archive="kirimasim-0.7.1-$platform.tar.gz"
+archive="kirimasim-0.7.4-$platform.tar.gz"
 curl -fL --retry 3 -o "$KIRIMA_TOOLS/$archive" \
-  "https://github.com/kurochan001/kirimasim/releases/download/v0.7.1/$archive"
+  "https://github.com/kurochan001/kirimasim/releases/download/v0.7.4/$archive"
 python3 - "$platform" "$KIRIMA_TOOLS/$archive" <<'PY'
 import hashlib, json, pathlib, sys
 pin = json.loads(pathlib.Path("tools.lock.json").read_text())["tools"]["kirimasim"]
@@ -70,7 +70,7 @@ Extract the archive only after you see `SHA-256 OK`. Fetch UVM from Accellera fo
 
 ```sh
 tar -xzf "$KIRIMA_TOOLS/$archive" -C "$KIRIMA_TOOLS"
-export KIRIMASIM="$KIRIMA_TOOLS/kirimasim-0.7.1-$platform/bin/kirimasim"
+export KIRIMASIM="$KIRIMA_TOOLS/kirimasim-0.7.4-$platform/bin/kirimasim"
 "$KIRIMASIM" --version
 unset UVM_HOME
 python3 scripts/dv.py fetch-uvm
@@ -84,7 +84,7 @@ python3 scripts/dv.py doctor
 
 | Output | What to check |
 | --- | --- |
-| `ok` | Look for kirimasim `0.7.1 (e7a1e0c8ec14)` and UVM `2020.3.2`. Check Python, openpyxl and et-xmlfile too. |
+| `ok` | Look for kirimasim `0.7.4 (52b90da9e71d)` and UVM `2020.3.2`. Check Python, openpyxl and et-xmlfile too. |
 | `not found` | There is no clone of this tool in `KIRIMA_TOOLS` yet. The first test runs without kirimasim-regress, kirimasim-unr, the two formal checkers and the VS Code extension. |
 | `MISSING`, `DIFFERS` | Check the tool on that line. Run the command again and look for `0 problem(s)`. |
 
@@ -140,14 +140,14 @@ python3 scripts/dv.py sim --test t_smoke --seed 2 --waves --out work/second
 The report uses `tools/merge_coverage.py`, which comes with the source. Clone kirimasim at the release tag. There is no need to build the simulator.
 
 ```sh
-git clone --depth 1 --branch v0.7.1 \
+git clone --depth 1 --branch v0.7.4 \
   https://github.com/kurochan001/kirimasim.git "$KIRIMA_TOOLS/kirimasim"
 git -C "$KIRIMA_TOOLS/kirimasim" rev-parse --short=12 HEAD
 python3 scripts/dv.py cov-report work/first --out work/first-report
 head -n 12 work/first-report/coverage.md
 ```
 
-Git reports a detached HEAD because you selected a tag. It may also warn that the tag `is not a commit!`, which does no harm. Check that the commit is `e7a1e0c8ec14`. Open `work/first-report/coverage.md`. This report covers just the first seed. One 64-byte COPY leaves many bins empty. The numbers in the table of step 6 are in the line `cmd_dma: 1 runs; ...`, which the command prints last.
+Git reports a detached HEAD because you selected a tag. It may also warn that the tag `is not a commit!`, which does no harm. Check that the commit is `52b90da9e71d`. Open `work/first-report/coverage.md`. This report covers just the first seed. One 64-byte COPY leaves many bins empty. The numbers in the table of step 6 are in the line `cmd_dma: 1 runs; ...`, which the command prints last.
 
 ## 6. Run a smoke regression (optional)
 
@@ -771,7 +771,7 @@ case "$(uname -s)-$(uname -m)" in
   Darwin-arm64) platform=macos-arm64 ;;
   *) platform=unsupported ;;
 esac
-export KIRIMASIM="$KIRIMA_TOOLS/kirimasim-0.7.1-$platform/bin/kirimasim"
+export KIRIMASIM="$KIRIMA_TOOLS/kirimasim-0.7.4-$platform/bin/kirimasim"
 unset UVM_HOME
 python3 scripts/dv.py doctor
 ```

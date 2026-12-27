@@ -412,7 +412,7 @@ A file that does not have this form fails the run. From the values `dv.py sim` a
 | `covers` | Every cover statement of all the builds with its place, and `successes` added over the builds |
 | `never.bins`, `never.covers`, `never.code` | The bins of each covergroup, the cover statements and the points of the design that no run of any build reached, the latter two with their places. `dv.py unr` starts from them |
 
-kirimasim 0.7.1 also supports expression and FSM coverage. The template selects `--code-coverage=line,branch,toggle` in `scripts/sim.py`. The summary has no expression or FSM totals. The lines of properties can count zero although their covers match. To check an assertion, use its own results and covers. A line count alone cannot tell whether the antecedent occurred.
+kirimasim also supports expression and FSM coverage. The template selects `--code-coverage=line,branch,toggle` in `scripts/sim.py`. The summary has no expression or FSM totals. In 0.7.4 a concurrent assertion that stands in a module has no line point. In 0.7.1 it had one, which stayed at zero although its cover matched. To check an assertion, use its own results and covers. A line count alone cannot tell whether the antecedent occurred.
 
 ## Evidence for an item
 

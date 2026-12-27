@@ -72,7 +72,7 @@ DMA の単体テストには Python、kirimasim、UVM、C++ コンパイラを�
 
 ### kirimasim や UVM の別の版を使えますか
 
-使えます。固定した版と異なると `dv.py doctor` が `DIFFERS` を表示します。カバレッジの統合時には `KIRIMA_TOOLS` の下のソースのコミットも照合します。版を更新するときは[更新手順](notes/kirimasim-0.7.1.ja.md)に沿って 2 つのワークフローと計画のブックもそろえます。
+使えます。固定した版と異なると `dv.py doctor` が `DIFFERS` を表示します。カバレッジの統合時には `KIRIMA_TOOLS` の下のソースのコミットも照合します。版を更新するときは[更新手順](notes/kirimasim-0.7.4.ja.md#固定する版を変えるとき)に沿って 2 つのワークフローと計画のブックもそろえます。
 
 ### Windows で動きますか
 
@@ -330,23 +330,23 @@ Excel のファイルでは何が変わったかを git が示せませんが、
 
 ### kirimasim が `unsupported` や `internal error` で止まります。どうしますか
 
-終了値 2 は未対応の書き方、3 は内部エラーです。次の表には 0.7.1 の Linux 版で引き続きエラーになる例を載せました。開発ブランチで直った修正がリリースに入るまでには時間差があります。使用中の版を[再現例と確認結果](notes/tool-gaps.ja.md)で確かめてください。
+終了値 2 は未対応の書き方、3 は内部エラーです。次の表のうち、最初の 2 つは 0.7.4 の Linux 版でもエラーになります。残りは、0.7.1 までの版でエラーになります。開発ブランチで直った修正がリリースに入るまでには時間差があります。使用中の版を[再現例と確認結果](notes/tool-gaps.ja.md)で確かめてください。
 
 | これの代わりに | こう書く | 不足 |
 | --- | --- | --- |
-| DPI-C の引数に、動的配列やキュー | 固定長の配列と、その長さ | G1 |
+| DPI-C の引数に、配列のスライス | 固定長の配列と、その長さ | G1 |
 | アンパック構造体のキューの配列 | パックした構造体 | G3 |
-| アサーションの中の `value[index]` や関数呼び出し | 外に `assign` を置き、その信号をアサーションで使う | G4、G6 |
-| `!$past(b)`、`!$rose(b)`、`!$stable(b)` | `$past(b) == 1'b0` など | G7 |
-| アンパック構造体での `log[$].number` | `log[log.size()-1].number` | G9 |
+| 0.7.1 まで：アサーションの中の `value[index]` や関数呼び出し | 外に `assign` を置き、その信号をアサーションで使う | G4、G6 |
+| 0.7.1 まで：`!$past(b)`、`!$rose(b)`、`!$stable(b)` | `$past(b) == 1'b0` など | G7 |
+| 0.7.1 まで：アンパック構造体での `log[$].number` | `log[log.size()-1].number` | G9 |
 
 ### 動的配列やキューを DPI-C に渡せますか
 
-kirimasim 0.7.1 では渡せません。`DPI-C open array actual without fixed unpacked storage` と表示し、終了値2で終わります。固定長の配列は渡せます。[ツールの不足](notes/tool-gaps.ja.md)の G1 です。
+固定している kirimasim 0.7.4 では、大きさを決めない `input` に渡せます。0.7.1 までは `DPI-C open array actual without fixed unpacked storage` と表示し、終了値 2 で終わりました。`data[0:2]` のようなスライスは、今も同じ結果です。固定長の配列は、どの版でも渡せます。[ツールの不足](notes/tool-gaps.ja.md)の G1 です。
 
 ### macOS で DPI-C のライブラリを読み込めません。なぜですか
 
-macOS 版 0.6.2 のアーカイブでは `_svGetArrElemPtr1` などが公開されていませんでした。0.7.0 で修正され、0.7.1 のアーカイブでも公開されています。`KIRIMASIM` が指す実行ファイルを確認し、[DPI-C の試行](notes/m0-probes.ja.md)を実行してください。詳しくは [G2](notes/tool-gaps.ja.md) を参照してください。
+macOS 版 0.6.2 のアーカイブでは `_svGetArrElemPtr1` などが公開されていませんでした。0.7.0 で修正されました。`KIRIMASIM` が指す実行ファイルを確認し、[DPI-C の試行](notes/m0-probes.ja.md)を実行してください。詳しくは [G2](notes/tool-gaps.ja.md) を参照してください。
 
 ### kirimasim-unr がシミュレーションを受け付けません。何なら受け付けますか
 

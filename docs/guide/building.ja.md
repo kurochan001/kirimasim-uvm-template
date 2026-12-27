@@ -262,7 +262,7 @@ python3 scripts/dv.py vplan template --kind items --out docs/templates/items_tem
 ### ここで決めたこと
 
 - モデルはサイクルのことを何も知りません。時間の制限は別に測ります。
-- データは、4096 バイトの配列と長さの組で [DPI-C](../GLOSSARY.ja.md#dpi-c) に渡します。kirimasim が、大きさの変わる配列を受け付けないためです（[ツールの不足](../notes/tool-gaps.ja.md)の G1）。
+- データは、4096 バイトの配列と長さの組で [DPI-C](../GLOSSARY.ja.md#dpi-c) に渡します。kirimasim が、0.7.2 より前は大きさの変わる配列を受け付けなかったためです（[ツールの不足](../notes/tool-gaps.ja.md)の G1）。
 - 入れたバグを見つけたと数えるのは、パッチに書いたプロパティかメッセージが報告したときだけです。別の理由で失敗したテストは、何も示しません。
 
 ### 確かめ方

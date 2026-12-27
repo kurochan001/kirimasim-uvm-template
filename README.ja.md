@@ -3,7 +3,7 @@
 [English](README.md) · [クローンからの実行](docs/learn/00-run-template.ja.md) · [文書](docs/README.ja.md) · [開発計画](docs/PLAN.ja.md) · [引き継ぎ](HANDOFF.ja.md) · [マニュアル](docs/manual/USER_MANUAL.ja.md) · [初心者向け講座](docs/learn/README.ja.md) · [FAQ](docs/FAQ.ja.md) · [用語集](docs/GLOSSARY.ja.md)
 
 [![Version: 0.0.0 pre-release](https://img.shields.io/badge/version-0.0.0%20pre--release-875400)](CHANGELOG.ja.md)
-[![kirimasim 0.7.1](https://img.shields.io/badge/kirimasim-0.7.1-1f497d)](docs/notes/kirimasim-0.7.1.ja.md)
+[![kirimasim 0.7.4](https://img.shields.io/badge/kirimasim-0.7.4-1f497d)](docs/notes/kirimasim-0.7.4.ja.md)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
 オープンソースのツールだけで動く、UVM の検証環境のテンプレートです。題材は、コマンドキューを持つ小さな DMA エンジンです。題材のまま動かすことも、自分の設計の[案件を作る](#自分の案件を始める)こともできます。
@@ -43,7 +43,7 @@
 Linux x86-64 か Apple シリコンの macOS、Python 3.12 以降、C++ コンパイラ、kirimasim のリリースが要ります。インストールの方法と、画面に出るはずの行は、[チュートリアル](docs/learn/00-run-template.ja.md)にあります。
 
 ```sh
-export KIRIMASIM=/path/to/kirimasim-0.7.1-macos-arm64/bin/kirimasim   # Linux では kirimasim-0.7.1-linux-x86_64
+export KIRIMASIM=/path/to/kirimasim-0.7.4-macos-arm64/bin/kirimasim   # Linux では kirimasim-0.7.4-linux-x86_64
 python3 scripts/dv.py fetch-uvm
 python3 scripts/dv.py doctor
 python3 scripts/dv.py sim --test t_smoke --seed 1 --out work/first
@@ -80,7 +80,7 @@ python3 scripts/dv.py create --name my_block --output ../my_block --git-init --a
 
 ## 現状
 
-kirimasim 0.7.1 で動く[UVM テスト](docs/guide/environment.ja.md)は 91 本です。新しいシードでの最新の 3 回の夜間回帰と、決まったシードでの回帰では、どれもシミュレーション 323 回すべてと、検証項目 117 のうち 114 が合格しました（[記録](docs/notes/m8-regression.ja.md)）。114 のうち 27 はアサーションと cover 文で、8 はフォーマルで判定しています。残る 3 項目は、人による RTL のレビューで、保守者が 2026-12-23 に[受け入れました](docs/reviews/rtl-2026-12-23.ja.md)。引き続き回避策が必要な書き方は[ツールの制限](docs/notes/tool-gaps.ja.md)で確認できます。
+[UVM テスト](docs/guide/environment.ja.md)は 91 本です。新しいシードでの最新の 3 回の夜間回帰と、決まったシードでの回帰では、どれもシミュレーション 323 回すべてと、検証項目 117 のうち 114 が合格しました（[記録](docs/notes/m8-regression.ja.md)）。114 のうち 27 はアサーションと cover 文で、8 はフォーマルで判定しています。これらの実行に使ったのは kirimasim 0.7.1 です。0.7.4 でも、323 回のシミュレーションと 27 項目が合格しました（[確認結果](docs/notes/kirimasim-0.7.4.ja.md)）。残る 3 項目は、人による RTL のレビューで、保守者が 2026-12-23 に[受け入れました](docs/reviews/rtl-2026-12-23.ja.md)。引き続き回避策が必要な書き方は[ツールの制限](docs/notes/tool-gaps.ja.md)で確認できます。
 
 [計画](docs/PLAN.ja.md#15-マイルストーン)のマイルストーン M0 から M8 は、GitHub での 2 つの試行を除いて終わりました。残る試行は、kirimasim の `main` を使う週に 1 回の実行と、「Use this template」で作った案件です。M9 では、[2 つ目の設計での試行](docs/notes/m9-second-design.ja.md)が済みました。版 0.0.0 は[プレリリース](CHANGELOG.ja.md)で、M9 の終わりに 0.1.0 をリリースします。題材は、[サインオフしていません](docs/signoff/README.ja.md#例)。未解決の点が記録にどう並ぶかを見せるため、わざとそのままにしています。
 
@@ -120,7 +120,7 @@ kirimasim 0.7.1 で動く[UVM テスト](docs/guide/environment.ja.md)は 91 本
 
 | ツール | 役割 |
 | --- | --- |
-| [kirimasim 0.7.1](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1) | SystemVerilog シミュレータ。UVM、DPI-C、アサーション、カバレッジ |
+| [kirimasim 0.7.4](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.4) | SystemVerilog シミュレータ。UVM、DPI-C、アサーション、カバレッジ |
 | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | 検証計画からの回帰と Excel の報告書 |
 | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal)、[kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native) | アサーションとカバーの有界モデル検査 |
 | [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | 未達のカバーの到達例と、検査した到達不能の証明 |

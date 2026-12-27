@@ -262,7 +262,7 @@ You have a design already. This step is about what to add to it. For the example
 ### What was decided here
 
 - The model knows nothing of cycles. The time limits are measured apart from it.
-- The data goes through [DPI-C](../GLOSSARY.md#dpi-c) as arrays of 4096 bytes with a length, because kirimasim does not take arrays of a changing size (G1 of the [tool gaps](../notes/tool-gaps.md)).
+- The data goes through [DPI-C](../GLOSSARY.md#dpi-c) as arrays of 4096 bytes with a length, because kirimasim did not take arrays of a changing size before 0.7.2 (G1 of the [tool gaps](../notes/tool-gaps.md)).
 - A planted bug counts as found only when the property or the message named in its patch reports it. A test that fails for another reason proves nothing.
 
 ### How it was checked

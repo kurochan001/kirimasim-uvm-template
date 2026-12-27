@@ -72,7 +72,7 @@ No. `not found` in small letters is a tool of a later milestone, or of a part of
 
 ### Can I use another version of kirimasim or UVM?
 
-Yes. `dv.py doctor` reports `DIFFERS` for a different release. Coverage merging also checks the source commit under `KIRIMA_TOOLS`. When updating the template, follow the [release checklist](notes/kirimasim-0.7.1.md) to keep both workflows and the plan workbook in sync.
+Yes. `dv.py doctor` reports `DIFFERS` for a different release. Coverage merging also checks the source commit under `KIRIMA_TOOLS`. When updating the template, follow the [release checklist](notes/kirimasim-0.7.4.md#when-changing-the-pin) to keep both workflows and the plan workbook in sync.
 
 ### Does it run on Windows?
 
@@ -330,23 +330,23 @@ Read why. The simulation passed, the patch does not fit the design any more, or 
 
 ### kirimasim stops with `unsupported` or `internal error`. What now?
 
-Exit code 2 indicates an unsupported construct and 3 an internal error. These examples still fail on the 0.7.1 Linux release. Check the [reproductions](notes/tool-gaps.md) against your installed version. A fix on the development branch may be newer than the release.
+Exit code 2 indicates an unsupported construct and 3 an internal error. The first two examples still fail on the 0.7.4 Linux release, and the others fail on versions up to 0.7.1. Check the [reproductions](notes/tool-gaps.md) against your installed version. A fix on the development branch may be newer than the release.
 
 | Instead of | Write | Gap |
 | --- | --- | --- |
-| A dynamic array or a queue as an argument of DPI-C | An array of fixed size, and its length | G1 |
+| A slice of an array as an argument of DPI-C | An array of fixed size, and its length | G1 |
 | An array of queues of unpacked structures | Packed structures | G3 |
-| `value[index]` or a function call in an assertion | An `assign` outside, and its signal in the assertion | G4, G6 |
-| `!$past(b)`, `!$rose(b)`, `!$stable(b)` | `$past(b) == 1'b0` and so on | G7 |
-| `log[$].number` with unpacked structures | `log[log.size()-1].number` | G9 |
+| Up to 0.7.1: `value[index]` or a function call in an assertion | An `assign` outside, and its signal in the assertion | G4, G6 |
+| Up to 0.7.1: `!$past(b)`, `!$rose(b)`, `!$stable(b)` | `$past(b) == 1'b0` and so on | G7 |
+| Up to 0.7.1: `log[$].number` with unpacked structures | `log[log.size()-1].number` | G9 |
 
 ### Can I pass a dynamic array or a queue to DPI-C?
 
-Not with kirimasim 0.7.1: it ends with exit code 2 and `DPI-C open array actual without fixed unpacked storage`. An array of fixed size works. This is gap G1 in the [tool gaps](notes/tool-gaps.md).
+Yes, with the pinned kirimasim 0.7.4, as an `input` without a size. Up to 0.7.1 it ended with exit code 2 and `DPI-C open array actual without fixed unpacked storage`, and a slice such as `data[0:2]` still does. An array of fixed size works in every version. This is gap G1 in the [tool gaps](notes/tool-gaps.md).
 
 ### My DPI-C library does not load on macOS. Why?
 
-The macOS archive of 0.6.2 lacked exports such as `_svGetArrElemPtr1`. They are present from 0.7.0, including in the 0.7.1 archive. Check the binary named by `KIRIMASIM` and run the [DPI-C trials](notes/m0-probes.md). See [G2](notes/tool-gaps.md).
+The macOS archive of 0.6.2 lacked exports such as `_svGetArrElemPtr1`. They are present from 0.7.0. Check the binary named by `KIRIMASIM` and run the [DPI-C trials](notes/m0-probes.md). See [G2](notes/tool-gaps.md).
 
 ### kirimasim-unr refuses my simulation. What does it accept?
 

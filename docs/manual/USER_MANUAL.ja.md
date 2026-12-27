@@ -125,29 +125,29 @@
 
 ### kirimasim を入れる
 
-リポジトリの外に新しいディレクトリを作り、使う OS の手順を実行します。展開する前にアーカイブを[リリースのチェックサム](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.1)と照合します。
+リポジトリの外に新しいディレクトリを作り、使う OS の手順を実行します。展開する前にアーカイブを[リリースのチェックサム](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.4)と照合します。
 
 Linux x86-64
 
 ```sh
-gh release download v0.7.1 --repo kurochan001/kirimasim \
+gh release download v0.7.4 --repo kurochan001/kirimasim \
   --pattern '*linux-x86_64.tar.gz' --pattern '*SHA256SUMS'
-sha256sum -c --ignore-missing kirimasim-0.7.1-SHA256SUMS
-tar -xzf kirimasim-0.7.1-linux-x86_64.tar.gz
-export KIRIMASIM="$PWD/kirimasim-0.7.1-linux-x86_64/bin/kirimasim"
+sha256sum -c --ignore-missing kirimasim-0.7.4-SHA256SUMS
+tar -xzf kirimasim-0.7.4-linux-x86_64.tar.gz
+export KIRIMASIM="$PWD/kirimasim-0.7.4-linux-x86_64/bin/kirimasim"
 ```
 
 macOS arm64
 
 ```sh
-gh release download v0.7.1 --repo kurochan001/kirimasim \
+gh release download v0.7.4 --repo kurochan001/kirimasim \
   --pattern '*macos-arm64.tar.gz' --pattern '*SHA256SUMS'
-shasum -a 256 -c --ignore-missing kirimasim-0.7.1-SHA256SUMS
-tar -xzf kirimasim-0.7.1-macos-arm64.tar.gz
-export KIRIMASIM="$PWD/kirimasim-0.7.1-macos-arm64/bin/kirimasim"
+shasum -a 256 -c --ignore-missing kirimasim-0.7.4-SHA256SUMS
+tar -xzf kirimasim-0.7.4-macos-arm64.tar.gz
+export KIRIMASIM="$PWD/kirimasim-0.7.4-macos-arm64/bin/kirimasim"
 ```
 
-`"$KIRIMASIM" --version` で `0.7.1` と `e7a1e0c8ec14` を確認します。カバレッジの統合には[ソースの更新](#シリーズのほかのツール)も必要です。シミュレータの版が変わると次の実行時に保存済み SIR が再生成されます。旧版の結果と混ざらないよう、出力先には新しいディレクトリを指定します。
+`"$KIRIMASIM" --version` で `0.7.4` と `52b90da9e71d` を確認します。カバレッジの統合には[ソースの更新](#シリーズのほかのツール)も必要です。シミュレータの版が変わると次の実行時に保存済み SIR が再生成されます。旧版の結果と混ざらないよう、出力先には新しいディレクトリを指定します。
 
 ### Python のパッケージを入れる
 
@@ -187,7 +187,7 @@ git -C kirimasim-unr checkout c29566a78510920cc439b3a1803522062d56a07e
 git clone https://github.com/kurochan001/kirimasim-regress.git
 git -C kirimasim-regress checkout ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13
 git clone https://github.com/kurochan001/kirimasim.git
-git -C kirimasim checkout e7a1e0c8ec14e071816d09c5d89eeeda22cd0157
+git -C kirimasim checkout 52b90da9e71db162c4394e8cb304a5aff1f72f81
 export KIRIMA_TOOLS="$PWD"
 ```
 
@@ -215,7 +215,7 @@ Linux x86-64 での出力例です。フォーマル検査器の 2 行で照合�
 ```text
 Linux x86_64; pinned versions from tools.lock.json
 ok         python                   pinned 3.12 (3.11 or later); found 3.12
-ok         kirimasim                pinned 0.7.1 (e7a1e0c8ec14); found 0.7.1 (e7a1e0c8ec14)
+ok         kirimasim                pinned 0.7.4 (52b90da9e71d); found 0.7.4 (52b90da9e71d)
 ok         uvm                      pinned 2020.3.2; found 2020.3.2
 ok         openpyxl                 pinned 3.1.5; found 3.1.5
 ok         et-xmlfile               pinned 2.0.0; found 2.0.0

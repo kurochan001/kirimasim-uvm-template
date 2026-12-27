@@ -15,6 +15,7 @@ The [trials before the plan](probes-2026-12-19/README.md), done again with UVM 2
 - kirimasim-unr at `c29566a`.
 - Linux x86-64: the [first run of CI](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/50440874326) on ubuntu-24.04, with the Linux archive of kirimasim 0.6.2 and Python 3.12. `tools/local_ci.py --strict` passed there, so every trial ran and passed. The figures below are from macOS.
 - Again on 2026-12-19 with kirimasim 0.7.0 (commit `2171f3d256e4`), on macOS: the release archive, which matched its SHA256SUMS, and an executable built from source. Every trial passed with both, and the checks printed the same lines as with 0.6.2. CI runs the trials with the Linux archive of the pinned version.
+- On 2026-12-27, after the trial `dpi_arrays` was changed for 0.7.4, five trials passed with its Linux x86-64 archive and UVM 2020.3.1. `unr_scan` did not run there ([release check](kirimasim-0.7.4.md)).
 - On 2026-12-22 all six trials passed with the 0.7.1 Linux x86-64 archive, Python 3.12 and UVM 2020.3.2. See the [release check](kirimasim-0.7.1.md). The earlier timings below still refer to the original runs.
 
 The tools are set up as the [user manual](../manual/USER_MANUAL.md#set-up) says. Then one command runs every trial and checks its results:
@@ -89,7 +90,7 @@ With the source build on macOS and with the Linux archive, from source and from 
 
 Two gaps were found, and both are in the [tool gaps](tool-gaps.md):
 
-- G1: dynamic arrays, queues and slices are refused.
+- G1: dynamic arrays, queues and slices are refused. 0.7.4 takes dynamic arrays and queues, and the trial checks their values now.
 - G2: the macOS archive cannot load a library that uses the functions of `svdpi.h`.
 
 ## Input form of kirimasim-unr

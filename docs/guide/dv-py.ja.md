@@ -217,4 +217,4 @@ dv.py: vplan/ has 0 files *_items.xlsx. Name the item table with --workbook
 - `sim`、`regress`、`formal`。どれも終了値 3 で、ないものを示すメッセージが出ました。
 - 間違ったコマンド行は終了値 2、ほかのディレクトリからの `vplan check` は終了値 1 でした。
 
-[0.7.1 の確認](../notes/kirimasim-0.7.1.ja.md)では UVM を使いました。CI は Ubuntu と macOS でシミュレーションを行います。別のワークフロー Formal が Ubuntu で 2 つの検査器を実行します。導入時の結果は [M4](../notes/m4-environment.ja.md)、[M5](../notes/m5-performance.ja.md)、[M6](../notes/m6-formal.ja.md) にあります。
+[0.7.4 の確認](../notes/kirimasim-0.7.4.ja.md)では UVM を使いました。CI は Ubuntu と macOS でシミュレーションを行います。別のワークフロー Formal が Ubuntu で 2 つの検査器を実行します。導入時の結果は [M4](../notes/m4-environment.ja.md)、[M5](../notes/m5-performance.ja.md)、[M6](../notes/m6-formal.ja.md) にあります。

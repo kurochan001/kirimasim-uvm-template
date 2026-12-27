@@ -16,7 +16,7 @@
 <text x="97" y="188" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">third_party/uvm/2020.3.2/</text>
 <text x="471" y="129" font-size="18" fill="#1f497d" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">tools/</text>
 <text x="471" y="161" font-size="16" fill="#152e51">$KIRIMA_TOOLS に展開する実行ファイル</text>
-<text x="471" y="188" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">kirimasim-0.7.1-&lt;platform&gt;/bin/kirimasim</text>
+<text x="471" y="188" font-size="16" fill="#152e51" font-family="Menlo, Consolas, 'Liberation Mono', 'Noto Sans CJK JP', monospace">kirimasim-0.7.4-&lt;platform&gt;/bin/kirimasim</text>
 <circle cx="39" cy="246" r="20" fill="#15685e"/>
 <text x="39" y="253" font-size="21" fill="white" text-anchor="middle">2</text>
 <text x="78" y="253" font-size="21" fill="#15685e">kirimasim-uvm-template/ で cmd_dma を実行</text>

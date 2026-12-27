@@ -52,9 +52,9 @@ printf '%s\n' "$platform"
 `linux-x86_64` か `macos-arm64` と表示されたら次へ進みます。`unsupported` の場合は手順 1 の OS と CPU を確認します。配布ファイルの SHA-256 を、クローンした [tools.lock.json](../../tools.lock.json) と照合します。
 
 ```sh
-archive="kirimasim-0.7.1-$platform.tar.gz"
+archive="kirimasim-0.7.4-$platform.tar.gz"
 curl -fL --retry 3 -o "$KIRIMA_TOOLS/$archive" \
-  "https://github.com/kurochan001/kirimasim/releases/download/v0.7.1/$archive"
+  "https://github.com/kurochan001/kirimasim/releases/download/v0.7.4/$archive"
 python3 - "$platform" "$KIRIMA_TOOLS/$archive" <<'PY'
 import hashlib, json, pathlib, sys
 pin = json.loads(pathlib.Path("tools.lock.json").read_text())["tools"]["kirimasim"]
@@ -70,7 +70,7 @@ PY
 
 ```sh
 tar -xzf "$KIRIMA_TOOLS/$archive" -C "$KIRIMA_TOOLS"
-export KIRIMASIM="$KIRIMA_TOOLS/kirimasim-0.7.1-$platform/bin/kirimasim"
+export KIRIMASIM="$KIRIMA_TOOLS/kirimasim-0.7.4-$platform/bin/kirimasim"
 "$KIRIMASIM" --version
 unset UVM_HOME
 python3 scripts/dv.py fetch-uvm
@@ -84,7 +84,7 @@ python3 scripts/dv.py doctor
 
 | 表示 | 確認すること |
 | --- | --- |
-| `ok` | kirimasim が `0.7.1 (e7a1e0c8ec14)`、UVM が `2020.3.2`。Python、openpyxl、et-xmlfile も確認します。 |
+| `ok` | kirimasim が `0.7.4 (52b90da9e71d)`、UVM が `2020.3.2`。Python、openpyxl、et-xmlfile も確認します。 |
 | `not found` | そのツールのクローンが、まだ `KIRIMA_TOOLS` にありません。初回は kirimasim-regress、kirimasim-unr、フォーマル検査器、VS Code 拡張がなくても動きます。 |
 | `MISSING`、`DIFFERS` | 該当する行のツールを見直し、最後に `0 problem(s)` となることを確かめます。 |
 
@@ -140,14 +140,14 @@ python3 scripts/dv.py sim --test t_smoke --seed 2 --waves --out work/second
 レポートの作成には、配布バイナリに含まれない `tools/merge_coverage.py` が必要です。kirimasim のソースを同じリリースのタグで取得します。シミュレータのビルドは不要です。
 
 ```sh
-git clone --depth 1 --branch v0.7.1 \
+git clone --depth 1 --branch v0.7.4 \
   https://github.com/kurochan001/kirimasim.git "$KIRIMA_TOOLS/kirimasim"
 git -C "$KIRIMA_TOOLS/kirimasim" rev-parse --short=12 HEAD
 python3 scripts/dv.py cov-report work/first --out work/first-report
 head -n 12 work/first-report/coverage.md
 ```
 
-タグを指定したので `detached HEAD` と表示されます。タグが `is not a commit!` という警告も出ることがありますが、問題はありません。コミットが `e7a1e0c8ec14` であることを確認してください。`work/first-report/coverage.md` を開きます。集計したのはシード 1 の 1 回分です。64 バイトの COPY だけでは未到達のビンが残ります。手順 6 の表の数字は、コマンドが最後に表示する `cmd_dma: 1 runs; ...` の行にあります。
+タグを指定したので `detached HEAD` と表示されます。タグが `is not a commit!` という警告も出ることがありますが、問題はありません。コミットが `52b90da9e71d` であることを確認してください。`work/first-report/coverage.md` を開きます。集計したのはシード 1 の 1 回分です。64 バイトの COPY だけでは未到達のビンが残ります。手順 6 の表の数字は、コマンドが最後に表示する `cmd_dma: 1 runs; ...` の行にあります。
 
 ## 6. スモーク回帰を実行する（任意）
 
@@ -769,7 +769,7 @@ case "$(uname -s)-$(uname -m)" in
   Darwin-arm64) platform=macos-arm64 ;;
   *) platform=unsupported ;;
 esac
-export KIRIMASIM="$KIRIMA_TOOLS/kirimasim-0.7.1-$platform/bin/kirimasim"
+export KIRIMASIM="$KIRIMA_TOOLS/kirimasim-0.7.4-$platform/bin/kirimasim"
 unset UVM_HOME
 python3 scripts/dv.py doctor
 ```

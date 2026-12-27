@@ -164,15 +164,17 @@ def bind_dpi(trial: Trial) -> None:
 
 def dpi_arrays(trial: Trial) -> None:
     """DPI-C with open arrays, from source and from saved SIR. The gaps are in docs/notes/tool-gaps.md."""
-    for kind in ("dynamic", "queue"):
-        code, log, _ = trial.simulate(f"gap_{kind}", ["--top=tb", f"dpi_arrays/gap_{kind}.sv"])
-        trial.check(f"gap G1 is as recorded: a {kind} array is refused",
-                    code == 2 and "DPI-C open array actual without fixed unpacked storage" in log, f"exit code {code}")
+    code, log, _ = trial.simulate("gap_slice", ["--top=tb", "dpi_arrays/gap_slice.sv"])
+    trial.check("gap G1 is as recorded: a slice is refused",
+                code == 2 and "DPI-C open array actual without fixed unpacked storage" in log, f"exit code {code}")
     stem = trial.work / "libref"
     toolchain.build_dpi_library(trial.kirimasim(), [HERE / "dpi_arrays" / "ref.cpp"], stem)
     runs = from_source_and_sir(trial, ["--top=tb", "dpi_arrays/tb.sv"], [], stem)
     if all(code == 2 and re.search(r"cannot load DPI library .*'?_sv\w+", log, re.DOTALL) for code, log in runs.values()):
         raise NotRun("gap G2: this kirimasim executable does not export the functions of svdpi.h")
+    for kind, name in (("dynamic", "dynamic array"), ("queue", "queue")):
+        code, log, _ = trial.simulate(f"gap_{kind}", ["--top=tb", f"dpi_arrays/gap_{kind}.sv", "-sv_lib", str(stem)])
+        trial.check(f"a {name} goes in", code == 0 and log.splitlines().count("f130f21e") == 1, f"exit code {code}")
     expected = ["crc_up=e3069283", "crc_down=e3069283", "fill_wrong=00000000"]
     for origin, (code, log) in runs.items():
         printed = re.findall(r"^(?:crc|fill)\w*=\w+$", log, re.MULTILINE)

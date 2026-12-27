@@ -217,4 +217,4 @@ On Linux x86-64 with Python 3.13, kirimasim 0.7.0 and kirimasim-regress at its p
 - `sim`, `regress` and `formal`, each with exit code 3 and the message of what was missing;
 - a wrong command line, with exit code 2, and `vplan check` from another directory, with exit code 1.
 
-The [0.7.1 check](../notes/kirimasim-0.7.1.md) includes UVM. The CI workflow runs simulation on Ubuntu and macOS. A separate Formal workflow runs the two checkers on Ubuntu. For the original results see [M4](../notes/m4-environment.md), [M5](../notes/m5-performance.md) and [M6](../notes/m6-formal.md).
+The [0.7.4 check](../notes/kirimasim-0.7.4.md) includes UVM. The CI workflow runs simulation on Ubuntu and macOS. A separate Formal workflow runs the two checkers on Ubuntu. For the original results see [M4](../notes/m4-environment.md), [M5](../notes/m5-performance.md) and [M6](../notes/m6-formal.md).

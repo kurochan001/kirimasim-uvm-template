@@ -288,7 +288,7 @@ The way in which a component of UVM says that the run phase must not end yet. Th
 
 ## Open array
 
-An argument of a [DPI-C](#dpi-c) function whose size is left open, such as `input byte data[]`. The C side asks for its bounds. kirimasim 0.7.1 accepts arrays of fixed size only ([tool gaps](notes/tool-gaps.md)). IEEE 1800-2023, 35.5.6.1.
+An argument of a [DPI-C](#dpi-c) function whose size is left open, such as `input byte data[]`. The C side asks for its bounds. kirimasim accepts arrays of fixed size, and from 0.7.2 dynamic arrays and queues, but no slices ([tool gaps](notes/tool-gaps.md)). IEEE 1800-2023, 35.5.6.1.
 
 ## Outstanding
 
