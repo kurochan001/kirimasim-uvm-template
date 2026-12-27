@@ -69,6 +69,11 @@ class MakefileTest(unittest.TestCase):
         self.assertEqual(args, ["regress", "--tag", "functional", "--out", "work/regress/functional",
                                 "--master-seed", "79", "--evidence", "--formal", "--wave-rerun"])
 
+    def test_uvm_choice(self):
+        for command in ("doctor", "fetch-uvm", "build", "run", "sim", "regress"):
+            args = ["TEST=t_a"] if command in ("run", "sim") else []
+            self.assertEqual(self.make(command, *args, "UVM=kirima-fix")[-2:], ["--uvm", "kirima-fix"])
+
     def test_setup_and_reports(self):
         self.assertEqual(self.make("doctor"), ["doctor"])
         self.assertEqual(self.make("fetch-uvm", "ARCHIVE=a.gz"), ["fetch-uvm", "--archive", "a.gz"])

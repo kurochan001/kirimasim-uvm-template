@@ -128,14 +128,19 @@ def check_kirimasim(entry: dict[str, Any]) -> Finding:
     return Finding("kirimasim", pinned, f"{version} ({commit})", OK if same else DIFFERS)
 
 
-def check_uvm(lock: dict[str, Any]) -> Finding:
-    pinned = lock["uvm"]["version"]
-    home = toolchain.find_uvm(lock)
+def check_uvm(lock: dict[str, Any], uvm: str = "accellera") -> Finding:
+    entry = toolchain.uvm_release(lock, uvm)
+    pinned = entry["version"]
+    name = "uvm" if uvm == "accellera" else "kirima-uvm"
+    try:
+        home = toolchain.find_uvm(lock, uvm)
+    except ToolError as error:
+        return Finding(name, pinned, str(error), DIFFERS)
     if home is None:
-        return Finding("uvm", pinned, toolchain.no_uvm(), MISSING)
-    if toolchain.sha256_tree(home) != lock["uvm"]["tree_sha256"]:
-        return Finding("uvm", pinned, "its files differ from the release", DIFFERS)
-    return Finding("uvm", pinned, pinned, OK)
+        return Finding(name, pinned, toolchain.no_uvm(uvm), MISSING)
+    if uvm == "accellera" and toolchain.sha256_tree(home) != entry["tree_sha256"]:
+        return Finding(name, pinned, "its files differ from the release", DIFFERS)
+    return Finding(name, pinned, pinned, OK)
 
 
 def check_package(name: str, entry: dict[str, Any]) -> Finding:
@@ -163,7 +168,7 @@ def _absent(entry: dict[str, Any]) -> str:
     return MISSING if entry["needed_from"] in CURRENT_NEEDS else LATER
 
 
-def examine(lock: dict[str, Any]) -> list[Finding]:
+def examine(lock: dict[str, Any], uvm: str = "accellera") -> list[Finding]:
     findings = []
     for name, entry in lock.items():
         if name == "python":
@@ -171,7 +176,7 @@ def examine(lock: dict[str, Any]) -> list[Finding]:
         elif name == "kirimasim":
             findings.append(check_kirimasim(entry))
         elif name == "uvm":
-            findings.append(check_uvm(lock))
+            findings.append(check_uvm(lock, uvm))
         elif "repository" in entry:
             findings.append(check_repository(name, entry))
         else:
@@ -179,8 +184,8 @@ def examine(lock: dict[str, Any]) -> list[Finding]:
     return findings
 
 
-def doctor() -> int:
-    findings = examine(toolchain.load_lock())
+def doctor(uvm: str = "accellera") -> int:
+    findings = examine(toolchain.load_lock(), uvm)
     print(f"{platform.system()} {platform.machine()}; pinned versions from {toolchain.LOCK_FILE.name}")
     width = max(len(item.tool) for item in findings)
     for item in findings:
@@ -191,23 +196,24 @@ def doctor() -> int:
     return 1 if problems else 0
 
 
-def fetch_uvm(archive: Path | None) -> int:
-    """Put the pinned UVM release under third_party/uvm/, from Accellera or from a given archive."""
+def fetch_uvm(archive: Path | None, uvm: str = "accellera") -> int:
+    """Put the selected release under third_party/uvm/, from its site or from a given archive."""
     lock = toolchain.load_lock()
-    entry, target = lock["uvm"], toolchain.uvm_directory(lock)
+    entry, target = toolchain.uvm_release(lock, uvm), toolchain.uvm_directory(lock, uvm)
+    name = "UVM" if uvm == "accellera" else "Kirima UVM"
     if target.exists():
         if toolchain.sha256_tree(target) == entry["tree_sha256"]:
-            print(f"UVM {entry['version']} is already in {target.relative_to(toolchain.ROOT)}")
+            print(f"{name} {entry['version']} is already in {target.relative_to(toolchain.ROOT)}")
             return 0
         raise ToolError(f"{target.relative_to(toolchain.ROOT)} differs from the release. Move it away, then run this again")
     target.parent.mkdir(parents=True, exist_ok=True)
     if archive is None:
-        archive = target.parent / f"uvm-{entry['version']}.tar.gz"
+        archive = target.parent / (f"uvm-{entry['version']}.tar.gz" if uvm == "accellera" else f"{target.name}.tar.gz")
         if not archive.is_file():
             _download(entry["archive"], archive, entry)
     _check_archive(archive, entry)
     _unpack(archive, target, entry)
-    print(f"UVM {entry['version']} is in {target.relative_to(toolchain.ROOT)}")
+    print(f"{name} {entry['version']} is in {target.relative_to(toolchain.ROOT)}")
     return 0
 
 
@@ -636,8 +642,8 @@ def run_unr(options: argparse.Namespace) -> int:
     return 1 if problems else 0
 
 
-def run_build(names: list[str] | None, coverage: bool, path: Path = sim.SIM_FILE) -> int:
-    builds, _ = sim.load(path)
+def run_build(names: list[str] | None, coverage: bool, path: Path = sim.SIM_FILE, *, uvm: str = "accellera") -> int:
+    builds, _ = sim.load(path, uvm=uvm)
     if not builds:
         print(f"nothing to build: {path.name} names no testbench")
     wrong = 0
@@ -653,12 +659,12 @@ def run_build(names: list[str] | None, coverage: bool, path: Path = sim.SIM_FILE
 
 
 def run_sim(options: argparse.Namespace) -> int:
-    builds, tests = sim.load(options.file)
+    builds, tests = sim.load(options.file, uvm=options.uvm)
     test = sim.named(options.file, tests, options.test)
     build = sim.chosen(options.file, builds, test, options.build)
-    outcome = sim.run(build, test, options.seed, options.out or sim.default_out(test, options.seed, build.name),
+    outcome = sim.run(build, test, options.seed, options.out or sim.default_out(test, options.seed, build.name, uvm=options.uvm),
                       coverage=options.cov, waves=options.waves, timeout=options.timeout)
-    print("\n".join(sim.describe(test, options.seed, outcome, options.file, build.name, options.timeout)))
+    print("\n".join(sim.describe(test, options.seed, outcome, options.file, build.name, options.timeout, uvm=options.uvm)))
     return 0 if outcome.passed else 1
 
 
@@ -677,7 +683,8 @@ def run_perf(directory: Path, most: int) -> int:
     return 0
 
 
-def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, properties: bool, master_seed: int | None = None, wave_rerun: bool = False) -> int:
+def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, properties: bool, master_seed: int | None = None, wave_rerun: bool = False,
+                *, uvm: str = "accellera") -> int:
     """Run the tests of the item table with kirimasim-regress, merge their coverage, and judge what rests on it.
 
     `nightly` stands for every row of the table: the functional tests with new seeds, the evidence and the formal targets.
@@ -703,11 +710,12 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
     if wave_rerun:
         _known_waves(copy)
     source = regression.source_state(toolchain.ROOT)
-    run_build(_builds_for(copy, tags), True)
+    run_build(_builds_for(copy, tags), True, uvm=uvm)
     common = ["run", str(copy), "--root", str(toolchain.ROOT), *(["--jobs", str(jobs)] if jobs else [])]
     seeds = ["--random-seeds", *(["--master-seed", str(master_seed)] if master_seed is not None else [])] if new_seeds else []
     again = ["--wave-rerun"] if wave_rerun else []  # the other parts have no waveform
-    states = [toolchain.run_regress([*common, "--out", str(out / "sim"), *seeds, *again, *(word for tag in tags for word in ("--tag", tag))], shown=True).returncode]
+    simulation = [*common, "--out", str(out / "sim"), *seeds, *again, *(word for tag in tags for word in ("--tag", tag))]
+    states = [toolchain.run_regress(simulation, shown=True, environment={"DV_UVM": uvm}).returncode]
     if not any((out / "sim").rglob("run.json")):
         raise ToolError("no simulation ran, so there is no coverage to merge")
     run_cov_report([out / "sim"], out / "coverage")
@@ -716,7 +724,7 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
         states.append(toolchain.run_regress([*common, "--out", str(out / "evidence"), "--tag", "evidence"], shown=True, environment=environment).returncode)
     if properties:  # last and one at a time, as an answer of a checker depends on the time that it gets
         states.append(toolchain.run_regress([*common[:4], "--jobs", "1", "--out", str(out / "formal"), "--tag", "formal"], shown=True).returncode)
-    _summarize(out, source)
+    _summarize(out, source, uvm=uvm)
     return 1 if any(states) else 0
 
 
@@ -748,7 +756,7 @@ def _builds_for(copy: Path, tags: list[str]) -> list[str] | None:
     return list(found) or None
 
 
-def _summarize(out: Path, source: dict[str, Any]) -> None:
+def _summarize(out: Path, source: dict[str, Any], *, uvm: str = "accellera") -> None:
     """The Excel report of each part, and one summary and one JUnit file of all of them."""
     parts = [out / name for name in regression.PARTS if (out / name).is_dir()]
     for part in parts:
@@ -757,6 +765,7 @@ def _summarize(out: Path, source: dict[str, Any]) -> None:
             raise ToolError(f"kirimasim-regress report ended with {done.returncode}: {(done.stderr or done.stdout).strip()[-400:]}")
     executable = toolchain.find_kirimasim()
     tools = {"kirimasim": " ".join(toolchain.kirimasim_version(executable))} if executable else {}
+    tools["uvm"] = uvm
     tools |= {name: toolchain.repository_commit(home)[:12] for name in ("kirimasim-regress", *formal.REPOSITORIES.values()) if (home := toolchain.find_repository(name))}
     data = regression.gather(out, progress.combine([_read_regression(part) for part in parts]), source, tools)
     for path in regression.write(out, data):
@@ -848,7 +857,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     started.add_argument("--list", action="store_true", help="name every file")
     started.add_argument("--apply", action="store_true", help="do it. Without this option the command only shows what it would do")
     commands.add_parser("create", help="make a project in a new directory, and leave the template as it is", add_help=False)
-    commands.add_parser("doctor", help="compare the tools present with tools.lock.json")
+    diagnosed = commands.add_parser("doctor", help="compare the tools present with tools.lock.json")
     fetch = commands.add_parser("fetch-uvm", help="fetch the pinned UVM release and check its SHA-256")
     fetch.add_argument("--archive", type=Path, help="an archive that you downloaded, instead of a download")
     steps = commands.add_parser("vplan", help="the verification plan").add_subparsers(dest="step", required=True)
@@ -936,6 +945,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     regressed.add_argument("--formal", action="store_true", help="then judge the items that rest on a formal property or an equivalence. It needs both checkers")
     regressed.add_argument("--evidence", action="store_true", help="then judge the items that rest on assertions and covergroups. It needs the runs of every functional test")
     regressed.add_argument("--out", type=Path, required=True, help="a new directory for the results")
+    for command in (diagnosed, fetch, built, simulated, regressed):
+        command.add_argument("--uvm", choices=toolchain.UVM_MODES, default="accellera",
+                             help="UVM library (default: accellera). kirima is compatible, kirima-fix enables KIRIMA_UVM_FIX_ALL")
     signed = commands.add_parser("signoff", help="write the record on which a person decides about the sign-off")
     signed.add_argument("--regression", type=Path, required=True, help="the directory of the final regression, with its summary.json")
     signed.add_argument("--nightly", type=Path, nargs="+", default=[], help="the directories of the last nightly runs, the oldest first")
@@ -957,11 +969,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         if options.command == "unr":
             return run_unr(options)
         if options.command == "build":
-            return run_build(options.name, options.cov, options.file)
+            return run_build(options.name, options.cov, options.file, uvm=options.uvm)
         if options.command == "cov-report":
             return run_cov_report(options.directories, options.out)
         if options.command == "regress":
-            return run_regress(options.tag, options.jobs, options.out, options.evidence, options.formal, options.master_seed, options.wave_rerun)
+            return run_regress(options.tag, options.jobs, options.out, options.evidence, options.formal, options.master_seed, options.wave_rerun, uvm=options.uvm)
         if options.command == "sim":
             return run_sim(options)
         if options.command == "figures":
@@ -973,9 +985,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if options.command == "assess":
             return run_assess(options.block, options.blocks, options.out, options.seconds, options.max_depth, options.unr)
         if options.command == "doctor":
-            return doctor()
+            return doctor(options.uvm)
         if options.command == "fetch-uvm":
-            return fetch_uvm(options.archive)
+            return fetch_uvm(options.archive, options.uvm)
         if options.step == "extract":
             return vplan_extract(options.docx, options.out, options.check)
         if options.step == "restore":

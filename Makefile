@@ -9,6 +9,7 @@ PYTHON ?= python3
 help:
 	@printf '%s\n' \
 	  'Run from the repository root. Set PYTHON to the interpreter if needed.' \
+	  'Use UVM=accellera (default), kirima or kirima-fix for doctor, fetch-uvm, build, run and regress.' \
 	  'make doctor' \
 	  'make fetch-uvm [ARCHIVE=path]' \
 	  'make build [BUILD=name] [COV=1] [FILE=path]' \
@@ -29,19 +30,19 @@ option = $(if $(strip $($(1))),--$(2) $(call quote,$($(1))))
 flag = $(if $(filter-out 0 1,$($(1)))$(word 2,$($(1))),$(error $(1) must be 0 or 1),$(if $(filter 1,$($(1))),--$(2)))
 
 doctor:
-	$(dv) doctor
+	$(dv) doctor $(call option,UVM,uvm)
 
 fetch-uvm:
-	$(dv) fetch-uvm $(call option,ARCHIVE,archive)
+	$(dv) fetch-uvm $(call option,ARCHIVE,archive) $(call option,UVM,uvm)
 
 build:
-	$(dv) build $(call option,BUILD,name) $(call flag,COV,cov) $(call option,FILE,file)
+	$(dv) build $(call option,BUILD,name) $(call flag,COV,cov) $(call option,FILE,file) $(call option,UVM,uvm)
 
 sim_args = --test $(call required,TEST) $(call option,SEED,seed) \
            $(call flag,WAVES,waves) $(call flag,COV,cov) $(call option,OUT,out) \
            $(call option,BUILD,build) $(call option,FILE,file) $(call option,TIMEOUT,timeout)
 run sim:
-	$(dv) sim $(sim_args)
+	$(dv) sim $(sim_args) $(call option,UVM,uvm)
 
 tag = $(if $(TAG),$(if $(LIST),$(error Choose either TAG or LIST),$(TAG)),$(if $(LIST),$(LIST),smoke))
 regress_args = --tag $(call quote,$(tag)) $(call option,JOBS,jobs) \
@@ -49,7 +50,7 @@ regress_args = --tag $(call quote,$(tag)) $(call option,JOBS,jobs) \
                $(call option,MASTER_SEED,master-seed) $(call flag,EVIDENCE,evidence) $(call flag,FORMAL,formal) \
                $(call flag,WAVE_RERUN,wave-rerun)
 regress:
-	$(dv) regress $(regress_args)
+	$(dv) regress $(regress_args) $(call option,UVM,uvm)
 
 cov-report:
 	$(dv) cov-report $(call required,DIR) $(call option,OUT,out)

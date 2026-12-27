@@ -5,7 +5,8 @@
 Every script of this repository finds its tools here, so that they agree:
 
 * kirimasim: the environment variable KIRIMASIM, else `kirimasim` on PATH.
-* UVM: the environment variable UVM_HOME, else third_party/uvm/<version>.
+* Accellera UVM: UVM_HOME, else third_party/uvm/<version>.
+* Kirima UVM: KIRIMA_UVM_HOME, else third_party/uvm/kirima-uvm-<version>.
 * The other repositories of the series: directories of the same name under KIRIMA_TOOLS.
 """
 
@@ -24,6 +25,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 LOCK_FILE = ROOT / "tools.lock.json"
 LOCK_SCHEMA = "kirimasim-uvm-template.tools/1"
+UVM_MODES = ("accellera", "kirima", "kirima-fix")
 VERSION_LINE = re.compile(r"^kirimasim (\S+) \(commit ([0-9a-f]+)\)", re.MULTILINE)
 
 
@@ -77,21 +79,36 @@ def kirimasim_version(executable: Path) -> tuple[str, str]:
     return match[1], match[2]
 
 
-def uvm_directory(lock: dict[str, Any]) -> Path:
+def uvm_release(lock: dict[str, Any], uvm: str = "accellera") -> dict[str, Any]:
+    """Both Kirima modes use the same archive. Only the compilation differs."""
+    if uvm not in UVM_MODES:
+        raise ToolError(f"unknown UVM mode {uvm!r}")
+    return lock["uvm"] if uvm == "accellera" else lock["uvm"]["kirima"]
+
+
+def uvm_directory(lock: dict[str, Any], uvm: str = "accellera") -> Path:
     """Where the UVM release lives once it is fetched. The directory may not exist yet."""
-    return ROOT / "third_party" / "uvm" / lock["uvm"]["version"]
+    entry = uvm_release(lock, uvm)
+    return ROOT / "third_party" / "uvm" / (entry["version"] if uvm == "accellera" else entry["archive_root"])
 
 
-def find_uvm(lock: dict[str, Any]) -> Path | None:
-    named = os.environ.get("UVM_HOME")
-    home = Path(named).resolve() if named else uvm_directory(lock)
-    return home if (home / "src" / "uvm_pkg.sv").is_file() else None
+def find_uvm(lock: dict[str, Any], uvm: str = "accellera") -> Path | None:
+    named = os.environ.get("UVM_HOME" if uvm == "accellera" else "KIRIMA_UVM_HOME")
+    home = Path(named).resolve() if named else uvm_directory(lock, uvm)
+    if not (home / "src" / "uvm_pkg.sv").is_file():
+        return None
+    # The two libraries have the same file names. A fix macro on Accellera would have no effect.
+    if uvm != "accellera" and sha256_tree(home) != uvm_release(lock, uvm)["tree_sha256"]:
+        raise ToolError(f"{home} differs from the pinned Kirima UVM release")
+    return home
 
 
-def no_uvm() -> str:
+def no_uvm(uvm: str = "accellera") -> str:
     """What to do when find_uvm finds nothing."""
-    named = os.environ.get("UVM_HOME")
-    return f"UVM_HOME names {named}, which has no src/uvm_pkg.sv. Correct it, or unset it" if named else "run dv.py fetch-uvm"
+    variable = "UVM_HOME" if uvm == "accellera" else "KIRIMA_UVM_HOME"
+    if named := os.environ.get(variable):
+        return f"{variable} names {named}, which has no src/uvm_pkg.sv. Correct it, or unset it"
+    return "run dv.py fetch-uvm" + ("" if uvm == "accellera" else " --uvm kirima")
 
 
 def find_repository(name: str) -> Path | None:

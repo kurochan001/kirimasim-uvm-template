@@ -152,10 +152,12 @@ class CommandTest(Case):
 
     def regress(self, *arguments, missing=False, openpyxl=True):
         calls = []
+        self.environments = []
 
         def run(words, shown=False, environment=None):
             calls.append(words)
             if words[0] == "run":
+                self.environments.append(environment)
                 (Path(words[words.index("--out") + 1]) / "x").mkdir(parents=True)
                 (Path(words[words.index("--out") + 1]) / "x/run.json").touch()
             return subprocess.CompletedProcess(words, 0, "", "")
@@ -177,6 +179,14 @@ class CommandTest(Case):
         self.assertEqual(["--random-seeds" in words for words in runs], [True, False, False])
         self.assertNotIn("--master-seed", runs[0])
         self.assertEqual(runs[0][-2:], ["--tag", "functional"])
+
+    def test_uvm_mode_reaches_only_the_simulations_and_their_replays(self):
+        self.assertEqual(self.regress("--uvm", "kirima-fix", "--evidence", "--formal")[0], 0)
+        self.assertEqual(self.environments[0]["DV_UVM"], "kirima-fix")
+        self.assertNotIn("DV_UVM", self.environments[1])
+        self.assertIsNone(self.environments[2])
+        record = {"test": "t_a", "build": "one", "seed": 0, "uvm": "kirima-fix"}
+        self.assertIn("--uvm kirima-fix", regression.again(record))
 
     def test_a_master_seed(self):
         runs = self.regress("--tag", "smoke", "--master-seed", "0")[1]

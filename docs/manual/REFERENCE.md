@@ -348,7 +348,7 @@ The test prints them in its report phase, and `scripts/verdict.py` reads them. A
 | --- | --- |
 | `run.log` | The output of kirimasim |
 | `result.json` | The result file of kirimasim |
-| `run.json` | The schema `kirimasim-uvm-template.run/1`: test, build, seed, `passed`, the reasons of a failure, the IDs of the errors of UVM, whether coverage was measured, and the digest of the build |
+| `run.json` | The schema `kirimasim-uvm-template.run/1`: test, build, `uvm`, seed, `passed`, the reasons of a failure, the IDs of the errors of UVM, whether coverage was measured, and the digest of the build |
 | `coverage.json` | With `--cov`: the coverage file of kirimasim |
 | `waves.fst` | With `--waves`: the waveforms |
 | `perf.json` | From a testbench that measures: the [measured values](#measured-values) |

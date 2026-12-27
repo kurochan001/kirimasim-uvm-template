@@ -53,6 +53,8 @@ python3 scripts/dv.py sim --test t_smoke --seed 1 --out work/first
 
 GNU Make を使う場合は、リポジトリのルートで `make run TEST=t_smoke SEED=1 OUT=work/first` としても同じテストが動きます。どちらも `scripts/dv.py` を使います。[Makefile の使い方](docs/manual/USER_MANUAL.ja.md#makefile-の使い方)と `make help` にコマンドの一覧があります。
 
+[Kirima UVM](https://github.com/kurochan001/kirima-uvm) も使えます。`make fetch-uvm UVM=kirima` で取得し、`make run TEST=t_smoke UVM=kirima` で試せます。既定は Accellera UVM です。[互換モードと修正モードの選び方](docs/manual/USER_MANUAL.ja.md#kirima-uvm-を使う)を参照してください。
+
 ## 自分の案件を始める
 
 複製したばかりのリポジトリには、題材の設計とそのテスト、このリポジトリの決まりが残っています。`dv.py init` がそれを取り除きます。

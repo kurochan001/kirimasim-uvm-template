@@ -78,6 +78,7 @@ Run `make help` at the repository root to see the shortcuts. They call `scripts/
 | GNU Make | Equivalent command |
 | --- | --- |
 | `make fetch-uvm` | `python3 scripts/dv.py fetch-uvm` |
+| `make fetch-uvm UVM=kirima` | `python3 scripts/dv.py fetch-uvm --uvm kirima` |
 | `make doctor` | `python3 scripts/dv.py doctor` |
 | `make build` | `python3 scripts/dv.py build` |
 | `make build BUILD=cmd_dma COV=1` | `python3 scripts/dv.py build --name cmd_dma --cov` |
@@ -177,6 +178,26 @@ python3 scripts/dv.py fetch-uvm --archive <file>
 
 To use a copy of UVM that you already have, set `UVM_HOME` to the directory that holds its `src/`. `dv.py doctor` reports a copy whose files differ from the release.
 
+### Use Kirima UVM
+
+Select the library separately on each call to `fetch-uvm`, `doctor`, `build`, `sim` and `regress`.
+
+| dv.py | Make | Library |
+| --- | --- | --- |
+| `--uvm accellera` | `UVM=accellera` | Accellera UVM 2020.3.2, the default |
+| `--uvm kirima` | `UVM=kirima` | [Kirima UVM 2020.3.2-1](https://github.com/kurochan001/kirima-uvm/releases/tag/v2020.3.2-1) in compatible mode |
+| `--uvm kirima-fix` | `UVM=kirima-fix` | The same release in fix mode. Defines `KIRIMA_UVM_FIX_ALL` for both the library and the testbench |
+
+```sh
+python3 scripts/dv.py fetch-uvm --uvm kirima
+python3 scripts/dv.py doctor --uvm kirima
+python3 scripts/dv.py sim --test t_smoke --uvm kirima --seed 1
+python3 scripts/dv.py sim --test t_smoke --uvm kirima-fix --seed 1
+python3 scripts/dv.py regress --tag smoke --uvm kirima --out work/kirima-smoke
+```
+
+Use `--archive` for an offline copy. The archive and the unpacked files are checked against their SHA-256 values in `tools.lock.json`. The Kirima modes use `KIRIMA_UVM_HOME` and ignore `UVM_HOME`. Each mode has its own build and default simulation directory, such as `work/sim/t_smoke-kirima-1`. Regression jobs and reruns with waves keep the mode. `cov-report` reads `uvm` from `run.json` and refuses to merge different modes for one build name.
+
 ### The other tools of the series
 
 Clone them side by side, outside this repository, at the commits of `tools.lock.json`, and set `KIRIMA_TOOLS` to the directory that holds the clones. The checks use kirimasim-unr and kirimasim-regress now. They also need the sources of kirimasim, because the release archive does not hold `tools/merge_coverage.py`, which adds the coverage of several runs:
@@ -201,6 +222,7 @@ The two formal checkers have to be built. The [guide to the formal checkers](../
 | --- | --- | --- |
 | `KIRIMASIM` | The executable of kirimasim | `kirimasim` on `PATH` |
 | `UVM_HOME` | The directory that holds the `src/` of UVM | `third_party/uvm/2020.3.2/` |
+| `KIRIMA_UVM_HOME` | The unpacked directory of Kirima UVM | `third_party/uvm/kirima-uvm-2020.3.2-1/` |
 | `KIRIMA_TOOLS` | The directory with the clones of the other tools | What needs them is not run |
 | `PROOF_TOOLS` | The directory with the checkers of certificates | `proof-tools` below `KIRIMA_TOOLS` |
 | `CXX` | The C++ compiler | `c++` |

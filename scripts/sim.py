@@ -16,7 +16,7 @@ import json
 import re
 import subprocess
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Iterable, Iterator
 
@@ -60,6 +60,7 @@ class Build:
     dpi: tuple[str, ...]
     scope: str
     fails: str = ""               # the error with which it has to stop, for a value that the design refuses
+    uvm: str = "accellera"
 
 
 @dataclass(frozen=True)
@@ -88,7 +89,7 @@ class Outcome:
 # The list of the builds and the tests ------------------------------------------------------------------------
 
 
-def load(path: Path = SIM_FILE, blocks: Path = BLOCKS_FILE) -> tuple[dict[str, Build], dict[str, Test]]:
+def load(path: Path = SIM_FILE, blocks: Path = BLOCKS_FILE, *, uvm: str = "accellera") -> tuple[dict[str, Build], dict[str, Test]]:
     """Read tb/sim.toml. Anything that is unknown, missing or named twice is an error."""
     try:
         with open(path, "rb") as file:
@@ -108,7 +109,7 @@ def load(path: Path = SIM_FILE, blocks: Path = BLOCKS_FILE) -> tuple[dict[str, B
                 raise ToolError(f"{path.name}: build {name}: its base {entry['base']} does not come before it")
             entry = {**rows[entry["base"]], **entry}
         rows[name] = entry
-    builds = {name: _build(path, entry, blocks) for name, entry in rows.items()}
+    builds = {name: with_uvm(_build(path, entry, blocks), uvm) for name, entry in rows.items()}
     tests: dict[str, Test] = {}
     for entry in data.get("test", []):
         name = _checked(path, "test", entry, TEST_KEYS, tests)
@@ -198,13 +199,19 @@ def labels_at_places(log: str, root: Path) -> set[str]:
 # Builds --------------------------------------------------------------------------------------------------------
 
 
-def tools() -> tuple[Path, Path]:
+def with_uvm(build: Build, mode: str) -> Build:
+    if mode not in toolchain.UVM_MODES:
+        raise ToolError(f"unknown UVM mode {mode!r}")
+    return replace(build, uvm=mode)
+
+
+def tools(mode: str) -> tuple[Path, Path]:
     kirimasim = toolchain.find_kirimasim()
     if kirimasim is None:
         raise NotRun("kirimasim is not found. Put it on PATH or name it in KIRIMASIM")
-    uvm = toolchain.find_uvm(toolchain.load_lock())
+    uvm = toolchain.find_uvm(toolchain.load_lock(), mode)
     if uvm is None:
-        raise NotRun(f"the UVM release is not here: {toolchain.no_uvm()}")
+        raise NotRun(f"the UVM release is not here: {toolchain.no_uvm(mode)}")
     return kirimasim, uvm
 
 
@@ -214,18 +221,24 @@ def coverage_options(build: Build) -> list[str]:
 
 
 def arguments(build: Build, uvm: Path) -> list[str]:
-    return ["--timescale=1ns/1ps", f"--top={build.top}", *(f"-D{define}" for define in build.defines), f"+incdir+{uvm / 'src'}", "--uvm-dpi",
+    fixes = ["-DKIRIMA_UVM_FIX_ALL"] if build.uvm == "kirima-fix" else []
+    return ["--timescale=1ns/1ps", f"--top={build.top}", *fixes, *(f"-D{define}" for define in build.defines), f"+incdir+{uvm / 'src'}", "--uvm-dpi",
             *(f"+incdir+{directory}" for directory in build.include), str(uvm / "src" / "uvm_pkg.sv"), *build.files]
 
 
 def digest(build: Build, coverage: bool, kirimasim: Path, uvm: Path) -> str:
     """One hash over the options, the tools and the content of every file that the build may read."""
-    parts: list[Any] = [RECIPE, arguments(build, Path("uvm")), coverage_options(build) if coverage else [], list(toolchain.kirimasim_version(kirimasim)), toolchain.sha256_tree(uvm / "src")]
+    parts: list[Any] = [RECIPE, *([build.uvm] if build.uvm != "accellera" else []), arguments(build, Path("uvm")), coverage_options(build) if coverage else [], list(toolchain.kirimasim_version(kirimasim)), toolchain.sha256_tree(uvm / "src")]
     parts += [[name, toolchain.sha256_file(ROOT / name)] for name in (*build.files, *build.dpi)]
     parts += [[name, toolchain.sha256_tree(ROOT / name)] for name in build.include]
     # A C++ source may include a header that stands beside it
     parts += [[str(directory), toolchain.sha256_tree(ROOT / directory)] for directory in sorted({Path(name).parent for name in build.dpi})]
     return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
+
+
+def build_directory(build: Build, coverage: bool) -> Path:
+    suffix = "" if build.uvm == "accellera" else f"-{build.uvm}"
+    return BUILDS / (build.name + suffix + ("-cov" if coverage else ""))
 
 
 @contextlib.contextmanager
@@ -237,8 +250,8 @@ def ready(build: Build, coverage: bool) -> Iterator[tuple[Path, str, bool]]:
     """
     if build.fails:
         raise ToolError(f"the build {build.name} has to fail, so nothing runs on it")
-    kirimasim, uvm = tools()
-    directory = BUILDS / (build.name + ("-cov" if coverage else ""))
+    kirimasim, uvm = tools(build.uvm)
+    directory = build_directory(build, coverage)
     directory.mkdir(parents=True, exist_ok=True)
     made = False
     with open(directory.with_name(directory.name + ".lock"), "w", encoding="utf-8") as lock:
@@ -257,8 +270,8 @@ def ready(build: Build, coverage: bool) -> Iterator[tuple[Path, str, bool]]:
 
 def refusal(build: Build, out: Path | None = None) -> list[str]:
     """What is wrong with a build that has to fail: nothing when it stops in the elaboration with its error."""
-    kirimasim, uvm = tools()
-    out = (out or BUILDS / build.name).resolve()
+    kirimasim, uvm = tools(build.uvm)
+    out = (out or build_directory(build, False)).resolve()
     out.mkdir(parents=True, exist_ok=True)
     (out / "result.json").unlink(missing_ok=True)
     # Not --dump-sir: without the error this command would simulate, and the result would say so
@@ -289,7 +302,7 @@ def _compile(build: Build, coverage: bool, directory: Path, wanted: str, kirimas
     if coverage:
         _write_hierarchy(build, directory, kirimasim, uvm)
     # Last, so that a build that was cut off has no digest
-    (directory / "build.json").write_text(json.dumps({"build": build.name, "coverage": coverage, "digest": wanted}, indent=2) + "\n", encoding="utf-8")
+    (directory / "build.json").write_text(json.dumps({"build": build.name, "uvm": build.uvm, "coverage": coverage, "digest": wanted}, indent=2) + "\n", encoding="utf-8")
 
 
 def _write_hierarchy(build: Build, directory: Path, kirimasim: Path, uvm: Path) -> None:
@@ -318,7 +331,7 @@ def _shown(path: Path) -> str:
 
 def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = False, waves: bool = False, timeout: int | None = TIMEOUT) -> Outcome:
     """Run one test with one seed and judge it. The directory `out` gets the log, the results and the coverage."""
-    kirimasim, _ = tools()
+    kirimasim, _ = tools(build.uvm)
     out = out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     for name in OUTPUTS:
@@ -347,7 +360,7 @@ def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = Fals
         perf.hand_over(out)
     except ToolError as error:
         reasons.append(str(error))
-    record = {"schema": RUN_SCHEMA, "test": test.name, "build": build.name, "seed": seed, "passed": not reasons, "reasons": reasons,
+    record = {"schema": RUN_SCHEMA, "test": test.name, "build": build.name, "uvm": build.uvm, "seed": seed, "passed": not reasons, "reasons": reasons,
               "error_ids": judged.error_ids, "coverage": coverage, "digest": build_digest}
     (out / "run.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return Outcome(not reasons, reasons, out)
@@ -368,19 +381,25 @@ def chosen(path: Path, builds: dict[str, Build], test: Test, name: str | None) -
     return build
 
 
-def again(test: Test, seed: int, path: Path, build: str = "", timeout: int = TIMEOUT) -> str:
+def mode_args(uvm: str) -> str:
+    return "" if uvm == "accellera" else f" --uvm {uvm}"
+
+
+def again(test: Test, seed: int, path: Path, build: str = "", timeout: int = TIMEOUT, *, uvm: str = "accellera") -> str:
     """The command that repeats a run with waveforms."""
     return (f"python3 scripts/dv.py sim --test {test.name} --seed {seed} --waves" + (f" --build {build}" if build not in ("", test.build) else "")
-            + ("" if path.resolve() == SIM_FILE else f" --file {_shown(path.resolve())}") + ("" if timeout == TIMEOUT else f" --timeout {timeout}"))
+            + ("" if path.resolve() == SIM_FILE else f" --file {_shown(path.resolve())}") + ("" if timeout == TIMEOUT else f" --timeout {timeout}") + mode_args(uvm))
 
 
-def describe(test: Test, seed: int, outcome: Outcome, path: Path = SIM_FILE, build: str = "", timeout: int = TIMEOUT) -> list[str]:
+def describe(test: Test, seed: int, outcome: Outcome, path: Path = SIM_FILE, build: str = "", timeout: int = TIMEOUT, *, uvm: str = "accellera") -> list[str]:
     place = f"  {build}" if build not in ("", test.build) else ""
     lines = [f"{'pass' if outcome.passed else 'FAIL'}  {test.name}{place}  seed {seed}  {_shown(outcome.out)}"]
     if not outcome.passed:
-        lines += [f"  {reason}" for reason in outcome.reasons] + [f"  again with waveforms: {again(test, seed, path, build, timeout)}"]
+        lines += [f"  {reason}" for reason in outcome.reasons] + [f"  again with waveforms: {again(test, seed, path, build, timeout, uvm=uvm)}"]
     return lines
 
 
-def default_out(test: Test, seed: int, build: str = "") -> Path:
-    return ROOT / "work" / "sim" / (f"{test.name}-{seed}" if build in ("", test.build) else f"{test.name}-{build}-{seed}")
+def default_out(test: Test, seed: int, build: str = "", *, uvm: str = "accellera") -> Path:
+    name = test.name if build in ("", test.build) else f"{test.name}-{build}"
+    mode = "" if uvm == "accellera" else f"-{uvm}"
+    return ROOT / "work" / "sim" / f"{name}{mode}-{seed}"

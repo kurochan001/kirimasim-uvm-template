@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 import junit  # noqa: E402
 import sim  # noqa: E402
-from toolchain import NotRun, ToolError  # noqa: E402
+from toolchain import NotRun, ToolError, UVM_MODES  # noqa: E402
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -43,16 +43,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--file", type=Path, default=sim.SIM_FILE, help="the list of the testbenches and tests (default: tb/sim.toml)")
     parser.add_argument("--no-cov", action="store_true", help="measure no coverage")
     parser.add_argument("--waves", action="store_true", help=f"write {sim.WAVES} too")
+    parser.add_argument("--uvm", choices=UVM_MODES, default=os.environ.get("DV_UVM", "accellera"))
     options = parser.parse_args(argv)
     try:
-        builds, tests = sim.load(options.file)
+        builds, tests = sim.load(options.file, uvm=options.uvm)
         chosen = [sim.named(options.file, tests, name) for name in dict.fromkeys(options.test)]
         on = [sim.chosen(options.file, builds, test, options.build) for test in chosen]
         outcomes = []
         for test, build in zip(chosen, on):
             out = options.out if len(chosen) == 1 else options.out / test.name
             outcomes.append(sim.run(build, test, options.seed, out, coverage=not options.no_cov, waves=options.waves, timeout=options.timeout))
-            print("\n".join(sim.describe(test, options.seed, outcomes[-1], options.file, build.name)), flush=True)
+            print("\n".join(sim.describe(test, options.seed, outcomes[-1], options.file, build.name, uvm=options.uvm)), flush=True)
     except NotRun as error:
         print(f"sim.py: not run: {error}", file=sys.stderr)
         return 3

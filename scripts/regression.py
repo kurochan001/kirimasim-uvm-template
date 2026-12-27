@@ -79,7 +79,7 @@ def gather(out: Path, verdicts: progress.Regression, source: dict[str, Any], too
 
 
 def again(run: dict[str, Any]) -> str:
-    return " ".join(["python3 scripts/dv.py sim", "--test", run["test"], "--build", run["build"], "--seed", str(run["seed"]), "--waves"])
+    return " ".join(["python3 scripts/dv.py sim", "--test", run["test"], "--build", run["build"], "--seed", str(run["seed"]), "--waves"]) + sim.mode_args(run.get("uvm", "accellera"))
 
 
 def _rerun(part: Path, row: dict[str, Any] | None, first: list[dict[str, Any]]) -> dict[str, Any] | None:

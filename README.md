@@ -53,6 +53,8 @@ The last line of the output is `pass  t_smoke  seed 1  work/first`. `doctor` may
 
 With GNU Make, you can run the same test from the repository root with `make run TEST=t_smoke SEED=1 OUT=work/first`. Both commands use `scripts/dv.py`. See [GNU Make shortcuts](docs/manual/USER_MANUAL.md#gnu-make-shortcuts) or run `make help`.
 
+To try [Kirima UVM](https://github.com/kurochan001/kirima-uvm), run `make fetch-uvm UVM=kirima` and then `make run TEST=t_smoke UVM=kirima`. Accellera UVM stays the default. See [how to select compatible or fix mode](docs/manual/USER_MANUAL.md#use-kirima-uvm).
+
 ## Start your own project
 
 A copy still holds the example design, its tests and the rules of this repository. `dv.py init` takes them out:

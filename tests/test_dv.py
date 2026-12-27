@@ -42,9 +42,9 @@ class FetchUvmTest(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
 
-    def fetch(self, archive=None):
+    def fetch(self, archive=None, uvm="accellera"):
         with contextlib.redirect_stdout(io.StringIO()) as out:
-            code = dv.fetch_uvm(archive)
+            code = dv.fetch_uvm(archive, uvm)
         return code, out.getvalue()
 
     def test_given_archive(self):
@@ -58,6 +58,47 @@ class FetchUvmTest(unittest.TestCase):
             self.assertEqual(self.fetch()[0], 0)
         self.assertEqual(get.call_count, 1)
         self.assertTrue((self.target.parent / "uvm-1.2.tar.gz").is_file())
+
+    def kirima_archive(self):
+        release = self.root / "made" / "release"
+        (release / "KIRIMA.json").write_text("{}\n", encoding="utf-8")
+        archive = self.root / "kirima.tar.gz"
+        with tarfile.open(archive, "w:gz") as tar:
+            tar.add(release, "kirima-uvm-1.2-1")
+        self.entry["kirima"] = dict(self.entry, version="1.2-1", archive_root="kirima-uvm-1.2-1",
+                                    archive="https://example.invalid/kirima.gz", archive_sha256=toolchain.sha256_file(archive),
+                                    tree_sha256=toolchain.sha256_tree(release))
+        return archive
+
+    def test_kirima_modes_share_one_download_separate_from_accellera(self):
+        archive = self.kirima_archive()
+        self.fetch(self.archive)
+        lock = toolchain.load_lock()
+        with mock.patch.dict(os.environ, {"UVM_HOME": str(self.target), "KIRIMA_UVM_HOME": ""}):
+            self.assertEqual(dv.examine(lock)[0].state, dv.OK)
+            self.assertEqual(dv.examine(lock, "kirima")[0].state, dv.MISSING)
+            self.assertIn("--uvm kirima", toolchain.no_uvm("kirima-fix"))
+            with self.assertRaisesRegex(toolchain.ToolError, "SHA-256"):
+                self.fetch(self.archive, "kirima")
+            with mock.patch("urllib.request.urlopen", side_effect=lambda url, timeout: open(archive, "rb")) as get:
+                self.assertEqual(self.fetch(uvm="kirima")[0], 0)
+                self.assertIn("already", self.fetch(uvm="kirima-fix")[1])
+                get.assert_called_once_with(self.entry["kirima"]["archive"], timeout=60)
+            self.assertEqual(toolchain.find_uvm(lock), self.target)
+            for mode in ("kirima", "kirima-fix"):
+                self.assertEqual(toolchain.find_uvm(lock, mode), self.target.parent / "kirima-uvm-1.2-1")
+                self.assertEqual(dv.examine(lock, mode)[0].state, dv.OK)
+
+    def test_kirima_rejects_an_accellera_tree_even_if_uvm_pkg_exists(self):
+        self.kirima_archive()
+        self.fetch(self.archive)
+        lock = toolchain.load_lock()
+        with mock.patch.dict(os.environ, {"KIRIMA_UVM_HOME": str(self.target)}):
+            with self.assertRaisesRegex(toolchain.ToolError, "differs"):
+                toolchain.find_uvm(lock, "kirima-fix")
+            self.assertEqual(dv.check_uvm(lock, "kirima").state, dv.DIFFERS)
+            os.environ["KIRIMA_UVM_HOME"] = str(self.root / "missing")
+            self.assertIn("KIRIMA_UVM_HOME", dv.check_uvm(lock, "kirima").found)
 
     def test_wrong_archive(self):
         wrong = self.root / "wrong.tar.gz"
@@ -137,7 +178,10 @@ class DoctorTest(unittest.TestCase):
         for name, entry in lock.items():
             self.assertIn("needed_from", entry, name)
             self.assertTrue("version" in entry or "commit" in entry, name)
-        self.assertRegex(lock["uvm"]["archive_sha256"], r"^[0-9a-f]{64}$")
+        for mode in toolchain.UVM_MODES:
+            release = toolchain.uvm_release(lock, mode)
+            for key in ("archive_sha256", "tree_sha256"):
+                self.assertRegex(release[key], r"^[0-9a-f]{64}$")
 
 
 class OldestPythonTest(unittest.TestCase):

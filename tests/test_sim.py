@@ -153,7 +153,7 @@ class BuildTest(Base):
         (self.work / "a.sv").write_text("module tb; endmodule\n", encoding="utf-8")
         self.build = sim.Build("x", "tb", (), ("a.sv",), (), (), (), "tb")
         self.made = []
-        for name, value in (("ROOT", self.work), ("BUILDS", self.work / "builds"), ("tools", lambda: (Path("kirimasim"), self.work / "uvm")), ("_compile", self.compile)):
+        for name, value in (("ROOT", self.work), ("BUILDS", self.work / "builds"), ("tools", lambda mode: (Path("kirimasim"), self.work / "uvm")), ("_compile", self.compile)):
             patch = mock.patch.object(sim, name, value)
             patch.start()
             self.addCleanup(patch.stop)
@@ -179,6 +179,24 @@ class BuildTest(Base):
         self.assertNotEqual(first, second)
         self.ready(coverage=True)
         self.assertEqual(self.made, ["x", "x", "x-cov"])
+
+    def test_uvm_modes_are_separate_even_with_the_same_sources(self):
+        test = sim.Test("t_a", "x", "uvm", "1ms")
+        digests = set()
+        for mode in ("accellera", "kirima", "kirima-fix"):
+            self.build = sim.with_uvm(self.build, mode)
+            self.assertEqual("-DKIRIMA_UVM_FIX_ALL" in sim.arguments(self.build, Path("uvm")), mode == "kirima-fix")
+            digest, made = self.ready()
+            self.assertTrue(made)
+            self.assertEqual(self.ready(), (digest, False))
+            digests.add(digest)
+            if mode != "accellera":
+                self.assertIn(f"--uvm {mode}", sim.again(test, 42, sim.SIM_FILE, uvm=mode))
+                self.assertEqual(sim.default_out(test, 42, uvm=mode).name, f"t_a-{mode}-42")
+        self.assertEqual(len(digests), 3)
+        self.assertEqual(self.made, ["x", "x-kirima", "x-kirima-fix"])
+        with self.assertRaisesRegex(ToolError, "unknown UVM mode"):
+            sim.with_uvm(self.build, "unknown")
 
     def test_a_new_simulator_rebuilds_the_saved_sir(self):
         old, _ = self.ready()

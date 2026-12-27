@@ -348,7 +348,7 @@ git とスクリプトのためのものです。正本はブックです。初�
 | --- | --- |
 | `run.log` | kirimasim の出力 |
 | `result.json` | kirimasim の結果ファイル |
-| `run.json` | スキーマは `kirimasim-uvm-template.run/1`。テスト、ビルド、シード、`passed`、不合格の理由、UVM のエラーの ID、カバレッジを測ったか、ビルドのダイジェスト |
+| `run.json` | スキーマは `kirimasim-uvm-template.run/1`。テスト、ビルド、`uvm`、シード、`passed`、不合格の理由、UVM のエラーの ID、カバレッジを測ったか、ビルドのダイジェスト |
 | `coverage.json` | `--cov` のとき。kirimasim のカバレッジファイル |
 | `waves.fst` | `--waves` のとき。波形 |
 | `perf.json` | 測るテストベンチが書く。[測定値](#測定値) |

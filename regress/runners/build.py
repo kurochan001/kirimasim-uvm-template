@@ -11,6 +11,7 @@ build passes when it can be made. Exit codes: 0 passed, 1 failed, 2 the command 
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 from typing import Sequence
@@ -19,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 import junit  # noqa: E402
 import sim  # noqa: E402
-from toolchain import NotRun, ToolError  # noqa: E402
+from toolchain import NotRun, ToolError, UVM_MODES  # noqa: E402
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -28,10 +29,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, required=True, help="the directory for the results")
     parser.add_argument("--file", type=Path, default=sim.SIM_FILE, help="the list of the testbenches and tests (default: tb/sim.toml)")
     parser.add_argument("--waves", action="store_true", help="for the second run of a failed job. It changes nothing here")
+    parser.add_argument("--uvm", choices=UVM_MODES, default=os.environ.get("DV_UVM", "accellera"))
     options = parser.parse_args(argv)
     cases: dict[str, list[str]] = {}
     try:
-        builds, _ = sim.load(options.file)
+        builds, _ = sim.load(options.file, uvm=options.uvm)
         for build in [sim.named(options.file, builds, name) for name in dict.fromkeys(options.build)]:
             if build.fails:
                 cases[build.name] = sim.refusal(build, options.out / build.name)

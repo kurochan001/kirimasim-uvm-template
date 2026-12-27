@@ -234,7 +234,8 @@ def report(directories: list[Path], out: Path) -> dict[str, Any]:
         digests = {record["digest"] for _, record in passed}
         if len(digests) > 1:
             raise ToolError(f"the runs of {name} come from {len(digests)} different builds. Run the regression again")
-        with sim.ready(builds[name], True) as (directory, digest, _):
+        build = sim.with_uvm(builds[name], passed[0][1].get("uvm", "accellera"))
+        with sim.ready(build, True) as (directory, digest, _):
             hierarchy = json.loads((directory / "hierarchy.json").read_text(encoding="utf-8"))
         if digest not in digests:
             raise ToolError(f"the sources of {name} have changed since its runs. Run the regression again")

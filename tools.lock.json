@@ -1,6 +1,6 @@
 {
   "schema": "kirimasim-uvm-template.tools/1",
-  "checked": "2026-12-27",
+  "checked": "2026-12-28",
   "tools": {
     "python": {
       "role": "runs the scripts",
@@ -38,7 +38,17 @@
       "archive_root": "1800.2-2020.3.2",
       "archive_sha256": "4664ac015f23c72106dd785906aa874d70932ea63f74b85de1e32fa5339c15eb",
       "tree_sha256": "19cfda417900a10ebce6ab7d8257227e9e1d8c159282188921274d4b286f2e0d",
-      "source_of_values": "archive_sha256 from third_party/uvm.lock of kirimasim-uvm-tests at e1b1b374, equal to the archive downloaded from accellera.org; tree_sha256 computed by scripts/toolchain.py from that archive"
+      "source_of_values": "archive_sha256 from third_party/uvm.lock of kirimasim-uvm-tests at e1b1b374, equal to the archive downloaded from accellera.org; tree_sha256 computed by scripts/toolchain.py from that archive",
+      "kirima": {
+        "version": "2020.3.2-1",
+        "license": "Apache-2.0 AND (Apache-2.0 WITH LLVM-exception)",
+        "page": "https://github.com/kurochan001/kirima-uvm/releases/tag/v2020.3.2-1",
+        "archive": "https://github.com/kurochan001/kirima-uvm/releases/download/v2020.3.2-1/kirima-uvm-2020.3.2-1.tar.gz",
+        "archive_root": "kirima-uvm-2020.3.2-1",
+        "archive_sha256": "d8c8df2e1c3fbccd068a51a4dc91a1617608fa222bb4e9a7791bb3e0ee67f32f",
+        "tree_sha256": "98681049682b90841e1f2f9255303748d6321d4b255967efbeaf5c2b4d181233",
+        "source_of_values": "archive_sha256 from the release .sha256 file, checked against the download; tree_sha256 computed by scripts/toolchain.py from that archive"
+      }
     },
     "openpyxl": {
       "role": "reads and writes the workbooks",

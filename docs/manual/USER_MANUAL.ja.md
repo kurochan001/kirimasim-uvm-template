@@ -78,6 +78,7 @@
 | GNU Make | 同じ処理をする Python コマンド |
 | --- | --- |
 | `make fetch-uvm` | `python3 scripts/dv.py fetch-uvm` |
+| `make fetch-uvm UVM=kirima` | `python3 scripts/dv.py fetch-uvm --uvm kirima` |
 | `make doctor` | `python3 scripts/dv.py doctor` |
 | `make build` | `python3 scripts/dv.py build` |
 | `make build BUILD=cmd_dma COV=1` | `python3 scripts/dv.py build --name cmd_dma --cov` |
@@ -177,6 +178,26 @@ python3 scripts/dv.py fetch-uvm --archive <ファイル>
 
 すでに持っている UVM を使うには、`src/` を含むディレクトリを `UVM_HOME` に設定します。リリースとファイルが異なる場合は、`dv.py doctor` が報告します。
 
+### Kirima UVM を使う
+
+`fetch-uvm`、`doctor`、`build`、`sim`、`regress` の各コマンドで、使うライブラリを指定します。指定は次のコマンドには引き継ぎません。
+
+| dv.py | Make | ライブラリ |
+| --- | --- | --- |
+| `--uvm accellera` | `UVM=accellera` | 既定の Accellera UVM 2020.3.2 |
+| `--uvm kirima` | `UVM=kirima` | [Kirima UVM 2020.3.2-1](https://github.com/kurochan001/kirima-uvm/releases/tag/v2020.3.2-1) の互換モード |
+| `--uvm kirima-fix` | `UVM=kirima-fix` | 同じ配布物の修正モード。ライブラリとテストベンチの両方で `KIRIMA_UVM_FIX_ALL` を定義 |
+
+```sh
+python3 scripts/dv.py fetch-uvm --uvm kirima
+python3 scripts/dv.py doctor --uvm kirima
+python3 scripts/dv.py sim --test t_smoke --uvm kirima --seed 1
+python3 scripts/dv.py sim --test t_smoke --uvm kirima-fix --seed 1
+python3 scripts/dv.py regress --tag smoke --uvm kirima --out work/kirima-smoke
+```
+
+`--archive` で手元の配布物も使えます。`tools.lock.json` にある SHA-256 で配布物と展開したファイルを照合します。Kirima UVM の指定時は `KIRIMA_UVM_HOME` を使い、`UVM_HOME` は参照しません。ビルドと単体実行の既定の出力先はモードごとに分かれます。例は `work/sim/t_smoke-kirima-1` です。回帰の各ジョブと波形の再実行にも同じ指定が渡ります。`cov-report` は `run.json` の `uvm` を読み、同じビルド名でモードの違う結果を混ぜるとエラーにします。
+
 ### シリーズのほかのツール
 
 このリポジトリの外に並べてクローンし、`tools.lock.json` のコミットに合わせます。クローンを置いたディレクトリを `KIRIMA_TOOLS` に設定します。いまのチェックが使うのは kirimasim-unr と kirimasim-regress です。kirimasim のソースも必要です。いくつもの実行のカバレッジを足し合わせる `tools/merge_coverage.py` が、リリースのアーカイブに入っていないためです。
@@ -201,6 +222,7 @@ export KIRIMA_TOOLS="$PWD"
 | --- | --- | --- |
 | `KIRIMASIM` | kirimasim の実行ファイル | `PATH` の `kirimasim` |
 | `UVM_HOME` | UVM の `src/` を含むディレクトリ | `third_party/uvm/2020.3.2/` |
+| `KIRIMA_UVM_HOME` | Kirima UVM の配布物を展開したディレクトリ | `third_party/uvm/kirima-uvm-2020.3.2-1/` |
 | `KIRIMA_TOOLS` | ほかのツールのクローンを置いたディレクトリ | それが要る部分は実行しない |
 | `PROOF_TOOLS` | 証明書の検査器を置いたディレクトリ | `KIRIMA_TOOLS` の下の `proof-tools` |
 | `CXX` | C++ コンパイラ | `c++` |
