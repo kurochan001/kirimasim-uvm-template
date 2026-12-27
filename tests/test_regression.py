@@ -220,7 +220,9 @@ class CommandTest(Case):
         code, runs = self.regress("--sync-random", "--uvm", "kirima", "--wave-rerun")
         self.assertEqual(code, 0)
         self.assertIn("--random-seeds", runs[0])
-        self.assertEqual(self.environments, [{"DV_SYNC_RANDOM": "1", "DV_UVM": "kirima"}])
+        master = runs[0][runs[0].index("--master-seed") + 1]
+        self.assertTrue(0 <= int(master) < 2**32)
+        self.assertEqual(self.environments, [{"DV_SYNC_RANDOM": "1", "DV_UVM": "kirima", "DV_SYNC_MASTER_SEED": master}])
         record = {"test": "t_a", "build": "one", "seed": 42, "uvm": "kirima", "sync_random": True}
         self.assertIn("--seed 42 --waves --uvm kirima --sync-random", regression.again(record))
 

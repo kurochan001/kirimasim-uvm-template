@@ -693,7 +693,11 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
     """
     if out.exists():
         raise ToolError(f"{out} exists already. Name a new directory with --out")
-    new_seeds = master_seed is not None or sync_random
+    # Rows with an empty Seeds column pass no --seed to the runner, even in a
+    # randomized regression. Give them the same master on every wave rerun.
+    if sync_random and master_seed is None:
+        master_seed = sim.run_seed(None, True)
+    new_seeds = master_seed is not None
     if "nightly" in tags:
         if len(tags) > 1:
             raise ToolError("nightly stands for every row of the item table. Name it without another tag")
@@ -717,6 +721,8 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
     again = ["--wave-rerun"] if wave_rerun else []  # the other parts have no waveform
     simulation = [*common, "--out", str(out / "sim"), *seeds, *again, *(word for tag in tags for word in ("--tag", tag))]
     settings = {"DV_UVM": uvm, "DV_SYNC_RANDOM": "1" if sync_random else "0"}
+    if sync_random:
+        settings["DV_SYNC_MASTER_SEED"] = str(master_seed)
     states = [toolchain.run_regress(simulation, shown=True, environment=settings).returncode]
     if not any((out / "sim").rglob("run.json")):
         raise ToolError("no simulation ran, so there is no coverage to merge")

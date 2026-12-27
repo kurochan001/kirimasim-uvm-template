@@ -18,6 +18,7 @@ run as `dv.py sim` does. Exit codes: 0 the test passed, 1 it failed, 2 the comma
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import sys
 from pathlib import Path
@@ -47,23 +48,33 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--uvm", choices=UVM_MODES, default=os.environ.get("DV_UVM", "accellera"))
     options = parser.parse_args(argv)
     try:
-        options.seed = sim.run_seed(options.seed, options.sync_random)
         builds, tests = sim.load(options.file, uvm=options.uvm)
         chosen = [sim.named(options.file, tests, name) for name in dict.fromkeys(options.test)]
         on = [sim.chosen(options.file, builds, test, options.build) for test in chosen]
-        outcomes = []
+        # A row without Seeds gets no --seed. Derive one per test and build
+        # without depending on process order, the job ID or the attempt number.
+        master = os.environ.get("DV_SYNC_MASTER_SEED") if options.sync_random and options.seed is None else None
+        if master is None and options.sync_random and options.seed is None and os.environ.get("KIRIMASIM_REGRESS_JOB"):
+            raise ToolError("a randomized job needs a seed. Run dv.py regress --sync-random or set Seeds in the item table")
+        outcomes, cases = [], {}
         for test, build in zip(chosen, on):
             out = options.out if len(chosen) == 1 else options.out / test.name
-            outcomes.append(sim.run(build, test, options.seed, out, coverage=not options.no_cov, waves=options.waves, timeout=options.timeout,
+            if master is not None:
+                key = f"{master}:{test.name}:{build.name}"
+                seed = int.from_bytes(hashlib.sha256(key.encode()).digest()[:4], "big")
+            else:
+                seed = sim.run_seed(options.seed, options.sync_random)
+            outcomes.append(sim.run(build, test, seed, out, coverage=not options.no_cov, waves=options.waves, timeout=options.timeout,
                                     sync_random=options.sync_random))
-            print("\n".join(sim.describe(test, options.seed, outcomes[-1], options.file, build.name, uvm=options.uvm)), flush=True)
+            cases[f"{test.name} seed {seed}"] = outcomes[-1].reasons
+            print("\n".join(sim.describe(test, seed, outcomes[-1], options.file, build.name, uvm=options.uvm)), flush=True)
     except NotRun as error:
         print(f"sim.py: not run: {error}", file=sys.stderr)
         return 3
     except ToolError as error:
         print(f"sim.py: {error}", file=sys.stderr)
         return 1
-    junit.write_cases(options.out, on[0].name, {f"{test.name} seed {options.seed}": outcome.reasons for test, outcome in zip(chosen, outcomes)})
+    junit.write_cases(options.out, on[0].name, cases)
     return 0 if all(outcome.passed for outcome in outcomes) else 1
 
 

@@ -310,6 +310,20 @@ class RunnerTest(Base):
         self.assertEqual((run.call_args.args[0].uvm, run.call_args.args[2]), ("kirima-fix", 0))
         self.assertTrue(run.call_args.kwargs["waves"] and run.call_args.kwargs["sync_random"])
 
+    def test_blank_seed_column_replays_from_the_master(self):
+        (self.work / "sim.toml").write_text(LIST, encoding="utf-8")
+        def chosen(master, *args):
+            env = {"KIRIMASIM_REGRESS_JOB": "another" if args else "first", "DV_SYNC_RANDOM": "1", "DV_SYNC_MASTER_SEED": master}
+            with mock.patch.dict(os.environ, env), mock.patch.object(sim, "run", return_value=sim.Outcome(True, [], self.work, {"a": 2})) as run:
+                code, _ = self.run_it("--file", self.work / "sim.toml", "--test", "t_a", "t_b", "--out", self.work, *args)
+                self.assertEqual(code, 0)
+                return [call.args[2] for call in run.call_args_list]
+        first = chosen("0")
+        self.assertNotEqual(first[0], first[1])
+        self.assertEqual(first, chosen("0", "--waves"))
+        self.assertNotEqual(first, chosen("1"))
+        self.assertEqual(chosen("1", "--seed", "0"), [0, 0])
+
     def test_waveforms_are_written_when_they_are_asked_for(self):
         (self.work / "sim.toml").write_text(LIST, encoding="utf-8")
         for arguments in ((), ("--waves",)):

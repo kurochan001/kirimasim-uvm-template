@@ -396,7 +396,7 @@ dv_sync_bit u_ack (.clk(src_clk), .rst_n(src_rst_n), .async_i(ack_async), .sync_
 
 Use it in place of the existing synchronizer so the two delays do not add up. Reset is synchronous, active low, and clears all stages to zero. Use the production synchronizer for synthesis. This exercise varies digital latency only. It cannot predict metastability or establish CDC safety. Do not use separate instances to transfer the bits of a data bus. The single-clock `cmd_dma` example contains no such crossings. A requested run with no model reports a warning and an empty mapping.
 
-On `dv.py regress --sync-random` the regression draws a master seed unless you give `--master-seed` (`MASTER_SEED` in Make). The runner uses each job's actual seed. Rows with explicit seed lists keep them. Replay a job with its seed, `--sync-random` and the same UVM mode. Wave reruns keep these choices. The part test `python3 tests/sims/run.py --only sync_bit --out work/sync-test` needs only kirimasim.
+On `dv.py regress --sync-random` the regression draws a master seed unless you give `--master-seed` (`MASTER_SEED` in Make). The runner uses each job's actual seed. Rows with explicit seed lists keep them. For a blank Seeds cell, the runner derives a seed from the master seed, test name and build name. Replay a job with its seed, `--sync-random` and the same UVM mode. Wave reruns keep these choices. The part test `python3 tests/sims/run.py --only sync_bit --out work/sync-test` needs only kirimasim.
 
 ### When a run fails
 

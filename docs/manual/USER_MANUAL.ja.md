@@ -396,7 +396,7 @@ dv_sync_bit u_ack (.clk(src_clk), .rst_n(src_rst_n), .async_i(ack_async), .sync_
 
 遅延が二重にかからないように、既存のシンクロナイザーと置き換えて使います。リセットは受信側クロックに同期した負論理で、全段を 0 にします。合成には製品用の回路を使ってください。このモデルで検証できるのはデジタル信号の到着時刻のずれです。メタステーブル状態の発生や CDC の安全性は判定できません。複数ビットのデータを 1 ビットずつ独立に同期化する用途には使えません。単一クロックの例題 `cmd_dma` には該当箇所がありません。モデルがない実行でランダム化を指定すると警告を出し、段数の一覧は空になります。
 
-`dv.py regress --sync-random` では、`--master-seed`（Make では `MASTER_SEED`）を省くとマスターシードを自動で選びます。各ジョブにはそのジョブのシードを使います。検証項目表でシードを列挙した行は、その値を保ちます。単体で再現するときは、ジョブのシードと `--sync-random`、同じ UVM モードを指定します。波形付きの再実行でも指定を引き継ぎます。部品テスト `python3 tests/sims/run.py --only sync_bit --out work/sync-test` は kirimasim だけで動きます。
+`dv.py regress --sync-random` では、`--master-seed`（Make では `MASTER_SEED`）を省くとマスターシードを自動で選びます。各ジョブにはそのジョブのシードを使います。検証項目表でシードを列挙した行は、その値を保ちます。Seeds 欄が空の場合は、マスターシード、テスト名、ビルド名からシードを決めます。単体で再現するときは、ジョブのシードと `--sync-random`、同じ UVM モードを指定します。波形付きの再実行でも指定を引き継ぎます。部品テスト `python3 tests/sims/run.py --only sync_bit --out work/sync-test` は kirimasim だけで動きます。
 
 ### 実行が不合格のとき
 
