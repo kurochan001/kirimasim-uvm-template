@@ -17,7 +17,7 @@ help:
 	  '         [BUILD=name] [FILE=path] [TIMEOUT=seconds]  (sim is an alias)' \
 	  'make regress [TAG=smoke] [SYNC_RANDOM=1] [JOBS=n] [OUT=new-dir] [MASTER_SEED=n]' \
 	  '             [EVIDENCE=1] [FORMAL=1] [WAVE_RERUN=1]  (LIST is an alias for TAG)' \
-	  'make cov-report DIR=run-dir [OUT=dir]' \
+	  'make cov-report DIR=run-dir [OUT=dir] [FILE=path]' \
 	  'make perf DIR=run-dir [COMMANDS=n]' \
 	  'Defaults: seed 1 (fresh with SYNC_RANDOM=1), flags 0, regression output work/regress/<tag>.' \
 	  'Use make -n to preview a command, or python3 scripts/dv.py --help for the full CLI.'
@@ -53,7 +53,7 @@ regress:
 	$(dv) regress $(regress_args) $(call option,UVM,uvm) $(call flag,SYNC_RANDOM,sync-random)
 
 cov-report:
-	$(dv) cov-report $(call required,DIR) $(call option,OUT,out)
+	$(dv) cov-report $(call required,DIR) $(call option,OUT,out) $(call option,FILE,file)
 
 perf:
 	$(dv) perf $(call required,DIR) $(call option,COMMANDS,commands)

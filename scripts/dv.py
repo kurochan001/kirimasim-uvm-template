@@ -20,7 +20,7 @@
     python3 scripts/dv.py formal --out <new directory> [--block <name> ...] [--checker native|fork] [--depth <n>]
     python3 scripts/dv.py build [--name <build> ...] [--cov] [--uvm <mode>]
     python3 scripts/dv.py sim --test <name> [--seed <n>] [--uvm <mode>] [--sync-random] [--waves] [--cov] [--out <directory>]
-    python3 scripts/dv.py cov-report <directory> ... [--out <directory>]
+    python3 scripts/dv.py cov-report <directory> ... [--out <directory>] [--file <list>]
     python3 scripts/dv.py unr --out <new directory> [--block <name> ...] [--coverage <directory>]
     python3 scripts/dv.py perf <run directory> [--commands <n>]
     python3 scripts/dv.py regress --out <new directory> [--tag <tag> ...] [--uvm <mode>] [--sync-random] [--evidence] [--formal] [--master-seed <n>] [--wave-rerun]
@@ -669,8 +669,8 @@ def run_sim(options: argparse.Namespace) -> int:
     return 0 if outcome.passed else 1
 
 
-def run_cov_report(directories: list[Path], out: Path) -> int:
-    result = cov_report.report(directories, out)
+def run_cov_report(directories: list[Path], out: Path, path: Path = sim.SIM_FILE) -> int:
+    result = cov_report.report(directories, out, path)
     print("\n".join([*cov_report.outline(result), f"{out / 'coverage.md'} and {out / 'summary.json'} written"]))
     return 0
 
@@ -943,11 +943,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     simulated.add_argument("--cov", action="store_true", help="measure functional and code coverage")
     simulated.add_argument("--out", type=Path, help="the directory of the results (default: work/sim/<test>-<seed>)")
     simulated.add_argument("--timeout", type=int, default=600, help="the limit of the run in seconds (default: 600)")
-    for command in (built, simulated):
-        command.add_argument("--file", type=Path, default=sim.SIM_FILE, help="the list of the testbenches and tests (default: tb/sim.toml)")
     merged = commands.add_parser("cov-report", help="merge the coverage of the passing runs and summarize it")
     merged.add_argument("directories", type=Path, nargs="+", help="directories with runs of dv.py sim --cov or of dv.py regress")
     merged.add_argument("--out", type=Path, default=Path("work/coverage"), help="the directory of summary.json and coverage.md (default: work/coverage)")
+    for command in (built, simulated, merged):
+        command.add_argument("--file", type=Path, default=sim.SIM_FILE, help="the list of the testbenches and tests (default: tb/sim.toml)")
     regressed = commands.add_parser("regress", help="run the tests of the item table with kirimasim-regress and merge their coverage")
     regressed.add_argument("--tag", nargs="+", default=["smoke"], help="the tests with one of these tags (default: smoke). nightly: every row of the table, with new seeds")
     regressed.add_argument("--jobs", type=int, help="the number of runs at a time (default: the number of CPUs)")
@@ -984,7 +984,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if options.command == "build":
             return run_build(options.name, options.cov, options.file, uvm=options.uvm)
         if options.command == "cov-report":
-            return run_cov_report(options.directories, options.out)
+            return run_cov_report(options.directories, options.out, options.file)
         if options.command == "regress":
             return run_regress(options.tag, options.jobs, options.out, options.evidence, options.formal, options.master_seed, options.wave_rerun,
                                uvm=options.uvm, sync_random=options.sync_random)

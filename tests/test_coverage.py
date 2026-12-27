@@ -152,6 +152,13 @@ class ReportTest(Base):
             self.assertIn(part, text)
         self.assertEqual(json.loads((self.work / "out/summary.json").read_text(encoding="utf-8")), found)
 
+    def test_an_unknown_build_cannot_count_as_merged(self):
+        self.run_of("x")
+        path = self.work / "custom.toml"
+        path.write_text(f'schema = "{sim.SCHEMA}"\n', encoding="utf-8")
+        with self.assertRaisesRegex(ToolError, "has no build one.*--file"):
+            cov_report.report([self.work / "runs"], self.work / "out", path)
+
     def test_runs_of_other_sources(self):
         self.run_of("a")
         with self.assertRaisesRegex(ToolError, "have changed since its runs"):

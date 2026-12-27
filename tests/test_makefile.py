@@ -77,6 +77,7 @@ class MakefileTest(unittest.TestCase):
     def test_setup_and_reports(self):
         self.assertEqual(self.make("doctor"), ["doctor"])
         self.assertEqual(self.make("fetch-uvm", "ARCHIVE=a.gz"), ["fetch-uvm", "--archive", "a.gz"])
+        self.assertEqual(self.make("cov-report", "DIR=run", "FILE=tests/sims/sync.toml"), ["cov-report", "run", "--file", "tests/sims/sync.toml"])
         self.assertEqual(self.make("perf", "DIR=run", "COMMANDS=5"), ["perf", "run", "--commands", "5"])
         self.assertEqual(self.make("cov-report", "DIR=run", "OUT=cov"), ["cov-report", "run", "--out", "cov"])
 

@@ -471,6 +471,8 @@ python3 scripts/dv.py sim --test t_smoke --cov
 python3 scripts/dv.py cov-report work/sim --out work/coverage
 ```
 
+別の一覧で実行したときは集計にも同じ `--file` を指定します。同期化の例なら `--file tests/sims/sync.toml`（Make では `FILE=tests/sims/sync.toml`）です。合格したビルドが一覧にないときはエラーになります。
+
 いまと違うソースの実行は断ります。カバレッジの点が違うかもしれないためです。
 
 ### 不合格の波形を残す

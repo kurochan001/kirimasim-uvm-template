@@ -471,6 +471,8 @@ python3 scripts/dv.py sim --test t_smoke --cov
 python3 scripts/dv.py cov-report work/sim --out work/coverage
 ```
 
+If you used a separate test list, pass the same `--file` when merging. For the synchronizer demo use `--file tests/sims/sync.toml` (`FILE=tests/sims/sync.toml` in Make). A passing build missing from the list is an error.
+
 Runs of other sources than the present ones are refused, since their points may be others.
 
 ### Get the waveforms of the failures

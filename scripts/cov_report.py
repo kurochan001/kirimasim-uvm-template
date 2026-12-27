@@ -216,10 +216,10 @@ def _file_of(instance: str, hierarchy: dict[str, str]) -> str:
     return hierarchy.get(instance, "")
 
 
-def report(directories: list[Path], out: Path) -> dict[str, Any]:
+def report(directories: list[Path], out: Path, path: Path = sim.SIM_FILE) -> dict[str, Any]:
     """Write summary.json, coverage.md and one merged file for each build. Return the summary."""
     runs = find_runs(directories)
-    builds, _ = sim.load()
+    builds, _ = sim.load(path)
     out.mkdir(parents=True, exist_ok=True)
     result: dict[str, Any] = {"schema": SCHEMA, "runs": [], "builds": {}}
     by_build: dict[str, list[tuple[Path, dict[str, Any]]]] = {}
@@ -229,6 +229,8 @@ def report(directories: list[Path], out: Path) -> dict[str, Any]:
         if record["passed"]:
             by_build.setdefault(record["build"], []).append((directory, record))
     merged = []
+    if unknown := sorted(set(by_build) - set(builds)):
+        raise ToolError(f"{path.name} has no build {', '.join(unknown)}. Pass the same --file as for the simulations")
     for name in (name for name in builds if name in by_build):
         passed = by_build[name]
         digests = {record["digest"] for _, record in passed}
