@@ -82,7 +82,7 @@ Programs can call it too, and get an answer in JSON. The source of kirimasim-vsc
 
 There are 91 [UVM tests](docs/guide/environment.md). The last three nightly runs with new seeds and the regression with fixed seeds passed all of their 323 simulations and 114 of the 117 items, 27 of them judged from assertions and covers and eight from formal checks ([record](docs/notes/m8-regression.md)). These runs used kirimasim 0.7.1. With 0.7.4 the 323 simulations and the 27 items pass too ([check](docs/notes/kirimasim-0.7.4.md)). The other three items are reviews of the RTL by a person, which the maintainer [accepted](docs/reviews/rtl-2026-12-23.md) on 2026-12-23. See [tool gaps](docs/notes/tool-gaps.md) for the workarounds that still apply.
 
-The milestones M0 to M8 of the [plan](docs/PLAN.md#15-milestones) are done, but for two trials on GitHub: the weekly run with the `main` of kirimasim, and a project made with "Use this template". M9 has [tried the template on a second design](docs/notes/m9-second-design.md). Version 0.0.0 is a [pre-release](CHANGELOG.md), and 0.1.0 comes at the end of M9. The example is [not signed off](docs/signoff/README.md#the-example), on purpose: its record shows how the open points look.
+The milestones M0 to M8 of the [plan](docs/PLAN.md#15-milestones) are done, but for one trial on GitHub: a project made with "Use this template". M9 has [tried the template on a second design](docs/notes/m9-second-design.md). Version 0.0.0 is a [pre-release](CHANGELOG.md), and 0.1.0 comes at the end of M9. The example is [not signed off](docs/signoff/README.md#the-example), on purpose: its record shows how the open points look.
 
 The commands that you will use most:
 

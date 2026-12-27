@@ -121,4 +121,4 @@ The record of now comes from the runs at `db035c2`. The maintainer approved the 
 
 ## Not confirmed
 
-- The time of `kirimasim-main.yml` on the machines of GitHub. It has not run there yet.
+- The time of `kirimasim-main.yml` on the machines of GitHub was open here. It took 87 minutes there on 2026-12-27 ([plan](../PLAN.md#17-confirmed-trials-of-2026-12-19), section 17).
