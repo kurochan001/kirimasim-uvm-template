@@ -46,3 +46,9 @@ These rules hold for every AI assistant (Claude Code, Codex and others). [CLAUDE
 - Before adding a dependency (a pip package, a tool, a library), stop and ask. Check its version and licence at the official source first.
 - Each Python, SystemVerilog, Verilog and C++ file starts with the two lines of the licence: `Copyright (c) 2026 The kirimasim-uvm-template Authors` and `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception`, in the comment syntax of the language.
 - Scripts start commands as lists of arguments, never through a shell.
+
+## AI assistance and verification evidence
+
+Follow the [AI policy](AI_POLICY.md). Record AI assistance with `Assisted-by: <tool>:<model and version>`. Do not credit AI as a co-author. Separate changes to existing test expectations from implementation.
+
+Do not run, compare, reverse engineer or inspect commercial simulators or other commercial programs for comparison or verification, or ask others to do so. Do not use or post their output or diagnostics, including third-party results, anonymized summaries, attachments or links. Cite the relevant clause and provide your own minimal example.
