@@ -63,6 +63,14 @@ class Case(unittest.TestCase):
 
 
 class SummaryTest(Case):
+    def test_replay_keeps_runtime_inputs_and_coverage(self):
+        record = {"test": "t_a", "build": "one", "seed": 2, "coverage": True, "inputs_sha256": "b" * 64, "file": "tb/sim test.toml"}
+        command = regression.again(record)
+        self.assertIn("--expect-inputs " + "b" * 64, command)
+        self.assertIn("--file 'tb/sim test.toml'", command)
+        self.assertIn("--cov", command)
+        self.assertIn("--out work/waves/t_a-2", command)
+
     def test_a_regression_without_a_failure(self):
         self.part("sim", [("A", "t_a", "pass", [(True, ""), (True, "")], {})], master=99)
         self.part("formal", [("B", "f_b", "pass", [], {"formal": {"observations": [{"kind": "assert", "status": "proven"}, {"kind": "assert", "status": "bounded"},

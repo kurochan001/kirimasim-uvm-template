@@ -664,7 +664,8 @@ def run_sim(options: argparse.Namespace) -> int:
     build = sim.chosen(options.file, builds, test, options.build)
     seed = sim.run_seed(options.seed, options.sync_random)
     out = options.out or sim.default_out(test, seed, build.name, uvm=options.uvm, sync_random=options.sync_random)
-    outcome = sim.run(build, test, seed, out, coverage=options.cov, waves=options.waves, timeout=options.timeout, sync_random=options.sync_random)
+    outcome = sim.run(build, test, seed, out, coverage=options.cov, waves=options.waves, timeout=options.timeout, sync_random=options.sync_random,
+                      expect_inputs=options.expect_inputs, config=options.file.resolve())
     print("\n".join(sim.describe(test, seed, outcome, options.file, build.name, options.timeout, uvm=options.uvm, coverage=options.cov)))
     return 0 if outcome.passed else 1
 
@@ -940,6 +941,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     simulated.add_argument("--seed", type=int, help="simulation seed (default: 1, or a fresh seed with --sync-random)")
     simulated.add_argument("--build", help="run it on this build instead of its own one")
     simulated.add_argument("--waves", action="store_true", help="write waves.fst")
+    simulated.add_argument("--expect-inputs", metavar="SHA256", help="refuse a replay if the original run's inputs_sha256 differs")
     simulated.add_argument("--cov", action="store_true", help="measure functional and code coverage")
     simulated.add_argument("--out", type=Path, help="the directory of the results (default: work/sim/<test>-<seed>)")
     simulated.add_argument("--timeout", type=int, default=600, help="the limit of the run in seconds (default: 600)")

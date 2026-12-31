@@ -273,6 +273,8 @@ development = [
   "scripts/create.py",
   "scripts/init.py",
   "tests/init_trial.py",
+  "tests/sims/sims_inputs.py",
+  "tests/sims/tb_inputs.sv",
   "tests/test_create.py",
   "tests/test_init.py",
 ]

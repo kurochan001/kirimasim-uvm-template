@@ -356,6 +356,7 @@ pass  t_smoke  seed 1  work/sim/t_smoke-1
 | `--seed <n>` | 別の[シード](../GLOSSARY.ja.md#seed)。既定は 1 |
 | `--sync-random` | [シンクロナイザーごとに 1〜3 段を選ぶ](#シンクロナイザーの段数を変える)。シードを省くと毎回新しい値を選ぶ |
 | `--waves` | `waves.fst` も書く |
+| `--expect-inputs <sha256>` | 再実行の前に[実行時の入力ファイル](REFERENCE.ja.md#テストベンチとテスト)を元の `run.json` の `inputs_sha256` と照合する |
 | `--cov` | 機能カバレッジとコードカバレッジを測る。このためのビルドは別にできる |
 | `--build <名前>` | テストに書いてあるものとは別の、`tb/sim.toml` のビルド。`cmd_dma_1sq` など |
 | `--out <ディレクトリ>` | `work/sim/<テスト>-<シード>` とは別の場所。そこにある前の実行のファイルは置き換える |

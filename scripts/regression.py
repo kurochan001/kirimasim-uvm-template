@@ -12,6 +12,7 @@ names the second one, with the waveforms, beside the failure.
 from __future__ import annotations
 
 import json
+import shlex
 import subprocess
 from collections import Counter
 from pathlib import Path
@@ -85,7 +86,16 @@ def gather(out: Path, verdicts: progress.Regression, source: dict[str, Any], too
 
 def again(run: dict[str, Any]) -> str:
     command = " ".join(["python3 scripts/dv.py sim", "--test", run["test"], "--build", run["build"], "--seed", str(run["seed"]), "--waves"])
-    return command + sim.mode_args(run.get("uvm", "accellera"), run.get("sync_random", False))
+    command += sim.mode_args(run.get("uvm", "accellera"), run.get("sync_random", False))
+    if run.get("coverage"):
+        command += " --cov"
+    if run.get("file"):
+        command += f" --file {shlex.quote(run['file'])}"
+    if run.get("inputs_sha256"):
+        command += f" --expect-inputs {shlex.quote(run['inputs_sha256'])}"
+    if "coverage" in run:
+        command += " --out " + sim.wave_out(run["test"], run["seed"]).relative_to(sim.ROOT).as_posix()
+    return command
 
 
 def _rerun(part: Path, row: dict[str, Any] | None, first: list[dict[str, Any]]) -> dict[str, Any] | None:

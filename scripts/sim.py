@@ -45,10 +45,11 @@ FAILED_MESSAGE = re.compile(r": error: (?:\S+: )?(\w+): ")
 COVERGROUPS = re.compile(r"^\s*covergroup\s+(\w+)", re.MULTILINE)
 
 BUILD_KEYS = {"name": str, "base": str, "top": str, "design": str, "files": list, "include": list, "defines": list, "dpi": list, "scope": str, "fails": str}
-TEST_KEYS = {"name": str, "build": str, "kind": str, "max_time": str}
+TEST_KEYS = {"name": str, "build": str, "kind": str, "max_time": str, "inputs": dict}
+RESERVED_INPUTS = {"PERF_FILE", "DV_SYNC_RANDOM", "DV_SYNC_SEED"}
 WAVES = "waves.fst"
 # What a run writes. They are taken away before it, so that an old file can never pass for a new one
-OUTPUTS = ("run.log", "result.json", "run.json", "coverage.json", WAVES, perf.PERF_FILE, perf.MEASUREMENTS_FILE)
+OUTPUTS = ("run.log", "result.json", "run.json", "inputs.json", "coverage.json", WAVES, perf.PERF_FILE, perf.MEASUREMENTS_FILE)
 
 
 @dataclass(frozen=True)
@@ -71,6 +72,7 @@ class Test:
     build: str
     kind: str
     max_time: str
+    inputs: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -87,6 +89,7 @@ class Outcome:
     reasons: list[str]
     out: Path
     sync_stages: dict[str, int] | None = None
+    inputs_sha256: str | None = None
 
 
 # The list of the builds and the tests ------------------------------------------------------------------------
@@ -125,7 +128,15 @@ def load(path: Path = SIM_FILE, blocks: Path = BLOCKS_FILE, *, uvm: str = "accel
             raise ToolError(f"{path.name}: test {name}: the build {entry['build']} has to fail, so no test runs on it")
         if entry["kind"] not in verdict.KINDS:
             raise ToolError(f"{path.name}: test {name}: the kind {entry['kind']} is none of {', '.join(verdict.KINDS)}")
-        tests[name] = Test(name, entry["build"], entry["kind"], entry.get("max_time", MAX_TIME))
+        declared = []
+        for key, value in sorted(entry.get("inputs", {}).items()):
+            if not NAME.fullmatch(key) or key.startswith("UVM_") or key in RESERVED_INPUTS:
+                raise ToolError(f"{path.name}: test {name}: invalid or reserved input name {key!r}")
+            if (not isinstance(value, str) or not value.isprintable() or not value or Path(value).is_absolute()
+                    or ".." in Path(value).parts or "\\" in value):
+                raise ToolError(f"{path.name}: test {name}: input {key} needs a project-relative file name")
+            declared.append((key, Path(value).as_posix()))
+        tests[name] = Test(name, entry["build"], entry["kind"], entry.get("max_time", MAX_TIME), tuple(declared))
     return builds, tests
 
 
@@ -372,19 +383,47 @@ def sync_depths(log: str, seed: int) -> dict[str, int]:
     return dict(sorted(stages.items()))
 
 
+def runtime_inputs(test: Test, out: Path) -> dict[str, dict[str, str]]:
+    """Check and hash files for the selected test independently of the build cache."""
+    inputs = {}
+    for key, name in test.inputs:
+        try:
+            path = (ROOT / name).resolve(strict=True)
+            if not path.is_relative_to(ROOT) or not path.is_file():
+                raise ToolError(f"{test.name}: input {key} must be a regular file inside the project: {name}")
+            if path.parent == out and path.name in OUTPUTS:
+                raise ToolError(f"{test.name}: input {key} would be overwritten by the run: {name}")
+            inputs[key] = {"path": name, "sha256": toolchain.sha256_file(path)}
+        except (OSError, RuntimeError) as error:
+            raise ToolError(f"{test.name}: cannot read input {key} from {name}: {error}") from error
+    return inputs
+
+
+def input_digest(inputs: dict[str, dict[str, str]]) -> str:
+    return hashlib.sha256(json.dumps(inputs, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = False, waves: bool = False, timeout: int | None = TIMEOUT,
-        sync_random: bool = False) -> Outcome:
+        sync_random: bool = False, expect_inputs: str | None = None, config: Path = SIM_FILE) -> Outcome:
     """Run one test with one seed and judge it. The directory `out` gets the log, the results and the coverage."""
-    kirimasim, _ = tools(build.uvm)
     out = out.resolve()
+    inputs = runtime_inputs(test, out)
+    fingerprint = input_digest(inputs) if inputs else None
+    if expect_inputs is not None and expect_inputs != fingerprint:
+        raise ToolError(f"{test.name}: runtime inputs changed since the original run. Check the names, paths and SHA-256 values")
+    kirimasim, _ = tools(build.uvm)
     out.mkdir(parents=True, exist_ok=True)
     for name in OUTPUTS:
         (out / name).unlink(missing_ok=True)
+    if inputs:
+        # A regression job may time out before it can write run.json.
+        (out / "inputs.json").write_text(json.dumps(inputs, indent=2) + "\n", encoding="utf-8")
     with ready(build, coverage) as (directory, build_digest, _):
         command = [str(kirimasim), f"--load-sir={directory / 'design.sir'}", "--uvm-dpi", f"+UVM_TESTNAME={test.name}", "+UVM_NO_RELNOTES", f"--seed={seed}",
                    "--fail-on-error", f"--max-time={test.max_time}", f"--result={out / 'result.json'}", f"+PERF_FILE={out / perf.PERF_FILE}"]
         if sync_random:
             command += sync_arguments(seed)
+        command += [f"+{key}={entry['path']}" for key, entry in inputs.items()]
         if build.dpi:
             command += ["-sv_lib", str(directory / "libdpi")]
         if coverage:
@@ -400,6 +439,12 @@ def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = Fals
     text = (out / "run.log").read_text(encoding="utf-8", errors="replace")
     judged = verdict.judge(text, verdict.read_result(out / "result.json"), code, test.name, test.kind)
     reasons = [*([f"the run was stopped after {timeout} s"] if late else []), *judged.reasons]
+    if inputs:
+        try:
+            if runtime_inputs(test, out) != inputs:
+                reasons.append("runtime inputs changed during the run")
+        except ToolError as error:
+            reasons.append(str(error))
     if coverage and not (out / "coverage.json").is_file():
         reasons.append("the run wrote no coverage file")
     stages = {}
@@ -415,8 +460,12 @@ def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = Fals
     record = {"schema": RUN_SCHEMA, "test": test.name, "build": build.name, "uvm": build.uvm, "seed": seed, "passed": not reasons, "reasons": reasons,
               "sync_random": sync_random, "sync_stages": stages,
               "error_ids": judged.error_ids, "coverage": coverage, "digest": build_digest}
+    if inputs:
+        record.update(inputs=inputs, inputs_sha256=fingerprint)
+        if config.resolve() != SIM_FILE and config.resolve().is_relative_to(ROOT):
+            record["file"] = config.resolve().relative_to(ROOT).as_posix()
     (out / "run.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return Outcome(not reasons, reasons, out, stages if sync_random else None)
+    return Outcome(not reasons, reasons, out, stages if sync_random else None, fingerprint)
 
 
 def named(path: Path, entries: dict[str, Any], name: str) -> Any:
@@ -470,6 +519,8 @@ def describe(test: Test, seed: int, outcome: Outcome, path: Path = SIM_FILE, bui
             lines.append("  warning: no dv_sync_bit instances reported a depth. No synchronization delay was verified")
     if not outcome.passed:
         repeat = again(test, seed, path, build, timeout, uvm=uvm, sync_random=randomized, coverage=coverage, out=wave_out(test.name, seed))
+        if outcome.inputs_sha256:
+            repeat += f" --expect-inputs {outcome.inputs_sha256}"
         lines += [f"  {reason}" for reason in outcome.reasons] + [f"  again with waveforms: {repeat}"]
     return lines
 

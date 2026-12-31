@@ -356,6 +356,7 @@ pass  t_smoke  seed 1  work/sim/t_smoke-1
 | `--seed <n>` | Another [seed](../GLOSSARY.md#seed). The default is 1 |
 | `--sync-random` | [Draw one to three stages per synchronizer](#vary-synchronizer-depth). A fresh seed is drawn when omitted |
 | `--waves` | Write `waves.fst` too |
+| `--expect-inputs <sha256>` | Check the [runtime files](REFERENCE.md#testbenches-and-tests) against `inputs_sha256` from the original `run.json` before replay |
 | `--cov` | Measure functional and code coverage. The testbench has a build of its own for this |
 | `--build <name>` | Another build of `tb/sim.toml` than that of the test, such as `cmd_dma_1sq` |
 | `--out <directory>` | Another place than `work/sim/<test>-<seed>`. The files of an earlier run there are replaced |

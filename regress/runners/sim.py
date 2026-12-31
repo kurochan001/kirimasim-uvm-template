@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import sys
 from pathlib import Path
@@ -29,6 +30,36 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import junit  # noqa: E402
 import sim  # noqa: E402
 from toolchain import NotRun, ToolError, UVM_MODES  # noqa: E402
+
+
+def original_inputs(directory: Path, test: sim.Test, multiple: bool) -> str | None:
+    """A wave rerun uses the first attempt's manifest, even if that job timed out before run.json."""
+    # The pinned kirimasim-regress passes runs/<test>/<seed>/attempt-N/out to this runner.
+    if directory.name != "out" or not directory.parent.name.startswith("attempt-"):
+        if test.inputs:
+            raise ToolError(f"{test.name}: cannot locate the original regression attempt")
+        return None
+    first = directory.parent.parent / "attempt-1" / "out"
+    if multiple:
+        first /= test.name
+    path = first / "inputs.json"
+    try:
+        if (first / "run.json").is_file():
+            record = json.loads((first / "run.json").read_text(encoding="utf-8"))
+            if record.get("test") != test.name:
+                raise ToolError(f"{test.name}: the original run names another test")
+            if "inputs" in record or "inputs_sha256" in record:
+                digest = sim.input_digest(record["inputs"])
+                if digest != record["inputs_sha256"]:
+                    raise ToolError(f"{test.name}: the original input record is inconsistent")
+                return digest
+            if test.inputs:
+                raise ToolError(f"{test.name}: the original run did not declare inputs")
+        if test.inputs or path.exists():
+            return sim.input_digest(json.loads(path.read_text(encoding="utf-8")))
+    except (OSError, ValueError, KeyError, AttributeError) as error:
+        raise ToolError(f"{test.name}: cannot verify the original runtime inputs: {error}") from error
+    return None
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -64,8 +95,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 seed = int.from_bytes(hashlib.sha256(key.encode()).digest()[:4], "big")
             else:
                 seed = sim.run_seed(options.seed, options.sync_random)
+            expected = None
+            if options.waves and os.environ.get("KIRIMASIM_REGRESS_JOB"):
+                expected = original_inputs(options.out, test, len(chosen) > 1)
             outcomes.append(sim.run(build, test, seed, out, coverage=not options.no_cov, waves=options.waves, timeout=options.timeout,
-                                    sync_random=options.sync_random))
+                                    sync_random=options.sync_random, expect_inputs=expected, config=options.file.resolve()))
             cases[f"{test.name} seed {seed}"] = outcomes[-1].reasons
             print("\n".join(sim.describe(test, seed, outcomes[-1], options.file, build.name, options.timeout or sim.TIMEOUT,
                                          uvm=options.uvm, coverage=not options.no_cov)), flush=True)

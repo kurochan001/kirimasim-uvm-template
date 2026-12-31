@@ -317,6 +317,21 @@ Each `[[test]]` is a test of UVM:
 | `build` | The testbench |
 | `kind` | `uvm`, `register` or `scoreboard`: which [lines of the log](#lines-of-a-log) it needs |
 | `max_time` | The limit of simulated time. The default is `50ms` |
+| `inputs` | Optional table of plusarg names and project-relative files read at run time |
+
+For example, add the following line to a `[[test]]` entry whose testbench loads a memory image.
+
+```toml
+inputs = { image = "images/hello.hex", expected = "vectors/hello.txt" }
+```
+
+The runner passes `+image=images/hello.hex` and `+expected=vectors/hello.txt` as separate arguments. The testbench can read each path with `$value$plusargs`. Keep input data outside the directories scanned for build sources, such as the include and DPI directories. Then replacing an image reuses the saved design.
+
+Use a unique name of letters, digits or underscores. Names beginning with `UVM_` and the names `PERF_FILE`, `DV_SYNC_RANDOM` and `DV_SYNC_SEED` are reserved. Use regular files inside the project. Paths are relative to the project root even with `--file`. Do not use `..` or links that lead outside the project. Only the selected test needs its files to be present.
+
+When a test declares inputs, `run.json` adds `inputs` and `inputs_sha256`. Each entry such as `inputs.image` records the path and SHA-256 of the file. The second field hashes the complete table including the names and paths. The runner checks the files before and after simulation. Do not edit them during the run.
+
+Use `dv.py sim --expect-inputs <inputs_sha256>` with the original test and seed to check a replay. The printed retry command includes the digest. A missing file or a changed input stops the retry before the simulator starts. A regression wave retry checks the first attempt's record. If the job timed out before writing it, the runner checks `inputs.json` instead. To test new firmware intentionally, omit `--expect-inputs` and choose a fresh `--out`.
 
 The regression starts a script of `regress/runners/` for each job. The column Script of the item table names it, and Args has its options:
 
@@ -348,6 +363,7 @@ The test prints them in its report phase, and `scripts/verdict.py` reads them. A
 | --- | --- |
 | `run.log` | The output of kirimasim |
 | `result.json` | The result file of kirimasim |
+| `inputs.json` | For tests with runtime files, the input table written before simulation |
 | `run.json` | The schema `kirimasim-uvm-template.run/1`: test, build, `uvm`, seed, `passed`, the reasons of a failure, the IDs of the errors of UVM, whether coverage was measured, and the digest of the build |
 | `coverage.json` | With `--cov`: the coverage file of kirimasim |
 | `waves.fst` | With `--waves`: the waveforms |

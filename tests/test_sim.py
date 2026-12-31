@@ -3,6 +3,7 @@
 """The list of the testbenches and tests, the names in the sources, the builds, and the runner. No simulator is started."""
 
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -124,6 +125,48 @@ class ListTest(Base):
                 with self.subTest(path.name):
                     builds, tests = sim.load(path)
                     self.assertLessEqual({test.build for test in tests.values()}, set(builds))
+
+
+class InputTest(Base):
+    def test_declarations_are_checked_without_opening_unselected_files(self):
+        _, tests = self.load(LIST + 'inputs = { image = "boot image.hex", exp = "data/out" }\n')
+        self.assertEqual(tests["t_a"].inputs, ())
+        self.assertEqual(tests["t_b"].inputs, (("exp", "data/out"), ("image", "boot image.hex")))
+        for entry in ('"bad+arg" = "x"', 'image = 1', 'image = "/x"', 'image = "../x"', 'image = ""',
+                      'image = "x", image = "y"', 'UVM_TESTNAME = "x"', 'UVM_NO_RELNOTES = "x"',
+                      'DV_SYNC_RANDOM = "x"', 'DV_SYNC_SEED = "x"', 'PERF_FILE = "x"'):
+            with self.subTest(entry=entry), self.assertRaises(ToolError):
+                self.load(LIST + "inputs = { " + entry + " }\n")
+
+    def test_input_paths_and_replay_are_checked_before_cleanup(self):
+        build, test = self.load(LIST + 'inputs = { image = "ram.hex" }\n')
+        out = self.work / "out"
+        out.mkdir()
+        original = out / "run.log"
+        original.write_bytes(b"keep")
+        image = self.work / "ram.hex"
+        with mock.patch.object(sim, "ROOT", self.work), mock.patch.object(sim, "tools", side_effect=AssertionError("unexpected run")):
+            with self.assertRaisesRegex(ToolError, "cannot read input"):
+                sim.run(build["two"], test["t_b"], 1, out)
+            for target in (self.work, ROOT / "README.md", original):
+                image.symlink_to(target)
+                with self.subTest(target=target), self.assertRaisesRegex(ToolError, "input image"):
+                    sim.run(build["two"], test["t_b"], 1, out)
+                image.unlink()
+            image.write_bytes(b"original")
+            manifest = sim.runtime_inputs(test["t_b"], out)
+            self.assertEqual(manifest, {"image": {"path": "ram.hex", "sha256": hashlib.sha256(b"original").hexdigest()}})
+            fingerprint = sim.input_digest(manifest)
+            image.write_bytes(b"replacement")
+            for name in ("t_a", "t_b"):
+                with self.assertRaisesRegex(ToolError, "runtime inputs changed"):
+                    sim.run(build["two"], test[name], 1, out, expect_inputs=fingerprint)
+            self.assertEqual(original.read_bytes(), b"keep")
+
+    def test_replay_command_includes_the_first_fingerprint(self):
+        _, tests = self.load(LIST + 'inputs = { image = "ram.hex" }\n')
+        failed = sim.Outcome(False, ["failed"], self.work, inputs_sha256="a" * 64)
+        self.assertIn("--expect-inputs " + "a" * 64, sim.describe(tests["t_b"], 8, failed)[-1])
 
 
 class RetryTest(Base):
@@ -356,6 +399,32 @@ class JunitTest(Base):
 
 
 class RunnerTest(Base):
+    def test_wave_job_checks_run_or_timeout_manifest_per_test(self):
+        config = self.work / "sim.toml"
+        config.write_text(LIST + 'inputs = { image = "data.hex" }\n', encoding="utf-8")
+        first = self.work / "attempt-1/out/t_b"
+        first.mkdir(parents=True)
+        retry = self.work / "attempt-2/out"
+        original = {"image": {"path": "data.hex", "sha256": "b" * 64}}
+        fingerprint = sim.input_digest(original)
+        args = ("--test", "t_a", "t_b", "--waves", "--file", config, "--out", retry)
+        with mock.patch.dict(os.environ, {"KIRIMASIM_REGRESS_JOB": "wave"}), \
+                mock.patch.object(sim, "run", return_value=sim.Outcome(True, [], retry)) as run:
+            code, text = self.run_it(*args)
+            self.assertEqual(code, 1)
+            self.assertIn("cannot verify", text)
+            (first / "inputs.json").write_text(json.dumps(original), encoding="utf-8")
+            self.assertEqual(self.run_it(*args)[0], 0)
+            self.assertEqual(run.call_args.kwargs["expect_inputs"], fingerprint)
+            record = {"test": "t_b", "inputs": original, "inputs_sha256": fingerprint}
+            (first / "run.json").write_text(json.dumps(record), encoding="utf-8")
+            (first / "inputs.json").unlink()
+            self.assertEqual(self.run_it(*args)[0], 0)
+            self.assertEqual(run.call_args.kwargs["expect_inputs"], fingerprint)
+            record["inputs_sha256"] = "a" * 64
+            (first / "run.json").write_text(json.dumps(record), encoding="utf-8")
+            self.assertIn("inconsistent", self.run_it(*args)[1])
+
     def run_it(self, *arguments):
         sys.path.insert(0, str(ROOT / "regress/runners"))
         self.addCleanup(sys.path.remove, str(ROOT / "regress/runners"))
