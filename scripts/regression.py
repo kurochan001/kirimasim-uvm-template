@@ -22,6 +22,7 @@ from xml.etree import ElementTree
 import cov_report
 import progress
 import sim
+import toolchain
 from toolchain import ToolError
 
 SCHEMA = "kirimasim-uvm-template.regression/1"
@@ -60,7 +61,9 @@ def gather(out: Path, verdicts: progress.Regression, source: dict[str, Any], too
         if name == "sim":
             master = record["master_seed"]
         for job in jobs:
-            runs = [_load(path, sim.RUN_SCHEMA) for path in sorted((directory / job["directory"]).rglob("run.json"))]
+            attempt = _attempt(directory, job)
+            paths = sorted(attempt.rglob("run.json"))
+            runs = [_load(path, sim.RUN_SCHEMA) for path in paths]
             simulations += [run["passed"] for run in runs]
             for run in runs:
                 seeds.setdefault(run["test"], set()).add(run["seed"])
@@ -70,18 +73,59 @@ def gather(out: Path, verdicts: progress.Regression, source: dict[str, Any], too
             formal.update((seen["kind"], seen["status"]) for seen in (job.get("formal") or {}).get("observations", []))
             if job["class"] == "pass":
                 continue
-            failed = [{"run": f"{run['test']}, {run['build']}, seed {run['seed']}", "reason": _telling(run["reasons"]), "again": again(run)}
-                      for run in runs if not run["passed"]]
+            failed = [_failed_run(out, path.parent, run) for path, run in zip(paths, runs) if not run["passed"]]
+            log = attempt / "output.log"
             failures.append({"part": name, "item": job["item"], "test": job["test"], "seed": job["seed"], "result": job["class"], "known_issue": job.get("known_issue"),
-                             "reason": _plain(_cause(job)), "log": "" if failed else f"{name}/{job['directory']}/output.log", "runs": [entry | {"reason": _plain(entry["reason"])} for entry in failed],
+                             "attempt": job.get("attempt", 1), "directory": attempt.relative_to(out).as_posix() if attempt.is_dir() else None,
+                             "reason": _plain(_cause(job)), "log": log.relative_to(out).as_posix() if log.is_file() else "", "runs": failed,
                              "rerun": _rerun(directory, repeated.get((job["item"], job["test"], job["seed"])), runs)})
     summary = out / "coverage" / "summary.json"
     return {"schema": SCHEMA, "run": out.name, "date": verdicts.day.isoformat(), "source": source, "tools": tools, "master_seed": master, "parts": parts,
             "partial": verdicts.partial, "items": verdicts.items, "simulations": {"runs": len(simulations), "passed": sum(simulations)},
             "formal": {kind: {status: count for (of, status), count in sorted(formal.items()) if of == kind} for kind in sorted({kind for kind, _ in formal})},
-            "coverage": _coverage(cov_report.read_summary(summary)) if summary.is_file() else {}, "failures": failures,
+            "coverage": _coverage(cov_report.read_summary(summary)) if summary.is_file() else {}, "groups": [], "failures": failures,
             "sync_random": {"requested": sync_runs, "active": sync_active},
             "seeds": {test: sorted(found) for test, found in sorted(seeds.items())}}
+
+
+def _attempt(part: Path, job: dict[str, Any]) -> Path:
+    relative = Path(job["directory"])
+    if relative.is_absolute() or ".." in relative.parts or not (part / relative).resolve().is_relative_to(part.resolve()):
+        raise ToolError(f"{part.name}: attempt directory outside the regression")
+    return part / relative
+
+
+def triage(out: Path, failures: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Ask the pinned reader for the symptoms of each part. A symptom can have several causes."""
+    groups = []
+    for name in PARTS:
+        if not any(failure["part"] == name for failure in failures):
+            continue
+        done = toolchain.run_regress(["triage", str(out / name), "--json"])
+        if done.returncode:
+            raise ToolError(f"triage of {name} ended with {done.returncode}: {(done.stderr or done.stdout).strip()[-400:]}")
+        try:
+            report = json.loads(done.stdout)
+            if report["schema"] != "kirimasim-regress.triage/1":
+                raise ValueError("unexpected triage schema")
+            for group in report["groups"]:
+                sample = group["representative"]
+                groups.append({"part": name, "id": group["id"], "count": group["count"], "signature": _plain(group["signature"]),
+                               "representative": {key: sample[key] for key in ("item", "test", "seed", "attempt")}})
+        except (ValueError, TypeError, KeyError) as error:
+            raise ToolError(f"invalid triage report for {name}: {error}") from error
+    return groups
+
+
+def _failed_run(out: Path, directory: Path, run: dict[str, Any]) -> dict[str, Any]:
+    """Evidence of this simulation only. A stopped run may have no result or waveform."""
+    entry = {key: run[key] for key in ("test", "build", "seed")}
+    entry.update(run=f"{run['test']}, {run['build']}, seed {run['seed']}", reason=_plain(_telling(run["reasons"])), again=again(run))
+    for key, name in (("log", "run.log"), ("result", "result.json"), ("waves", sim.WAVES)):
+        path = directory / name
+        if path.is_file():
+            entry[key] = path.relative_to(out).as_posix()
+    return entry
 
 
 def again(run: dict[str, Any]) -> str:
@@ -107,7 +151,7 @@ def _rerun(part: Path, row: dict[str, Any] | None, first: list[dict[str, Any]]) 
     if row is None:
         return None
     passed, waves = {run["test"] for run in first if run["passed"]}, []
-    for path in sorted((part / row["directory"]).rglob(sim.WAVES)):
+    for path in sorted(_attempt(part, row).rglob(sim.WAVES)):
         record = path.with_name("run.json")
         run = _load(record, sim.RUN_SCHEMA) if record.is_file() else None
         if run is None or not run["passed"] or run["test"] not in passed:
@@ -180,6 +224,14 @@ def markdown(data: dict[str, Any]) -> str:
         kinds = ["covergroups", "covers", "line", "branch", "toggle"]
         lines += [f"| Build | Runs | {' | '.join(kinds)} |", f"| --- | --- |{' --- |' * len(kinds)}"]
         lines += [f"| {name} | {build['runs']} | {' | '.join(cov_report.share(*build[kind]) if kind in build else '' for kind in kinds)} |" for name, build in data["coverage"].items()] + [""]
+    if data.get("groups"):
+        lines += ["## Failure groups", "", "Each group shares a symptom. Check the cause in the runs below.", ""]
+        for group in data["groups"]:
+            sample = group["representative"]
+            seed = "unseeded" if sample["seed"] is None else f"seed {sample['seed']}"
+            lines.append(f"- {group['part']}, {group['count']} affected. Start with {sample['item']}, {sample['test']}, {seed}, "
+                         f"attempt {sample['attempt']}. `{group['signature']}`")
+        lines.append("")
     lines += ["## Failures, and tests that did not run", ""]
     if not data["failures"]:
         lines += ["None.", ""]

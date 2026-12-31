@@ -401,6 +401,8 @@ New item tables set `error_exit_codes` to `3; 4` in `defaults` so kirimasim-regr
 
 ## Summary of a regression
 
+See the [JSON Schema](../../schemas/regression-1.schema.json) and [example with failures](../../schemas/examples/regression-1/failures.json). Paths are relative to the directory containing `summary.json`. Older files may omit the new fields. Show `again` for a person to review. A reader must never execute it.
+
 `dv.py regress` writes these files into the directory of `--out`. They have no absolute path.
 
 | File | Content |
@@ -423,6 +425,9 @@ New item tables set `error_exit_codes` to `3; 4` in `defaults` so kirimasim-regr
 | `simulations.runs`, `.passed` | The number of simulations. A job with several tests has several |
 | `formal` | For assertions and covers, how many got each answer |
 | `coverage.<build>` | The number of runs, and pairs of points reached and all points: `covergroups`, `covers`, `line`, `branch`, `toggle` |
+| `groups` | Symptoms from `triage` by part, with `id`, `signature`, `count` and a `representative` item, test, seed and attempt. A symptom may have several causes |
+| `failures[].attempt`, `.directory`, `.log` | Attempt number, attempt directory (`null` if missing) and job log (empty string if missing) |
+| `failures[].runs[]` | `test`, `build` and `seed` of a failing simulation, with `run`, `reason` and `again` for display. `log`, `result` and `waves` name `run.log`, `result.json` and `waves.fst` when present |
 | `failures` | The step, item, test, seed, result and reason of each failed job, and the command that repeats each run |
 | `failures[].rerun` | With `--wave-rerun`: `result`, the class of the second run, and `waves`, the paths of its waveforms from the directory of this file. A test that passed both times is not named. Otherwise `null` |
 | `seeds` | The seeds of each test |

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Regression summary",
+  "type": "object",
+  "required": ["schema", "run", "date", "source", "tools", "master_seed", "parts", "partial", "items", "simulations", "formal", "coverage", "failures", "seeds"],
+  "properties": {
+    "schema": {"const": "kirimasim-uvm-template.regression/1"},
+    "run": {"type": "string"},
+    "date": {"type": "string"},
+    "source": {
+      "type": "object", "required": ["commit", "changed"],
+      "properties": {"commit": {"type": ["string", "null"]}, "changed": {"type": ["boolean", "null"]}}
+    },
+    "tools": {"type": "object", "additionalProperties": {"type": "string"}},
+    "master_seed": {"$ref": "#/$defs/seed"},
+    "parts": {"type": "object", "additionalProperties": {"$ref": "#/$defs/part"}},
+    "partial": {"type": "boolean"},
+    "items": {"type": "object", "additionalProperties": {"type": "string"}},
+    "simulations": {"$ref": "#/$defs/counts"},
+    "sync_random": {"$ref": "#/$defs/counts"},
+    "formal": {"type": "object", "additionalProperties": {"$ref": "#/$defs/counts"}},
+    "coverage": {"type": "object", "additionalProperties": {"$ref": "#/$defs/build"}},
+    "groups": {"type": "array", "items": {"$ref": "#/$defs/group"}},
+    "failures": {"type": "array", "items": {"$ref": "#/$defs/failure"}},
+    "seeds": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "integer", "minimum": 0}}}
+  },
+  "$defs": {
+    "seed": {"type": ["integer", "null"]},
+    "path": {"type": "string", "minLength": 1, "pattern": "^(?!/|[A-Za-z]:|.*\\\\|(?:.*/)?\\.\\.(?:/|$)).+$"},
+    "counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "pair": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}},
+    "part": {
+      "type": "object", "required": ["tags", "start", "end", "jobs", "results"],
+      "properties": {
+        "tags": {"type": "array", "items": {"type": "string"}},
+        "start": {"type": "string"}, "end": {"type": ["string", "null"]},
+        "jobs": {"type": "integer", "minimum": 0}, "results": {"$ref": "#/$defs/counts"}
+      }
+    },
+    "build": {
+      "type": "object", "required": ["runs", "covergroups", "covers"],
+      "properties": {
+        "runs": {"type": "integer", "minimum": 0}, "covergroups": {"$ref": "#/$defs/pair"},
+        "covers": {"$ref": "#/$defs/pair"}, "line": {"$ref": "#/$defs/pair"},
+        "branch": {"$ref": "#/$defs/pair"}, "toggle": {"$ref": "#/$defs/pair"}
+      }
+    },
+    "group": {
+      "type": "object", "required": ["part", "id", "count", "signature", "representative"],
+      "properties": {
+        "part": {"type": "string"}, "id": {"type": "string"}, "count": {"type": "integer", "minimum": 1},
+        "signature": {"type": "string"},
+        "representative": {
+          "type": "object", "required": ["item", "test", "seed", "attempt"],
+          "properties": {
+            "item": {"type": "string"}, "test": {"type": "string"}, "seed": {"$ref": "#/$defs/seed"},
+            "attempt": {"type": "integer", "minimum": 1}
+          }
+        }
+      }
+    },
+    "failure": {
+      "type": "object", "required": ["part", "item", "test", "seed", "result", "known_issue", "reason", "log", "runs"],
+      "properties": {
+        "part": {"type": "string"}, "item": {"type": "string"}, "test": {"type": "string"},
+        "seed": {"$ref": "#/$defs/seed"}, "result": {"type": "string"}, "known_issue": {"type": ["string", "null"]},
+        "reason": {"type": "string"}, "attempt": {"type": "integer", "minimum": 1},
+        "directory": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/path"}]},
+        "log": {"oneOf": [{"const": ""}, {"$ref": "#/$defs/path"}]},
+        "runs": {"type": "array", "items": {"$ref": "#/$defs/run"}},
+        "rerun": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/rerun"}]}
+      }
+    },
+    "run": {
+      "type": "object", "required": ["run", "reason", "again"],
+      "properties": {
+        "run": {"type": "string"}, "reason": {"type": "string"}, "again": {"type": "string"},
+        "test": {"type": "string"}, "build": {"type": "string"}, "seed": {"type": "integer", "minimum": 0},
+        "log": {"$ref": "#/$defs/path"}, "result": {"$ref": "#/$defs/path"}, "waves": {"$ref": "#/$defs/path"}
+      }
+    },
+    "rerun": {
+      "type": "object", "required": ["result", "waves"],
+      "properties": {"result": {"type": "string"}, "waves": {"type": "array", "items": {"$ref": "#/$defs/path"}}}
+    }
+  }
+}

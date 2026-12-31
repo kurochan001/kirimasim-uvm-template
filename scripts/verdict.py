@@ -96,6 +96,12 @@ def _judge_result(reasons: list[str], result: Any, exit_code: int, test: str) ->
             reasons.append(f"the result file has no count of {name}")
         elif count:
             reasons.append(f"the result file counts {count} of {name}")
+    # Preserve the verdict and all counts. Give JUnit the actual diagnostic before the exit code.
+    first = result.get("first_error")
+    if reasons and isinstance(first, dict) and isinstance(first.get("message"), str) and first["message"].strip():
+        location = f"{first['file']}:{first['line']}: " if first.get("file") and first.get("line") else ""
+        scope = f"{first['scope']}: " if first.get("scope") else ""
+        reasons.insert(0, location + scope + first["message"].strip().splitlines()[0])
 
 
 def _judge_uvm(verdict: Verdict, log: str, test: str) -> None:

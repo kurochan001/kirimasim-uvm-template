@@ -37,6 +37,13 @@ def summary(errors=0, fatals=0):
 
 
 class VerdictTest(unittest.TestCase):
+    def test_first_error_precedes_the_exit_code_and_counts(self):
+        error = {"file": "rtl/block.sv", "line": 7, "scope": "tb.dut", "message": "Assertion failed"}
+        result = self.result(exit_code=1, first_error=error, reports={**GOOD_RESULT["reports"], "assertion_failures": 1})
+        seen = self.judge(START + SCOREBOARD + summary(), result=result, exit_code=1)
+        self.assertEqual(seen.reasons[0], "rtl/block.sv:7: tb.dut: Assertion failed")
+        self.assertFails(seen, "exit code is 1", "1 of assertion_failures")
+
     def judge(self, log, kind="scoreboard", result=GOOD_RESULT, exit_code=0, test="t_copy"):
         return verdict.judge(log, result, exit_code, test, kind)
 

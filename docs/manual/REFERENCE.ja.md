@@ -401,6 +401,8 @@ inputs = { image = "images/hello.hex", expected = "vectors/hello.txt" }
 
 ## 回帰のまとめ
 
+[JSON Schema](../../schemas/regression-1.schema.json) と[失敗の例](../../schemas/examples/regression-1/failures.json)があります。パスはすべて `summary.json` のあるディレクトリを基準にします。以前のファイルでは、新しい項目がないことがあります。`again` は人が確認して使う文字列です。読み手のプログラムからは実行しません。
+
 `dv.py regress` は、`--out` のディレクトリに次のファイルを書きます。絶対パスは入りません。
 
 | ファイル | 内容 |
@@ -423,6 +425,9 @@ inputs = { image = "images/hello.hex", expected = "vectors/hello.txt" }
 | `simulations.runs`、`.passed` | シミュレーションの数。テストがいくつかあるジョブは、その数だけ数える |
 | `formal` | アサーションと cover について、答えの種類ごとの数 |
 | `coverage.<ビルド>` | 実行の数と、届いた点の数と全点の数の組。`covergroups`、`covers`、`line`、`branch`、`toggle` |
+| `groups` | 段階ごとに `triage` が分類した症状。識別子 `id`、症状 `signature`、件数 `count`、代表例 `representative`（項目、テスト、シード、試行番号）。同じ症状でも原因が違うことがある |
+| `failures[].attempt`、`.directory`、`.log` | 試行番号、試行ディレクトリ（なければ `null`）、ジョブのログ（なければ空文字列） |
+| `failures[].runs[]` | 不合格のシミュレーションの `test`、`build`、`seed` と表示用の `run`、`reason`、`again`。`log`、`result`、`waves` はそれぞれ `run.log`、`result.json`、`waves.fst` があるときだけ入る |
 | `failures` | 不合格のジョブごとの段階、項目、テスト、シード、結果、理由と、実行ごとの再現のコマンド |
 | `failures[].rerun` | `--wave-rerun` のとき。2 回目の結果の種類 `result` と、その波形の `waves`。`waves` は、このファイルのディレクトリからのパス。2 回とも合格したテストは載せない。ほかのときは `null` |
 | `seeds` | テストごとのシード |

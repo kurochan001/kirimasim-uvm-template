@@ -26,6 +26,7 @@ import progress  # noqa: E402
 import regression  # noqa: E402
 import sim  # noqa: E402
 import toolchain  # noqa: E402
+from schema_check import Invalid, validate  # noqa: E402
 from toolchain import NotRun, ToolError  # noqa: E402
 
 SOURCE = {"commit": "0123456789abcdef", "changed": False}
@@ -65,6 +66,60 @@ class Case(unittest.TestCase):
 
 
 class SummaryTest(Case):
+    def test_relative_evidence_after_moving_the_regression(self):
+        schema = json.loads((ROOT / "schemas/regression-1.schema.json").read_text(encoding="utf-8"))
+        example = json.loads((ROOT / "schemas/examples/regression-1/failures.json").read_text(encoding="utf-8"))
+        validate(example, schema)
+        self.part("sim", [("A", "t_a", "fail", [(True, ""), (False, "mismatch", "t_b")], {"attempt": 2, "directory": "runs/t_a/7/attempt-2"})])
+        self.part("evidence", [("B", "e_b", "fail", [], {"seed": None, "attempt": 1})])
+        for name in ("run.log", "result.json", "waves.fst"):
+            (self.out / "sim/runs/t_a/7/attempt-2/out1" / name).touch()
+        original = self.gather({"A": "fail", "B": "fail"})
+        regression.write(self.out, original)
+        moved = self.out.rename(self.out.with_name("relocated"))
+        saved = regression.read(moved / "summary.json")
+        validate(saved, schema)
+        self.assertEqual([f["attempt"] for f in saved["failures"]], [2, 1])
+        for entry in saved["failures"]:
+            self.assertTrue((moved / entry["directory"]).is_dir())
+            self.assertTrue((moved / entry["log"]).is_file())
+        run, = saved["failures"][0]["runs"]
+        self.assertEqual((run["test"], run["build"], run["seed"]), ("t_b", "one", 8))
+        for field in ("log", "result", "waves"):
+            self.assertTrue((moved / run[field]).is_file())
+        for path in ("../outside", "a/../outside", str(moved / "bad")):
+            with self.subTest(path=path), self.assertRaises(Invalid):
+                run["log"] = path
+                validate(saved, schema)
+        for key in ("log", "result", "waves", "test", "build", "seed"):
+            del run[key]
+        for entry in saved["failures"]:
+            for key in ("directory", "attempt", "rerun"):
+                del entry[key]
+        del saved["groups"]
+        validate(saved, schema)
+        self.assertIn("mismatch", regression.markdown(saved))
+
+    def test_groups_precede_the_failures_and_keep_their_part(self):
+        def report(words):
+            part = Path(words[1]).name
+            self.assertEqual((words[0], words[2]), ("triage", "--json"))
+            group = {"id": "abc", "count": 2, "signature": "assert " + part,
+                     "representative": {"test": "t", "item": "A", "seed": 1, "attempt": 1, "log": HOME}}
+            return subprocess.CompletedProcess(words, 0, json.dumps({"schema": "kirimasim-regress.triage/1", "groups": [group]}), "")
+
+        for part in regression.PARTS:
+            self.part(part, [("A", "t", "fail", [], {}), ("B", "u", "fail", [], {})])
+        data = self.gather({"A": "fail", "B": "fail"})
+        with mock.patch.object(toolchain, "run_regress", side_effect=report):
+            data["groups"] = regression.triage(self.out, data["failures"])
+        self.assertEqual([group["part"] for group in data["groups"]], list(regression.PARTS))
+        self.assertNotIn(HOME, json.dumps(data))
+        text = regression.markdown(data)
+        self.assertLess(text.index("## Failure groups"), text.index("## Failures,"))
+        self.assertIn("sim, 2 affected. Start with A, t, seed 1, attempt 1", text)
+        self.assertEqual(len(data["failures"]), 6)
+
     def test_replay_keeps_runtime_inputs_and_coverage(self):
         record = {"test": "t_a", "build": "one", "seed": 2, "coverage": True, "inputs_sha256": "b" * 64, "file": "tb/sim test.toml"}
         command = regression.again(record)

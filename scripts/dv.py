@@ -779,6 +779,7 @@ def _summarize(out: Path, source: dict[str, Any], *, uvm: str = "accellera") -> 
     tools["uvm"] = uvm
     tools |= {name: toolchain.repository_commit(home)[:12] for name in ("kirimasim-regress", *formal.REPOSITORIES.values()) if (home := toolchain.find_repository(name))}
     data = regression.gather(out, progress.combine([_read_regression(part) for part in parts]), source, tools)
+    data["groups"] = regression.triage(out, data["failures"])
     sync = data["sync_random"]
     if sync["requested"]:
         print(f"dv_sync_bit reported depths in {sync['active']} of {sync['requested']} simulations with --sync-random")

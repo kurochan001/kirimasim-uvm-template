@@ -1,0 +1,40 @@
+{
+  "schema": "kirimasim-uvm-template.regression/1",
+  "run": "example", "date": "2026-12-31",
+  "source": {"commit": null, "changed": null},
+  "tools": {"kirimasim-regress": "49e2c8a9f924"},
+  "master_seed": null, "partial": true,
+  "parts": {
+    "sim": {"tags": ["smoke"], "start": "2026-12-31T00:00:00Z", "end": "2026-12-31T00:00:10Z", "jobs": 1, "results": {"fail": 1}},
+    "evidence": {"tags": ["evidence"], "start": "2026-12-31T00:00:10Z", "end": "2026-12-31T00:00:11Z", "jobs": 1, "results": {"fail": 1}}
+  },
+  "items": {"A": "fail", "B": "fail"},
+  "simulations": {"runs": 1, "passed": 0},
+  "formal": {}, "coverage": {},
+  "groups": [
+    {"part": "sim", "id": "first", "count": 1, "signature": "unexpected transfer",
+     "representative": {"item": "A", "test": "t_read", "seed": 1, "attempt": 1}},
+    {"part": "evidence", "id": "second", "count": 1, "signature": "no run passed",
+     "representative": {"item": "B", "test": "e_read", "seed": null, "attempt": 1}}
+  ],
+  "failures": [
+    {
+      "part": "sim", "item": "A", "test": "t_read", "seed": 1, "attempt": 1,
+      "directory": "sim/runs/t_read/1/attempt-1", "log": "sim/runs/t_read/1/attempt-1/output.log",
+      "result": "fail", "known_issue": null, "reason": "unexpected transfer",
+      "runs": [{
+        "run": "t_read, one, seed 1", "test": "t_read", "build": "one", "seed": 1,
+        "reason": "unexpected transfer", "again": "python3 scripts/dv.py sim --test t_read --build one --seed 1 --waves",
+        "log": "sim/runs/t_read/1/attempt-1/out/run.log", "result": "sim/runs/t_read/1/attempt-1/out/result.json"
+      }],
+      "rerun": {"result": "fail", "waves": ["sim/runs/t_read/1/attempt-2/out/waves.fst"]}
+    },
+    {
+      "part": "evidence", "item": "B", "test": "e_read", "seed": null, "attempt": 1,
+      "directory": "evidence/runs/e_read/unseeded/attempt-1", "log": "evidence/runs/e_read/unseeded/attempt-1/output.log",
+      "result": "fail", "known_issue": null, "reason": "no run passed", "runs": [], "rerun": null
+    }
+  ],
+  "sync_random": {"requested": 0, "active": 0},
+  "seeds": {"t_read": [1]}
+}
