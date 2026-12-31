@@ -47,7 +47,7 @@ No other check can be switched off here. Links, paths of one machine, the checks
 | `--list` | Name every file |
 | `--json` | Write one JSON document to the standard output. Messages go to the standard error output |
 
-An option has to be written in full. The exit code is 0 for a preview and for a project that was made, 1 when it could not be made, 2 for a wrong argument, and 3 when Git, Python 3.11 or a fitting system is missing. The [contract](../integration/create-json.md#errors) lists the codes of the errors, and the [JSON Schema](../../schemas/create-1.schema.json) is its master.
+An option has to be written in full. The exit code is 0 for a preview and for a project that was made, 1 when it could not be made, 2 for a wrong argument, and 3 when Git, Python 3.12 or a fitting system is missing. The [contract](../integration/create-json.md#errors) lists the codes of the errors, and the [JSON Schema](../../schemas/create-1.schema.json) is its master.
 
 ## Verification item table
 

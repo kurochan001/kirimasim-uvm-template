@@ -80,7 +80,7 @@ GNU Make を使う場合は、リポジトリのルートで `make run TEST=t_sm
 複製したばかりのリポジトリには、題材の設計とそのテスト、このリポジトリの決まりが残っています。`dv.py init` がそれを取り除きます。
 
 1. GitHub で「Use this template」を選び、できたリポジトリを clone します。
-2. 何が変わるかを見ます。要るのは Git と Python 3.11 以降だけです。`--apply` を付けなければ、何も書きません。
+2. 何が変わるかを見ます。要るのは Git と Python 3.12 以降だけです。`--apply` を付けなければ、何も書きません。
 
    ```sh
    python3 scripts/dv.py init --name my_block

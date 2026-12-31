@@ -9,7 +9,7 @@ Checked with: kirimasim 0.7.1, kirimasim-regress ee3f6afd4d00.
 ## In short
 
 - `dv.py` reads the command line, finds the files, calls the script that does the work, prints the result and returns the exit code. The work itself is in the other scripts of `scripts/`. Only `doctor` and `fetch-uvm` are written whole in `dv.py`.
-- It needs Python 3.11 or later and its standard library. The commands that read or write a workbook also need openpyxl, which is loaded only when such a command runs.
+- It needs Python 3.12 or later and its standard library. The commands that read or write a workbook also need openpyxl, which is loaded only when such a command runs.
 - `scripts/toolchain.py` finds every tool, so that all scripts agree on where the tools are.
 - A missing tool is never a pass: the part that needs it is [not run](../GLOSSARY.md#not-run), and the command ends with exit code 3 and names what is missing.
 - Run it from the top of the repository. Some defaults are paths below the current directory.

@@ -73,7 +73,7 @@
 | `VALIDATION_FAILED` | 1 | できたファイルが計画と違う。公開はしていない | もう一度試し、直らなければ報告する |
 | `GIT_INIT_FAILED` | 1 | `git init` が失敗した。案件は公開していない | `--git-init` を外すか、Git の設定を直す |
 | `INTERRUPTED` | 1 | 案件を公開する前に、SIGINT、SIGTERM、SIGHUP のどれかを受けた | 利用者が止めたのなら、何もしなくてよい |
-| `TOOL_MISSING` | 3 | Git か Python 3.11 がない。または Windows で直接動かした | 導入するか、WSL を使う |
+| `TOOL_MISSING` | 3 | Git か Python 3.12 がない。または Windows で直接動かした | 導入するか、WSL を使う |
 
 複数の引数が正しくないときは、`errors` にそのすべてが入ります。フォームは、直す欄を一度に示せます。オプションの不足や知らないオプションによる `INVALID_ARGUMENTS` だけは、単独で返ります。そのときは、ほかの引数を読めないからです。
 

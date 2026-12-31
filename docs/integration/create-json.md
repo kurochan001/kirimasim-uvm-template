@@ -73,7 +73,7 @@ The paths in `entryPoints` and `files` are relative to `project.output`, with `/
 | `VALIDATION_FAILED` | 1 | The finished files are not those of the plan. They were not published | Try again, then report it |
 | `GIT_INIT_FAILED` | 1 | `git init` failed. The project was not published | Without `--git-init`, or a correction of the settings of Git |
 | `INTERRUPTED` | 1 | The command got SIGINT, SIGTERM or SIGHUP before the project was published | Nothing, when the user wanted it |
-| `TOOL_MISSING` | 3 | Git or Python 3.11 is missing, or the system is Windows itself | Install it, or use WSL |
+| `TOOL_MISSING` | 3 | Git or Python 3.12 is missing, or the system is Windows itself | Install it, or use WSL |
 
 When several arguments are wrong, `errors` names each of them, so that a form can mark all fields at once. `INVALID_ARGUMENTS` from a missing or unknown option comes alone, because the other arguments are not read then.
 

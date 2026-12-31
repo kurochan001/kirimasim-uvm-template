@@ -6,7 +6,7 @@
 
 ## このリポジトリ側
 
-Python 3.11 以降と Git で、単体試験を実行します。シミュレータもネットワークも要りません。
+Python 3.12 以降と Git で、単体試験を実行します。シミュレータもネットワークも要りません。
 
 ```sh
 python3 -m unittest tests.test_create tests.test_init

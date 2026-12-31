@@ -568,7 +568,7 @@ tb_top
 
 ## 12. 実行の入口とディレクトリ構成
 
-実行の入口は `scripts/dv.py` の 1 つにします（Python 3.11 以降、標準ライブラリだけ）。
+実行の入口は `scripts/dv.py` の 1 つにします（Python 3.12 以降、標準ライブラリだけ）。
 
 | コマンド | 内容 |
 | --- | --- |
@@ -659,7 +659,7 @@ tb_top
 | kirimasim-formal | `5cca453` | コミット |
 | kirimasim-formal-native | `1cecfc1` | コミット |
 | kirimasim-vscode | `19292db` | コミット |
-| Python | 3.12（regress は 3.11 以降、kirimasim-vscode の読み取りサービスは 3.12 以降） | `python3 --version` |
+| Python | 3.12（regress は 3.12 以降、kirimasim-vscode の読み取りサービスは 3.12 以降） | `python3 --version` |
 
 ### 13.2 CI
 

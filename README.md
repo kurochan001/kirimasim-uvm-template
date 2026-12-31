@@ -80,7 +80,7 @@ To try [Kirima UVM](https://github.com/kurochan001/kirima-uvm), run `make fetch-
 A copy still holds the example design, its tests and the rules of this repository. `dv.py init` takes them out:
 
 1. On GitHub, choose "Use this template", and clone the new repository.
-2. Look at what would change. This needs Git and Python 3.11 or later, and no other tool. Without `--apply`, nothing is written:
+2. Look at what would change. This needs Git and Python 3.12 or later, and no other tool. Without `--apply`, nothing is written:
 
    ```sh
    python3 scripts/dv.py init --name my_block

@@ -28,7 +28,7 @@ These rules hold for people. AI assistants follow them too, with the additions o
 
 ## Code
 
-- Scripts are in Python 3.11 or later and use the standard library. The commands that read or write workbooks may use openpyxl.
+- Scripts are in Python 3.12 or later and use the standard library. The commands that read or write workbooks may use openpyxl.
 - Scripts start commands as lists of arguments, never through a shell.
 - Each Python, SystemVerilog, Verilog and C++ file starts with the two lines of the licence, as a comment of its language:
 

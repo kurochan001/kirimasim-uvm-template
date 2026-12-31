@@ -99,7 +99,7 @@ Run `make help` at the repository root to see the shortcuts. They call `scripts/
 ### What you need
 
 - Linux x86-64 with glibc 2.38 or later, or macOS 14 or later on Apple silicon.
-- Python 3.12. The scripts accept 3.11, but kirimasim-unr needs 3.12.
+- Python 3.12 or later.
 - Git, and the `gh` command or a browser for the downloads.
 - A C++ compiler named `c++`, or one named by the environment variable `CXX`. It builds the [DPI-C](../GLOSSARY.md#dpi-c) libraries.
 
@@ -238,7 +238,7 @@ Linux x86-64 example. The checks of the two formal repositories compare their co
 
 ```text
 Linux x86_64; pinned versions from tools.lock.json
-ok         python                   pinned 3.12 (3.11 or later); found 3.12
+ok         python                   pinned 3.12 (3.12 or later); found 3.12
 ok         kirimasim                pinned 0.7.4 (52b90da9e71d); found 0.7.4 (52b90da9e71d)
 ok         uvm                      pinned 2020.3.2; found 2020.3.2
 ok         openpyxl                 pinned 3.1.5; found 3.1.5

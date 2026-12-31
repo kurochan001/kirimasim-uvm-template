@@ -99,7 +99,7 @@
 ### 必要なもの
 
 - Linux x86-64（glibc 2.38 以降）、または Apple シリコンの macOS 14 以降。
-- Python 3.12。スクリプトは 3.11 でも動きますが、kirimasim-unr に 3.12 が必要です。
+- Python 3.12 以降。
 - Git と、ダウンロードに使う `gh` コマンドまたはブラウザ。
 - `c++` という名前の C++ コンパイラ、または環境変数 `CXX` で指定したもの。[DPI-C](../GLOSSARY.ja.md#dpi-c) のライブラリのビルドに使います。
 
@@ -238,7 +238,7 @@ Linux x86-64 での出力例です。フォーマル検査器の 2 行で照合�
 
 ```text
 Linux x86_64; pinned versions from tools.lock.json
-ok         python                   pinned 3.12 (3.11 or later); found 3.12
+ok         python                   pinned 3.12 (3.12 or later); found 3.12
 ok         kirimasim                pinned 0.7.4 (52b90da9e71d); found 0.7.4 (52b90da9e71d)
 ok         uvm                      pinned 2020.3.2; found 2020.3.2
 ok         openpyxl                 pinned 3.1.5; found 3.1.5

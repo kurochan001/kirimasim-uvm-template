@@ -568,7 +568,7 @@ The agents do not depend on the DUT and live in `tb/agents/`. Each has a configu
 
 ## 12. Entry point and layout
 
-There is one entry point, `scripts/dv.py` (Python 3.11 or later). It uses the standard library only, except the commands that read or write workbooks, which use openpyxl (section 16). Word files are read with the standard library.
+There is one entry point, `scripts/dv.py` (Python 3.12 or later). It uses the standard library only, except the commands that read or write workbooks, which use openpyxl (section 16). Word files are read with the standard library.
 
 | Command | What it does |
 | --- | --- |
@@ -659,7 +659,7 @@ The exact revisions are in [tools.lock.json](../tools.lock.json). The [0.7.4 rec
 | kirimasim-formal | `5cca453` | Commit |
 | kirimasim-formal-native | `1cecfc1`. It was built with the slang fork that it pins (12.2.0) and the package `z3-solver` 5.3.3.0, both under MIT, outside this repository | Commit |
 | kirimasim-vscode | `19292db` | Commit |
-| Python | 3.12 (regress needs 3.11 or later, the kirimasim-vscode reader service 3.12 or later) | `python3 --version` |
+| Python | 3.12 (regress needs 3.12 or later, the kirimasim-vscode reader service 3.12 or later) | `python3 --version` |
 
 ### 13.2 CI
 

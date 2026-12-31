@@ -59,8 +59,8 @@ def refuse_create(arguments: Sequence[str], code: str, message: str) -> None:
 
 
 if __name__ == "__main__":
-    if sys.version_info < (3, 11):
-        too_old = f"Python 3.11 or later is needed, and this is {platform.python_version()} at {sys.executable}"
+    if sys.version_info < (3, 12):
+        too_old = f"Python 3.12 or later is needed, and this is {platform.python_version()} at {sys.executable}"
         if sys.argv[1:2] != ["create"]:
             sys.exit(f"dv.py: {too_old}")
         refuse_create(sys.argv[2:], "TOOL_MISSING", too_old)

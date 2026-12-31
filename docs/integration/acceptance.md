@@ -6,7 +6,7 @@ What has to hold before the steps U0, U1 and U3 of the [plan](PLAN.md) are accep
 
 ## On the side of this repository
 
-Run the unit tests with Python 3.11 or later and Git. They need no simulator and no network:
+Run the unit tests with Python 3.12 or later and Git. They need no simulator and no network:
 
 ```sh
 python3 -m unittest tests.test_create tests.test_init
