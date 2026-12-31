@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 from xml.etree import ElementTree
@@ -212,6 +213,38 @@ class BuildTest(Base):
         self.assertNotEqual(first, second)
         self.ready(coverage=True)
         self.assertEqual(self.made, ["x", "x", "x-cov"])
+
+    def test_recursive_inputs_cannot_include_the_build_cache(self):
+        (self.work / "ref.cpp").touch()
+        (self.work / "alias").symlink_to(self.work, target_is_directory=True)
+        for field, name, kind in (("include", ".", "include"), ("include", "alias", "include"),
+                                  ("dpi", "ref.cpp", "DPI source"), ("dpi", "alias/ref.cpp", "DPI source")):
+            self.build = replace(self.build, include=(), dpi=())
+            self.build = replace(self.build, **{field: (name,)})
+            with self.subTest(name=name), mock.patch.object(sim, "_compile", side_effect=AssertionError("unexpected compile")), \
+                    self.assertRaisesRegex(ToolError, f"{kind} directory .* overlaps"):
+                self.ready()
+
+    def test_headers_still_invalidate_the_build(self):
+        self.build = replace(self.build, include=("rtl",), dpi=("dpi/ref.cpp",))
+        for directory in ("rtl", "dpi"):
+            (self.work / directory).mkdir()
+        (self.work / "dpi/ref.cpp").touch()
+        for header in ("rtl/map.svh", "dpi/map.h"):
+            path = self.work / header
+            path.touch()
+            first, _ = self.ready()
+            self.assertEqual(self.ready(), (first, False))
+            path.write_text("// changed\n", encoding="utf-8")
+            second, made = self.ready()
+            self.assertTrue(made)
+            self.assertNotEqual(first, second)
+            self.assertEqual(self.ready(), (second, False))
+
+    def test_continuously_changing_inputs_do_not_loop(self):
+        with mock.patch.object(sim, "digest", side_effect=["first", "next"]), self.assertRaisesRegex(ToolError, "changed during compilation"):
+            self.ready()
+        self.assertEqual(self.made, ["x"])
 
     def test_uvm_modes_are_separate_even_with_the_same_sources(self):
         test = sim.Test("t_a", "x", "uvm", "1ms")

@@ -228,13 +228,23 @@ def arguments(build: Build, uvm: Path) -> list[str]:
             *(f"+incdir+{directory}" for directory in build.include), str(uvm / "src" / "uvm_pkg.sv"), *build.files]
 
 
+def _source_tree(directory: str, kind: str) -> str:
+    """A recursive input must never include the cache that stores its own digest."""
+    path = (ROOT / directory).resolve()
+    cache = BUILDS.resolve()
+    if cache.is_relative_to(path) or path.is_relative_to(cache):
+        raise ToolError(f"{kind} directory {directory!r} overlaps {_shown(cache)}. "
+                        "Keep include files and DPI sources in separate source directories such as rtl/ and dpi/")
+    return toolchain.sha256_tree(path)
+
+
 def digest(build: Build, coverage: bool, kirimasim: Path, uvm: Path) -> str:
     """One hash over the options, the tools and the content of every file that the build may read."""
     parts: list[Any] = [RECIPE, *([build.uvm] if build.uvm != "accellera" else []), arguments(build, Path("uvm")), coverage_options(build) if coverage else [], list(toolchain.kirimasim_version(kirimasim)), toolchain.sha256_tree(uvm / "src")]
     parts += [[name, toolchain.sha256_file(ROOT / name)] for name in (*build.files, *build.dpi)]
-    parts += [[name, toolchain.sha256_tree(ROOT / name)] for name in build.include]
+    parts += [[name, _source_tree(name, "include")] for name in build.include]
     # A C++ source may include a header that stands beside it
-    parts += [[str(directory), toolchain.sha256_tree(ROOT / directory)] for directory in sorted({Path(name).parent for name in build.dpi})]
+    parts += [[str(directory), _source_tree(str(directory), "DPI source")] for directory in sorted({Path(name).parent for name in build.dpi})]
     return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
 
 
@@ -265,6 +275,8 @@ def ready(build: Build, coverage: bool) -> Iterator[tuple[Path, str, bool]]:
             fcntl.flock(lock, fcntl.LOCK_UN)
             fcntl.flock(lock, fcntl.LOCK_EX)
             if _digest_of(directory) != wanted:       # another process may have built it in the meantime
+                if made:
+                    raise ToolError(f"the inputs of build {build.name} changed during compilation. Check the source directories and retry")
                 _compile(build, coverage, directory, wanted, kirimasim, uvm)
                 made = True
         yield directory, wanted, made

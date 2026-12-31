@@ -357,6 +357,8 @@ The test prints them in its report phase, and `scripts/verdict.py` reads them. A
 
 The digest covers the options, the versions of the tools and the content of every file of the build. `dv.py cov-report` uses it to refuse runs of other sources.
 
+The build scans each `include` directory and each directory containing a DPI source, including their subdirectories. Keep them separate from `work/build`. For instance, use `include = ["rtl"]` and `dpi = ["dpi/ref.cpp"]`. The project root would include the build's own output, so `include = ["."]` and a DPI source at the root are rejected before compilation. The same check applies through directory symlinks. If the inputs change while the build runs, let the edits finish and retry.
+
 In `run.json`, `uvm` is `accellera`, `kirima` or `kirima-fix`. The flag `sync_random` records the request and `sync_stages` maps IDs to depths. When requested, the runner passes `+DV_SYNC_RANDOM +DV_SYNC_SEED=<n>` with the same number as `--seed`. Each model emits one line `DV_SYNC id=<key> seed=<n> stages=<depth>`. Without the flag the depth is two and the map is empty.
 
 ## Summary of a regression
