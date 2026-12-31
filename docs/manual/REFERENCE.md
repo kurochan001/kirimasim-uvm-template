@@ -97,6 +97,10 @@ An Excel workbook. An empty one comes from `dv.py vplan template --kind items`, 
 | Test, Build, Script, Args, Seeds, Timeout, Tags, Coverage goals, Skip, Known issue | As kirimasim-regress reads them, when the test exists | No |
 | Measurements | The [limits of measured values](../guide/vplan.md#limits-of-measured-values) as JSON. A table from before this column is still read | No |
 | Formal | For an item with the runner `formal.py`: `{"manifest": "formal.json"}`. The report of kirimasim-regress then lists each property with its status and its depth. A table from before this column is still read | No |
+| Functional coverage | For `sim.py` enter `coverage-cases.json`. It lists the result files of the tests | No |
+| Experiment evidence | For `sim.py` enter `experiment.json`. It identifies the build inputs and simulator version for comparisons | No |
+
+On the first row of an item, enter a JSON array in Coverage goals, for example `[{"group":"apb_agent_pkg::apb_coverage::transfers","percent":100}]`. With goals in the plan, `dv.py regress` passes `--coverage` to the simulation step. Each build must reach the goal using only the tests of that item. An item can fail its goal even when all its tests pass. See the missed bins in `sim/summary.md` and `sim/report.xlsx`. Older tables without the new columns remain readable.
 
 ### Rows with a test
 
@@ -377,6 +381,8 @@ The build scans each `include` directory and each directory containing a DPI sou
 
 In `run.json`, `uvm` is `accellera`, `kirima` or `kirima-fix`. The flag `sync_random` records the request and `sync_stages` maps IDs to depths. When requested, the runner passes `+DV_SYNC_RANDOM +DV_SYNC_SEED=<n>` with the same number as `--seed`. Each model emits one line `DV_SYNC id=<key> seed=<n> stages=<depth>`. Without the flag the depth is two and the map is empty.
 
+The simulation runner writes `coverage-cases.json` in the job directory unless given `--no-cov`. Each case names its result in `run`, relative to that directory. One test uses `result.json` and several use `<test>/result.json`. The `design_fingerprint` in `experiment.json` is normally the build digest. For several builds or declared runtime inputs, it hashes the sorted test names with their build and input digests. If the results cannot establish a common simulator version, the runner omits the evidence and the comparison stays unverified.
+
 ### Runner exit codes
 
 The scripts in `regress/runners/` use the following codes. The simulator and `dv.py` each have their own exit codes.
@@ -390,6 +396,8 @@ The scripts in `regress/runners/` use the following codes. The simulator and `dv
 | 4 | A build failed or another setup problem, such as invalid input, prevented a check from starting |
 
 For codes 3 and 4, `junit.xml` includes a case named `setup`. Its `<error>` element has the first line of the diagnostic in the `message` attribute and the details in its text. Earlier completed cases of the job remain in the file. A check that ran and failed has a `<failure>` element.
+
+New item tables set `error_exit_codes` to `3; 4` in `defaults` so kirimasim-regress classifies both as `error`.
 
 ## Summary of a regression
 

@@ -29,7 +29,44 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 import junit  # noqa: E402
 import sim  # noqa: E402
+import verdict  # noqa: E402
 from toolchain import ToolError, UVM_MODES  # noqa: E402
+
+COVERAGE = "coverage-cases.json"
+EXPERIMENT = "experiment.json"
+
+
+def manifests(out: Path, tests: list[sim.Test], builds: list[sim.Build], outcomes: list[sim.Outcome], coverage: bool) -> None:
+    """Name each result relative to the job, and identify the inputs of the whole experiment."""
+    cases = []
+    for test, build, outcome in zip(tests, builds, outcomes, strict=True):
+        result = "result.json" if len(tests) == 1 else f"{test.name}/result.json"
+        cases.append({"configuration": build.name, "case": test.name, "kind": "functional",
+                      "result": "pass" if outcome.passed else "fail", "run": result})
+    if coverage:
+        data = {"schema": "kirimasim-regress.kirimasim-cases/1", "cases": cases}
+        (out / COVERAGE).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+    # A truncated result cannot establish the simulator version. Leave the comparison unverified.
+    versions = set()
+    inputs = []
+    for case, outcome in zip(cases, outcomes, strict=True):
+        result = verdict.read_result(out / case["run"])
+        tool = result.get("tool") if isinstance(result, dict) else None
+        if not isinstance(tool, dict) or tool.get("name") != "kirimasim" or not tool.get("version") or not tool.get("commit"):
+            return
+        versions.add(f"{tool['version']} ({tool['commit']})")
+        inputs.append((case["case"], outcome.digest, outcome.inputs_sha256))
+    if len(versions) != 1:
+        return
+    digests = {outcome.digest for outcome in outcomes}
+    if len(digests) == 1 and not any(outcome.inputs_sha256 for outcome in outcomes):
+        fingerprint = digests.pop()
+    else:
+        fingerprint = hashlib.sha256(json.dumps(sorted(inputs)).encode()).hexdigest()
+    record = {"schema": "kirimasim-regress.experiment/1", "design_fingerprint": fingerprint,
+              "simulator": "kirimasim", "simulator_version": versions.pop()}
+    (out / EXPERIMENT).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
 
 
 def original_inputs(directory: Path, test: sim.Test, multiple: bool) -> str | None:
@@ -79,6 +116,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--uvm", choices=UVM_MODES, default=os.environ.get("DV_UVM", "accellera"))
     options = parser.parse_args(argv)
     cases: dict[str, list[str]] = {}
+    options.out.mkdir(parents=True, exist_ok=True)
+    for name in (COVERAGE, EXPERIMENT):
+        (options.out / name).unlink(missing_ok=True)
     try:
         builds, tests = sim.load(options.file, uvm=options.uvm)
         chosen = [sim.named(options.file, tests, name) for name in dict.fromkeys(options.test)]
@@ -106,6 +146,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                                          uvm=options.uvm, coverage=not options.no_cov)), flush=True)
     except ToolError as error:
         return junit.setup_error(options.out, "sim", error, cases)
+    manifests(options.out, chosen, on, outcomes, not options.no_cov)
     junit.write_cases(options.out, on[0].name, cases)
     return 0 if all(outcome.passed for outcome in outcomes) else 1
 

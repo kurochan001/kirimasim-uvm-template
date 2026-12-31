@@ -97,6 +97,10 @@ Excel のブックです。空のブックは `dv.py vplan template --kind items
 | テスト、ビルド、スクリプト、引数、種、時間の上限、タグ、カバレッジの目標、スキップ、既知の問題 | kirimasim-regress の形。テストができてから書く | 任意 |
 | 測定値 | [測定値の上限](../guide/vplan.ja.md#測定値の上限)を JSON で。この列ができる前の表も読める | 任意 |
 | フォーマル | ランナー `formal.py` を使う項目では `{"manifest": "formal.json"}`。kirimasim-regress の報告に、各プロパティの状態と深さが載る。この列ができる前の表も読める | 任意 |
+| 機能カバレッジ | `sim.py` の行には `coverage-cases.json`。各テストの結果ファイルを列挙する | 任意 |
+| 実験の証跡 | `sim.py` の行には `experiment.json`。ビルドの入力とシミュレータの版を回帰間で比較する | 任意 |
+
+項目の先頭行の「カバレッジの目標」に、たとえば `[{"group":"apb_agent_pkg::apb_coverage::transfers","percent":100}]` と書きます。目標があると、`dv.py regress` はシミュレーションに `--coverage` を付けます。項目ごとに、その項目のテストだけを使い、ビルド別に判定します。全テストが合格しても、目標を満たさなければその項目は不合格です。`sim/summary.md` と `sim/report.xlsx` に未達ビンが出ます。以前の項目表も読み込めます。
 
 ### テストのある行
 
@@ -377,6 +381,8 @@ inputs = { image = "images/hello.hex", expected = "vectors/hello.txt" }
 
 `run.json` の `uvm` は `accellera`、`kirima`、`kirima-fix` のいずれかです。`sync_random` は段数のランダム化を指定したか、`sync_stages` は識別子から段数への対応です。指定時には `--seed` と同じ数を `+DV_SYNC_RANDOM +DV_SYNC_SEED=<数>` で渡します。各モデルは `DV_SYNC id=<識別子> seed=<数> stages=<段数>` を 1 行出します。指定を省いたときは 2 段で、対応表は空です。
 
+`sim.py` はジョブの出力先に `coverage-cases.json` を書きます。`--no-cov` のときは省きます。各ケースの `run` は結果ファイルへの相対パスです。テストが 1 つなら `result.json`、複数なら `<テスト名>/result.json` です。`experiment.json` の `design_fingerprint` は通常ビルドのダイジェストです。ビルドが複数ある場合や実行時入力がある場合は、テスト名、ビルドと入力のダイジェストを並べ替えてからまとめてハッシュを取ります。シミュレータの版がそろわないときは証跡を書かず、比較結果は未確認になります。
+
 ### ランナーの終了コード
 
 `regress/runners/` のスクリプトは次のコードを返します。`dv.py` とシミュレータ自身の終了コードはそれぞれ別に定めています。
@@ -390,6 +396,8 @@ inputs = { image = "images/hello.hex", expected = "vectors/hello.txt" }
 | 4 | ビルド失敗、入力不備などで検査を開始できない |
 
 3 と 4 のときは `junit.xml` に `setup` というケースを追加します。`<error>` の `message` 属性に原因の先頭行、本文に詳細が入ります。同じジョブで既に完了したケースも残ります。実行した検査の不合格は `<failure>` で示します。
+
+新しい項目表の `defaults` には `error_exit_codes` に `3; 4` が入ります。これにより kirimasim-regress は両方を `error` に分類します。
 
 ## 回帰のまとめ
 

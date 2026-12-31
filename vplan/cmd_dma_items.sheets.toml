@@ -2123,6 +2123,8 @@ script = "regress/runners/sim.py"
 args = "--test t_reg_reset"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "REG-ACCESS"
@@ -2142,6 +2144,8 @@ script = "regress/runners/sim.py"
 args = "--test t_reg_access"
 seeds = 1
 tags = "functional; smoke"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "REG-LIMITS"
@@ -2161,6 +2165,8 @@ script = "regress/runners/sim.py"
 args = "--test t_reg_limits"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "REG-REFUSED"
@@ -2180,6 +2186,8 @@ script = "regress/runners/sim.py"
 args = "--test t_reg_refused"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "PORT-01"
@@ -2272,6 +2280,8 @@ script = "regress/runners/sim.py"
 args = "--test t_apb_timing"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ACC-01"
@@ -2292,6 +2302,8 @@ script = "regress/runners/sim.py"
 args = "--test t_w1c_race"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ACC-02"
@@ -2331,6 +2343,8 @@ script = "regress/runners/sim.py"
 args = "--test t_reserved"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ACC-04"
@@ -2350,6 +2364,8 @@ script = "regress/runners/sim.py"
 args = "--test t_whole_write"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ACC-05"
@@ -2370,6 +2386,8 @@ script = "regress/runners/sim.py"
 args = "--test t_refused_actions"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ACC-06"
@@ -2408,6 +2426,8 @@ script = "regress/runners/sim.py"
 args = "--test t_reset"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "t_reset_hit"
@@ -2415,6 +2435,8 @@ script = "regress/runners/sim.py"
 args = "--test t_reset_hit"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "RST-02"
@@ -2435,6 +2457,8 @@ script = "regress/runners/sim.py"
 args = "--test t_reset_work"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "RST-03"
@@ -2492,6 +2516,8 @@ script = "regress/runners/sim.py"
 args = "--test t_axi_ids"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "AXI-03"
@@ -2518,6 +2544,8 @@ script = "regress/runners/sim.py"
 args = "--test t_backpressure"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "AXI-04"
@@ -2538,6 +2566,8 @@ script = "regress/runners/sim.py"
 args = "--test t_w_first"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "AXI-05"
@@ -2615,6 +2645,8 @@ script = "regress/runners/sim.py"
 args = "--test t_read_order"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "AXI-09"
@@ -2634,6 +2666,8 @@ script = "regress/runners/sim.py"
 args = "--test t_axi_resp"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "AXI-10"
@@ -2672,6 +2706,8 @@ script = "regress/runners/sim.py"
 args = "--test t_enable"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "EN-02"
@@ -2692,6 +2728,8 @@ script = "regress/runners/sim.py"
 args = "--test t_enable_pending"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "EN-03"
@@ -2711,6 +2749,8 @@ script = "regress/runners/sim.py"
 args = "--test t_enable_keeps"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "EN-04"
@@ -2730,6 +2770,8 @@ script = "regress/runners/sim.py"
 args = "--test t_disable"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "EN-05"
@@ -2769,6 +2811,8 @@ script = "regress/runners/sim.py"
 args = "--test t_enable_busy"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "SQ-01"
@@ -2788,6 +2832,8 @@ script = "regress/runners/sim.py"
 args = "--test t_sq_wrap"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "t_sq_wrap_4sq"
@@ -2795,6 +2841,8 @@ script = "regress/runners/sim.py"
 args = "--test t_sq_wrap_4sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "SQ-02"
@@ -2814,6 +2862,8 @@ script = "regress/runners/sim.py"
 args = "--test t_sq_full"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "SQ-03"
@@ -2833,6 +2883,8 @@ script = "regress/runners/sim.py"
 args = "--test t_sq_reuse"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "SQ-04"
@@ -2853,6 +2905,8 @@ script = "regress/runners/sim.py"
 args = "--test t_sq_off"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "SQ-05"
@@ -2892,6 +2946,8 @@ script = "regress/runners/sim.py"
 args = "--test t_arb_rr"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ARB-02"
@@ -2912,6 +2968,8 @@ script = "regress/runners/sim.py"
 args = "--test t_arb_wrr"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "t_arb_sets"
@@ -2919,6 +2977,8 @@ script = "regress/runners/sim.py"
 args = "--test t_arb_sets"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ARB-03"
@@ -2938,6 +2998,8 @@ script = "regress/runners/sim.py"
 args = "--test t_arb_turns"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ARB-04"
@@ -2984,6 +3046,8 @@ script = "regress/runners/sim.py"
 args = "--test t_fetch_waits"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ARB-06"
@@ -3022,6 +3086,8 @@ script = "regress/runners/sim.py"
 args = "--test t_fetch_form"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ARB-08"
@@ -3048,6 +3114,8 @@ script = "regress/runners/sim.py"
 args = "--test t_turn_ends"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CMD-01"
@@ -3068,6 +3136,8 @@ script = "regress/runners/sim.py"
 args = "--test t_commands"
 seeds = 1
 tags = "functional; smoke"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "t_smoke"
@@ -3075,6 +3145,8 @@ script = "regress/runners/sim.py"
 args = "--test t_smoke"
 seeds = 1
 tags = "functional; smoke"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CMD-02"
@@ -3094,6 +3166,8 @@ script = "regress/runners/sim.py"
 args = "--test t_byte_order"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CMD-03"
@@ -3113,6 +3187,8 @@ script = "regress/runners/sim.py"
 args = "--test t_unused_fields"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CMD-04"
@@ -3132,6 +3208,8 @@ script = "regress/runners/sim.py"
 args = "--test t_cid"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CMD-05"
@@ -3151,6 +3229,8 @@ script = "regress/runners/sim.py"
 args = "--test t_copy_rand"
 seeds = 5
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CMD-06"
@@ -3170,6 +3250,8 @@ script = "regress/runners/sim.py"
 args = "--test t_fill"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CMD-07"
@@ -3190,6 +3272,8 @@ script = "regress/runners/sim.py"
 args = "--test t_bad_cmd"
 seeds = 2
 tags = "functional; smoke"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CMD-08"
@@ -3209,6 +3293,8 @@ script = "regress/runners/sim.py"
 args = "--test t_check_order"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CMD-09"
@@ -3248,6 +3334,8 @@ script = "regress/runners/sim.py"
 args = "--test t_order"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CMD-11"
@@ -3267,6 +3355,8 @@ script = "regress/runners/sim.py"
 args = "--test t_chain"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CMD-12"
@@ -3305,6 +3395,8 @@ script = "regress/runners/sim.py"
 args = "--test t_4k_boundary"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "t_split_fast"
@@ -3312,6 +3404,8 @@ script = "regress/runners/sim.py"
 args = "--test t_split_fast"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "DATA-02"
@@ -3331,6 +3425,8 @@ script = "regress/runners/sim.py"
 args = "--test t_strobe"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "DATA-03"
@@ -3389,6 +3485,8 @@ script = "regress/runners/sim.py"
 args = "--test t_overlap"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "DATA-06"
@@ -3427,6 +3525,8 @@ script = "regress/runners/sim.py"
 args = "--test t_crc_check"
 seeds = 1
 tags = "functional; smoke"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CRC-02"
@@ -3446,6 +3546,8 @@ script = "regress/runners/sim.py"
 args = "--test t_crc_rand"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CRC-03"
@@ -3486,6 +3588,8 @@ script = "regress/runners/sim.py"
 args = "--test t_multi_sq"
 seeds = 3
 tags = "functional; smoke"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CQ-02"
@@ -3505,6 +3609,8 @@ script = "regress/runners/sim.py"
 args = "--test t_cq_wrap"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CQ-03"
@@ -3543,6 +3649,8 @@ script = "regress/runners/sim.py"
 args = "--test t_cq_delay"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CQ-05"
@@ -3563,6 +3671,8 @@ script = "regress/runners/sim.py"
 args = "--test t_cq_full"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CQ-06"
@@ -3582,6 +3692,8 @@ script = "regress/runners/sim.py"
 args = "--test t_cq_edge"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "CQ-07"
@@ -3639,6 +3751,8 @@ script = "regress/runners/sim.py"
 args = "--test t_irq_sources"
 seeds = 2
 tags = "functional; smoke"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "INT-03"
@@ -3677,6 +3791,8 @@ script = "regress/runners/sim.py"
 args = "--test t_irq_coalesce"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "t_irq_mix"
@@ -3684,6 +3800,8 @@ script = "regress/runners/sim.py"
 args = "--test t_irq_mix"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "INT-05"
@@ -3703,6 +3821,8 @@ script = "regress/runners/sim.py"
 args = "--test t_irq_timeout"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "INT-06"
@@ -3723,6 +3843,8 @@ script = "regress/runners/sim.py"
 args = "--test t_irq_race"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "INT-07"
@@ -3743,6 +3865,8 @@ script = "regress/runners/sim.py"
 args = "--test t_irq_stopped"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "INT-08"
@@ -3789,6 +3913,8 @@ script = "regress/runners/sim.py"
 args = "--test t_irq_set"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "STAT-01"
@@ -3808,6 +3934,8 @@ script = "regress/runners/sim.py"
 args = "--test t_stats"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "STAT-02"
@@ -3828,6 +3956,8 @@ script = "regress/runners/sim.py"
 args = "--test t_stat_cycles"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "STAT-03"
@@ -3847,6 +3977,8 @@ script = "regress/runners/sim.py"
 args = "--test t_stat_clear"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "STAT-04"
@@ -3874,6 +4006,8 @@ script = "regress/runners/sim.py"
 args = "--test t_stat_wrap"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ERR-01"
@@ -3893,6 +4027,8 @@ script = "regress/runners/sim.py"
 args = "--test t_err_read"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ERR-02"
@@ -3912,6 +4048,8 @@ script = "regress/runners/sim.py"
 args = "--test t_err_write"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ERR-03"
@@ -3931,6 +4069,8 @@ script = "regress/runners/sim.py"
 args = "--test t_err_both"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ERR-04"
@@ -3957,6 +4097,8 @@ script = "regress/runners/sim.py"
 args = "--test t_err_burst"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ERR-05"
@@ -3976,6 +4118,8 @@ script = "regress/runners/sim.py"
 args = "--test t_err_open"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ERR-06"
@@ -3995,6 +4139,8 @@ script = "regress/runners/sim.py"
 args = "--test t_err_fetch"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ERR-07"
@@ -4014,6 +4160,8 @@ script = "regress/runners/sim.py"
 args = "--test t_err_late"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ERR-08"
@@ -4033,6 +4181,8 @@ script = "regress/runners/sim.py"
 args = "--test t_err_recover"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ERR-09"
@@ -4052,6 +4202,8 @@ script = "regress/runners/sim.py"
 args = "--test t_err_enable"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ERR-10"
@@ -4072,6 +4224,8 @@ script = "regress/runners/sim.py"
 args = "--test t_err_entry"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ERR-11"
@@ -4091,6 +4245,8 @@ script = "regress/runners/sim.py"
 args = "--test t_err_held"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ERR-12"
@@ -4110,6 +4266,8 @@ script = "regress/runners/sim.py"
 args = "--test t_err_halt"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ERR-13"
@@ -4129,6 +4287,8 @@ script = "regress/runners/sim.py"
 args = "--test t_err_restart"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "ERR-14"
@@ -4167,6 +4327,8 @@ script = "regress/runners/sim.py"
 args = "--test t_axi_error"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "LOG-02"
@@ -4186,6 +4348,8 @@ script = "regress/runners/sim.py"
 args = "--test t_log_full"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "LOG-03"
@@ -4205,6 +4369,8 @@ script = "regress/runners/sim.py"
 args = "--test t_log_keep"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "LOG-04"
@@ -4224,6 +4390,8 @@ script = "regress/runners/sim.py"
 args = "--test t_log_clear"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "LOG-05"
@@ -4243,6 +4411,8 @@ script = "regress/runners/sim.py"
 args = "--test t_log_race"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "LOG-06"
@@ -4283,6 +4453,8 @@ args = "--test t_perf_nop"
 seeds = 1
 tags = "functional; perf"
 measurements = "{\"manifest\": \"measurements.json\", \"rules\": [{\"name\": \"nop_latency\", \"unit\": \"cycles\", \"max\": \"40\"}]}"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "PERF-02"
@@ -4303,6 +4475,8 @@ args = "--test t_perf_copy"
 seeds = 1
 tags = "functional; perf"
 measurements = "{\"manifest\": \"measurements.json\", \"rules\": [{\"name\": \"copy_4096\", \"unit\": \"cycles\", \"max\": \"640\"}]}"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "PERF-03"
@@ -4324,6 +4498,8 @@ args = "--test t_perf_stream"
 seeds = 1
 tags = "functional; perf"
 measurements = "{\"manifest\": \"measurements.json\", \"rules\": [{\"name\": \"stream_64x512\", \"unit\": \"cycles\", \"max\": \"7168\"}]}"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "PAR-01"
@@ -4344,6 +4520,8 @@ script = "regress/runners/sim.py"
 args = "--test t_queues"
 seeds = 2
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_regs_1sq"
@@ -4351,6 +4529,8 @@ script = "regress/runners/sim.py"
 args = "--test t_reg_reset t_reg_access t_reset t_reset_hit t_enable t_disable t_stats --build cmd_dma_1sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_queues_1sq"
@@ -4358,6 +4538,8 @@ script = "regress/runners/sim.py"
 args = "--test t_arb_rr t_arb_wrr t_arb_sets t_multi_sq t_cq_full t_queues --build cmd_dma_1sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_commands_1sq"
@@ -4365,6 +4547,8 @@ script = "regress/runners/sim.py"
 args = "--test t_smoke t_commands t_copy_rand t_bad_cmd t_4k_boundary t_split_fast t_crc_check t_backpressure --build cmd_dma_1sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_events_1sq"
@@ -4372,6 +4556,8 @@ script = "regress/runners/sim.py"
 args = "--test t_irq_sources t_irq_coalesce t_irq_mix t_irq_timeout t_err_read t_err_write t_err_fetch t_err_entry t_axi_error --build cmd_dma_1sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_regs_3sq"
@@ -4379,6 +4565,8 @@ script = "regress/runners/sim.py"
 args = "--test t_reg_reset t_reg_access t_reset t_reset_hit t_enable t_disable t_stats --build cmd_dma_3sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_queues_3sq"
@@ -4386,6 +4574,8 @@ script = "regress/runners/sim.py"
 args = "--test t_arb_rr t_arb_wrr t_arb_sets t_multi_sq t_cq_full t_queues --build cmd_dma_3sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_commands_3sq"
@@ -4393,6 +4583,8 @@ script = "regress/runners/sim.py"
 args = "--test t_smoke t_commands t_copy_rand t_bad_cmd t_4k_boundary t_split_fast t_crc_check t_backpressure --build cmd_dma_3sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_events_3sq"
@@ -4400,6 +4592,8 @@ script = "regress/runners/sim.py"
 args = "--test t_irq_sources t_irq_coalesce t_irq_mix t_irq_timeout t_err_read t_err_write t_err_fetch t_err_entry t_axi_error --build cmd_dma_3sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_regs_4sq"
@@ -4407,6 +4601,8 @@ script = "regress/runners/sim.py"
 args = "--test t_reg_reset t_reg_access t_reset t_reset_hit t_enable t_disable t_stats --build cmd_dma_4sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_queues_4sq"
@@ -4414,6 +4610,8 @@ script = "regress/runners/sim.py"
 args = "--test t_arb_rr t_arb_wrr t_arb_sets t_multi_sq t_cq_full t_queues --build cmd_dma_4sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_commands_4sq"
@@ -4421,6 +4619,8 @@ script = "regress/runners/sim.py"
 args = "--test t_smoke t_commands t_copy_rand t_bad_cmd t_4k_boundary t_split_fast t_crc_check t_backpressure --build cmd_dma_4sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_events_4sq"
@@ -4428,6 +4628,8 @@ script = "regress/runners/sim.py"
 args = "--test t_irq_sources t_irq_coalesce t_irq_mix t_irq_timeout t_err_read t_err_write t_err_fetch t_err_entry t_axi_error --build cmd_dma_4sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_regs_default"
@@ -4435,6 +4637,8 @@ script = "regress/runners/sim.py"
 args = "--test t_reg_reset t_reg_access t_reset t_reset_hit t_enable t_disable t_stats --build cmd_dma_default"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_queues_default"
@@ -4442,6 +4646,8 @@ script = "regress/runners/sim.py"
 args = "--test t_arb_rr t_arb_wrr t_arb_sets t_multi_sq t_cq_full t_queues --build cmd_dma_default"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_commands_default"
@@ -4449,6 +4655,8 @@ script = "regress/runners/sim.py"
 args = "--test t_smoke t_commands t_copy_rand t_bad_cmd t_4k_boundary t_split_fast t_crc_check t_backpressure --build cmd_dma_default"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_events_default"
@@ -4456,6 +4664,8 @@ script = "regress/runners/sim.py"
 args = "--test t_irq_sources t_irq_coalesce t_irq_mix t_irq_timeout t_err_read t_err_write t_err_fetch t_err_entry t_axi_error --build cmd_dma_default"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_wrap_1sq"
@@ -4463,6 +4673,8 @@ script = "regress/runners/sim.py"
 args = "--test t_sq_wrap t_cq_wrap --build cmd_dma_1sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_wrap_3sq"
@@ -4470,6 +4682,8 @@ script = "regress/runners/sim.py"
 args = "--test t_sq_wrap t_cq_wrap --build cmd_dma_3sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_wrap_4sq"
@@ -4477,6 +4691,8 @@ script = "regress/runners/sim.py"
 args = "--test t_cq_wrap --build cmd_dma_4sq"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 test = "s_wrap_default"
@@ -4484,6 +4700,8 @@ script = "regress/runners/sim.py"
 args = "--test t_sq_wrap t_cq_wrap --build cmd_dma_default"
 seeds = 1
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "PAR-02"
@@ -4538,6 +4756,8 @@ script = "regress/runners/sim.py"
 args = "--test t_arb_race"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "INT-10"
@@ -4558,6 +4778,8 @@ script = "regress/runners/sim.py"
 args = "--test t_timer_enable"
 seeds = 3
 tags = "functional"
+functional_coverage = "coverage-cases.json"
+experiment_evidence = "experiment.json"
 
 [[plan]]
 id = "PAR-03"
@@ -5064,6 +5286,10 @@ value = "junit.xml"
 [[defaults]]
 field = "wave_arg"
 value = "--waves"
+
+[[defaults]]
+field = "error_exit_codes"
+value = "3; 4"
 
 [[about]]
 field = "name"

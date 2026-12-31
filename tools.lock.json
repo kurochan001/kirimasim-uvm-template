@@ -1,6 +1,6 @@
 {
   "schema": "kirimasim-uvm-template.tools/1",
-  "checked": "2026-12-28",
+  "checked": "2026-12-31",
   "tools": {
     "python": {
       "role": "runs the scripts",
@@ -105,7 +105,7 @@
       "role": "regressions and reports",
       "needed_from": "M1b",
       "repository": "https://github.com/kurochan001/kirimasim-regress",
-      "commit": "ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13"
+      "commit": "49e2c8a9f9240469e4cc35ad7c7dc824bb2466ca"
     },
     "kirimasim-vscode": {
       "role": "viewer of results",

@@ -48,7 +48,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: kurochan001/kirimasim-regress
-          ref: ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13
+          ref: 49e2c8a9f9240469e4cc35ad7c7dc824bb2466ca
           path: work/tools/kirimasim-regress
 
       # The steps of kirimasim's own release: the preset `release`, and svdpi.h beside the executable.

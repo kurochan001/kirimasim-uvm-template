@@ -171,7 +171,7 @@ class SummaryTest(Case):
 class CommandTest(Case):
     """The arguments that kirimasim-regress gets, without a run of it."""
 
-    def regress(self, *arguments, missing=False, openpyxl=True):
+    def regress(self, *arguments, missing=False, openpyxl=True, goals=False):
         calls = []
         self.environments = []
 
@@ -185,7 +185,7 @@ class CommandTest(Case):
 
         find = mock.Mock(side_effect=NotRun("kirimasim-formal is not found")) if missing else mock.Mock()
         package = mock.Mock() if openpyxl else None  # None: an import of it fails
-        with mock.patch.object(dv.toolchain, "run_regress", run), mock.patch.object(dv, "run_build"), mock.patch.object(dv, "_builds_for"), mock.patch.object(dv, "_known_tags"), \
+        with mock.patch.object(dv.toolchain, "run_regress", run), mock.patch.object(dv, "run_build"), mock.patch.object(dv, "_builds_for"), mock.patch.object(dv, "_known_tags", return_value=goals), \
                 mock.patch.object(dv, "_known_waves"), mock.patch.object(dv, "run_cov_report"), \
                 mock.patch.object(dv, "_summarize"), mock.patch.object(dv.formal, "find", find), mock.patch.object(dv.items, "find_workbook", return_value=Path("vplan/x.xlsx")), \
                 mock.patch.dict(sys.modules, {"openpyxl": package}), \
@@ -268,6 +268,16 @@ test = [{ args = ["--build", "refused"], tags = ["long"] }, { args = ["--cover",
     def test_the_seeds_of_the_table_and_no_rerun(self):
         words = self.regress("--tag", "functional")[1][0]
         self.assertEqual([option for option in ("--random-seeds", "--wave-rerun") if option in words], [])
+
+    def test_only_a_plan_with_goals_asks_for_coverage(self):
+        copy = self.out.with_suffix(".toml")
+        for goals in (False, True):
+            copy.write_text('[[item]]\ntest = [{ tags = ["smoke"] }]\n' +
+                            ('coverage.goals = [{ group = "tb.cg", percent = 100 }]\n' if goals else ''), encoding="utf-8")
+            self.assertEqual(dv._known_tags(copy, ["smoke"]), goals)
+            _, calls = self.regress("--tag", "smoke", "--evidence", goals=goals)
+            self.assertEqual(["--coverage" in call for call in calls], [goals, False])
+            shutil.rmtree(self.out)
 
     def test_nightly_with_another_tag_and_without_a_checker(self):
         self.assertEqual(self.regress("--tag", "nightly", "smoke"), (1, []))

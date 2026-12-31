@@ -206,7 +206,7 @@ python3 scripts/dv.py regress --tag smoke --uvm kirima --out work/kirima-smoke
 git clone https://github.com/kurochan001/kirimasim-unr.git
 git -C kirimasim-unr checkout c29566a78510920cc439b3a1803522062d56a07e
 git clone https://github.com/kurochan001/kirimasim-regress.git
-git -C kirimasim-regress checkout ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13
+git -C kirimasim-regress checkout 49e2c8a9f9240469e4cc35ad7c7dc824bb2466ca
 git clone https://github.com/kurochan001/kirimasim.git
 git -C kirimasim checkout 52b90da9e71db162c4394e8cb304a5aff1f72f81
 export KIRIMA_TOOLS="$PWD"
@@ -246,7 +246,7 @@ ok         et-xmlfile               pinned 2.0.0; found 2.0.0
 ok         kirimasim-unr            pinned c29566a78510; found c29566a78510
 ok         kirimasim-formal         pinned 5cca4536bf33; found 5cca4536bf33
 ok         kirimasim-formal-native  pinned 1cecfc1441c5; found 1cecfc1441c5
-ok         kirimasim-regress        pinned ee3f6afd4d00; found ee3f6afd4d00
+ok         kirimasim-regress        pinned 49e2c8a9f924; found 49e2c8a9f924
 not found  kirimasim-vscode         pinned 19292db81765; not in KIRIMA_TOOLS
 0 problem(s)
 ```

@@ -712,7 +712,7 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
     done = toolchain.run_regress(["plan", "check", str(workbook), str(copy)])
     if done.returncode != 0:
         raise ToolError(f"{copy} is not the copy of {workbook}. Run dv.py vplan export")
-    _known_tags(copy, tags)
+    coverage = ["--coverage"] if _known_tags(copy, tags) else []
     if wave_rerun:
         _known_waves(copy)
     source = regression.source_state(toolchain.ROOT)
@@ -720,7 +720,7 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
     common = ["run", str(copy), "--root", str(toolchain.ROOT), *(["--jobs", str(jobs)] if jobs else [])]
     seeds = ["--random-seeds", *(["--master-seed", str(master_seed)] if master_seed is not None else [])] if new_seeds else []
     again = ["--wave-rerun"] if wave_rerun else []  # the other parts have no waveform
-    simulation = [*common, "--out", str(out / "sim"), *seeds, *again, *(word for tag in tags for word in ("--tag", tag))]
+    simulation = [*common, "--out", str(out / "sim"), *coverage, *seeds, *again, *(word for tag in tags for word in ("--tag", tag))]
     settings = {"DV_UVM": uvm, "DV_SYNC_RANDOM": "1" if sync_random else "0"}
     if sync_random:
         settings["DV_SYNC_MASTER_SEED"] = str(master_seed)
@@ -737,11 +737,13 @@ def run_regress(tags: list[str], jobs: int | None, out: Path, evidence: bool, pr
     return 1 if any(states) else 0
 
 
-def _known_tags(copy: Path, tags: list[str]) -> None:
-    """Refuse a tag that no row carries, before anything is built."""
-    known = {tag for item in tomllib.loads(copy.read_text(encoding="utf-8")).get("item", []) for row in item.get("test", []) for tag in row.get("tags", [])}
+def _known_tags(copy: Path, tags: list[str]) -> bool:
+    """Validate the tags and report whether the item table asks for coverage goals."""
+    entries = tomllib.loads(copy.read_text(encoding="utf-8")).get("item", [])
+    known = {tag for item in entries for row in item.get("test", []) for tag in row.get("tags", [])}
     if unknown := [tag for tag in tags if tag not in known]:
         raise ToolError(f"no row of the item table has the tag {', '.join(unknown)}. It has: {', '.join(sorted(known)) or 'none'}")
+    return any(item.get("coverage", {}).get("goals") for item in entries)
 
 
 def _known_waves(copy: Path) -> None:

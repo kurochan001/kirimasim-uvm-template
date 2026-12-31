@@ -27,7 +27,7 @@ value = "vplan/cmd_dma_items.xlsx"
 
 [[overview]]
 field = "source.items_sha256"
-value = "aedc15138d4f98ef5cfd8a2db0ecd3713646abae3c23d101cce44f0640697bb6"
+value = "e1e70ee69030efc25ed7130b02a5d0a98ee62961ea3cf760393832b8c40f24ab"
 
 [[overview]]
 field = "scope.in"
@@ -753,7 +753,7 @@ role = "formal checker"
 
 [[environment]]
 name = "kirimasim-regress"
-version = "ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13"
+version = "49e2c8a9f9240469e4cc35ad7c7dc824bb2466ca"
 role = "regressions and reports"
 
 [[environment]]

@@ -63,7 +63,9 @@ SHEETS: dict[str, tuple[Column, ...]] = {
              Column("args", "Args", "引数", 24), Column("seeds", "Seeds", "種", 8), Column("timeout", "Timeout", "時間の上限", 10),
              Column("tags", "Tags", "タグ", 14), Column("goals", "Coverage goals", "カバレッジの目標", 24),
              Column("skip", "Skip", "スキップ", 18), Column("known_issue", "Known issue", "既知の問題", 18),
-             Column("measurements", "Measurements", "測定値", 40), Column("formal", "Formal", "フォーマル", 26)),
+             Column("measurements", "Measurements", "測定値", 40), Column("formal", "Formal", "フォーマル", 26),
+             Column("functional_coverage", "Functional coverage", "機能カバレッジ", 26),
+             Column("experiment", "Experiment evidence", "実験の証跡", 26)),
     "spec_notes": (_SECTION, Column("paragraph", "Paragraph", "段落", 50), Column("reason", "Reason", "理由", 46), _DRAFTED, _REVIEWED),
     "questions": (Column("id", "ID", "ID", 8), _SECTION, Column("question", "Question", "質問", 60),
                   Column("raised_by", "Raised by", "質問者", 18), Column("answer", "Answer", "回答", 50),
@@ -77,9 +79,9 @@ SHEETS: dict[str, tuple[Column, ...]] = {
     "about": _PAIRS,
 }
 ITEM_KEYS = ("title", "priority", "refs", "method", "scenario", "check", "cover", "status", "drafted_by", "reviewed_by", "review_date", "notes")
-TEST_KEYS = ("test", "build", "script", "args", "seeds", "timeout", "tags", "goals", "skip", "known_issue", "measurements", "formal")
+TEST_KEYS = ("test", "build", "script", "args", "seeds", "timeout", "tags", "goals", "skip", "known_issue", "measurements", "formal", "functional_coverage", "experiment")
 # Columns that came after the first version of the layout. A table without them is still right.
-LATER_KEYS = ("measurements", "formal")
+LATER_KEYS = ("measurements", "formal", "functional_coverage", "experiment")
 # The columns of the sheet plan that kirimasim-regress does not know: it names each of them in a warning.
 OWN_PLAN_KEYS = ("method", "scenario", "check", "cover", "status", "drafted_by", "reviewed_by", "review_date")
 
@@ -115,6 +117,12 @@ GUIDE: tuple[tuple[str, str, str, str], ...] = (
      'テストが測る値の限界を JSON で。{"manifest": "measurements.json", "rules": [{"name": "latency", "unit": "cycles", "max": "40"}]}。数は文字列で書く'),
     ("plan", "formal", 'For the runner formal.py: {"manifest": "formal.json"}. The report then lists each property with its status and its depth',
      'ランナー formal.py のとき：{"manifest": "formal.json"}。レポートに、プロパティごとの状態と深さが並ぶ'),
+    ("plan", "functional_coverage", "For sim.py enter coverage-cases.json. The tests of the item contribute to its goals on each build.",
+     "sim.py では coverage-cases.json と書く。項目ごとに、そのテストが目標に達したかをビルド別に判定する。"),
+    ("plan", "goals", 'On the first row of the item, give the required groups or cover statements as JSON, for example [{"group":"tb.cg","percent":100}]',
+     '項目の先頭行に、必要なカバーグループや cover 文を JSON で書く。例 [{"group":"tb.cg","percent":100}]'),
+    ("plan", "experiment", "For sim.py enter experiment.json. The comparison uses the build inputs and the simulator version.",
+     "sim.py では experiment.json と書く。回帰の比較でビルドの入力とシミュレータの版を使う。"),
     ("spec_notes", "section", "The section of a text that states no requirement. 0 for the text before the first heading", "要求を述べていない文の節。最初の見出しより前の文では 0"),
     ("spec_notes", "paragraph", "The start of the paragraph, exact. For a table row, its first cells, joined by |. Empty for the whole section and the sections below it",
      "段落の書き出しを、そのまま。表の行では、初めのほうのセルを | でつなぐ。空なら、節の全体とその下の節"),
@@ -350,7 +358,8 @@ def _fit_table(sheet: Any, last: int) -> None:
 
 # What the runners of regress/runners/ need. Without out_arg and seed_arg kirimasim-regress gives them no directory and no seed.
 # Without wave_arg the second run of a failed job (dv.py regress --wave-rerun) is the same as the first, and leaves no waveform.
-DEFAULTS = (("timeout", "25m"), ("out_arg", "--out"), ("junit", "junit.xml"), ("seed_arg", "--seed={seed}"), ("wave_arg", "--waves"))
+DEFAULTS = (("timeout", "25m"), ("out_arg", "--out"), ("junit", "junit.xml"), ("seed_arg", "--seed={seed}"), ("wave_arg", "--waves"),
+            ("error_exit_codes", "3; 4"))
 
 
 def new_workbook(japanese: bool, name: str, about: dict[str, str] | None = None) -> Any:

@@ -90,6 +90,7 @@ class Outcome:
     out: Path
     sync_stages: dict[str, int] | None = None
     inputs_sha256: str | None = None
+    digest: str = ""
 
 
 # The list of the builds and the tests ------------------------------------------------------------------------
@@ -466,7 +467,7 @@ def run(build: Build, test: Test, seed: int, out: Path, *, coverage: bool = Fals
         if config.resolve() != SIM_FILE and config.resolve().is_relative_to(ROOT):
             record["file"] = config.resolve().relative_to(ROOT).as_posix()
     (out / "run.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return Outcome(not reasons, reasons, out, stages if sync_random else None, fingerprint)
+    return Outcome(not reasons, reasons, out, stages if sync_random else None, fingerprint, build_digest)
 
 
 def named(path: Path, entries: dict[str, Any], name: str) -> Any:

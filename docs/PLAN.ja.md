@@ -423,7 +423,7 @@ tb_top
 
 - アサーションのカバー：各チェッカーの名前付き `cover property`。
 - コードカバレッジ：`--code-coverage=line,branch,toggle` と `--coverage-scope=tb_top.u_dut` で、DUT のインスタンスとその下をすべて数えます。`bind` で付けたチェッカーもその下にあるので数えられます（確認済み、17 節）。`cov_report.py` は、bind のファイルの一覧を使って、チェッカーを DUT と分けて報告します。性質の文も行の点になるので（チェッカーの行の点 3 つは、性質の文 3 つだった）、モジュールに埋め込んだ性質（8.1 節）は、ラベルで分けて一覧にします。式と FSM は kirimasim の P12 M4・M5 の後で足します。
-- 統合：合格した実行のカバレッジだけを、kirimasim の `tools/merge_coverage.py` で統合します。リリースのアーカイブには入っていないので、kirimasim のソースを、このリポジトリの外に取得して動かします。ソースは、固定したタグか、使っているシミュレータのコミットのものです。統合は、covergroup のインスタンスを、名前ではなく、型と、その型のインスタンスが作られた順番で対応させます（確認済み、17 節）。そのため covergroup は、同じビルドのどのテストでも同じ数と順番で作られるコンポーネント（環境のカバレッジ収集など）にだけ置き、トランザクションやシーケンスには置きません。`cov_report.py` は、インスタンスの一覧が違う実行どうしの統合を断ります。kirimasim-regress が kirimasim のカバレッジを読めるようになるまで（regress M3 の kirimasim の部分は未完了、2026-12-18 時点）、`scripts/cov_report.py` で要約（covergroup ごと、コードの種類ごと、未達の一覧）を Markdown と JSON に出します。regress が読めるようになったら、そちらに切り替えます。
+- 統合：合格した実行のカバレッジだけを、kirimasim の `tools/merge_coverage.py` で統合します。リリースのアーカイブには入っていないので、kirimasim のソースを、このリポジトリの外に取得して動かします。ソースは、固定したタグか、使っているシミュレータのコミットのものです。統合は、covergroup のインスタンスを、名前ではなく、型と、その型のインスタンスが作られた順番で対応させます（確認済み、17 節）。そのため covergroup は、同じビルドのどのテストでも同じ数と順番で作られるコンポーネント（環境のカバレッジ収集など）にだけ置き、トランザクションやシーケンスには置きません。`cov_report.py` は、インスタンスの一覧が違う実行どうしの統合を断ります。kirimasim-regress 0.1.0 が項目ごとの目標を判定します。`scripts/cov_report.py` は全体の集計と未達一覧を Markdown と JSON に書きます。
 - 試行で分かったこと：乱数の試行の 81.5% は、ありえない cross の bin 4 つと、ありえるのに 200 回で 1 度も出なかった bin 1 つ（READ で長さ 1〜64 バイト）によるものでした（17 節）。ありえない組み合わせは `ignore_bins` にし、ありえる組み合わせは、ソルバーの分布に任せず、指定した値でも通します。
 
 ### 7.6 性能モニタ
@@ -654,7 +654,7 @@ tb_top
 | --- | --- | --- |
 | kirimasim | [v0.7.4](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.4)（`52b90da9e71d`）。ソースに含まれる `tools/merge_coverage.py` も同一コミットを使う | Linux x86-64 版と macOS arm64 版の SHA256SUMS、`kirimasim --version` |
 | UVM | Accellera UVM 2020.3.2。アーカイブの SHA-256 `4664ac01…15eb`、Apache-2.0（kirimasim-uvm-tests の `third_party/uvm.lock` に記録された値）。入手先は Accellera のサイトしか見つかっていない。GitHub の `accellera-official/uvm-core` のタグは、2026-12-19 の時点で 2020.3.1 まで | 取得したアーカイブの SHA-256 |
-| kirimasim-regress | `ee3f6af` | コミット |
+| kirimasim-regress | `49e2c8a` | コミット |
 | kirimasim-unr | `c29566a` | コミット |
 | kirimasim-formal | `5cca453` | コミット |
 | kirimasim-formal-native | `1cecfc1` | コミット |
@@ -929,7 +929,6 @@ M9 では、2026-12-23 に macOS arm64 で、2 つ目の設計にテンプレー
 
 | 未確認のこと | 確かめ方 | いつ |
 | --- | --- | --- |
-| kirimasim-regress が kirimasim のカバレッジを読めるようになる時期。`ee3f6af` の計画に日付はなく、M3b のこの部分は kirimasim の P5.5 と P10 M2b を待っている。それまでは `scripts/cov_report.py` が実行を足し合わせ、`regress/runners/evidence.py` が cover を判定する | 固定版を変えるたびに、HANDOFF.md と計画を読む。2026-12-23 には、新しいコミットはなかった | 次に固定版を変えるとき |
 | kirimasim-vscode が、このリポジトリの結果を正しい見た目で表示するか。`19292db` の読み取り部をエディタなしで呼ぶと、回帰、実行の結果とカバレッジ、統合したカバレッジを開ける。kirimasim-unr の `analyze` の出力は断る。読むのは `scan` の出力のため | 人がエディタで開く | M9 |
 | Word 自身が保存したファイルから、相互参照と表の中の表を正しく取り出せるか。見出しの自動の番号、目次、ふつうの表は、保守者が 2026-12-19 に保存した 4 つのファイルから正しく取り出せた | 保守者が Word で保存した小さなファイル | M1a |
 | スケジュールの棒と進捗のグラフが、LibreOffice でも Excel と同じに見えるか。Excel では、保守者が 2026-12-20 に、架空の行を入れた見本で問題ないことを確かめた | 記入例を両方で開く。作業の行と、M4 以降の進捗の記録が入っている。M4 と M8 で使った Mac には LibreOffice がない | M9 |

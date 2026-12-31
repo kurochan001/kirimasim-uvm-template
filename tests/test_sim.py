@@ -411,6 +411,42 @@ class JunitTest(Base):
 
 
 class RunnerTest(Base):
+    def test_coverage_cases_and_experiment(self):
+        self.load(LIST)
+        common = ("--file", self.work / "sim.toml", "--out", self.work / "out")
+        manifest = self.work / "out/coverage-cases.json"
+        experiment = self.work / "out/experiment.json"
+        digests = {"one": "a" * 64, "two": "b" * 64}
+
+        def simulate(build, test, seed, out, **kwargs):
+            out.mkdir(exist_ok=True)
+            tool = {"name": "kirimasim", "version": "1.0", "commit": "abc"}
+            (out / "result.json").write_text(json.dumps({"tool": tool}), encoding="utf-8")
+            good = test.name == "t_a"
+            return sim.Outcome(good, [] if good else ["failure"], out, digest=digests[build.name])
+
+        def fingerprint():
+            return json.loads(experiment.read_text())["design_fingerprint"]
+
+        with mock.patch.object(sim, "run", side_effect=simulate):
+            self.assertEqual(self.run_it(*common, "--test", "t_a")[0], 0)
+            self.assertEqual(json.loads(manifest.read_text()), {"schema": "kirimasim-regress.kirimasim-cases/1",
+                "cases": [{"configuration": "one", "case": "t_a", "kind": "functional", "result": "pass", "run": "result.json"}]})
+            self.assertEqual(json.loads(experiment.read_text()), {"schema": "kirimasim-regress.experiment/1", "simulator": "kirimasim",
+                "simulator_version": "1.0 (abc)", "design_fingerprint": digests["one"]})
+            self.assertEqual(self.run_it(*common, "--test", "t_a", "t_b")[0], 1)
+            cases = json.loads(manifest.read_text())["cases"]
+            self.assertEqual([(row["configuration"], row["result"], row["run"]) for row in cases],
+                             [("one", "pass", "t_a/result.json"), ("two", "fail", "t_b/result.json")])
+            both = fingerprint()
+            self.assertNotIn(both, digests.values())
+            self.run_it(*common, "--test", "t_b", "t_a")
+            self.assertEqual(fingerprint(), both)
+            digests["two"] = "c" * 64
+            self.run_it(*common, "--test", "t_a", "t_b", "--no-cov")
+            self.assertFalse(manifest.exists())
+            self.assertNotEqual(fingerprint(), both)
+
     def test_wave_job_checks_run_or_timeout_manifest_per_test(self):
         config = self.work / "sim.toml"
         config.write_text(LIST + 'inputs = { image = "data.hex" }\n', encoding="utf-8")

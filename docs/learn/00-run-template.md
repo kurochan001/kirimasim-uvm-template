@@ -156,7 +156,7 @@ Keep the sources from step 5. Add kirimasim-regress to select tests from the ite
 ```sh
 git clone https://github.com/kurochan001/kirimasim-regress.git \
   "$KIRIMA_TOOLS/kirimasim-regress"
-git -C "$KIRIMA_TOOLS/kirimasim-regress" checkout --detach ee3f6afd4d00bf41ddd6d32b182d6ed1f7880e13
+git -C "$KIRIMA_TOOLS/kirimasim-regress" checkout --detach 49e2c8a9f9240469e4cc35ad7c7dc824bb2466ca
 python3 scripts/dv.py doctor
 python3 scripts/dv.py vplan check
 python3 scripts/dv.py vplan export --check
