@@ -179,15 +179,15 @@ class LayoutTest(Base):
         self.book()
         workbook = openpyxl.load_workbook(self.path)
         sheet = workbook["plan"]
-        self.assertEqual([sheet.cell(1, sheet.max_column - 1).value, sheet.cell(1, sheet.max_column).value], ["Measurements", "Formal"])
-        sheet.delete_cols(sheet.max_column - 1, 2)
+        self.assertEqual([cell.value for cell in sheet[1][-4:]], ["Measurements", "Formal", "Functional coverage", "Experiment evidence"])
+        sheet.delete_cols(sheet.max_column - 3, 4)
         table = sheet.tables["t_plan"]
-        del table.tableColumns[-2:]
-        table.ref = table.autoFilter.ref = table.ref.replace("Y", "W")
+        del table.tableColumns[-4:]
+        table.ref = table.autoFilter.ref = table.ref.replace("AA", "W")
         workbook.save(self.path)
         book = items.Book(self.path)
         self.assertEqual([problem for problem in book.problems if problem[0] == "error"], [])
-        for key in ("measurements", "formal"):
+        for key in ("measurements", "formal", "functional_coverage", "experiment"):
             with self.assertRaisesRegex(toolchain.ToolError, f"no column for {key}"):
                 book.put("plan", 2, {key: "{}"})
 

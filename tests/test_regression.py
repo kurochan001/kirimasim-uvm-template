@@ -48,6 +48,8 @@ class Case(unittest.TestCase):
         lines = []
         for item, test, verdict, runs, more in jobs:
             place = directory / more.get("directory", f"runs/{test}")
+            place.mkdir(parents=True, exist_ok=True)
+            (place / "output.log").touch()
             for number, (passed, reason, *name) in enumerate(runs):
                 (place / f"out{number}").mkdir(parents=True)
                 record = {"schema": sim.RUN_SCHEMA, "test": name[0] if name else test, "build": "one", "seed": 7 + number, "passed": passed, "reasons": [reason] if reason else []}
@@ -96,7 +98,8 @@ class SummaryTest(Case):
     def test_a_failure_names_its_simulation_and_no_absolute_path(self):
         self.part("sim", [("A", "t_a", "fail", [(True, ""), (False, f"rtl {HOME}/rtl/a.sv(3): wrong\nmore")], {"reason": f"exit code 1 in {HOME}/out"})])
         found = self.gather({"A": "fail"}, partial=True, source={"commit": None, "changed": None})
-        self.assertEqual(found["failures"][0]["runs"], [{"run": "t_a, one, seed 8", "reason": "rtl a.sv(3): wrong",
+        self.assertEqual(found["failures"][0]["runs"], [{"run": "t_a, one, seed 8", "test": "t_a", "build": "one", "seed": 8,
+                                                         "reason": "rtl a.sv(3): wrong",
                                                          "again": "python3 scripts/dv.py sim --test t_a --build one --seed 8 --waves"}])
         self.assertNotIn(HOME, json.dumps(found))
         text = regression.markdown(found)
