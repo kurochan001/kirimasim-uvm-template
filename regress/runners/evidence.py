@@ -8,7 +8,7 @@ A cover in a generate loop has the name of the loop before its label: `last_stro
 
 It reads the summary of `dv.py cov-report`, so it runs after the simulations. The item passes when no run reported
 one of its assertions, every cover matched in a passing run, and every bin of its covergroups was hit in one build.
-The summary is named by DV_COVERAGE or --summary. Exit codes: 0 passed, 1 failed, 2 the command line is wrong.
+The summary is named by DV_COVERAGE or --summary. Exit codes: 0 passed, 1 failed, 2 invalid command, 3 missing tool, 4 setup error.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import cov_report  # noqa: E402
 import junit  # noqa: E402
 import sim  # noqa: E402
-from toolchain import ToolError  # noqa: E402
+from toolchain import NotRun, ToolError  # noqa: E402
 
 
 def judge(summary: dict[str, Any], labels: sim.Labels, asserts: Sequence[str], covers: Sequence[str], groups: Sequence[str]) -> list[str]:
@@ -71,8 +71,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         builds, _ = sim.load()
         labels = sim.labels([builds[name] for name in summary["builds"]])
         reasons = judge(summary, labels, options.asserts, options.cover, options.group)
+    except NotRun as error:
+        return junit.setup_error(options.out, "evidence", error)
     except (ToolError, KeyError) as error:
-        reasons = [f"the summary cannot be used: {error}"]
+        return junit.setup_error(options.out, "evidence", ToolError(f"the summary cannot be used: {error}"))
     junit.write(options.out, "evidence", " ".join([*options.asserts, *options.cover, *options.group]), reasons)
     print("\n".join(reasons or ["pass"]))
     return 1 if reasons else 0

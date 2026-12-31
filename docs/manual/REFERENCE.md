@@ -377,6 +377,20 @@ The build scans each `include` directory and each directory containing a DPI sou
 
 In `run.json`, `uvm` is `accellera`, `kirima` or `kirima-fix`. The flag `sync_random` records the request and `sync_stages` maps IDs to depths. When requested, the runner passes `+DV_SYNC_RANDOM +DV_SYNC_SEED=<n>` with the same number as `--seed`. Each model emits one line `DV_SYNC id=<key> seed=<n> stages=<depth>`. Without the flag the depth is two and the map is empty.
 
+### Runner exit codes
+
+The scripts in `regress/runners/` use the following codes. The simulator and `dv.py` each have their own exit codes.
+
+| Code | Meaning |
+| --- | --- |
+| 0 | All checks passed |
+| 1 | A check ran and failed. This includes a build that should have been refused and was accepted |
+| 2 | Invalid command line |
+| 3 | A tool or the UVM library is missing |
+| 4 | A build failed or another setup problem, such as invalid input, prevented a check from starting |
+
+For codes 3 and 4, `junit.xml` includes a case named `setup`. Its `<error>` element has the first line of the diagnostic in the `message` attribute and the details in its text. Earlier completed cases of the job remain in the file. A check that ran and failed has a `<failure>` element.
+
 ## Summary of a regression
 
 `dv.py regress` writes these files into the directory of `--out`. They have no absolute path.

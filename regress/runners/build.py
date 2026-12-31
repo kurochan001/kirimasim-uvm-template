@@ -5,7 +5,7 @@
     python3 regress/runners/build.py --build cmd_dma_0sq cmd_dma_5sq --out work/one
 
 A build of tb/sim.toml with the key `fails` passes when it stops in the elaboration with that error. Every other
-build passes when it can be made. Exit codes: 0 passed, 1 failed, 2 the command line is wrong, 3 a tool is missing.
+build passes when it can be made. Exit codes: 0 passed, 1 failed, 2 invalid command, 3 missing tool, 4 setup error.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 import junit  # noqa: E402
 import sim  # noqa: E402
-from toolchain import NotRun, ToolError, UVM_MODES  # noqa: E402
+from toolchain import ToolError, UVM_MODES  # noqa: E402
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -38,19 +38,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             if build.fails:
                 cases[build.name] = sim.refusal(build, options.out / build.name)
                 continue
-            try:
-                with sim.ready(build, True):
-                    cases[build.name] = []
-            except NotRun:
-                raise
-            except ToolError as error:
-                cases[build.name] = [str(error)]
-    except NotRun as error:
-        print(f"build.py: not run: {error}", file=sys.stderr)
-        return 3
+            with sim.ready(build, True):
+                cases[build.name] = []
     except ToolError as error:
-        print(f"build.py: {error}", file=sys.stderr)
-        return 1
+        return junit.setup_error(options.out, "build", error, cases)
     junit.write_cases(options.out, "builds", cases)
     for name, reasons in cases.items():
         print("\n  ".join([f"{'FAIL' if reasons else 'pass'}  {name}", *reasons]))

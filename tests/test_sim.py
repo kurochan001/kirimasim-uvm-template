@@ -532,6 +532,17 @@ class RunnerTest(Base):
                 self.assertEqual(issue.get("message"), str(error).splitlines()[0])
                 self.assertEqual(issue.text, str(error))
 
+    def test_setup_error_keeps_an_earlier_result(self):
+        self.load(LIST)
+        outcomes = [sim.Outcome(False, ["wrong value"], self.work / "t_a"), ToolError("bad input")]
+        with mock.patch.object(sim, "run", side_effect=outcomes):
+            code, _ = self.run_it("--test", "t_a", "t_b", "--file", self.work / "sim.toml", "--out", self.work)
+        self.assertEqual(code, 4)
+        suite = ElementTree.parse(self.work / "junit.xml").getroot()
+        self.assertEqual([suite.get(key) for key in ("tests", "failures", "errors")], ["2", "1", "1"])
+        self.assertEqual(suite.find("testcase/failure").get("message"), "wrong value")
+        self.assertEqual(suite.find("testcase/error").get("message"), "bad input")
+
 
 if __name__ == "__main__":
     unittest.main()

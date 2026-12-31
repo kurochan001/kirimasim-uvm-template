@@ -323,8 +323,9 @@ def _compile(build: Build, coverage: bool, directory: Path, wanted: str, kirimas
         done = subprocess.run(command, cwd=ROOT, stdout=out, stderr=log)
     if done.returncode != 0:
         lines = (directory / "build.log").read_text(encoding="utf-8", errors="replace").splitlines()
-        first = [line for line in lines if "error" in line][:5] or lines[-5:]
-        raise ToolError("\n  ".join([f"the build {build.name} failed with exit code {done.returncode}; its log is {_shown(directory / 'build.log')}", *first]))
+        first = [line for line in lines if "error:" in line][:5] or [line for line in lines[-5:] if line.strip()]
+        detail = f"the build {build.name} failed with exit code {done.returncode}; its log is {_shown(directory / 'build.log')}"
+        raise ToolError("\n  ".join([*first, detail]))
     if coverage:
         _write_hierarchy(build, directory, kirimasim, uvm)
     # Last, so that a build that was cut off has no digest

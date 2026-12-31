@@ -7,7 +7,7 @@
 Both checkers look at the target, as `dv.py formal` does. The item passes when the target has no problem at all, when
 every named assertion holds and every named cover is reached, and when the target is at least --depth samples deep. A
 pair of an [[equivalence]] needs no names. formal.json goes to kirimasim-regress, which lists each check in its report.
-Exit codes: 0 passed, 1 failed, 2 the command line is wrong, 3 a tool is missing.
+Exit codes: 0 passed, 1 failed, 2 invalid command, 3 missing tool, 4 setup error.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import formal  # noqa: E402
 import junit  # noqa: E402
 import toolchain  # noqa: E402
-from toolchain import NotRun, ToolError  # noqa: E402
+from toolchain import ToolError  # noqa: E402
 
 
 def judge(results: Sequence[formal.Result], asserts: Sequence[str], covers: Sequence[str], depth: int) -> list[str]:
@@ -56,12 +56,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not options.asserts and any(not target.equivalence for target in chosen):
             parser.error("name the assertions of a block with --assert")
         results = formal.run(chosen, formal.CHECKERS, out / "targets", toolchain.ROOT, formal.Limits(), options.jobs)
-    except NotRun as error:
-        print(f"formal.py: not run: {error}", file=sys.stderr)
-        return 3
     except ToolError as error:
-        print(f"formal.py: {error}", file=sys.stderr)
-        return 1
+        return junit.setup_error(out, "formal", error)
     data = formal.manifest(results, formal.CHECKERS)
     for check in data["checks"]:
         if "trace" in check:

@@ -12,7 +12,7 @@ With --waves each test writes waves.fst too. The field wave_arg of the item tabl
 a failed job (dv.py regress --wave-rerun). The other runners take the option too, and it changes nothing there.
 
 It builds the testbench when there is no build that fits the sources, runs the test with coverage, and judges the
-run as `dv.py sim` does. Exit codes: 0 the test passed, 1 it failed, 2 the command line is wrong, 3 a tool is missing.
+run as `dv.py sim` does. Exit codes: 0 passed, 1 failed, 2 invalid command, 3 missing tool, 4 setup error.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 import junit  # noqa: E402
 import sim  # noqa: E402
-from toolchain import NotRun, ToolError, UVM_MODES  # noqa: E402
+from toolchain import ToolError, UVM_MODES  # noqa: E402
 
 
 def original_inputs(directory: Path, test: sim.Test, multiple: bool) -> str | None:
@@ -78,6 +78,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--waves", action="store_true", help=f"write {sim.WAVES} too")
     parser.add_argument("--uvm", choices=UVM_MODES, default=os.environ.get("DV_UVM", "accellera"))
     options = parser.parse_args(argv)
+    cases: dict[str, list[str]] = {}
     try:
         builds, tests = sim.load(options.file, uvm=options.uvm)
         chosen = [sim.named(options.file, tests, name) for name in dict.fromkeys(options.test)]
@@ -87,7 +88,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         master = os.environ.get("DV_SYNC_MASTER_SEED") if options.sync_random and options.seed is None else None
         if master is None and options.sync_random and options.seed is None and os.environ.get("KIRIMASIM_REGRESS_JOB"):
             raise ToolError("a randomized job needs a seed. Run dv.py regress --sync-random or set Seeds in the item table")
-        outcomes, cases = [], {}
+        outcomes = []
         for test, build in zip(chosen, on):
             out = options.out if len(chosen) == 1 else options.out / test.name
             if master is not None:
@@ -103,12 +104,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             cases[f"{test.name} seed {seed}"] = outcomes[-1].reasons
             print("\n".join(sim.describe(test, seed, outcomes[-1], options.file, build.name, options.timeout or sim.TIMEOUT,
                                          uvm=options.uvm, coverage=not options.no_cov)), flush=True)
-    except NotRun as error:
-        print(f"sim.py: not run: {error}", file=sys.stderr)
-        return 3
     except ToolError as error:
-        print(f"sim.py: {error}", file=sys.stderr)
-        return 1
+        return junit.setup_error(options.out, "sim", error, cases)
     junit.write_cases(options.out, on[0].name, cases)
     return 0 if all(outcome.passed for outcome in outcomes) else 1
 
