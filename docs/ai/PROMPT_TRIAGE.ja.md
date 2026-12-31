@@ -2,7 +2,7 @@
 
 [English](PROMPT_TRIAGE.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-プロンプトの版：triage-1、2026-12-20。1 回[試しました](TRIALS.ja.md)。
+プロンプトの版は triage-2（2026-12-31）です。[試行の記録](TRIALS.ja.md)は triage-1 のものです。
 
 このプロンプトで、AI アシスタントは、回帰で失敗した実行を分け、組ごとに原因を探し、バグ報告を下書きします。合否は、`scripts/verdict.py` が先に決めています。アシスタントは合否を決め直しません。
 
@@ -10,6 +10,7 @@
 
 - 組織のログ、波形、設計は機密です。組織が認めたアシスタントだけを使います。
 - 指示書を書きます。回帰のディレクトリ、実行を繰り返すコマンドと波形を読むコマンド、仕様書と設計とテストベンチの場所です。[`--wave-rerun`](../manual/USER_MANUAL.ja.md#不合格の波形を残す) を付けた回帰なら、波形はもう残っていて、場所は `summary.md` にあります。
+- [回帰の失敗を追う](../manual/USER_MANUAL.ja.md#回帰の失敗を追う)の手順で、実行した段階ごとの `triage --json` の出力を指示書に添えます。
 - 回帰を動かしたソースの写しで、新しいセッションを開きます。
 
 ## プロンプト
@@ -21,8 +22,8 @@ You sort the failing runs of a regression and draft a bug report for each cause.
 the specification, the sources and the commands. The verdict of each run stands. You do not call a failure
 acceptable, and you do not change a source file, a limit or an expected value.
 
-1. List the failing runs with their test, seed and first error. The first error in time counts. What comes after it
-   is often a consequence.
+1. Start with the symptom groups in each triage JSON file. For each group, name its count and representative
+   test, seed and first error. Check the members against the primary failures. List any missing runs separately.
 2. Group the runs that seem to have one cause, and say why. Two runs with the same message can have two
    causes, and one cause can have many messages.
 3. For each group take the run in which the error comes first. Repeat it with its command and seed, and see that it

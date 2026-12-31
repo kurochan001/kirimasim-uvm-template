@@ -515,6 +515,62 @@ python3 scripts/dv.py regress --tag nightly --master-seed <数> --out work/night
 
 ワークフロー `nightly.yml` は、GitHub Actions でこのコマンドを毎晩実行します。レポートは、リポジトリの設定で決まる期間、成果物として残ります。ワークフロー `kirimasim-main.yml` は、週に 1 回、kirimasim の最新の状態でシミュレーションを実行し、シミュレータの変化をリリースの前に見つけます。新しい案件にはまだテストがないので、どちらも動きません。使うときは、リポジトリの変数 `NIGHTLY` と `KIRIMASIM_MAIN` を `on` にします（Settings、Secrets and variables、Actions、Variables）。手動での開始に、変数は要りません。
 
+## 回帰の失敗を追う
+
+失敗を再現するには、[第 12 章の演習](../learn/12-regression.ja.md#crc-を壊したコミットを探す)から始めます。ここでは演習で作ったテンプレートの写しと、回帰 `work/bad`、2 つの版 `good` と `bad` を使います。写しのルートで実行します。試行には macOS arm64 で kirimasim 0.7.4、Accellera UVM 2020.3.2、kirimasim-regress 0.1.0（`49e2c8a`）を使いました。
+
+`work/bad/summary.md` の失敗一覧の冒頭には、症状ごとの組が並びます。まず 1 組を選び、代表例のテストとシードを調べます。原因が違っても症状が同じことがあります。逆に、テストが表示するデータの違いで、同じ原因の失敗が複数の組に分かれることもあります。組の全件を見るには、段階別の結果を読みます。次のループは実行しなかった段階を飛ばします。
+
+```sh
+export PYTHONPATH="$KIRIMA_TOOLS/kirimasim-regress/src"
+for step in sim evidence formal; do
+  part="work/bad/$step"
+  if test -f "$part/results.jsonl"; then
+    python3 -m kirimasim_regress triage "$part" --json > "$part/triage.json"
+  fi
+done
+python3 -m kirimasim_regress triage work/bad/sim
+```
+
+`t_smoke` のシード 1 で最初の診断を読みます。ツール不足やビルド失敗なら、ジョブの `out/junit.xml` に準備エラーが残ります。設計を調べる前にこちらを直します。テストが動いた場合は [summary.json](REFERENCE.ja.md#回帰のまとめ) の `failures` からログと結果をたどります。この演習ではスコアボードの比較が失敗します。`--wave-rerun` を付けると、2 回目の試行に波形も残ります。
+
+Surfer の [`wcp_server_start`](https://docs.surfer-project.org/book/commands/) でローカルの WCP サーバーを起動します。次のコマンドで Surfer 0.7.0 が波形を開き、最初の UVM エラーが出た 595 ns にカーソルが移りました。
+
+```sh
+python3 -m kirimasim_regress view work/bad/sim t_smoke/1/attempt-2
+```
+
+初めて失敗したコミットを探すには、合格した版、不合格の版、再現する失敗を `bisect` に渡します。試行のたびに別の Git 作業ツリーでビルドします。`third_party/` の UVM ライブラリはそこに入らないので、クローンする前に `UVM_HOME` を絶対パスで設定します。シミュレータが `PATH` にないときは `KIRIMASIM` も絶対パスにします。
+
+```sh
+python3 -m kirimasim_regress bisect vplan/cmd_dma_items.toml --repo . \
+  --good "$good" --bad "$bad" --failed work/bad/sim --test t_smoke --seed 1 --out work/search
+```
+
+`work/search/bisect.json` が示したコミットの差分を読みます。演習の写しに限り、パッチを逆向きに当てて修正します。不合格のジョブを元のシードで再実行します。計画が `vplan/` の下にあるため、ランナーのパスをリポジトリのルートから解決するよう `--root .` を渡します。
+
+```sh
+git apply -R mutants/crc_lost_term.patch
+python3 -m kirimasim_regress run --rerun work/bad/sim --root . --out work/recheck
+python3 -m kirimasim_regress diff work/bad/sim work/recheck
+```
+
+試行では 4 回のビルドで不具合を入れたコミットが分かり、修正後は不合格だった 9 件がすべて合格しました。再実行にないジョブは、初回に合格した可能性があります。夜間回帰どうしを比較するときは、両方の全件分の `sim` ディレクトリを `diff` に渡します。同じシードでの違いを調べる前に、設計の識別値とシミュレータの版を確認します。`unverified` は比較に必要な証跡が不足していることを示します。
+
+修正前後の同じテストとシードの波形を比較します。次の FST の例には `PATH` 上に `fst2vcd` が必要です。試行では、シミュレータが直接書いた VCD 2 本を `wave-diff` で比較しました。最初の違いはスコアボードのエラーより前の 415 ns に CRC 回路で現れました。FST のデコードは未確認です。
+
+```sh
+python3 scripts/dv.py sim --test t_smoke --seed 1 --waves --cov --out work/fixed
+python3 -m kirimasim_regress wave-diff \
+  work/bad/sim/runs/t_smoke/1/attempt-2/out/waves.fst work/fixed/waves.fst
+```
+
+修正前後の波形がすでに VCD で手元にあれば、直接比較できます。次のパスは手元のファイルに合わせます。
+
+```sh
+python3 -m kirimasim_regress wave-diff work/fault/waves.vcd work/good/waves.vcd
+```
+
 ## 性能を測る
 
 ```sh

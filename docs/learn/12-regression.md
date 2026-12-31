@@ -2,7 +2,7 @@
 
 [日本語](12-regression.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Run on 2026-12-23 with kirimasim 0.7.1 and kirimasim-regress `ee3f6af`.
+Run on 2026-12-23 with kirimasim 0.7.1 and kirimasim-regress `ee3f6af`. The CRC exercise at the end was tried on 2026-12-31 with kirimasim 0.7.4, kirimasim-regress 0.1.0 and UVM 2020.3.2.
 
 After this chapter you can run a regression, say what its report shows and what it does not, repeat a failure from it, and add its result to the plan.
 
@@ -121,6 +121,29 @@ Step 6: the section State of our record:
 ```
 
 You can close the first three by running something: the whole regression, and `scripts/mutate.py`. The last one needs a person who reviews the row. Yours may not have it: it depends on the state of the item table.
+
+## Find the commit that broke the CRC
+
+Start at the root of the original template with the tools and Accellera UVM set up as in the manual. Use absolute paths for `KIRIMA_TOOLS` and `KIRIMASIM`. The clone below takes only committed changes. In this separate copy, find the first of three commits that makes the test fail.
+
+```sh
+export UVM_HOME="$PWD/third_party/uvm/2020.3.2"
+lab=$(mktemp -d) &&
+git clone --local . "$lab/template" &&
+cd "$lab/template" &&
+git config user.name Trial &&
+git config user.email noreply@users.noreply.github.com &&
+good=$(git rev-parse HEAD) &&
+git commit --allow-empty -m "Mark the first trial" &&
+git apply mutants/crc_lost_term.patch &&
+git add rtl/crc/crc32c_x64.v &&
+git commit -m "Omit a CRC input bit" &&
+git commit --allow-empty -m "Mark the last trial" &&
+bad=$(git rev-parse HEAD) &&
+python3 scripts/dv.py regress --tag smoke --jobs 2 --wave-rerun --out work/bad
+```
+
+The final command should fail. In the same terminal follow [Trace a regression failure](../manual/USER_MANUAL.md#trace-a-regression-failure). Check that the commit from `bisect` matches `git rev-parse "$bad~1"` and that nine jobs pass on replay. Explain why the original run had eleven jobs.
 
 ## Questions
 

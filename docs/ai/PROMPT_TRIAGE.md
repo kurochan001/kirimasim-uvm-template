@@ -2,7 +2,7 @@
 
 [日本語](PROMPT_TRIAGE.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Prompt version: triage-1, 2026-12-20, [tried](TRIALS.md) once.
+Prompt version triage-2, 2026-12-31. The [recorded trial](TRIALS.md) used triage-1.
 
 With this prompt an AI assistant sorts the failing runs of a regression, looks for the cause of each group, and drafts a bug report for it. Pass and fail were decided before, by `scripts/verdict.py`. The assistant does not judge them again.
 
@@ -10,6 +10,7 @@ With this prompt an AI assistant sorts the failing runs of a regression, looks f
 
 - Logs, waveforms and the design of your organization are confidential. Use only an assistant that the organization approves for them.
 - Write the brief: the directory of the regression, the commands that repeat a run and that read a waveform, and the places of the specification, the design and the testbench. After a regression with [`--wave-rerun`](../manual/USER_MANUAL.md#get-the-waveforms-of-the-failures) the waveforms are there already, and its `summary.md` names them.
+- Attach the output of `triage --json` for each completed step to the brief. See [Trace a regression failure](../manual/USER_MANUAL.md#trace-a-regression-failure).
 - Open a new session in a copy of the sources that the regression ran with.
 
 ## The prompt
@@ -19,8 +20,8 @@ You sort the failing runs of a regression and draft a bug report for each cause.
 the specification, the sources and the commands. The verdict of each run stands. You do not call a failure
 acceptable, and you do not change a source file, a limit or an expected value.
 
-1. List the failing runs with their test, seed and first error. The first error in time counts. What comes after it
-   is often a consequence.
+1. Start with the symptom groups in each triage JSON file. For each group, name its count and representative
+   test, seed and first error. Check the members against the primary failures. List any missing runs separately.
 2. Group the runs that seem to have one cause, and say why. Two runs with the same message can have two
    causes, and one cause can have many messages.
 3. For each group take the run in which the error comes first. Repeat it with its command and seed, and see that it

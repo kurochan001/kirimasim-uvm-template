@@ -2,7 +2,7 @@
 
 [English](12-regression.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-2026-12-23 に、kirimasim 0.7.1、kirimasim-regress `ee3f6af` で実行しました。
+2026-12-23 に、kirimasim 0.7.1、kirimasim-regress `ee3f6af` で実行しました。 末尾の CRC の演習は 2026-12-31 に kirimasim 0.7.4、kirimasim-regress 0.1.0、UVM 2020.3.2 で試しました。
 
 この章を終えると、回帰を実行し、その報告書が何を示し、何を示さないかを言えます。報告書から不合格を再現し、結果を計画に加えることもできます。
 
@@ -121,6 +121,29 @@
 ```
 
 最初の 3 つは、全体の回帰と `scripts/mutate.py` を実行すれば閉じられます。最後の 1 つには、その行をレビューする人が要ります。項目表の状態によっては、この行は出ません。
+
+## CRC を壊したコミットを探す
+
+元のテンプレートのルートで、マニュアルに従ってツールと Accellera UVM を用意します。`KIRIMA_TOOLS` と `KIRIMASIM` は絶対パスにします。作業中の変更があれば、次のクローンには含まれません。演習専用の写しで、3 つのコミットのどれが初めて失敗したかを調べます。
+
+```sh
+export UVM_HOME="$PWD/third_party/uvm/2020.3.2"
+lab=$(mktemp -d) &&
+git clone --local . "$lab/template" &&
+cd "$lab/template" &&
+git config user.name Trial &&
+git config user.email noreply@users.noreply.github.com &&
+good=$(git rev-parse HEAD) &&
+git commit --allow-empty -m "Mark the first trial" &&
+git apply mutants/crc_lost_term.patch &&
+git add rtl/crc/crc32c_x64.v &&
+git commit -m "Omit a CRC input bit" &&
+git commit --allow-empty -m "Mark the last trial" &&
+bad=$(git rev-parse HEAD) &&
+python3 scripts/dv.py regress --tag smoke --jobs 2 --wave-rerun --out work/bad
+```
+
+最後のコマンドでは失敗を想定しています。同じ端末で[回帰の失敗を追う](../manual/USER_MANUAL.ja.md#回帰の失敗を追う)の手順を最後まで試します。`bisect` の答えと `git rev-parse "$bad~1"` が一致すること、再実行では 9 件が合格することを確かめます。最初の 11 件と再実行の件数が違う理由を説明してください。
 
 ## 質問
 

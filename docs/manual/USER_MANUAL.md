@@ -515,6 +515,62 @@ When a test fails with a new seed, `summary.md` has the command that repeats thi
 
 The workflow `nightly.yml` runs this command every night in GitHub Actions, and keeps the report as an artifact for as long as the settings of the repository say. The workflow `kirimasim-main.yml` runs the simulations once a week on the latest state of kirimasim, to find a change of the simulator before its release. In a new project both wait, because there is no test yet. Set the repository variables `NIGHTLY` and `KIRIMASIM_MAIN` to `on` when you want them (Settings, Secrets and variables, Actions, Variables). A start by hand works without a variable.
 
+## Trace a regression failure
+
+Start with the [exercise in chapter 12](../learn/12-regression.md#find-the-commit-that-broke-the-crc) for a reproducible failure. The commands below use that copy of the template, its `work/bad` regression and two revisions called `good` and `bad`. Run them from the root of the copy. The trial used kirimasim 0.7.4, Accellera UVM 2020.3.2 and kirimasim-regress 0.1.0 (`49e2c8a`) on macOS arm64.
+
+The failure section in `work/bad/summary.md` lists symptoms. Start with the representative test and seed of one group. The same symptom can have several causes. A change in the data printed by a test can also split one cause into several groups. To see the members, read the result of each step separately. The following loop skips steps that did not run.
+
+```sh
+export PYTHONPATH="$KIRIMA_TOOLS/kirimasim-regress/src"
+for step in sim evidence formal; do
+  part="work/bad/$step"
+  if test -f "$part/results.jsonl"; then
+    python3 -m kirimasim_regress triage "$part" --json > "$part/triage.json"
+  fi
+done
+python3 -m kirimasim_regress triage work/bad/sim
+```
+
+Read the first diagnostic of `t_smoke`, seed 1. A missing tool or failed build leaves a setup error in the job's `out/junit.xml`. Correct it before looking for a design error. If the test ran, use `failures` in [summary.json](REFERENCE.md#summary-of-a-regression) to find its log and result. In this exercise a scoreboard comparison fails. With `--wave-rerun` the second attempt also has a waveform.
+
+Start the local WCP server in Surfer with [`wcp_server_start`](https://docs.surfer-project.org/book/commands/). The following command opened the waveform in Surfer 0.7.0 and placed the cursor at the first UVM error, 595 ns.
+
+```sh
+python3 -m kirimasim_regress view work/bad/sim t_smoke/1/attempt-2
+```
+
+To find the first failing commit, give `bisect` a passing and a failing revision and a failure that repeats. It builds each trial in a separate Git worktree. The UVM library under `third_party/` stays behind, so set `UVM_HOME` to an absolute path before cloning. Use an absolute `KIRIMASIM` too if the simulator is outside `PATH`.
+
+```sh
+python3 -m kirimasim_regress bisect vplan/cmd_dma_items.toml --repo . \
+  --good "$good" --bad "$bad" --failed work/bad/sim --test t_smoke --seed 1 --out work/search
+```
+
+Read the commit in `work/search/bisect.json` and inspect its change. In the exercise only, reverse the patch to repair the copy. Replay the failed jobs with their original seeds. The plan is under `vplan/`, so pass `--root .` to resolve the runner paths from the repository root.
+
+```sh
+git apply -R mutants/crc_lost_term.patch
+python3 -m kirimasim_regress run --rerun work/bad/sim --root . --out work/recheck
+python3 -m kirimasim_regress diff work/bad/sim work/recheck
+```
+
+The trial found the planted commit in four builds. All nine failed jobs passed after the repair. A job absent from the replay may have passed the first time. For comparisons of entire nights, give `diff` the two full `sim` directories. Check the design fingerprint and simulator version before investigating a difference for one seed. An `unverified` comparison lacks evidence.
+
+Compare the same test and seed before and after the repair. The FST example needs an existing `fst2vcd` on `PATH`. The trial used two native VCD files with `wave-diff` and found the first difference in the CRC logic at 415 ns, before the scoreboard error. FST decoding was not confirmed.
+
+```sh
+python3 scripts/dv.py sim --test t_smoke --seed 1 --waves --cov --out work/fixed
+python3 -m kirimasim_regress wave-diff \
+  work/bad/sim/runs/t_smoke/1/attempt-2/out/waves.fst work/fixed/waves.fst
+```
+
+If you already have VCD files from both runs, compare them directly. Substitute the paths of your two files in this example.
+
+```sh
+python3 -m kirimasim_regress wave-diff work/fault/waves.vcd work/good/waves.vcd
+```
+
 ## Measure the performance
 
 ```sh
