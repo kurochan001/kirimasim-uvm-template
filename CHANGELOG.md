@@ -6,6 +6,7 @@ The versions of the template. A project made from it keeps the scripts that it w
 
 ## Unreleased
 
+- The cmd_dma diagnostics prefix the command ID with `0x`. This lets `triage` recognize a value such as `0xeabe` as a number and group the same symptom across command IDs.
 - The template now uses kirimasim-regress 0.1.0. The optional columns Functional coverage and Experiment evidence let you judge coverage goals per item and compare regressions. The approved example has no new goals.
 - Runners record setup errors in JUnit and return 3 for a missing tool or 4 for another setup error. In an older item table, set `error_exit_codes` in `defaults` to `3; 4` and run `dv.py vplan export`.
 - Regression summaries group failures by symptom and give relative paths to logs and waveforms. The manual and exercise show [how to trace a failure](docs/manual/USER_MANUAL.md#trace-a-regression-failure).

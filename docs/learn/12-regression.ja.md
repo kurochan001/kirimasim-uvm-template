@@ -100,7 +100,7 @@
 手順 3：メッセージは次のとおりです。
 
 ```text
-[SCB_ENTRY] word 3 of the completion entry is 00019381 instead of 01019381: SQ 0 CID 9381 opcode 35 LEN 24 ...
+[SCB_ENTRY] word 3 of the completion entry is 00019381 instead of 01019381: SQ 0 CID 0x9381 opcode 35 LEN 24 ...
 ```
 
 ワード 3 の最上位バイトがステータスです。1（不正なオペコード）を返すべきところで、設計は 0（成功）を返しました。オペコードは 35、つまり 0x23 で、ビット 5 を除くと 3、つまり CRC です。同じシードの実行は、同じように不合格になります。`run.log` では、`cmd_dma_check.sv` の 51 行目のアサーションも報告しています。`dv.py formal --block cmd_dma_check`（[第 10 章](10-formal.ja.md)）なら、すべてのオペコードを調べるので、運に頼らず、1 秒でこのバグを見つけます。決まりのはっきりした小さなブロックは、そちらで調べるほうが確実です。夜間の新しいシードは、フォーマルには大きすぎるもののためにあります。

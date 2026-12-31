@@ -100,7 +100,7 @@ Step 2 gave this in our run:
 Step 3: the message is
 
 ```text
-[SCB_ENTRY] word 3 of the completion entry is 00019381 instead of 01019381: SQ 0 CID 9381 opcode 35 LEN 24 ...
+[SCB_ENTRY] word 3 of the completion entry is 00019381 instead of 01019381: SQ 0 CID 0x9381 opcode 35 LEN 24 ...
 ```
 
 Word 3 has the status in its upper byte. The design reported 0, success, where 1, an invalid operation code, was due. The code is 35, which is 0x23, and without bit 5 it is 3, a CRC. The run with the same seed fails in the same way. In `run.log` the assertion of line 51 of `cmd_dma_check.sv` reports it too. `dv.py formal --block cmd_dma_check` ([chapter 10](10-formal.md)) finds this bug in a second and without luck, because it looks at every code. So a small block with a clear rule is better checked there, and the nightly seeds are for what is too large for a formal check.

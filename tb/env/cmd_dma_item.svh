@@ -78,6 +78,7 @@ class cmd_dma_item extends uvm_sequence_item;
   endfunction
 
   virtual function string convert2string();
-    return $sformatf("SQ %0d CID %h opcode %0d LEN %0d SRC %h DST %h", sq, cid, opcode, len, src, dst);
+    // Triage needs the prefix to recognize a CID such as eabe as a number.
+    return $sformatf("SQ %0d CID 0x%h opcode %0d LEN %0d SRC %h DST %h", sq, cid, opcode, len, src, dst);
   endfunction
 endclass
