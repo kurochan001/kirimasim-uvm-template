@@ -235,6 +235,8 @@ development = [
   "CONTRIBUTING.md",
   "SECURITY.ja.md",
   "SECURITY.md",
+  "docs/axi4-vip/PLAN.ja.md",
+  "docs/axi4-vip/PLAN.md",
   "docs/ddr/PLAN.ja.md",
   "docs/ddr/PLAN.md",
   "docs/diagrams/create_flow.ja.svg",
