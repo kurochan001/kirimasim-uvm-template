@@ -15,6 +15,7 @@ import hashlib
 import json
 import re
 import secrets
+import shlex
 import subprocess
 import tomllib
 from dataclasses import dataclass, replace
@@ -438,13 +439,27 @@ def mode_args(uvm: str, sync_random: bool = False) -> str:
 
 
 def again(test: Test, seed: int, path: Path, build: str = "", timeout: int = TIMEOUT, *, uvm: str = "accellera",
-          sync_random: bool = False) -> str:
+          sync_random: bool = False, coverage: bool = False, out: Path | None = None) -> str:
     """The command that repeats a run with waveforms."""
     return (f"python3 scripts/dv.py sim --test {test.name} --seed {seed} --waves" + (f" --build {build}" if build not in ("", test.build) else "")
-            + ("" if path.resolve() == SIM_FILE else f" --file {_shown(path.resolve())}") + ("" if timeout == TIMEOUT else f" --timeout {timeout}") + mode_args(uvm, sync_random))
+            + ("" if path.resolve() == SIM_FILE else f" --file {shlex.quote(_shown(path.resolve()))}")
+            + ("" if timeout == TIMEOUT else f" --timeout {timeout}") + mode_args(uvm, sync_random)
+            + (" --cov" if coverage else "") + (f" --out {shlex.quote(_shown(out))}" if out else ""))
 
 
-def describe(test: Test, seed: int, outcome: Outcome, path: Path = SIM_FILE, build: str = "", timeout: int = TIMEOUT, *, uvm: str = "accellera") -> list[str]:
+def wave_out(test: str, seed: int) -> Path:
+    """Suggest a fresh directory outside the results of both standalone and regression runs."""
+    base = ROOT / "work" / "waves" / f"{test}-{seed}"
+    out = base
+    number = 1
+    while out.exists() or out.is_symlink():
+        number += 1
+        out = base.with_name(f"{base.name}-{number}")
+    return out
+
+
+def describe(test: Test, seed: int, outcome: Outcome, path: Path = SIM_FILE, build: str = "", timeout: int = TIMEOUT, *,
+             uvm: str = "accellera", coverage: bool = False) -> list[str]:
     place = f"  {build}" if build not in ("", test.build) else ""
     lines = [f"{'pass' if outcome.passed else 'FAIL'}  {test.name}{place}  seed {seed}  {_shown(outcome.out)}"]
     randomized = outcome.sync_stages is not None
@@ -454,7 +469,7 @@ def describe(test: Test, seed: int, outcome: Outcome, path: Path = SIM_FILE, bui
         else:
             lines.append("  warning: no dv_sync_bit instances reported a depth. No synchronization delay was verified")
     if not outcome.passed:
-        repeat = again(test, seed, path, build, timeout, uvm=uvm, sync_random=randomized)
+        repeat = again(test, seed, path, build, timeout, uvm=uvm, sync_random=randomized, coverage=coverage, out=wave_out(test.name, seed))
         lines += [f"  {reason}" for reason in outcome.reasons] + [f"  again with waveforms: {repeat}"]
     return lines
 

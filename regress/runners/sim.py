@@ -67,7 +67,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             outcomes.append(sim.run(build, test, seed, out, coverage=not options.no_cov, waves=options.waves, timeout=options.timeout,
                                     sync_random=options.sync_random))
             cases[f"{test.name} seed {seed}"] = outcomes[-1].reasons
-            print("\n".join(sim.describe(test, seed, outcomes[-1], options.file, build.name, uvm=options.uvm)), flush=True)
+            print("\n".join(sim.describe(test, seed, outcomes[-1], options.file, build.name, options.timeout or sim.TIMEOUT,
+                                         uvm=options.uvm, coverage=not options.no_cov)), flush=True)
     except NotRun as error:
         print(f"sim.py: not run: {error}", file=sys.stderr)
         return 3

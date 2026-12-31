@@ -7,6 +7,7 @@ import io
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts")]
 
 import items  # noqa: E402
+import dv  # noqa: E402
 import junit  # noqa: E402
 import sim  # noqa: E402
 from toolchain import ToolError  # noqa: E402
@@ -122,6 +124,46 @@ class ListTest(Base):
                 with self.subTest(path.name):
                     builds, tests = sim.load(path)
                     self.assertLessEqual({test.build for test in tests.values()}, set(builds))
+
+
+class RetryTest(Base):
+    def test_printed_retry_keeps_options_and_first_files(self):
+        config = self.work / "a list.toml"
+        config.write_text(LIST, encoding="utf-8")
+        (self.work / "tb/common").mkdir(parents=True)
+        (self.work / "tb/common/clk_rst_if.sv").touch()
+        for coverage in (False, True):
+            for custom in (False, True):
+                with self.subTest(coverage=coverage, custom=custom):
+                    first = self.work / "custom" if custom else self.work / "work/sim/t_a-two-kirima-sync-7"
+                    args = ["sim", "--test", "t_a", "--seed", "7", "--file", str(config), "--timeout", "17",
+                            "--build", "two", "--sync-random", "--uvm", "kirima"]
+                    if custom:
+                        args += ["--out", str(first)]
+                    if coverage:
+                        args.append("--cov")
+                    calls = []
+
+                    def run(build, test, seed, out, *, waves, **options):
+                        out = self.work / out
+                        calls.append((build, test, seed, options))
+                        out.mkdir(parents=True, exist_ok=True)
+                        (out / "run.log").write_text("retry" if waves else "first", encoding="utf-8")
+                        if waves:
+                            (out / sim.WAVES).touch()
+                        return sim.Outcome(False, ["failed"], out, {"sync": 1})
+
+                    with mock.patch.object(sim, "ROOT", self.work), mock.patch.object(sim, "run", side_effect=run), \
+                            contextlib.chdir(self.work), contextlib.redirect_stdout(io.StringIO()) as log:
+                        self.assertEqual(dv.main(args), 1)
+                        retry = shlex.split(log.getvalue().split("again with waveforms: ")[1])
+                        self.assertEqual(dv.main(retry[2:]), 1)
+                        retry_out = self.work / retry[retry.index("--out") + 1]
+                        self.assertNotEqual(sim.wave_out("t_a", 7), retry_out)
+                    self.assertEqual(calls[0], calls[1])
+                    self.assertEqual(calls[0][-1]["coverage"], coverage)
+                    self.assertTrue((retry_out / sim.WAVES).is_file())
+                    self.assertEqual((first / "run.log").read_text(encoding="utf-8"), "first")
 
 
 class SynchronizerTest(Base):

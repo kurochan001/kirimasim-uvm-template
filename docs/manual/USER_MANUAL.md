@@ -362,7 +362,7 @@ pass  t_smoke  seed 1  work/sim/t_smoke-1
 | `--timeout <seconds>` | Stop the run after this time. The default is 600 |
 | `--file <list>` | Another list than `tb/sim.toml` |
 
-A failure names the reasons, and the command that repeats the run with waveforms. The [description of the environment](../guide/environment.md#where-an-error-shows) says what each message means, and the [reference](REFERENCE.md#files-of-a-run) which files the directory has.
+A failure lists the reasons and a command to repeat the run with waveforms. It keeps the original seed and build settings, including `--cov` when selected. The command suggests a fresh `--out` under `work/waves/`, leaving the first run's files in place. Reusing the same command later replaces the files in that retry directory. The [description of the environment](../guide/environment.md#where-an-error-shows) explains the messages. The [reference](REFERENCE.md#files-of-a-run) lists the files.
 
 `dv.py build` only builds. This is worth a separate step before many runs. `--name <build>` makes some of the builds.
 

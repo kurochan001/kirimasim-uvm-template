@@ -665,7 +665,7 @@ def run_sim(options: argparse.Namespace) -> int:
     seed = sim.run_seed(options.seed, options.sync_random)
     out = options.out or sim.default_out(test, seed, build.name, uvm=options.uvm, sync_random=options.sync_random)
     outcome = sim.run(build, test, seed, out, coverage=options.cov, waves=options.waves, timeout=options.timeout, sync_random=options.sync_random)
-    print("\n".join(sim.describe(test, seed, outcome, options.file, build.name, options.timeout, uvm=options.uvm)))
+    print("\n".join(sim.describe(test, seed, outcome, options.file, build.name, options.timeout, uvm=options.uvm, coverage=options.cov)))
     return 0 if outcome.passed else 1
 
 
