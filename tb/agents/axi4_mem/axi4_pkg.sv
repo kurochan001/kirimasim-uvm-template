@@ -7,6 +7,7 @@ package axi4_pkg;
   localparam int ID_W = 4, ADDR_W = 32, DATA_W = 64;
   localparam int BYTES = DATA_W / 8;
 
+  typedef longint unsigned cycle_t;  // absolute clock edges, including deadlines across 2**32
   typedef bit [ID_W-1:0]   id_t;
   typedef bit [ADDR_W-1:0] addr_t;
   typedef bit [DATA_W-1:0] data_t;

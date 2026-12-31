@@ -18,7 +18,7 @@ interface axi4_if (input logic clk, input logic rst_n);
   logic              awvalid, awready, wvalid, wready, wlast, bvalid, bready, arvalid, arready, rvalid, rready, rlast;
 
   bit          checks_on = 1'b1;
-  int unsigned cycle = 0;        // rising edges of clk since the start, for the times in items and messages
+  cycle_t      cycle = 0;        // rising edges of clk since the start, for the times in items and messages
   always @(posedge clk) cycle <= cycle + 1;
 
   // Everything is sampled just before the edge. Drivers write to the signals with <= after it.

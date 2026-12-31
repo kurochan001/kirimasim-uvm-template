@@ -16,11 +16,11 @@ class axi4_mem_item extends uvm_sequence_item;
   bit          hold;             // no answer starts while this is 1. A test clears it in the cycle it wants
 
   // From the monitor: values of the cycle counter of the interface
-  int unsigned valid_cycle;      // the first edge with the address VALID
-  int unsigned address_cycle;    // the handshake of the address
-  int unsigned first_cycle;      // the handshake of the first data beat
-  int unsigned last_cycle;       // the handshake of the last data beat
-  int unsigned end_cycle;        // the end: for a write the handshake of the response
+  cycle_t      valid_cycle;      // the first edge with the address VALID
+  cycle_t      address_cycle;    // the handshake of the address
+  cycle_t      first_cycle;      // the handshake of the first data beat
+  cycle_t      last_cycle;       // the handshake of the last data beat
+  cycle_t      end_cycle;        // the end: for a write the handshake of the response
 
   `uvm_object_utils(axi4_mem_item)
 

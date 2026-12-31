@@ -25,7 +25,7 @@ module tb;
     bit [63:0] data[$];
     bit [7:0] strb[$];
     bit [1:0] resp[$];
-    int unsigned valid, address, first, last, done;
+    longint unsigned valid, address, first, last, done;
   endclass
   sent_t ar_todo[$], aw_todo[$], w_todo[$], r_open[16][$], b_open[16][$], done_reads[$], done_writes[$], asked_reads[$], asked_writes[$];
   sent_t ar_now, aw_now, w_now, r_last;
@@ -35,6 +35,7 @@ module tb;
   int slow = 0;              // percent of the cycles in which the manager waits
   bit w_waits = 1'b0;        // no write data while 1
   bit w_unknown = 1'b0;      // write data is X while 1
+  bit stall_answers = 1'b0;  // hold RREADY and BREADY low, still issue requests
   logic was_arvalid = 1'b0, was_awvalid = 1'b0, was_wvalid = 1'b0;
 
   function automatic bit go();
@@ -82,7 +83,7 @@ module tb;
       if (w_now != null && ((vif.wvalid && !vif.wready) || go())) begin
         vif.wvalid <= 1'b1; vif.wdata <= w_unknown ? 'x : w_now.data[w_beat]; vif.wstrb <= w_now.strb[w_beat]; vif.wlast <= w_beat == w_now.data.size() - 1;
       end else vif.wvalid <= 1'b0;
-      vif.rready <= go(); vif.bready <= go();
+      vif.rready <= !stall_answers && go(); vif.bready <= !stall_answers && go();
     end
   end
 
@@ -208,7 +209,10 @@ module tb;
         void'(requests.try_get(u));
         if (t.write ? done_writes.size() == 0 : done_reads.size() == 0) break;
         if (t.write) compare_item(done_writes.pop_front(), t); else compare_item(done_reads.pop_front(), t);
-        if (seen_too.try_get(u)) same("the passive agent sees the same", {u.at, u.end_cycle}, {t.at, t.end_cycle});
+        if (seen_too.try_get(u)) begin
+          same("the passive agent sees the same burst", u.at, t.at);
+          same("the passive agent sees the same end", u.end_cycle, t.end_cycle);
+        end
       end
       foreach (writes[n]) begin
         bytes.delete(); beat_of.delete();
@@ -268,9 +272,50 @@ module tb;
       foreach (ended[n]) if (asked[n] != ended[n]) out_of_order++;
     endfunction
 
+    // Set the counter on an idle falling edge. The manager offers both requests on the next
+    // rising edge, so their handshakes are one edge later. Check absolute times as well as gaps.
+    task check_delay(longint unsigned accepted, int delay_cycles, int gap, bit mix);
+      timing(0, delay_cycles, delay_cycles, gap, mix);
+      @(negedge clk);
+      vif.cycle = accepted - 1;
+      send(1'b0, 0, 32'hc000, 2);
+      send(1'b1, 1, 32'hc100, 1);
+      repeat (delay_cycles + gap + 5) @(negedge clk);
+      if (busy != 0) `uvm_fatal("CHECK", "a read or write response missed its deadline")
+      same("AR", done_reads[0].address, accepted);
+      same("AW", done_writes[0].address, accepted);
+      same("W", done_writes[0].last, accepted);
+      same("first R", done_reads[0].first, accepted + delay_cycles + 1);
+      same("second R", done_reads[0].last, done_reads[0].first + gap + 1);
+      same("B", done_writes[0].done, accepted + delay_cycles + 1);
+      compare();
+    endtask
+
+    task check_stalled_answers();
+      timing(0, 0, 0, 0, 1'b1);
+      @(negedge clk);
+      vif.cycle = 64'hffff_fffc;
+      stall_answers = 1'b1;
+      // Both answers to the second pair are due before the low 32 bits roll over.
+      repeat (2) begin send(1'b0, 0, 32'hc000, 1); send(1'b1, 1, 32'hc100, 1); end
+      repeat (4) @(negedge clk);
+      same("both channels stalled", {vif.rvalid, vif.bvalid, vif.rready, vif.bready}, 4'b1100);
+      if (asked_reads.size() != 2 || asked_writes.size() != 2) `uvm_fatal("CHECK", "a second request was not accepted")
+      same("second AR", asked_reads[1].address, 64'hffff_fffe);
+      same("second W", asked_writes[1].last, 64'hffff_fffe);
+      stall_answers = 1'b0;
+      repeat (5) @(negedge clk);
+      if (busy != 0) `uvm_fatal("CHECK", "a due response did not resume after the stall")
+      for (int n = 0; n < 2; n++) begin
+        same("R after the stall", done_reads[n].done, 64'h1_0000_0001 + n);
+        same("B after the stall", done_writes[n].done, 64'h1_0000_0001 + n);
+      end
+      compare();
+    endtask
+
     task run_phase(uvm_phase phase);
       sent_t first, ended[$], asked[$];
-      int unsigned let_go, previous;
+      longint unsigned let_go, previous;
       phase.raise_objection(this);
       repeat (3) @(posedge clk);
       rst_n <= 1'b1;
@@ -436,10 +481,22 @@ module tb;
       same("every number of beats is covered", int'(agent.coverage.cg_burst.x_beats.get_inst_coverage()), 100);
       same("every response is covered", int'(agent.coverage.cg_burst.cp_resp.get_inst_coverage()), 100);
 
-      // The assertions are off, so that the messages are those of the two monitors alone
-      vif.checks_on = 1'b0;
       timing(0, 0, 0, 0, 1'b0); cfg.ready_after_valid = 1'b0; cfg.aw_after_w = 1'b0;
       slow = 0;
+      start_part("cycle counter");
+      check_delay(64'h0000_0010, 4, 0, 1'b0);
+      check_delay(64'hffff_fffb, 4, 0, 1'b0);
+      check_delay(64'hffff_fffc, 4, 0, 1'b0);
+      check_delay(64'hffff_fffe, 4, 0, 1'b1);
+      check_delay(64'hffff_fffd, 0, 4, 1'b0);
+      check_delay(64'hffff_ffff, 0, 0, 1'b1);
+      check_delay(64'h1_0000_0010, 4, 0, 1'b0);
+      start_part("stalled across the boundary");
+      check_stalled_answers();
+
+      // The assertions are off, so that the messages are those of the two monitors alone
+      vif.checks_on = 1'b0;
+      timing(0, 0, 0, 0, 1'b0);
       for (int channel = 0; channel < 6; channel++) begin
         start_part($sformatf("unknown %0d", channel), "AXI4_UNKNOWN");
         w_unknown = channel == 2;

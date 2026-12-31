@@ -10,7 +10,7 @@ class axi4_mem_monitor extends uvm_monitor;
   protected axi4_mem_item reads[2**ID_W][$], writes[2**ID_W][$], need_data[$];   // writes wait for their response
   protected data_t        w_data[$];
   protected strb_t        w_strb[$];
-  protected int unsigned  w_cycle[$], ar_since, aw_since;
+  protected cycle_t       w_cycle[$], ar_since, aw_since;
   protected bit           ar_offered, aw_offered;
 
   `uvm_component_utils(axi4_mem_monitor)
@@ -56,7 +56,7 @@ class axi4_mem_monitor extends uvm_monitor;
     if (unknown && cfg.checks_on) `uvm_error("AXI4_UNKNOWN", {"X or Z at a handshake of the channel ", channel})
   endfunction
 
-  protected function void addresses(int unsigned now);
+  protected function void addresses(cycle_t now);
     if (cfg.vif.cb.arvalid === 1'b1) begin
       if (!ar_offered) ar_since = now;
       ar_offered = cfg.vif.cb.arready !== 1'b1;
@@ -80,7 +80,7 @@ class axi4_mem_monitor extends uvm_monitor;
     ap.write(t);
   endfunction
 
-  protected function void start(bit write, burst_t at, bit [3:0] cache, bit [2:0] prot, int unsigned since, int unsigned now);
+  protected function void start(bit write, burst_t at, bit [3:0] cache, bit [2:0] prot, cycle_t since, cycle_t now);
     axi4_mem_item t = axi4_mem_item::type_id::create(write ? "write" : "read");
     t.write = write; t.at = at; t.cache = cache; t.prot = prot; t.valid_cycle = since; t.address_cycle = now;
     if (write) begin writes[at.id].push_back(t); need_data.push_back(t); end
@@ -88,7 +88,7 @@ class axi4_mem_monitor extends uvm_monitor;
     request_ap.write(t);
   endfunction
 
-  protected function void write_data(int unsigned now);
+  protected function void write_data(cycle_t now);
     if (cfg.vif.cb.wvalid === 1'b1 && cfg.vif.cb.wready === 1'b1) begin
       bit unknown = $isunknown({cfg.vif.cb.wstrb, cfg.vif.cb.wlast});
       for (int k = 0; k < BYTES; k++) if (cfg.vif.cb.wstrb[k] === 1'b1 && $isunknown(cfg.vif.cb.wdata[8*k +: 8])) unknown = 1'b1;
@@ -106,7 +106,7 @@ class axi4_mem_monitor extends uvm_monitor;
     end
   endfunction
 
-  protected function void read_data(int unsigned now);
+  protected function void read_data(cycle_t now);
     axi4_mem_item t;
     int n;
     if (cfg.vif.cb.rvalid !== 1'b1 || cfg.vif.cb.rready !== 1'b1) return;
@@ -128,7 +128,7 @@ class axi4_mem_monitor extends uvm_monitor;
     end
   endfunction
 
-  protected function void response(int unsigned now);
+  protected function void response(cycle_t now);
     axi4_mem_item t;
     if (cfg.vif.cb.bvalid !== 1'b1 || cfg.vif.cb.bready !== 1'b1) return;
     known("B", $isunknown({cfg.vif.cb.bid, cfg.vif.cb.bresp}));

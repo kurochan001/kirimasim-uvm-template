@@ -4,8 +4,8 @@
 class axi4_mem_pending;
   axi4_mem_item t;
   int           beat;          // the next one
-  int unsigned  due;           // the first edge after which it may be driven
-  function new(axi4_mem_item t, int unsigned due);
+  cycle_t       due;           // the first edge after which it may be driven
+  function new(axi4_mem_item t, cycle_t due);
     this.t = t; this.due = due;
   endfunction
 endclass
@@ -53,7 +53,7 @@ class axi4_mem_driver extends uvm_component;
     request.write = write; request.at = at; request.cache = cache; request.prot = prot;
   endfunction
 
-  protected function void read_channels(int unsigned now);
+  protected function void read_channels(cycle_t now);
     if (cfg.vif.cb.arvalid === 1'b1 && cfg.vif.cb.arready === 1'b1) begin
       axi4_mem_item t = request(1'b0, '{cfg.vif.cb.arid, cfg.vif.cb.araddr, cfg.vif.cb.arlen, cfg.vif.cb.arsize, cfg.vif.cb.arburst}, cfg.vif.cb.arcache, cfg.vif.cb.arprot);
       axi4_mem_pending p;
@@ -78,7 +78,7 @@ class axi4_mem_driver extends uvm_component;
     end
   endfunction
 
-  protected function void write_channels(int unsigned now);
+  protected function void write_channels(cycle_t now);
     if (cfg.vif.cb.awvalid === 1'b1 && cfg.vif.cb.awready === 1'b1)
       aw_waiting.push_back(request(1'b1, '{cfg.vif.cb.awid, cfg.vif.cb.awaddr, cfg.vif.cb.awlen, cfg.vif.cb.awsize, cfg.vif.cb.awburst}, cfg.vif.cb.awcache, cfg.vif.cb.awprot));
     if (cfg.vif.cb.wvalid === 1'b1 && cfg.vif.cb.wready === 1'b1) begin
@@ -106,7 +106,7 @@ class axi4_mem_driver extends uvm_component;
 
   // The burst that goes on. Bursts with the same ID keep their order, so only the first of each ID can.
   // `current` goes on when no other burst is ready.
-  protected function axi4_mem_pending choose(ref axi4_mem_pending from[$], input int unsigned now, input axi4_mem_pending current);
+  protected function axi4_mem_pending choose(ref axi4_mem_pending from[$], input cycle_t now, input axi4_mem_pending current);
     axi4_mem_pending ready[$];
     bit     seen[id_t];
     if (from.size() == 0) return null;

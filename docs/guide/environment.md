@@ -75,6 +75,10 @@ Each agent has an object with its settings. The environment fills it in and hand
 
 With its first values the memory answers as fast as AXI4 allows with registered outputs. Section 7.1 of the [specification](../dut/cmd_dma_spec.docx) measures the performance with such a memory.
 
+The AXI4 delays count extra clock cycles. With READY high and no competing burst, a delay of 0 allows the first R transfer one clock after AR and the B transfer one clock after both AW and the last W have arrived. A delay of 4 makes each distance five clocks. For later R beats, the gap counts from the previous transfer.
+
+The AXI4 agent uses `axi4_pkg::cycle_t` (64 bits, unsigned) for the interface counter, response deadlines and monitor timestamps. Keep that width in subscribers to `axi4_mem_item`. For example, a request accepted at `0xffff_fffe` with a delay of 4 can complete at `0x1_0000_0003`. Run `python3 tests/sims/run.py --out work/axi4 --only axi4_mem` to check this boundary. The test sets the counter while the bus is idle. It also checks a later read beat and queued responses stalled across the boundary. Both seeds (1 and 2) passed this test on kirimasim 0.7.4 with UVM 2020.3.2.
+
 ## From a command to its check
 
 The figure goes down with the time. The numbers are those of the list below it.

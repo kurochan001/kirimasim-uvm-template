@@ -15,7 +15,7 @@ class axi4_mem_coverage extends uvm_subscriber #(axi4_mem_item);
     x_resp:     cross cp_write, cp_resp;
   endgroup
 
-  covergroup cg_time with function sample(bit write, int address_wait, int answer);
+  covergroup cg_time with function sample(bit write, cycle_t address_wait, cycle_t answer);
     option.per_instance = 1;
     cp_write:   coverpoint write { bins read = {0}; bins write = {1}; }
     cp_address: coverpoint address_wait { bins none = {0}; bins short = {[1:3]}; bins long = {[4:$]}; }
@@ -34,6 +34,6 @@ class axi4_mem_coverage extends uvm_subscriber #(axi4_mem_item);
     bit partial = 1'b0;
     foreach (t.strb[n]) if (t.strb[n] != '1) partial = 1'b1;
     cg_burst.sample(t.write, t.beats(), t.at.burst, t.worst(), partial);
-    cg_time.sample(t.write, int'(t.address_cycle - t.valid_cycle), t.write ? int'(t.end_cycle - t.last_cycle) : int'(t.first_cycle - t.address_cycle));
+    cg_time.sample(t.write, t.address_cycle - t.valid_cycle, t.write ? t.end_cycle - t.last_cycle : t.first_cycle - t.address_cycle);
   endfunction
 endclass
