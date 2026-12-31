@@ -916,6 +916,8 @@ The option `--wave-rerun` ran on 2026-12-27 on Ubuntu 24.04 (x86-64, two CPUs), 
 | A job with six tests, of which two fail | The summary names the waveforms of these two |
 | Jobs that reach their limit of time, set to 4 s | Their waveforms go up to the stop, and pywellen reads them |
 
+On 2026-12-31 the `smoke` trial with `crc_lost_term` ran again on macOS arm64 with kirimasim 0.7.4, kirimasim-regress 0.1.0 (`49e2c8a`) and UVM 2020.3.2. The same 9 of 11 jobs failed with and without `--wave-rerun`. The simulation count, seeds, item verdicts and coverage agreed. There were no waveforms without the option and one FST file per failed job with it.
+
 `kirimasim-main.yml` ran on GitHub for the first time on 2026-12-27, at `0d1e4fc` with kirimasim at `3cc747303988`, and failed ([run](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/51998828306)). After the correction its steps ran on the same day on Ubuntu 24.04 (x86-64, two CPUs), with UVM 2020.3.1, the release 0.7.4 of kirimasim and its sources. The pinned version was still 0.7.1 there:
 
 | Trial of `kirimasim-main.yml` | Result |
@@ -937,7 +939,6 @@ The option `--wave-rerun` ran on 2026-12-27 on Ubuntu 24.04 (x86-64, two CPUs), 
 | Whether a person gets through the course and the manual. The reader test of M9 was done by sessions of an assistant, on the pages before their correction, and without the builds of the checkers and the programs with a window | A person who has not seen the work follows them from a fresh clone and writes down where it stops | After M9 |
 | How ChatGPT and Microsoft 365 Copilot handle the example specification and the prompt | The maintainer repeats the trial of section 6.5 | M1b or later |
 | Whether the steps for a copy hold for a repository that GitHub makes with "Use this template". The check `init` makes its copy from the files of the working tree | The maintainer makes a trial repository and follows the README | After the push of M3b |
-| Whether the trial of `--wave-rerun` gives the same with UVM 2020.3.2 and on macOS. The unit tests run a rerun there without a simulator, and `tests/sims/run.py` writes a waveform | Plant `crc_lost_term` in a copy, and run the tag `smoke` with and without the option | At the next work on a machine with the pinned UVM |
 
 ## 19. Out of scope
 
