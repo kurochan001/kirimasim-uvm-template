@@ -465,6 +465,8 @@ Read `summary.md` in the directory of `--out` first. It has the verdicts of all 
 
 The exit code is 1 when a test or an item failed. A change of the workbook needs `dv.py vplan export` first, because the regression reads the TOML copy.
 
+To judge coverage per item, enter `coverage-cases.json` in Functional coverage for each row that uses `sim.py`. In Coverage goals on the first row of the item, enter JSON. For example, `[{"group":"apb_agent_pkg::apb_coverage::transfers","percent":100}]` requires every counted bin. When there are goals, `dv.py regress` gives kirimasim-regress `--coverage` for the simulations. In a trial all three simulations passed and reached 18 of 45 bins. The item with a 10 % goal passed and the one with a 100 % goal failed. Look for the missed bins in `sim/summary.md` and `sim/report.xlsx` under the output directory.
+
 To add the coverage of single runs, run them with `--cov` and name the directory that holds them:
 
 ```sh
@@ -493,7 +495,7 @@ In the example the waveforms of the tests of `smoke` have 17 KB to 0.6 MB, and t
 
 The option needs the field `wave_arg` with the value `--waves` in the sheet `defaults` of the item table. A new table has it, and without it the command stops at its start. To an older table, add the row and run `dv.py vplan export`. In Excel, type an apostrophe before the value, as in `'--waves`, so that it does not become a formula.
 
-This section was tried on 2026-12-27 with UVM 2020.3.1. The [plan](../PLAN.md#18-not-confirmed-and-how-to-check) says what is left to repeat with the pinned version.
+The first trial used UVM 2020.3.1. On 2026-12-31 the [smoke trial](../PLAN.md#17-confirmed-trials-of-2026-12-19) ran again on macOS with UVM 2020.3.2. Only the nine failed jobs had waveforms.
 
 ### Run the nightly regression
 

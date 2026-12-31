@@ -465,6 +465,8 @@ python3 scripts/dv.py regress --tag functional --evidence --out work/regress/<�
 
 テストか項目が不合格なら、終了値は 1 です。回帰は TOML の写しを読むので、ブックを変えたら、先に `dv.py vplan export` を実行します。
 
+項目ごとにカバレッジを判定するには、`sim.py` を使う行の「機能カバレッジ」に `coverage-cases.json` を指定し、項目の先頭行の「カバレッジの目標」に JSON を書きます。例えば `[{"group":"apb_agent_pkg::apb_coverage::transfers","percent":100}]` は、集計対象の全ビンを要求します。目標があると `dv.py regress` がシミュレーションに `--coverage` を付けて kirimasim-regress を起動します。試行では 45 ビンのうち 18 ビンに達し、シミュレーション 3 件がすべて合格しても、目標が 10 % の項目は合格、100 % の項目は不合格になりました。未達のビンは出力先の `sim/summary.md` と `sim/report.xlsx` で確認できます。
+
 1 回ずつの実行のカバレッジを足し合わせるには、`--cov` を付けて実行し、それらが入ったディレクトリを指定します。
 
 ```sh
@@ -493,7 +495,7 @@ python3 scripts/dv.py regress --tag smoke --wave-rerun --out work/regress/<名�
 
 このオプションには、検証項目表のシート `defaults` に、項目 `wave_arg`、値 `--waves` の行が要ります。新しい表には入っています。なければ、コマンドは始めに止まります。前からある表には、この行を足して `dv.py vplan export` を実行します。Excel では、値を `'--waves` のようにアポストロフィから打ちます。数式にならないようにするためです。
 
-この節は、2026-12-27 に UVM 2020.3.1 で試しました。固定版で繰り返すことは、[計画](../PLAN.ja.md#18-未確認のことと確かめ方)にあります。
+最初の試行には UVM 2020.3.1 を使いました。2026-12-31 に macOS と UVM 2020.3.2 で [計画の 17 節](../PLAN.ja.md#17-確認済みのこと2026-12-19-の試行)の `smoke` の試行を繰り返し、不合格の 9 件だけに波形が残ることを確認しました。
 
 ### 夜間回帰を実行する
 

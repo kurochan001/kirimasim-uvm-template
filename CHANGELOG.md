@@ -6,6 +6,9 @@ The versions of the template. A project made from it keeps the scripts that it w
 
 ## Unreleased
 
+- The template now uses kirimasim-regress 0.1.0. The optional columns Functional coverage and Experiment evidence let you judge coverage goals per item and compare regressions. The approved example has no new goals.
+- Runners record setup errors in JUnit and return 3 for a missing tool or 4 for another setup error. In an older item table, set `error_exit_codes` in `defaults` to `3; 4` and run `dv.py vplan export`.
+- Regression summaries group failures by symptom and give relative paths to logs and waveforms. The manual and exercise show [how to trace a failure](docs/manual/USER_MANUAL.md#trace-a-regression-failure).
 - `dv.py cov-report` and `dv.py vplan progress` exclude default bins and bins of zero-weight coverpoints and crosses from functional coverage. The example smoke regression now counts 720 bins instead of 721.
 
 - The [UVM library](docs/manual/USER_MANUAL.md#use-kirima-uvm) can also be Kirima UVM 2020.3.2-1, in compatible or fix mode.
