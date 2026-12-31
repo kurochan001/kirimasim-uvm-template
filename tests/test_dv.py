@@ -158,9 +158,10 @@ class DoctorTest(unittest.TestCase):
             self.assertEqual(dv.check_kirimasim(self.ENTRY).state, dv.MISSING)
 
     def test_python(self):
-        entry = {"version": "3.12", "minimum": "3.11"}
+        entry = toolchain.load_lock()["python"]
+        self.assertEqual(entry["minimum"], "3.12")
         self.assertEqual([dv.check_python(entry, running).state for running in ((3, 9), (3, 11), (3, 12), (3, 14))],
-                         [dv.DIFFERS, dv.OK, dv.OK, dv.OK])
+                         [dv.DIFFERS, dv.DIFFERS, dv.OK, dv.OK])
 
     def test_a_tool_of_a_later_milestone_may_be_missing(self):
         with mock.patch.dict(os.environ):
