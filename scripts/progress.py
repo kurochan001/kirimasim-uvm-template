@@ -14,12 +14,13 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Iterable
 
+import cov_report
 import plan
 from toolchain import ToolError
 
 REGRESSION = "kirimasim-regress.regression/1"
 COVERAGE = "kirimasim.coverage/1"
-SUMMARY = "kirimasim-uvm-template.coverage-summary/1"
+SUMMARY = cov_report.SCHEMA
 FAILED = ("fail", "known failure", "error", "timeout")
 MOST_ROWS = 20000
 
@@ -94,14 +95,14 @@ def combine(parts: list[Regression]) -> Regression:
 def read_coverage(path: Path) -> dict[str, str]:
     """The cells Functional coverage and Code coverage of a coverage file of kirimasim.
 
-    Functional: the bins that reached their threshold, of all bins. Code: the points with a count, of all
+    Functional: the bins that reached their threshold, of all contributing bins. Code: the points with a count, of all
     points, for each kind. What the file does not hold is absent.
     """
     data = _read(path)
     if data["schema"] == SUMMARY:
         return _from_summary(data)
     found = {}
-    bins = data["points"]
+    bins = list(cov_report.counted_bins(data))
     if bins:
         found["functional"] = _share(sum(point["hits"] >= point["at_least"] for point in bins), len(bins))
     if "code" in data:

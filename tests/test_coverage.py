@@ -16,6 +16,7 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "regress/runners")]
 
 import cov_report  # noqa: E402
 import evidence  # noqa: E402
+import progress  # noqa: E402
 import sim  # noqa: E402
 from toolchain import NotRun, ToolError  # noqa: E402
 
@@ -58,6 +59,26 @@ class Base(unittest.TestCase):
 
 
 class SummaryTest(Base):
+    def test_only_contributing_bins_count_in_the_report_and_progress(self):
+        def point(kind, number, hits, weight=1):
+            return {"instance": 0, "label": "len", "kind": kind, "bin": number, "hits": hits, "at_least": 2, "weight": weight}
+
+        excluded = [point("coverpoint-default-bin", 2, 0), point("coverpoint-default-bin", 3, 2),
+                    point("coverpoint-bin", 4, 0, 0), point("cross-bin", 5, 2, 0)]
+        raw = self.work / "coverage.json"
+        summary = self.work / "summary.json"
+        for regular in ([point("coverpoint-bin", 0, 2), point("cross-bin", 1, 1, 3)], []):
+            with self.subTest(regular=regular):
+                data = {**MERGED, "points": regular + excluded, "code": {"kinds": [], "points": []}}
+                build = cov_report.summarize(data, {}, set())
+                self.assertEqual(build["groups"], {"cg_len": {"hit": 1, "bins": 2, "missed": ["len[1]"]}} if regular else {})
+                combined = cov_report.together([(data, {}, set())])
+                self.assertEqual(combined["never"]["bins"], {"cg_len": ["len[1]"]} if regular else {})
+                raw.write_text(json.dumps(data), encoding="utf-8")
+                summary.write_text(json.dumps({"schema": cov_report.SCHEMA, "builds": {"one": build}}), encoding="utf-8")
+                for path in (raw, summary):
+                    self.assertEqual(progress.read_coverage(path), {"functional": "50.0 %"} if regular else {})
+
     def test_the_counts(self):
         found = cov_report.summarize(MERGED, HIERARCHY, {"rtl/a.sv"})
         self.assertEqual(found["groups"], {"cg_len": {"hit": 1, "bins": 2, "missed": ["len[most]"]}, "cg_len#2": {"hit": 0, "bins": 1, "missed": ["len[one]"]}})

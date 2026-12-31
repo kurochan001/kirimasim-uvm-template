@@ -148,15 +148,22 @@ def summarize(data: dict[str, Any], hierarchy: dict[str, str], design: set[str])
     return {"groups": groups, "covers": covers, "code": code, "missed": missed}
 
 
+def counted_bins(data: dict[str, Any]) -> Iterator[dict[str, Any]]:
+    """Each bin that contributes to functional coverage, once per bin regardless of positive weight."""
+    for point in data["points"]:
+        if point.get("kind") != "coverpoint-default-bin" and point.get("weight", 1) != 0:
+            yield point
+
+
 def _bins(data: dict[str, Any]) -> Iterator[tuple[str, str, bool]]:
-    """Every bin with the name of its covergroup, and whether it has reached its threshold."""
+    """Each counted bin with the name of its covergroup, and whether it has reached its threshold."""
     names = {}
     seen: Counter[str] = Counter()
     for item in data["instances"]:
         seen[item["type"]] += 1
         short = item["type"].rpartition("::")[2].rpartition(".")[2]          # of a class in a package, or of a module
         names[json.dumps(item["id"])] = short if seen[item["type"]] == 1 else f"{short}#{seen[item['type']]}"
-    for point in data["points"]:
+    for point in counted_bins(data):
         yield names[json.dumps(point["instance"])], f"{point['label']}[{point['bin']}]", point["hits"] >= point["at_least"]
 
 

@@ -181,7 +181,7 @@ An Excel workbook with the strategy, the completion criteria, the risks and the 
 | Week | `--week`, or the date and `first_week`. Empty without either |
 | Items planned, Items with a test | The item table, without the items out of scope |
 | Items passed | The verdicts of kirimasim-regress, whose required coverage goals count too |
-| Functional coverage | `--coverage`: the bins that reached their threshold, of all bins. Of a [summary](#coverage-summary), those of its first build |
+| Functional coverage | `--coverage`: the share of counted bins that reached their threshold. Of a [summary](#coverage-summary), those of its first build |
 | Code coverage | `--coverage`: the points with a count, of all points, for `line`, `branch` and `toggle` apart. Points that kirimasim lists as unmeasured are in neither number. Of a summary, the code of the design alone |
 | Open questions | The questions of the item table without an answer |
 | Open failures | The tests that failed, ended in error or ran out of time, with the known failures |
@@ -421,6 +421,8 @@ A file that does not have this form fails the run. From the values `dv.py sim` a
 
 `dv.py cov-report` writes `summary.json` with the schema `kirimasim-uvm-template.coverage-summary/1`, `coverage.md` for people, and one merged file of kirimasim for each build. Only passing runs are merged.
 
+The functional coverage totals and the lists of missed bins exclude `default` bins (`coverpoint-default-bin`) and bins of coverpoints and crosses with `option.weight` set to zero. Each bin with a positive weight counts once. The merged files retain the excluded rows. `dv.py vplan progress` applies the same rules when reading a kirimasim file directly. To update the counts in an older `summary.json`, repeat `dv.py cov-report` on the original runs.
+
 | Key | Content |
 | --- | --- |
 | `runs` | Each run with its test, seed, build and `passed`. `assertions` has the labels of the assertions that a failing run reported |
@@ -443,7 +445,7 @@ kirimasim also supports expression and FSM coverage. The template selects `--cod
 | --- | --- |
 | `--assert <label> ...` | The assertion is in the sources, and no run reported it. It needs a `--cover` beside it |
 | `--cover <label> ...` | The cover matched in at least one passing run |
-| `--group <name> ...` | One build reached every bin of the covergroup |
+| `--group <name> ...` | One build reached every counted bin of the covergroup |
 | `--summary <file>` | The summary. Without it the variable `DV_COVERAGE`, which `dv.py regress --evidence` sets |
 
 A label in a loop that generates hardware carries its scope, such as `last_strobes[1].cp_last`.

@@ -176,8 +176,8 @@ The warning `the item has no test` names three items that a person judges in a r
 
 | Selection | Passed | Covergroup bins | Cover statements | Line | Branch | Toggle |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `t_smoke`, seed 1 | 1/1 | 125/721 | 25/231 | 87.8% | 83.4% | 35.1% |
-| Seven tests tagged `smoke` | 11/11 | 411/721 | 85/231 | 93.0% | 91.2% | 87.0% |
+| `t_smoke`, seed 1 | 1/1 | 125/720 | 25/231 | 87.8% | 83.4% | 35.1% |
+| Seven tests tagged `smoke` | 11/11 | 411/720 | 85/231 | 93.0% | 91.2% | 87.0% |
 
 The name `t_smoke` selects one test. The tag `smoke` selects a group. For the whole regression with the formal checks, see [chapter 12](12-regression.md) and the [record of M8](../notes/m8-regression.md).
 
@@ -281,7 +281,7 @@ This took between three and four minutes on macOS arm64. One item can run for tw
 | File under `work/smoke-formal/` | Result of this run |
 | --- | --- |
 | `sim/summary.md` | 11 of 11 simulation runs passed. |
-| `coverage/coverage.md` | Simulation hit the same 411 of 721 covergroup bins as in step 6. |
+| `coverage/coverage.md` | Simulation hit the same 411 of 720 covergroup bins as in step 6. |
 | `formal/summary.md` | 8 of 8 formal items passed. These count entries in the plan. The eight assertions in step 7.2 belong to a single block. |
 
 Also check the `note:` lines in each item's `formal/runs/*/unseeded/attempt-1/output.log`. In this run only kirimasim-formal answered for `cmd_dma_regs`, and only kirimasim-formal-native answered within the time limit for the `crc32c_x16` equivalence check. See the [0.7.1 results](../notes/kirimasim-0.7.1.md) for details.

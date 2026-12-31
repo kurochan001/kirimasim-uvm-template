@@ -6,6 +6,8 @@ The versions of the template. A project made from it keeps the scripts that it w
 
 ## Unreleased
 
+- `dv.py cov-report` and `dv.py vplan progress` exclude default bins and bins of zero-weight coverpoints and crosses from functional coverage. The example smoke regression now counts 720 bins instead of 721.
+
 - The [UVM library](docs/manual/USER_MANUAL.md#use-kirima-uvm) can also be Kirima UVM 2020.3.2-1, in compatible or fix mode.
 - The [single-bit synchronizer model](docs/manual/USER_MANUAL.md#vary-synchronizer-depth) uses two stages by default. With `--sync-random` each instance draws one to three stages from the seed and its ID. The run records the choices for replay.
 

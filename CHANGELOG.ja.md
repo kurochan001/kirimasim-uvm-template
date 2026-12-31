@@ -6,6 +6,8 @@
 
 ## 未公開
 
+- `dv.py cov-report` と `dv.py vplan progress` は、機能カバレッジから `default` ビンと重み 0 のカバーポイントやクロスのビンを除きます。例の `smoke` 回帰では、集計対象が 721 ビンから 720 ビンになります。
+
 - [UVM ライブラリ](docs/manual/USER_MANUAL.ja.md#kirima-uvm-を使う)に、Kirima UVM 2020.3.2-1 の互換モードと修正モードも選べます。
 - [1 ビットのシンクロナイザーモデル](docs/manual/USER_MANUAL.ja.md#シンクロナイザーの段数を変える)は既定で 2 段です。`--sync-random` を付けると、各インスタンスがシードと識別子から 1〜3 段を選びます。再現用に選択結果を記録します。
 
