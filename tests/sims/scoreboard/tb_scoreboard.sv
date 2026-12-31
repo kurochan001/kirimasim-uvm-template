@@ -348,7 +348,7 @@ module tb;
       axi4_mem_item t;
 
       part("a wrong CRC", "SCB_ENTRY");
-      a = submit(COPY, 8); doorbell(1);
+      a = submit(COPY, 8, .cid(16'heabe)); doorbell(1);
       fetch(a); move(a);
       crc ^= 32'h1;
       complete(a);

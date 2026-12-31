@@ -78,7 +78,10 @@ def scoreboard(work: Path) -> list[str]:
     code, log, result = simulate(work, "scoreboard", [*files, "+UVM_TESTNAME=t_scoreboard", "--seed=1", *model(work, "scoreboard")])
     reported = set(re.findall(r'fault\("(\w+)"', (ROOT / "tb/env/cmd_dma_scoreboard.svh").read_text(encoding="utf-8")))
     tried = {label for line in log.splitlines() if (found := PART.match(line)) for label in found[2].split()}
-    return finished(code, result) + wrong_parts(log) + [f"no part leads to {label}" for label in sorted(reported - tried)]
+    problems = finished(code, result) + wrong_parts(log) + [f"no part leads to {label}" for label in sorted(reported - tried)]
+    if not any("[SCB_ENTRY]" in line and " CID 0xeabe " in line for line in log.splitlines()):
+        problems.append("the wrong CRC report must identify the command as CID 0xeabe")
+    return problems
 
 
 def regs_model(work: Path) -> list[str]:
