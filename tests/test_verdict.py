@@ -81,6 +81,22 @@ class VerdictTest(unittest.TestCase):
         self.assertFails(self.judge(START + good, test="t_other"), "t_copy, not t_other")
         self.assertFails(self.judge(START + START + good), "t_copy, t_copy")
 
+    def test_test_names_in_result_arguments(self):
+        log = START + SCOREBOARD + summary()
+        matching, other = "+UVM_TESTNAME=t_copy", "+UVM_TESTNAME=t_other"
+        for names in ([], [matching], [matching, matching], ["+UVM_TESTNAME_SUFFIX=t_other"]):
+            with self.subTest(names=names):
+                result = self.result(args=[*GOOD_RESULT["args"], *names])
+                self.assertTrue(self.judge(log, result=result).passed)
+        for names in ([other], [matching, other], [other, matching]):
+            with self.subTest(names=names):
+                result = self.result(args=[*GOOD_RESULT["args"], *names])
+                self.assertFails(self.judge(log, result=result), "t_copy", "t_other")
+        for arg in ("+UVM_TESTNAME=", "+UVM_TESTNAME", None):
+            with self.subTest(arg=arg):
+                result = self.result(args=[*GOOD_RESULT["args"], arg])
+                self.assertFails(self.judge(log, result=result), "result file")
+
     def test_scoreboard(self):
         for old, new, expected in (("missing 0", "missing 1", "1 missing"), ("extra 0", "extra 2", "2 extra"),
                                    ("duplicate 0", "duplicate 3", "3 duplicate"),
@@ -112,6 +128,15 @@ class VerdictTest(unittest.TestCase):
                          "exit code is 4", "time_limit")
         self.assertFails(self.judge(log, exit_code=137), "the process gave 137")
 
+    def test_result_exit_code_requires_an_integer(self):
+        log = START + SCOREBOARD + summary()
+        for value in (False, 0.0, "0", None):
+            with self.subTest(value=value):
+                self.assertFails(self.judge(log, result=self.result(exit_code=value)), "integer exit code")
+        missing = self.result()
+        del missing["exit_code"]
+        self.assertFails(self.judge(log, result=missing), "integer exit code")
+
     def test_report_counts(self):
         log = START + SCOREBOARD + summary()
         for name in ("error", "fatal", "assertion_failures"):
@@ -134,6 +159,20 @@ class VerdictTest(unittest.TestCase):
                     result.write_text(content, encoding="utf-8")
                 with contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(verdict.main(arguments), code)
+
+    def test_command_line_checks_paired_evidence(self):
+        with tempfile.TemporaryDirectory() as work:
+            log, result = Path(work, "run.log"), Path(work, "result.json")
+            pairs = [("t_copy", "t_copy", 0, 0), ("t_other", "t_other", 0, 0),
+                     ("t_copy", "t_other", 0, 1), ("t_copy", "t_copy", False, 1)]
+            for test, recorded, status, code in pairs:
+                with self.subTest(test=test, recorded=recorded, status=status):
+                    log.write_text(START.replace("t_copy", test) + SCOREBOARD + summary(), encoding="utf-8")
+                    data = self.result(args=["--fail-on-error", f"+UVM_TESTNAME={recorded}"], exit_code=status)
+                    result.write_text(json.dumps(data), encoding="utf-8")
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(verdict.main(["--test", test, "--kind", "scoreboard", "--log", str(log),
+                                                       "--result", str(result), "--exit-code", "0"]), code)
 
 
 if __name__ == "__main__":

@@ -49,7 +49,7 @@ def judge(log: str, result: Any, exit_code: int, test: str, kind: str = "uvm") -
     if kind not in KINDS:
         raise ValueError(f"unknown kind of test: {kind}")
     verdict = Verdict()
-    _judge_result(verdict.reasons, result, exit_code)
+    _judge_result(verdict.reasons, result, exit_code, test)
     _judge_uvm(verdict, log, test)
     if kind == "scoreboard":
         _judge_scoreboard(verdict.reasons, log)
@@ -58,7 +58,7 @@ def judge(log: str, result: Any, exit_code: int, test: str, kind: str = "uvm") -
     return verdict
 
 
-def _judge_result(reasons: list[str], result: Any, exit_code: int) -> None:
+def _judge_result(reasons: list[str], result: Any, exit_code: int, test: str) -> None:
     if exit_code != 0:
         reasons.append(f"the exit code is {exit_code}")
     if result is None:
@@ -67,11 +67,21 @@ def _judge_result(reasons: list[str], result: Any, exit_code: int) -> None:
     if not isinstance(result, dict) or result.get("schema") != RESULT_SCHEMA:
         reasons.append(f"the result file is not {RESULT_SCHEMA}")
         return
-    if result.get("exit_code") != exit_code:
-        reasons.append(f"the result file gives exit code {result.get('exit_code')}, the process gave {exit_code}")
+    recorded = result.get("exit_code")
+    if type(recorded) is not int:
+        reasons.append("the result file has no integer exit code")
+    elif recorded != exit_code:
+        reasons.append(f"the result file gives exit code {recorded}, the process gave {exit_code}")
     arguments = result.get("args")
-    if not isinstance(arguments, list) or "--fail-on-error" not in arguments:
-        reasons.append("the run did not use --fail-on-error")
+    if not isinstance(arguments, list) or not all(isinstance(arg, str) for arg in arguments):
+        reasons.append("the result file has no valid argument list")
+    else:
+        if "--fail-on-error" not in arguments:
+            reasons.append("the run did not use --fail-on-error")
+        for arg in arguments:
+            name, _, value = arg.partition("=")
+            if name == "+UVM_TESTNAME" and value != test:
+                reasons.append(f"the result file gives +UVM_TESTNAME={value!r}, expected {test!r}")
     if result.get("stage") != "simulation":
         reasons.append(f"the run ended in stage {result.get('stage')}, before the end of simulation")
         return
