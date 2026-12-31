@@ -23,6 +23,32 @@ What to replace, what to keep, and where the template does not fit. The [guide t
 
 The [agents leave out](guide/environment.md#what-the-agents-leave-out) some parts of their protocols. Read this list before you rely on one. The [tool gaps](notes/tool-gaps.md) list what the tools do not take, each with a way around it.
 
+## Compare with an existing project
+
+Run [compare_project.py](../scripts/compare_project.py) from the template clone. It compares the files that `dv.py create` plans in memory with the existing tree, without writing either tree. Use the same project name and, if set, the same `--copyright` for both commands. Both use the template's committed `HEAD`.
+
+```sh
+python3 scripts/compare_project.py --name my_soc ../my_soc
+```
+
+The report lists each planned file by relative path. It ignores files found only in the existing tree.
+
+| Result | What to do |
+| --- | --- |
+| `new` | The path is absent. Choose which files to bring in. |
+| `identical` | The bytes match. Keep the existing file. |
+| `review` | The contents differ, a file blocks a directory, or another kind of entry occupies the path. Read the reason. The comparison never follows symlinks. |
+
+A completed report exits with code 0 even when files need review. Give the existing directory by a path without symlinks. A missing directory or a read error stops the comparison with a nonzero code.
+
+To bring in selected files, first generate a separate copy at a new path. `create --apply` still refuses an existing directory.
+
+```sh
+python3 scripts/dv.py create --name my_soc --output ../my_soc_preview --apply
+```
+
+For example, if both files in `tb/agents/irq/` are new, copy only those two to the same paths in your project. Compile `irq_if.sv` before `irq_agent_pkg.sv` with UVM available. Keep your CI, README and plans. Merge any needed changes by hand and run your project's checks.
+
 ## What to replace and what to keep
 
 ![What you write, what the commands make, and what stays](diagrams/adapt_parts.svg)
@@ -137,4 +163,4 @@ The key `kind` says which lines a log needs before its test counts as passed. A 
 
 ## Take in a later version of the template
 
-There is no command for this yet. A project keeps the scripts that it was made with. `dv.py create` prints the commit of the template that it used. Note it down, because the project does not record it. To take in a correction, compare `scripts/`, `regress/runners/`, `tools/` and `tb/common/` with a newer copy, and run `python3 tools/local_ci.py` after it. Not tried.
+Record the commit that `dv.py create` prints. In a newer clone, [compare with the existing project](#compare-with-an-existing-project) and review the changes to `scripts/`, `regress/runners/`, `tools/` and `tb/common/`. Apply the fixes you need by hand, then run `python3 tools/local_ci.py` in the project. A full upgrade has not been tried.

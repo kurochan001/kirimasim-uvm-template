@@ -269,6 +269,7 @@ development = [
   "schemas/examples/create-1/preview-list.json",
   "schemas/examples/create-1/preview-warning.json",
   "schemas/examples/create-1/preview.json",
+  "scripts/compare_project.py",
   "scripts/create.py",
   "scripts/init.py",
   "tests/init_trial.py",

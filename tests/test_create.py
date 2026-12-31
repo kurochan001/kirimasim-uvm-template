@@ -238,6 +238,56 @@ class ContractTest(unittest.TestCase):
                 self.assertIn(b"Python 3.11 or later is needed", other.stderr)
 
 
+class CompareTest(Case):
+    def compare(self, *arguments, directory=None):
+        return subprocess.run([sys.executable, str(TEMPLATE / "scripts/compare_project.py"), "--name", "my_dma", *arguments, str(directory or self.output)],
+                              cwd=self.place, capture_output=True, text=True)
+
+    def test_compare_the_plan_without_changing_either_tree(self):
+        answer = self.cli("--copyright", LINE, "--apply")
+        count = answer["summary"]["files"]
+        (self.output / "README.md").write_bytes(b"my project")
+        (self.output / "tb/sim.toml").unlink()
+        (self.output / "own.txt").write_bytes(b"only here")
+        before = state(TEMPLATE), state(self.place)
+        done = self.compare("--copyright", LINE)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual((state(TEMPLATE), state(self.place)), before)
+        self.assertIn("identical  project.toml\n", done.stdout)
+        self.assertIn("new        tb/sim.toml\n", done.stdout)
+        self.assertIn("review     README.md (different contents)\n", done.stdout)
+        self.assertNotIn("own.txt", done.stdout)
+        self.assertNotIn(str(self.place), done.stdout)
+        self.assertEqual(done.stdout.splitlines()[-1], f"1 new, {count - 2} identical, 1 review")
+        self.refused("OUTPUT_ALREADY_EXISTS", "--apply", left=["my_dma"])
+
+    def test_links_and_obstacles(self):
+        self.output.mkdir()
+        (self.output / "LICENSE").symlink_to(TEMPLATE / "LICENSE")
+        (self.output / "docs").symlink_to(TEMPLATE / "docs", target_is_directory=True)
+        (self.output / "README.md").symlink_to("missing")
+        (self.output / "AGENTS.md").mkdir()
+        (self.output / "tb").touch()
+        os.mkfifo(self.output / "Makefile")
+        before = state(TEMPLATE), state(self.place)
+        done = self.compare()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        for line in ("LICENSE (symlink at LICENSE)", "docs/PLAN.md (symlink at docs)", "README.md (symlink at README.md)",
+                     "AGENTS.md (directory in place of a file)", "tb/sim.toml (expected a directory at tb)", "Makefile (not a regular file)"):
+            self.assertIn("review     " + line + "\n", done.stdout)
+        self.assertEqual((state(TEMPLATE), state(self.place)), before)
+
+    def test_an_existing_directory_is_required_without_links(self):
+        self.assertNotEqual(self.compare().returncode, 0)
+        self.assertFalse(self.output.exists())
+        self.output.symlink_to(TEMPLATE, target_is_directory=True)
+        for directory in (self.output, self.output / "docs"):
+            done = self.compare(directory=directory)
+            self.assertNotEqual(done.returncode, 0)
+            self.assertIn("symlink", done.stderr)
+            self.assertEqual(done.stdout, "")
+
+
 class CommandTest(Case):
     def test_a_preview_changes_nothing(self):
         before = state(TEMPLATE), state(self.place)
