@@ -225,10 +225,9 @@ class EvidenceTest(unittest.TestCase):
                     evidence.main([*arguments, "--out", name])
                 self.assertEqual(end.exception.code, 2)
                 self.assertIn(wanted, said.getvalue())
-            with contextlib.redirect_stdout(io.StringIO()) as text:
-                self.assertEqual(evidence.main(["--cover", "cp_a", "--summary", str(Path(name) / "none.json"), "--out", name]), 1)
-            self.assertIn("the summary cannot be used", text.getvalue())
-            self.assertTrue((Path(name) / "junit.xml").is_file())
+            self.assertEqual(evidence.main(["--cover", "cp_a", "--summary", str(Path(name) / "none.json"), "--out", name]), 4)
+            self.assertIn("the summary cannot be used", said.getvalue())
+            self.assertIn("<error ", (Path(name) / "junit.xml").read_text(encoding="utf-8"))
 
 
 class ToolTest(unittest.TestCase):

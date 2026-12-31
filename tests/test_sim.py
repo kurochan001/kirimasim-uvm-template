@@ -363,6 +363,18 @@ class BuildTest(Base):
         self.assertTrue(self.ready()[1])
 
 
+class CompileTest(Base):
+    def test_compile_error_starts_with_the_source_location(self):
+        def broken(command, **kwargs):
+            kwargs["stderr"].write(b"note: compilation started\nrtl/a.sv:4:18: error: expected expression\n")
+            return mock.Mock(returncode=2)
+
+        with mock.patch.object(sim.subprocess, "run", side_effect=broken), self.assertRaises(ToolError) as caught:
+            sim._compile(self.load(LIST)[0]["one"], False, self.work, "digest", Path("kirimasim"), Path("uvm"))
+        self.assertIn("rtl/a.sv:4:18", str(caught.exception).splitlines()[0])
+        self.assertIn("build.log", str(caught.exception))
+
+
 class RefusalTest(Base):
     """A build that has to fail, with a simulator that writes what the test wants."""
 
@@ -411,7 +423,7 @@ class RunnerTest(Base):
         with mock.patch.dict(os.environ, {"KIRIMASIM_REGRESS_JOB": "wave"}), \
                 mock.patch.object(sim, "run", return_value=sim.Outcome(True, [], retry)) as run:
             code, text = self.run_it(*args)
-            self.assertEqual(code, 1)
+            self.assertEqual(code, 4)
             self.assertIn("cannot verify", text)
             (first / "inputs.json").write_text(json.dumps(original), encoding="utf-8")
             self.assertEqual(self.run_it(*args)[0], 0)
@@ -494,7 +506,7 @@ class RunnerTest(Base):
             self.assertEqual((code, run.call_args.args[2], run.call_args.kwargs["coverage"]), (wanted, 3, True))
             self.assertIn("pass  t_b  seed 3" if not reasons else "a reason", said)
             self.assertEqual(ElementTree.parse(self.work / "out/junit.xml").getroot().get("failures"), str(wanted))
-        self.assertEqual(self.run_it("--test", "t_c", *common)[0], 1)
+        self.assertEqual(self.run_it("--test", "t_c", *common)[0], 4)
         # Several tests: each has a directory of its own, and one failure is enough
         outcomes = [sim.Outcome(True, [], self.work / "out/t_a"), sim.Outcome(False, ["a reason"], self.work / "out/t_b")]
         with mock.patch.object(sim, "run", side_effect=outcomes) as run:
@@ -504,6 +516,21 @@ class RunnerTest(Base):
         self.assertEqual(ElementTree.parse(self.work / "out/junit.xml").getroot().get("failures"), "1")
         with mock.patch.object(sim, "run", side_effect=sim.NotRun("kirimasim is not found")):
             self.assertEqual(self.run_it("--test", "t_a", *common)[0], 3)
+
+    def test_setup_errors_reach_junit(self):
+        self.load(LIST)
+        for error, code in ((sim.NotRun("the UVM release is not here"), 3),
+                            (ToolError("rtl/a.sv:4:18: error: expected <expression>\nmore details"), 4)):
+            with self.subTest(error=error), mock.patch.object(sim, "run", side_effect=error):
+                status, text = self.run_it("--test", "t_a", "--file", self.work / "sim.toml", "--out", self.work)
+                self.assertEqual(status, code)
+                self.assertIn(str(error), text)
+                suite = ElementTree.parse(self.work / "junit.xml").getroot()
+                self.assertEqual([suite.get(key) for key in ("tests", "failures", "errors")], ["1", "0", "1"])
+                self.assertIsNone(suite.find("testcase/failure"))
+                issue = suite.find("testcase/error")
+                self.assertEqual(issue.get("message"), str(error).splitlines()[0])
+                self.assertEqual(issue.text, str(error))
 
 
 if __name__ == "__main__":
