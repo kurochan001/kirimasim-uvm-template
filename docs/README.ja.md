@@ -59,6 +59,8 @@
 | 動かない理由を調べる | [FAQ](FAQ.ja.md)と、その中の[避ける書き方の表](FAQ.ja.md#kirimasim-が-unsupported-や-internal-error-で止まりますどうしますか)、次に[ツールの不足](notes/tool-gaps.ja.md) |
 | kirimasim-vscode との連携の進みを見る、試験する | [計画](integration/PLAN.ja.md)、[受け入れ試験](integration/acceptance.ja.md) |
 | AXI4 メモリエージェントを汎用の検証 IP に拡張する | [対象範囲、優先順、受け入れ試験の提案](axi4-vip/PLAN.ja.md) |
+| APB の要求側を汎用の検証 IP に拡張する | [対象範囲、優先順、受け入れ試験の提案](apb-vip/PLAN.ja.md) |
+| AHB-Lite から汎用 AHB 検証 IP を開発する | [対象範囲、優先順、受け入れ試験の提案](ahb-vip/PLAN.ja.md) |
 | DDR メモリコントローラの案件の提案を読む | [計画](ddr/PLAN.ja.md) |
 | シミュレータの更新手順と再現方法を調べる | [kirimasim 0.7.4 の確認結果](notes/kirimasim-0.7.4.ja.md)、[ツールの制限](notes/tool-gaps.ja.md) |
 | 試したことと結果を見る | [M0 の試行](notes/m0-probes.ja.md)、フォーマルの検査器の実験（[M2](notes/m2-formal.ja.md)、[M6](notes/m6-formal.ja.md)）、[AI アシスタントの試行](ai/TRIALS.ja.md)、[2 つ目の設計](notes/m9-second-design.ja.md)、[読者テスト](notes/m9-reader-test.ja.md)、[計画前の試行](notes/probes-2026-12-19/README.ja.md) |

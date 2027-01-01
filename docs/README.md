@@ -59,6 +59,8 @@ A map of the documents: what to read first, by reader and by task. Documents tha
 | Find out why something does not run | [FAQ](FAQ.md), with a [table of constructs to avoid](FAQ.md#kirimasim-stops-with-unsupported-or-internal-error-what-now), then the [tool gaps](notes/tool-gaps.md) |
 | Follow or test the integration with kirimasim-vscode | [Plan](integration/PLAN.md), [acceptance tests](integration/acceptance.md) |
 | Extend the AXI4 memory agent into reusable verification IP | [Proposed scope, priorities and acceptance tests](axi4-vip/PLAN.md) |
+| Extend the APB requester into reusable verification IP | [Proposed scope, priorities and acceptance tests](apb-vip/PLAN.md) |
+| Build reusable AHB verification IP starting with AHB-Lite | [Proposed scope, priorities and acceptance tests](ahb-vip/PLAN.md) |
 | Read the proposal of a project for a DDR memory controller | [Plan](ddr/PLAN.md) |
 | Check a simulator upgrade and reproduce the results | [kirimasim 0.7.4](notes/kirimasim-0.7.4.md), [tool gaps](notes/tool-gaps.md) |
 | See what was tried, with the results | [Trials of M0](notes/m0-probes.md), of the formal checkers in [M2](notes/m2-formal.md) and [M6](notes/m6-formal.md), [of AI assistants](ai/TRIALS.md), of a [second design](notes/m9-second-design.md) and of [readers](notes/m9-reader-test.md), [trials before the plan](notes/probes-2026-12-19/README.md) |
