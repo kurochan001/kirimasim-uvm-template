@@ -50,7 +50,7 @@ def burst_coverage(path: Path, test: str = "axi4_mem") -> list[str]:
             responses = {p["bin"] for p in bins if p["label"] == "x_resp" and p["hits"] >= p["at_least"]}
             # Read bins precede write bins. The diagnostic has EXOKAY on both
             # directions and a mixed read ending in DECERR.
-            expected = {"axi4_mem": {0, 2, 3, 4, 6},
+            expected = {"axi4_mem": {0, 2, 3, 4, 6}, "axi4_matrix": {0, 2, 3, 4, 6, 7},
                         "axi4_injection": {1, 3, 5}}[test]
             if len(bins) != 31 or responses != expected:
                 reasons.append(f"expected response bins {sorted(expected)}, got {sorted(responses)}: {report[-1]}")
@@ -81,9 +81,7 @@ def axi4_mem(work: Path) -> list[str]:
         _, found = run_memory(work, name, "axi4_mem", seed, [f"--coverage={path}"])
         found += burst_coverage(path)
         reasons += [f"seed {seed}: {reason}" for reason in found]
-    path = work / "axi4_injection.coverage.json"
-    _, found = run_memory(work, "axi4_injection", "axi4_injection", 1, [f"--coverage={path}"])
-    return reasons + found + burst_coverage(path, "axi4_injection")
+    return reasons
 
 
 def axi4_rules(work: Path) -> list[str]:
@@ -100,4 +98,16 @@ def axi4_rules(work: Path) -> list[str]:
     return reasons + [f"no part breaks {label}" for label in sorted(labels - tried)]
 
 
-SIMS = {"axi4_mem": axi4_mem, "axi4_rules": axi4_rules}
+def axi4_matrix(work: Path) -> list[str]:
+    reasons = []
+    for test in ("axi4_matrix", "axi4_injection"):
+        path = work / f"{test}.coverage.json"
+        log, found = run_memory(work, test, test, 1, [f"--coverage={path}"])
+        found += burst_coverage(path, test)
+        if test == "axi4_matrix" and "MATRIX pairs=217 read=d write=d" not in log.splitlines():
+            found.append("incomplete shape or response matrix")
+        reasons += [f"{test}: {why}" for why in found]
+    return reasons
+
+
+SIMS = {"axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "axi4_matrix": axi4_matrix}

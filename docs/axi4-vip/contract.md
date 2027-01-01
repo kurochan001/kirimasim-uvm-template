@@ -38,7 +38,7 @@ The first 13 rows cover all 25 [interface labels](../../tb/agents/axi4_mem/axi4_
 
 The checker cannot distinguish swapped identical responses with the same ID. It needs independent data or response expectations to detect a semantic swap. Neither a timeout nor a missed coverage bin proves a protocol error. Exclusives (§A7.2), QoS, REGION and USER remain outside the profile. EXOKAY is diagnostic injection only.
 
-## Reproduce the baseline
+## V0 baseline and V1 changes
 
 Use the [runner](../../tests/sims/sims_axi4.py) in a fresh directory. At V0 the source under test matches `4d1f2d6`. The runner retains a separate JSON file and text summary for each seed.
 
@@ -49,3 +49,15 @@ python3 tests/sims/run.py --only axi4_mem axi4_rules --out work/axi4-v0
 On macOS arm64 with kirimasim 0.7.4 and UVM 2020.3.2, seeds 1 and 2 passed 49,566 and 51,006 checks in 23 parts each. Per seed the two monitors produced 12 expected unknown, four stray and two open reports. Only the active agent collected coverage. Each seed hit 29/31 counted burst bins and 20/20 timing bins. The missing bins were `x_resp[5]` and `x_resp[7]`, write EXOKAY and write DECERR. The totals include injected responses and are separate from DUT coverage.
 
 The 52 rule parts reported 48 violations, including two reset reports. Duplicating the single `ap_ar_4k` line in memory left the original set comparison passing. Its part included both 0x1801 and 0x1808. This reproduced a blind spot in the test. There was no observed false alarm on the legal address. V1 separates the cases and checks the counts. Neither finding requires a tool change. Keep the estimates for V1–V3 until the width trial.
+
+## V1 checks
+
+Run the command above on the current tree with `axi4_matrix` added after `axi4_rules`. Keep the output from each run separate. [The directed cases](../../tests/sims/agents/tb_axi4_matrix.svh) use seed 1. The same 25 labels now have 58 rule parts and 52 expected reports. Both address channels have separate parts for legal 0x1801 and crossing 0x1808 starts. In scratch copies, rejecting an end exactly at the boundary failed both legal parts. Dropping the lowest addressed lane failed the legal W case.
+
+| File stem | Checks | Burst, timing bins hit | Scope |
+| --- | --- | --- | --- |
+| `axi4_mem_1`, `axi4_mem_2` | 49,566 and 51,006 | 27/31, 20/20 each | Random and directed traffic including negative monitor tests. No EXOKAY injection. The write DECERR case runs in the matrix. |
+| `axi4_matrix` | 88,312 | 28/31, 8/20 | 217 write/read pairs and a response matrix. All six normal direction × response bins hit. No delay sweep here. |
+| `axi4_injection` | 5 | 14/31, 8/20 | Only the diagnostic for read and write EXOKAY and a mixed read. No exclusive access coverage credit. |
+
+The matrix covers both FIXED lengths and all five INCR lengths from the [plan](PLAN.md), each WRAP offset at all four lengths and all four sizes from one to eight bytes. It checks zero and sparse strobes, written flags and neighboring bytes with a separate byte walk. The write-only DECERR range intersects the middle of a three-beat write. Expect one B, no modified byte and a good neighboring write. Check every R response in the sequence OKAY, SLVERR, DECERR, OKAY. The three unhit burst bins here are the EXOKAY response and its two direction crosses. Neither the random nor the directed test can replace the other. The timing sweep belongs to the random test.
