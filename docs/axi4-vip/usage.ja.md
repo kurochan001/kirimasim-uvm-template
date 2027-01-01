@@ -30,6 +30,8 @@ UVM、`tb/agents/axi4_mem/axi4_pkg.sv`、`tb/agents/axi4_mem/axi4_if.sv` の順�
 
 ## 再利用の確認
 
+3 種類のエージェントを同じ UVM 試験で使うには `python3 tests/sims/run.py --only vip_together --out work/three-buses` を実行します。[接続例](../../tests/sims/agents/tb_vip_together.sv)は独立した APB、AHB-Lite、AXI4 の各バスの番地 0x80 に別々の値を書き込みます。共通リセット後にそれぞれ元の値を読み戻し、全ビットを反転させてもう一度試します。[実行スクリプト](../../tests/sims/sims_vip.py)は APB 4 構成、AHB-Lite 2 構成、AXI4 3 構成の組み合わせ全 24 通りでデータの全ビット、順序、各インスタンスのカバレッジ記録数を検査します。1 ビルドで各プロトコルの幅は 1 種類です。ブリッジは使いません。
+
 テンプレートまたは `dv.py init` で初期化したプロジェクトで新しい出力先を指定します。[実行スクリプト](../../tests/sims/sims_axi4.py)はコマンド、種、結果、ログを残します。メモリと再利用の試験ではカバレッジファイルも出します。
 
 ```sh

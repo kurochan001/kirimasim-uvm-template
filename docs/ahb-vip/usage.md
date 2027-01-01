@@ -39,6 +39,8 @@ Set `bursts = 1` on both ends and any observer. In the [width example](../../tes
 
 ## Reproduce and inspect
 
+For concurrent APB, AHB-Lite and AXI4 transfers across a shared reset, see [the three-bus example](../axi4-vip/usage.md#verify-reuse).
+
 Run in the template or an initialized project. Use a fresh output directory.
 
 ```sh

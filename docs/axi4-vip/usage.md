@@ -30,6 +30,8 @@ For multiple beats use `add_burst(write, addr, id, count, size, kind)`. Pass the
 
 ## Verify reuse
 
+To connect all three agents in one UVM test, run `python3 tests/sims/run.py --only vip_together --out work/three-buses`. The [example](../../tests/sims/agents/tb_vip_together.sv) writes distinct values at 0x80 on independent APB, AHB-Lite and AXI4 buses. After a shared reset, each bus must read its own value. The test repeats with the bits inverted. The [runner](../../tests/sims/sims_vip.py) checks the full data, order and coverage counts of each instance across all 24 combinations of the four APB, two AHB-Lite and three AXI4 profiles. Each build uses one width per protocol. No bridge is involved.
+
 Run from the template or from a fresh project initialized by `dv.py init`. Use a new output directory. The [runner](../../tests/sims/sims_axi4.py) records the command, seed, result and log. The memory and reuse runs also write coverage files.
 
 ```sh

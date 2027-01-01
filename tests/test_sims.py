@@ -16,6 +16,7 @@ import run  # noqa: E402
 import sims_ahb  # noqa: E402
 import sims_apb  # noqa: E402
 import sims_axi4  # noqa: E402
+import sims_vip  # noqa: E402
 
 LOG = """\
 UVM_INFO @ 0: reporter [RNTST] Running test t_bus...
@@ -196,13 +197,24 @@ class AxiDiagnostics(unittest.TestCase):
             self.assertTrue(check())
 
 
+class Together(unittest.TestCase):
+    def test_each_bus_keeps_its_own_bytes_after_reset(self):
+        first = "apb=00000023 ahb=aabbccdd axi4=10203040"
+        second = "apb=000000dc ahb=55443322 axi4=efdfcfbf"
+        log = "".join(f"TRAFFIC write={wr} {values}\n" for values in (first, second) for wr in (1, 0))
+        self.assertEqual(sims_vip.traffic(log, 8, 32, 32), [])
+        self.assertTrue(sims_vip.traffic(log.replace("ahb=55443322", "ahb=efdfcfbf"), 8, 32, 32))
+        self.assertTrue(sims_vip.traffic(log.replace("write=0", "write=1"), 8, 32, 32))
+        self.assertTrue(sims_vip.traffic(log + log, 8, 32, 32))
+
+
 class FindTest(unittest.TestCase):
     def test_the_simulations_of_every_file(self):
         self.assertLessEqual({"sync_bit", "sync_fifo", "gaps", "apb", "apb_rules", "apb_shared", "apb_ral",
                               "apb_profiles", "apb_memory", "apb_reuse",
                               "ahb", "ahb_rules", "ahb_memory", "ahb_manager", "ahb_ral", "ahb_width",
                               "axi4_mem", "axi4_rules", "axi4_matrix", "axi4_order", "axi4_width",
-                              "axi4_manager", "axi4_reuse", "irq"}, set(run.SIMS))
+                              "axi4_manager", "axi4_reuse", "vip_together", "irq"}, set(run.SIMS))
 
     def test_a_design_adds_a_file_and_no_name_twice(self):
         with tempfile.TemporaryDirectory() as work, mock.patch.object(sys, "path", [work, *sys.path]):

@@ -37,6 +37,8 @@ For a completer choose `base_addr` and `size_bytes` before build. The default wi
 
 ## Reproduce the tests
 
+For concurrent APB, AHB-Lite and AXI4 transfers across a shared reset, see [the three-bus example](../axi4-vip/usage.md#verify-reuse).
+
 The [two-peripheral example](../../tests/sims/agents/tb_apb_reuse.sv) connects one requester, two completers and an optional passive observer. Address bit 8 chooses between the two ports. Both receive the same enable. Each receives its own select. The return path uses the selected port. Only 16 bytes at 0 and 0x100 are mapped.
 
 Run in the template or in an initialized project with a fresh output directory.

@@ -23,6 +23,9 @@ counts the reports of each AXI4 rule. `axi4_matrix` separates normal responses f
 `axi4_manager` tests the manager with both a handwritten target and a memory agent.
 `axi4_reuse` compares the five channels and coverage with and without a passive observer.
 
+sims_vip.py: `vip_together` runs all three buses concurrently, with independent
+memories and observers across a common reset, for every combination of profiles.
+
 sims_common.py: `sync_bit` checks the fixed and randomized delay of twelve level synchronizers.
 `sync_fifo` gives the FIFO random inputs and compares it with a queue. `apb`
 and `irq` are the self-tests of the agents, without a design. `apb_rules`
