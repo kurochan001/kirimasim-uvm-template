@@ -6,7 +6,7 @@
 
 ## バス VIP の作業を引き継ぐ方へ
 
-この作業コピーで続けてください。開発終了時のローカル `main` は `ad80941` で、手元の `origin/main`（`71e95eb`）より 45 コミット先行しています。VIP の実装と検証記録は未プッシュです。リモートのその版を新たにクローンすると、今回の変更のうち計画だけが入っています。再開時に `git status -sb` と `git log --oneline 71e95eb..ad80941` を確認してください。この引き継ぎを更新する前の作業ツリーはクリーンでした。
+計画を含む `71e95eb` の後、最終検証記録の `ad80941` までの開発コミット 45 件は `git log --oneline 71e95eb..ad80941` で確認できます。再開時に `git fetch origin`、`git status -sb`、`git branch -a --contains ad80941` を実行し、現在の状態を確認してください。最後のコマンドの出力に `main` と `remotes/origin/main` の両方があるかを確認します。新しいクローンには後述のローカル実行ログは含まれません。
 
 承認済みの実装工程は完了しました。次は変更点のレビューと、未完了の規格照合から着手することを勧めます。従来のテンプレートのマイルストーンは後段に残しています。
 
@@ -41,7 +41,7 @@ python3 tests/sims/run.py --only axi4_order ahb_ral apb_profiles vip_together --
 
 手元の `work/vip-shift-20270101/` に `vip-together-full/summary.md`、`together-strict.log`、`vip-delivery-tests.log`、`seed-sweep.log` があります。追加の 30 回は乱数シード 3・17・31 で実行しました。途中の回帰の個別カバレッジは各出力先の `individual-coverage.zip` にあります。これらの出力は手元に残し、コミットしません。
 
-今回の変更に対するリモート CI は未確認です。保守者からプッシュの依頼があれば、先に fetch と pull を行い、厳格なローカル CI を再実行して概要を報告してからプッシュします。リリースとサインオフは別途判断します。
+`ff218b7` でも厳格なローカル CI の全 15 項目が合格しました。プッシュしたコミットの結果は [GitHub Actions](https://github.com/kurochan001/kirimasim-uvm-template/actions) で確認してください。リリースとサインオフは別途判断します。
 
 ## 現在地
 

@@ -6,7 +6,7 @@
 
 ## Start here for the bus VIPs
 
-Continue in this checkout. At the end of development, local `main` was at `ad80941`, 45 commits ahead of the local `origin/main` reference at `71e95eb`. The VIP implementation and verification records have not been pushed. A fresh clone of that remote revision contains the plans only. Check `git status -sb` and `git log --oneline 71e95eb..ad80941` before continuing. The working tree was clean before this handoff update.
+Run `git log --oneline 71e95eb..ad80941` to see the 45 development commits after the plans at `71e95eb` through the final verification record at `ad80941`. To check the current state before continuing, run `git fetch origin`, `git status -sb` and `git branch -a --contains ad80941`. Look for both `main` and `remotes/origin/main` in the last command's output. A fresh clone will lack the local run logs listed below.
 
 The approved implementation steps are complete. Start with a review of the changes and outstanding specification checks. The earlier template milestones are recorded below.
 
@@ -41,7 +41,7 @@ After a change to tests, the environment or RTL, follow [First work](#first-work
 
 Local evidence under `work/vip-shift-20270101/` includes `vip-together-full/summary.md`, `together-strict.log`, `vip-delivery-tests.log` and `seed-sweep.log`. The additional 30 runs used seeds 3, 17 and 31. Earlier individual coverage files are in each run's `individual-coverage.zip`. Keep these outputs local.
 
-Remote CI for these changes is unconfirmed. If the maintainer requests a push, fetch and pull first, rerun strict local CI and report its summary before pushing. Publication and sign-off remain separate decisions.
+Strict local CI passed all 15 checks again at `ff218b7`. Check [GitHub Actions](https://github.com/kurochan001/kirimasim-uvm-template/actions) for the pushed commit's results. Publication and sign-off remain separate decisions.
 
 ## Where the work stands
 
