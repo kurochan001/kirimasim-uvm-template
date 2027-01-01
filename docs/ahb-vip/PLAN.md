@@ -6,6 +6,8 @@
 
 The [interface, six expected traces and H1–H2 results](contract.md) cover a passive observer and an active memory for single transfers. The rule mapping awaits human review.
 
+See [using the AHB-Lite agents](usage.md) for the H3–H5 manager, register path, bursts, 32- and 64-bit tests and reuse examples.
+
 ## What a user should be able to do
 
 | Device under test | VIP role | Evidence |

@@ -9,6 +9,7 @@ class ahb_cfg extends uvm_object;
   int unsigned max_stall_cycles = 0;   // manager watchdog, zero disables it
   bit bursts = 0;
   bit checks_on = 1;
+  bit coverage_on = 1;
   bit bus_view = 0;
 
   // The active subordinate snapshots the response policy at address acceptance.

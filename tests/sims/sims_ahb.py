@@ -4,9 +4,13 @@
 
 from __future__ import annotations
 
+import itertools
+import json
 import re
+from collections import Counter
 from pathlib import Path
 
+import cov_report
 from harness import ERROR, PART, ROOT, finished, simulate, uvm, wrong_parts
 from sims_common import TESTS, agent
 
@@ -20,8 +24,75 @@ def ahb(work: Path) -> list[str]:
     return agent(work, "ahb", AHB_FILES)
 
 
+def instance_coverage(path: Path, width: int, samples: list[int], bursts: bool = False) -> list[str]:
+    """Each group must have its own bins and sample each valid observation once."""
+    if not path.is_file():
+        return ["no coverage file"]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema") != "kirimasim.coverage/1":
+        return ["unexpected coverage schema"]
+    sizes = 4 if width == 64 else 3
+    bins = {"transfers": {"cp_write": 2, "cp_size": sizes, "cp_waits": 3, "cp_end": 3,
+                          "direction_size": 2 * sizes, "direction_end": 6}}
+    if bursts:
+        bins["beats"] = {"cp_burst": 8, "cp_trans": 2}
+    reasons = []
+    observed = {group: [] for group in bins}
+    for item in data["instances"]:
+        group = item["type"].split("::")[-1]
+        if group not in bins:
+            reasons.append(f"unexpected coverage group {group}")
+            continue
+        counts: Counter[str] = Counter()
+        hits: Counter[str] = Counter()
+        for point in cov_report.counted_bins(data):
+            if point["instance"] == item["id"]:
+                label = point["label"]
+                counts[label] += 1
+                hits[label] += point["hits"]
+                if point["hits"] < point["at_least"]:
+                    reasons.append(f"{item['id']} {group}.{label}[{point['bin']}] was not covered")
+        if counts != bins[group] or len(set(hits.values())) != 1:
+            reasons.append(f"{item['id']} {group}: inconsistent bins {dict(counts)} or samples {dict(hits)}")
+        else:
+            observed[group].append(next(iter(hits.values())))
+    for group, actual in observed.items():
+        if sorted(actual) != sorted(samples):
+            reasons.append(f"{group}: expected {samples} samples by instance, got {actual}")
+    return reasons
+
+
+def measure(work: Path, name: str, test: str, flags: list[str], seed: int = 1) -> tuple[str, Path, list[str]]:
+    path = work / f"{name}.coverage.json"
+    args = [*uvm(), *flags, *AHB_FILES, f"{TESTS}/tb_{test}.sv", f"+UVM_TESTNAME=t_{test}",
+            f"--seed={seed}", f"--coverage={path}"]
+    code, log, result = simulate(work, name, args)
+    found = finished(code, result) + wrong_parts(log)
+    if (code or f"Running test t_{test}..." not in log or not re.search(r"^CHECKS [1-9]\d*$", log, re.MULTILINE)):
+        found.append(f"expected a clean run of t_{test} with a count of checks")
+    return log, path, found
+
+
 def ahb_memory(work: Path) -> list[str]:
-    return agent(work, "ahb_memory", AHB_FILES)
+    reasons = []
+    traces = []
+    for watching in (False, True):
+        name = "ahb_memory_on" if watching else "ahb_memory_off"
+        flags = ["+AHB_OBSERVER"] if watching else []
+        log, path, found = measure(work, name, "ahb_memory", flags)
+        pins = [line for line in log.splitlines() if line.startswith("PINS ")]
+        traces.append(pins)
+        if len(pins) != 273 or f"OBSERVER {int(watching)}" not in log.splitlines():
+            found.append("incomplete trace or wrong observer configuration")
+        if "AHB matrix=fff/fff turns=f writes=11/11 observations=103" not in log.splitlines():
+            found.append("incomplete response matrix or wrong transfer totals")
+        found += instance_coverage(path, 32, [52, 51, 52] if watching else [52, 51])
+        reasons += [f"{name}: {why}" for why in found]
+    for i, (off, on) in enumerate(itertools.zip_longest(*traces)):
+        if off != on:
+            reasons.append(f"first observer difference at edge {i}, off={off}, on={on}")
+            break
+    return reasons
 
 
 def ahb_manager(work: Path) -> list[str]:
@@ -72,14 +143,11 @@ def ahb_width(work: Path) -> list[str]:
     for width, flags, accepted, writes in WIDTHS:
         for seed in (1, 2):
             name = f"ahb_width_{width}_{seed}"
-            args = [*uvm(), *flags, *AHB_FILES, f"{TESTS}/tb_ahb_width.sv",
-                    "+UVM_TESTNAME=t_ahb_width", f"--seed={seed}"]
-            code, log, result = simulate(work, name, args)
-            found = finished(code, result) + wrong_parts(log)
+            log, path, found = measure(work, name, "ahb_width", flags, seed)
             expected = f"WIDTH {width} accepted={accepted} writes={writes}"
-            if (code or expected not in log.splitlines() or "Running test t_ahb_width..." not in log
-                    or not re.search(r"^CHECKS [1-9]\d*$", log, re.MULTILINE)):
-                found.append(f"expected a clean run with {expected}")
+            if expected not in log.splitlines():
+                found.append(f"expected {expected}")
+            found += instance_coverage(path, width, [accepted, accepted], bursts=True)
             reasons += [f"{name}: {why}" for why in found]
     return reasons
 

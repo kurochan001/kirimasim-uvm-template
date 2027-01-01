@@ -10,6 +10,7 @@ package ahb_agent_pkg;
   `include "ahb_item.svh"
   `include "ahb_cfg.svh"
   `include "ahb_monitor.svh"
+  `include "ahb_coverage.svh"
   `include "ahb_memory.svh"
   `include "ahb_responder.svh"
   `include "ahb_driver.svh"

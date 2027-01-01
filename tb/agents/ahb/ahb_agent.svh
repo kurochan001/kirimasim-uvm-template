@@ -5,6 +5,7 @@ class ahb_agent extends uvm_agent;
 
   ahb_cfg cfg;
   ahb_monitor monitor;
+  ahb_coverage coverage;
   ahb_responder responder;
   ahb_driver driver;
   ahb_sequencer sequencer;
@@ -40,10 +41,15 @@ class ahb_agent extends uvm_agent;
     cfg.vif.bursts = cfg.bursts;
     monitor = ahb_monitor::type_id::create("monitor", this);
     monitor.cfg = cfg;
+    if (cfg.coverage_on) begin
+      if (cfg.bursts) coverage = ahb_burst_coverage::type_id::create("coverage", this);
+      else coverage = ahb_coverage::type_id::create("coverage", this);
+    end
   endfunction
 
   function void connect_phase(uvm_phase phase);
     monitor.ap.connect(ap);
+    if (coverage != null) monitor.ap.connect(coverage.analysis_export);
     if (driver != null) driver.seq_item_port.connect(sequencer.seq_item_export);
   endfunction
 

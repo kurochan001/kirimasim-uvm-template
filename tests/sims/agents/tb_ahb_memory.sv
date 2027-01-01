@@ -22,6 +22,13 @@ module tb;
   wire response = owner == 1 ? s0.hresp : owner == 2 ? s1.hresp : 0;
   wire [31:0] rdata = owner == 1 ? s0.hrdata : owner == 2 ? s1.hrdata : 0;
 
+  always @(posedge clk)
+    $display("PINS %0d %b %b", s0.cycle,
+             {rst_n,s0.hsel,s0.haddr,s0.htrans,s0.hwrite,s0.hsize,s0.hburst,s0.hprot,s0.hmastlock,
+              s0.hwdata,s0.hready,s0.hreadyout,s0.hresp,s0.hrdata},
+             {s1.hsel,s1.haddr,s1.htrans,s1.hwrite,s1.hsize,s1.hburst,s1.hprot,s1.hmastlock,
+              s1.hwdata,s1.hready,s1.hreadyout,s1.hresp,s1.hrdata});
+
   typedef struct packed {
     bit valid, port1, write, fault;
     bit [31:0] addr, data;
@@ -39,7 +46,7 @@ module tb;
 
   class t_ahb_memory extends uvm_test;
     `uvm_component_utils(t_ahb_memory)
-    ahb_agent left, right;
+    ahb_agent left, right, observer;
     ahb_cfg cfg0, cfg1;
     uvm_tlm_analysis_fifo #(ahb_item) seen0, seen1;
     bit [7:0] expected [bit [31:0]];
@@ -60,6 +67,13 @@ module tb;
     endfunction
 
     function void build_phase(uvm_phase phase);
+      ahb_cfg passive;
+      if ($test$plusargs("AHB_OBSERVER")) begin
+        passive = new("passive");
+        passive.vif = s0;
+        uvm_config_db #(ahb_cfg)::set(this, "observer", "cfg", passive);
+        observer = ahb_agent::type_id::create("observer", this);
+      end
       cfg0 = new("cfg0");
       cfg1 = new("cfg1");
       left = target("left", cfg0, s0, 0);
@@ -229,13 +243,14 @@ module tb;
       s0.checks_on = 1;
     endtask
 
-    task reset_abort(bit during_error);
-      automatic req_t r = req(32, 1, 32'hdead_beef, during_error ? 0 : 4, during_error);
+    task reset_abort(bit during_error, bit target1 = 0, bit wr = 1);
+      automatic int addr = target1 ? 1056 : 32;
+      automatic req_t r = req(addr, wr, 32'hdead_beef, during_error ? 0 : 4, during_error);
       tick(r, IDLE);
-      tick(req(1024, 0), r, 0, during_error);
+      tick(req(target1 ? 0 : 1024, 0), r, 0, during_error);
       tick(IDLE, r, 1, 0, 1, !during_error, 2);
       tick(IDLE, IDLE, 1, 0, 1);
-      single_beat(req(32, 0));
+      single_beat(req(addr, 0));
     endtask
 
     task run_phase(uvm_phase phase);
@@ -287,6 +302,10 @@ module tb;
       single_beat(req(64, 0));
       require_ok(left.responder.memory.read_word(64) == 32'habcd_9a78, "byte ordering");
 
+      single_beat(req(1089, 1, 32'h0000_ef00, 0, 0, 0, 4'h2));
+      single_beat(req(1089, 0, 0, 1, 0, 0, 4'h2));
+      single_beat(req(1090, 1, 32'h6789_0000, 1, 0, 1, 4'hc));
+      single_beat(req(1090, 0, 0, 0, 0, 1, 4'hc));
       $display("PART invalid size or data cannot modify memory:");
       for (int kind = 0; kind < 4; kind++) bad_write(kind);
       single_beat(req(64, 0));
@@ -298,7 +317,13 @@ module tb;
       $display("PART reset while waiting or in error:");
       reset_abort(0);
       reset_abort(1);
+      reset_abort(0, 0, 0);
+      reset_abort(1, 1, 1);
+      reset_abort(0, 1, 0);
       single_beat(req(1056, 0));
+      $display("OBSERVER %0d", observer != null);
+      if (observer != null) require_ok(observer.driver == null && observer.responder == null &&
+          observer.sequencer == null && observer.coverage != null, "passive agent components");
       $display("AHB matrix=%h/%h turns=%h writes=%0d/%0d observations=%0d", matrix0, matrix1, turns,
                count0, count1, observations);
       $display("CHECKS %0d", checks);
