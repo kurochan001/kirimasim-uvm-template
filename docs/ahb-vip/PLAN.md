@@ -4,7 +4,7 @@
 
 2027-01-01 · The maintainer approved the plan in `34c6c32`. Start with a single-manager AHB-Lite subset. The [template milestones](../PLAN.md#15-milestones), cmd_dma and approved workbooks stay unchanged. The first checkpoint is H0. Review the interface and expected traces before H1.
 
-H0 records the [interface and six expected traces](contract.md). The rule mapping awaits human review.
+The [interface, six expected traces and H1–H2 results](contract.md) cover a passive observer and an active memory for single transfers. The rule mapping awaits human review.
 
 ## What a user should be able to do
 
@@ -54,6 +54,8 @@ Estimates are person-days for one implementer. They exclude review queues, tool 
 | H5 · Demonstrate reuse | H4 | Standalone examples, compatibility guide and CI | Both active roles and the passive connection work in an initialized project without cmd_dma. Two instances keep distinct state and coverage. | 3–5 |
 
 H0–H2 total 11–17 person-days. H0–H5 total 23–37. H2 is useful for a manager DUT with single transfers. A peripheral DUT needs H3 and a burst-capable DUT needs H4.
+
+After the H1 and H2 tests, retain 12–20 person-days for H3–H5. The observer and reference traces can be reused. The independent target, register adapter and first burst and width builds still need separate trials. Revisit H4 after the first 64-bit build.
 
 ## Acceptance tests
 

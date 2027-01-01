@@ -66,3 +66,32 @@ Start each variant from the original trace. A reset variant starts with cleared 
 | Offer IDLE at E1, change to B at E2 while adding a wait | A ends at E3 after two waits. Accept B at E3. Shift the rest by one edge. No IDLE event. |
 
 For a negative case change one value in a scratch copy. Record the first wrong edge, expected and observed owners, label and number of reports. Compare the trace with an independent list of values. Keep the literal vectors independent of the implementation's transition function.
+
+## Using the first two roles
+
+Compile UVM, `tb/agents/ahb/ahb_if.sv` and `tb/agents/ahb/ahb_agent_pkg.sv` in that order. Add `tb/agents/ahb` to the include path and import `ahb_agent_pkg::*`. Put a separate `ahb_cfg` object in the configuration database as `cfg` for each `ahb_agent`. Set its `vif` to the corresponding interface. Connect the agent's `ap` to an analysis subscriber. Use `completed()` for a trustworthy terminal response including ERROR, and `okay()` for success. Inspect `was_reset` and `invalid` separately. A missing response remains pending. The test timeout must stop the run or reset the bus.
+
+| Setting | Default and effect |
+| --- | --- |
+| `is_active` | `UVM_PASSIVE` observes. `UVM_ACTIVE` adds one subordinate per local interface and keeps the monitor. |
+| `bus_view`, `checks_on` | Local view and checks enabled. All observers on the same interface must agree. Disabling checks suppresses pin assertions and the end-of-test open item diagnostic. It does not make an invalid item successful. |
+| `base_addr`, `size_bytes` | Start at 0 with 1024 bytes. Configure once before build. A zero or wrapping range fails at build time. The complete transfer must fit. |
+| `wait_states`, `force_error` | Zero ordinary waits and no forced error. Set before address acceptance. Changing these later cannot change a pending reply. |
+
+The decoder and response multiplexer belong to the integration. Route misses to a default target. In the [two-port fixture](../../tests/sims/agents/tb_ahb_memory.sv), S1 receives every address from `0x400` up and rejects transfers beyond `0x7ff`. An out-of-window or forced error gives two ERROR cycles after the programmed waits. Reset discards pending work. Each responder owns a zero-filled byte memory. A successful write changes the active bytes once, before the next read of that word. An error, reset abort or unstable write data cannot update it. Inspect `agent.responder.memory.read_byte(addr)` and `write_count()` on the active side after the sampling edge. The count includes any explicit preload through `write_word`.
+
+## Checks with the pinned tools
+
+Run from the project root in a new output directory.
+
+```sh
+python3 tests/sims/run.py --only ahb ahb_rules ahb_memory --out work/ahb-single
+```
+
+| Test | Observed with kirimasim 0.7.4 and UVM 2020.3.2 on macOS arm64 |
+| --- | --- |
+| [ahb](../../tests/sims/agents/tb_ahb.sv) | 246 checks with the six traces, inactive lanes, invalid responses, a configuration conflict and an open item. The bus and both port streams matched at each edge. |
+| [ahb_rules](../../tests/sims/agents/tb_ahb_rules.sv) | 118 edges in 24 parts. All 14 labels reported at the expected edges, 19 reports in total. The runner checks multiplicity as well as the label. |
+| [ahb_memory](../../tests/sims/agents/tb_ahb_memory.sv) | 2000 checks. Each target passed all 12 combinations of direction, 0/1/4 waits and OKAY/ERROR, with a successful follow-up. All four direction changes occurred. The independent model matched 11 writes on S0 and 9 on S1. All 93 planned normal, error and reset observations matched. Four additional invalid writes left memory unchanged. |
+
+In separate scratch copies, selecting the monitor by current `HSEL`, publishing twice, losing the first ERROR and ending on it failed at cycles 5, 5, 7 and 6. Writing during a wait first changed S0's count from the expected 0 to 1 at cycle 4. Writing twice gave 2 instead of 1 at cycle 5. A write on ERROR changed 2 to 3 at cycle 62. Cycle numbers start at zero and include reset. These are directed tests. They do not measure all possible transfers. Bursts, a manager agent, wider buses and human review of the protocol mapping remain open.
