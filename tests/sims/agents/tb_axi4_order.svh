@@ -348,3 +348,102 @@ class t_axi4_conflict extends t_axi4_mem;
     phase.drop_objection(this);
   endtask
 endclass
+
+// Corrupt one routing field at a time. Keep LEN, LAST and all other pins
+// well defined so the W beats still have an unambiguous owner.
+class t_axi4_routing extends t_axi4_mem;
+  `uvm_component_utils(t_axi4_routing)
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+  endfunction
+
+  function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    hand_drive = 1;
+  endfunction
+
+  task rejected();
+    @(negedge clk);
+    same("all request channels ready", {vif.arready, vif.awready, vif.wready}, 7);
+    same("no fabricated R or B", {vif.rvalid, vif.bvalid}, 0);
+    same("no published address", requests.used(), 0);
+    same("no ID outstanding", agent.monitor.open_bursts() + watcher.monitor.open_bursts(), 0);
+  endtask
+
+  function void check_pair(uvm_tlm_analysis_fifo #(axi4_mem_item) fifo);
+    axi4_mem_item t;
+    same("one write and one read", fifo.used(), 2);
+    for (int i = 0; i < 2; i++) begin
+      if (!fifo.try_get(t)) return;
+      same("correct route", t.write == (i == 0) && t.at.id == 0 && t.at.addr == 'h84, 1);
+      same("one beat", t.data.size(), 1);
+      if (t.data.size()) same("upper word", t.data[0][63:32], 'h1234_5678);
+    end
+  endfunction
+
+  task run_phase(uvm_phase phase);
+    phase.raise_objection(this);
+    vif.arvalid = 0; vif.awvalid = 0; vif.wvalid = 0;
+    vif.rready = 0; vif.bready = 0;
+    vif.arid = 0; vif.araddr = 'h40; vif.arlen = 0; vif.arsize = 3; vif.arburst = INCR;
+    vif.arcache = 0; vif.arprot = 0;
+    vif.awid = 0; vif.awaddr = 'h40; vif.awlen = 1; vif.awsize = 3; vif.awburst = INCR;
+    vif.awcache = 0; vif.awprot = 0;
+    vif.wdata = 'h1111; vif.wstrb = '1; vif.wlast = 0;
+    repeat (3) @(negedge clk);
+    rst_n = 1;
+    @(negedge clk);
+    $display("PART unknown ARID: ap_ar_known AXI4_UNKNOWN");
+    vif.arvalid = 1; vif.arid = 'x;
+    rejected();
+    $display("PART unknown ARADDR: ap_ar_known AXI4_UNKNOWN");
+    vif.arid = 0; vif.araddr = {1'bz, 31'b0};
+    rejected();
+    vif.arvalid = 0;
+    $display("PART data before its address:");
+    vif.wvalid = 1;
+    rejected();
+    vif.wdata = 'h2222; vif.wlast = 1;
+    rejected();
+    vif.wvalid = 0;
+    $display("PART unknown AWID: ap_aw_known AXI4_UNKNOWN");
+    vif.awvalid = 1; vif.awid = 'z;
+    rejected();
+    $display("PART unknown AWADDR: ap_aw_known AXI4_UNKNOWN");
+    vif.awid = 0; vif.awaddr = {1'bx, 31'b0}; vif.awlen = 0;
+    rejected();
+    vif.awvalid = 0;
+    $display("PART data after its address:");
+    vif.wvalid = 1; vif.wdata = 'h3333;
+    rejected();
+    same("no write to zero", agent.memory.marks(0), 0);
+    same("no first word", agent.memory.marks('h40), 0);
+    same("no second word", agent.memory.marks('h48), 0);
+
+    $display("PART known ID zero after bad addresses:");
+    vif.awvalid = 1; vif.awaddr = 'h84; vif.awsize = 2;
+    vif.wdata = 64'h1234_5678_0000_0000; vif.wstrb = 'hf0;
+    vif.bready = 1; vif.rready = 1;
+    @(negedge clk);
+    vif.awvalid = 0; vif.wvalid = 0;
+    same("valid B only", {vif.bvalid, vif.rvalid}, 2);
+    same("B for ID zero", {vif.bid, vif.bresp}, 0);
+    same("good lanes only", agent.memory.marks('h80), 'hf0);
+    same("good word", agent.memory.read_word('h84), 'h1234_5678);
+    vif.arvalid = 1; vif.araddr = 'h84; vif.arsize = 2;
+    @(negedge clk);
+    vif.arvalid = 0;
+    same("valid R only", {vif.bvalid, vif.rvalid, vif.rlast}, 3);
+    same("R for ID zero", {vif.rid, vif.rresp}, 0);
+    same("read data", vif.rdata[63:32], 'h1234_5678);
+    repeat (2) @(negedge clk);
+    same("no extra answers", {vif.rvalid, vif.bvalid}, 0);
+    same("drained", agent.monitor.open_bursts() + watcher.monitor.open_bursts(), 0);
+    $display("ROUTING accepted=%0d completed=%0d passive=%0d", requests.used(), seen.used(), seen_too.used());
+    check_pair(requests);
+    check_pair(seen);
+    check_pair(seen_too);
+    phase.drop_objection(this);
+  endtask
+endclass

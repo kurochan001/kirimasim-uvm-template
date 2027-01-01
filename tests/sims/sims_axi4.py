@@ -22,7 +22,10 @@ def exact_reports(log: str, monitors: int = 1) -> list[str]:
         if part := PART.match(line):
             if sorted(expected) != sorted(actual):
                 reasons.append(f"{name}: expected reports {expected}, got {actual}")
-            name, expected, actual = part[1], part[2].split() * monitors, []
+            name, expected, actual = part[1], [], []
+            for label in part[2].split():
+                # Both monitors share the same set of interface assertions.
+                expected.extend([label] * (1 if label.startswith("ap_") else monitors))
         elif message := UVM_MESSAGE.match(line):
             actual.append(message[1])
         elif error := ERROR.search(line):
@@ -69,8 +72,10 @@ def run_memory(work: Path, name: str, test: str, seed: int, flags: list[str]) ->
     args = [*uvm(), *flags, *AXI4_FILES, f"+incdir+{TESTS}", f"{TESTS}/tb_axi4_mem.sv", f"+UVM_TESTNAME=t_{test}", f"--seed={seed}"]
     code, log, result = simulate(work, name, args)
     reasons = finished(code, result) + exact_reports(log, monitors=2)
-    if code or f"Running test t_{test}..." not in log or not re.search(r"^CHECKS [1-9]\d*$", log, re.MULTILINE):
-        reasons.append(f"expected a clean run of t_{test} with a count of checks")
+    # The routing test also trips the pin assertions, which set the exit code.
+    expected_code = 1 if test == "axi4_routing" else 0
+    if code != expected_code or f"Running test t_{test}..." not in log or not re.search(r"^CHECKS [1-9]\d*$", log, re.MULTILINE):
+        reasons.append(f"expected t_{test} with exit code {expected_code} and a count of checks")
     return log, reasons
 
 
@@ -113,13 +118,15 @@ def axi4_matrix(work: Path) -> list[str]:
 
 def axi4_order(work: Path) -> list[str]:
     reasons = []
-    for test, seed in (("axi4_order", 1), ("axi4_order", 2), ("axi4_conflict", 1)):
+    for test, seed in (("axi4_order", 1), ("axi4_order", 2), ("axi4_conflict", 1), ("axi4_routing", 1)):
         name = f"{test}_{seed}"
         log, found = run_memory(work, name, test, seed, [])
         if test == "axi4_order" and "ORDER phases=7 stalls=1f resets=3" not in log.splitlines():
             found.append("missing order, stall or reset cases")
         if test == "axi4_conflict" and "CONFIG conflicts=1 unknown_ids=2" not in log.splitlines():
             found.append("missing shared interface or unknown ID checks")
+        if test == "axi4_routing" and "ROUTING accepted=2 completed=2 passive=2" not in log.splitlines():
+            found.append("missing unknown routing field or recovery checks")
         reasons += [f"{name}: {why}" for why in found]
     return reasons
 

@@ -83,8 +83,15 @@ class axi4_mem_monitor extends uvm_monitor;
   protected function void start(bit write, burst_t at, bit [3:0] cache, bit [2:0] prot, cycle_t since, cycle_t now);
     axi4_mem_item t = axi4_mem_item::type_id::create(write ? "write" : "read");
     t.write = write; t.at = at; t.cache = cache; t.prot = prot; t.valid_cycle = since; t.address_cycle = now;
-    if (write) begin writes[at.id].push_back(t); need_data.push_back(t); end
-    else reads[at.id].push_back(t);
+    if (write) begin
+      // Reserve the W beats even when this AW cannot name a response queue.
+      need_data.push_back(t);
+      if (!cfg.vif.cb.aw_routable) return;
+      writes[at.id].push_back(t);
+    end else begin
+      if (!cfg.vif.cb.ar_routable) return;
+      reads[at.id].push_back(t);
+    end
     request_ap.write(t);
   endfunction
 

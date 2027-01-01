@@ -3,6 +3,7 @@
 // A burst on its way
 class axi4_mem_pending;
   axi4_mem_item t;
+  bit           discard;       // an AW with no known route still consumes its W beats
   int           beat;          // the next one
   cycle_t       due;           // the first edge after which it may be driven
   function new(axi4_mem_item t, cycle_t due);
@@ -16,8 +17,7 @@ class axi4_mem_driver extends uvm_component;
   axi4_mem_cfg       cfg;
   axi4_mem_responder responder;
 
-  protected axi4_mem_pending reads[$], writes[$], r_now, b_now;
-  protected axi4_mem_item    aw_waiting[$];
+  protected axi4_mem_pending reads[$], writes[$], aw_waiting[$], r_now, b_now;
   protected data_t           w_data[$];
   protected strb_t           w_strb[$];
 
@@ -54,7 +54,7 @@ class axi4_mem_driver extends uvm_component;
   endfunction
 
   protected function void read_channels(cycle_t now);
-    if (cfg.vif.cb.arvalid === 1'b1 && cfg.vif.cb.arready === 1'b1) begin
+    if (cfg.vif.cb.arvalid === 1'b1 && cfg.vif.cb.arready === 1'b1 && cfg.vif.cb.ar_routable) begin
       axi4_mem_item t = request(1'b0, '{cfg.vif.cb.arid, cfg.vif.cb.araddr, cfg.vif.cb.arlen, cfg.vif.cb.arsize, cfg.vif.cb.arburst}, cfg.vif.cb.arcache, cfg.vif.cb.arprot);
       axi4_mem_pending p;
       responder.respond(t);
@@ -79,18 +79,23 @@ class axi4_mem_driver extends uvm_component;
   endfunction
 
   protected function void write_channels(cycle_t now);
-    if (cfg.vif.cb.awvalid === 1'b1 && cfg.vif.cb.awready === 1'b1)
-      aw_waiting.push_back(request(1'b1, '{cfg.vif.cb.awid, cfg.vif.cb.awaddr, cfg.vif.cb.awlen, cfg.vif.cb.awsize, cfg.vif.cb.awburst}, cfg.vif.cb.awcache, cfg.vif.cb.awprot));
+    if (cfg.vif.cb.awvalid === 1'b1 && cfg.vif.cb.awready === 1'b1) begin
+      axi4_mem_item t = request(1'b1, '{cfg.vif.cb.awid, cfg.vif.cb.awaddr, cfg.vif.cb.awlen, cfg.vif.cb.awsize, cfg.vif.cb.awburst}, cfg.vif.cb.awcache, cfg.vif.cb.awprot);
+      axi4_mem_pending p = new(t, 0);
+      p.discard = !cfg.vif.cb.aw_routable;
+      aw_waiting.push_back(p);
+    end
     if (cfg.vif.cb.wvalid === 1'b1 && cfg.vif.cb.wready === 1'b1) begin
       w_data.push_back(cfg.vif.cb.wdata); w_strb.push_back(cfg.vif.cb.wstrb);
     end
-    while (aw_waiting.size() > 0 && w_data.size() >= aw_waiting[0].beats()) begin
-      axi4_mem_item t = aw_waiting.pop_front();
-      axi4_mem_pending p;
+    while (aw_waiting.size() > 0 && w_data.size() >= aw_waiting[0].t.beats()) begin
+      axi4_mem_pending p = aw_waiting.pop_front();
+      axi4_mem_item t = p.t;
       t.data = new[t.beats()]; t.strb = new[t.beats()];
       foreach (t.data[n]) begin t.data[n] = w_data.pop_front(); t.strb[n] = w_strb.pop_front(); end
+      if (p.discard) continue;
       responder.respond(t);
-      p = new(t, now + t.wait_before[0]);
+      p.due = now + t.wait_before[0];
       writes.push_back(p);
     end
     if (cfg.vif.cb.bvalid === 1'b1 && cfg.vif.cb.bready !== 1'b1) return;

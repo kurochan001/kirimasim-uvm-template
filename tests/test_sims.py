@@ -161,6 +161,14 @@ class AxiDiagnostics(unittest.TestCase):
         self.assertEqual(sims_axi4.exact_reports(part + "".join(messages), monitors=2), [])
         self.assertTrue(sims_axi4.exact_reports(part + messages[0], monitors=2))
 
+    def test_two_monitors_share_one_pin_assertion(self):
+        part = "PART unknown ARID: ap_ar_known AXI4_UNKNOWN\n"
+        pin = "axi4_if.sv:78: error: ap_ar_known: bad id\n"
+        reports = "".join(f"UVM_ERROR @ 5: {name}.monitor [AXI4_UNKNOWN] bad id\n" for name in ("agent", "watcher"))
+        self.assertEqual(sims_axi4.exact_reports(part + reports + pin, monitors=2), [])
+        self.assertTrue(sims_axi4.exact_reports(part + reports + pin * 2, monitors=2))
+        self.assertTrue(sims_axi4.exact_reports(part + reports, monitors=2))
+
     def test_missing_coverage_does_not_pass(self):
         with tempfile.TemporaryDirectory() as work:
             path = Path(work) / "width.json"

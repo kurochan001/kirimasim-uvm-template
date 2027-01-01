@@ -27,10 +27,15 @@ interface axi4_if (input logic clk, input logic rst_n);
   cycle_t      cycle = 0;        // rising edges of clk since the start, for the times in items and messages
   always @(posedge clk) cycle <= cycle + 1;
 
+  // Preserve the four-state routing decision before packing a two-state burst.
+  logic ar_routable, aw_routable;
+  assign ar_routable = !$isunknown({arid, araddr});
+  assign aw_routable = !$isunknown({awid, awaddr});
+
   // Everything is sampled just before the edge. Drivers write to the signals with <= after it.
   clocking cb @(posedge clk);
     default input #1step;
-    input rst_n, cycle;
+    input rst_n, cycle, ar_routable, aw_routable;
     input awid, awaddr, awlen, awsize, awburst, awcache, awprot, awvalid, awready;
     input wdata, wstrb, wlast, wvalid, wready, bid, bresp, bvalid, bready;
     input arid, araddr, arlen, arsize, arburst, arcache, arprot, arvalid, arready;
@@ -108,7 +113,9 @@ interface axi4_if (input logic clk, input logic rst_n);
 
   // Write data carries no ID: its bursts come in the order of the addresses, and may come before them.
   typedef struct packed { logic [BYTES-1:0] strb; logic last; } beat_t;
-  burst_t aw_open[$], ar_open[2**ID_W][$];
+  typedef struct packed { burst_t at; bit routable; } address_t;
+  address_t aw_open[$];
+  burst_t ar_open[2**ID_W][$];
   beat_t  w_early[$];
   int     w_beat = 0, r_beat[2**ID_W], b_owed[2**ID_W];
 
@@ -138,18 +145,26 @@ interface axi4_if (input logic clk, input logic rst_n);
           end
         end
       end
-      if (arvalid === 1'b1 && arready === 1'b1 && !$isunknown(arid)) ar_open[arid].push_back('{arid, araddr, arlen, arsize, arburst});
-      if (awvalid === 1'b1 && awready === 1'b1 && !$isunknown(awid)) aw_open.push_back('{awid, awaddr, awlen, awsize, awburst});
+      if (arvalid === 1'b1 && arready === 1'b1 && ar_routable) ar_open[arid].push_back('{arid, araddr, arlen, arsize, arburst});
+      // Even an invalid AW owns its W beats. Keep its place in address order.
+      if (awvalid === 1'b1 && awready === 1'b1) begin
+        burst = '{awid, awaddr, awlen, awsize, awburst};
+        aw_open.push_back('{burst, aw_routable});
+      end
       if (wvalid === 1'b1 && wready === 1'b1) w_early.push_back('{wstrb, wlast});
       while (aw_open.size() > 0 && w_early.size() > 0) begin
         automatic beat_t beat = w_early.pop_front();
-        burst = aw_open[0];
+        burst = aw_open[0].at;
         if (checks_on) begin
           ap_w_last: assert (beat.last === (w_beat == int'(burst.len))) else $error("ap_w_last: WLAST is %b on beat %0d of %0d", beat.last, w_beat + 1, int'(burst.len) + 1);
-          ap_w_lanes: assert ((beat.strb & ~beat_lanes(burst, w_beat)) === '0) else $error("ap_w_lanes: WSTRB %b has a byte outside the beat, which may use %b", beat.strb, beat_lanes(burst, w_beat));
+          if (aw_open[0].routable) ap_w_lanes: assert ((beat.strb & ~beat_lanes(burst, w_beat)) === '0) else $error("ap_w_lanes: WSTRB %b has a byte outside the beat, which may use %b", beat.strb, beat_lanes(burst, w_beat));
         end
         w_beat++;
-        if (beat.last === 1'b1 || w_beat > int'(burst.len)) begin w_beat = 0; b_owed[burst.id]++; void'(aw_open.pop_front()); end
+        if (beat.last === 1'b1 || w_beat > int'(burst.len)) begin
+          w_beat = 0;
+          if (aw_open[0].routable) b_owed[burst.id]++;
+          void'(aw_open.pop_front());
+        end
       end
     end
   end
