@@ -9,10 +9,11 @@ class ahb_item extends uvm_sequence_item;
   logic [2:0]  burst;
   logic [3:0]  prot;
   logic        locked;
-  bit   [3:0]  lanes;
-  logic [31:0] data;
+  ahb_lanes_t  lanes;
+  ahb_data_t   data;
   logic        resp;
   longint unsigned start_cycle, end_cycle, wait_states;
+  int unsigned busy_before;  // manager inserts this many BUSY cycles before a SEQ beat
   bit accepted, was_reset, invalid;
 
   `uvm_object_utils_begin(ahb_item)
@@ -29,6 +30,7 @@ class ahb_item extends uvm_sequence_item;
     `uvm_field_int(start_cycle, UVM_DEFAULT | UVM_NOCOMPARE)
     `uvm_field_int(end_cycle,   UVM_DEFAULT | UVM_NOCOMPARE)
     `uvm_field_int(wait_states, UVM_DEFAULT | UVM_NOCOMPARE)
+    `uvm_field_int(busy_before, UVM_DEFAULT | UVM_NOCOMPARE)
     `uvm_field_int(accepted,    UVM_DEFAULT)
     `uvm_field_int(was_reset,   UVM_DEFAULT)
     `uvm_field_int(invalid,     UVM_DEFAULT)

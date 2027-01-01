@@ -3,6 +3,7 @@
 // Compile ahb_if.sv before this package.
 package ahb_agent_pkg;
   import uvm_pkg::*;
+  import ahb_profile_pkg::*;
   `include "uvm_macros.svh"
 
   typedef enum {AHB_SUBORDINATE, AHB_MANAGER} ahb_role_e;

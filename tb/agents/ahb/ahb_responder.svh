@@ -8,8 +8,9 @@ class ahb_responder extends uvm_component;
   ahb_memory memory;
   protected virtual ahb_if vif;
   protected bit active, writing, fail, second, bad_data, sampled;
-  protected bit [31:0] addr, held;
-  protected bit [3:0] lanes;
+  protected bit [31:0] addr;
+  protected ahb_data_t held;
+  protected ahb_lanes_t lanes;
   protected int unsigned remaining;
 
   function new(string name, uvm_component parent);
@@ -25,7 +26,7 @@ class ahb_responder extends uvm_component;
       if (vif.cb.rst_n !== 1'b1) active = 0;
       else begin
         if (active) advance();
-        if (vif.cb.hready === 1'b1 && vif.cb.hsel === 1'b1 && vif.cb.htrans === 2'b10)
+        if (vif.cb.hready === 1'b1 && vif.cb.hsel === 1'b1 && vif.cb.enabled_beat === 1'b1)
           accept();
       end
       drive();
@@ -36,10 +37,11 @@ class ahb_responder extends uvm_component;
     active = 1;
     addr = vif.cb.haddr;
     writing = vif.cb.hwrite;
-    lanes = vif.lanes(vif.cb.haddr[1:0], vif.cb.hsize);
+    lanes = vif.lanes(vif.cb.haddr, vif.cb.hsize);
     fail = cfg.force_error || lanes == 0 || !cfg.mapped(addr, vif.cb.hsize) ||
            $isunknown({vif.cb.haddr, vif.cb.hwrite, vif.cb.hprot}) ||
-           vif.cb.hburst !== 0 || vif.cb.hmastlock !== 0;
+           $isunknown(vif.cb.hburst) || (!cfg.bursts && vif.cb.hburst != 0) ||
+           vif.cb.bad_burst !== 0 || vif.cb.hmastlock !== 0;
     remaining = cfg.wait_states;
     second = 0;
     bad_data = 0;
@@ -47,8 +49,7 @@ class ahb_responder extends uvm_component;
   endfunction
 
   protected function void advance();
-    automatic logic [31:0] data = vif.cb.hwdata &
-        {{8{lanes[3]}}, {8{lanes[2]}}, {8{lanes[1]}}, {8{lanes[0]}}};
+    automatic ahb_data_t data = vif.cb.hwdata & ahb_mask(lanes);
     // The assertions report bad routing and unstable data. Never turn them
     // into a memory update, including a later apparently good completion.
     if ($isunknown(vif.cb.hready) || vif.cb.hready !== vif.cb.hreadyout ||

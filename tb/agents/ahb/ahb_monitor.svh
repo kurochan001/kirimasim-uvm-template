@@ -11,7 +11,7 @@ class ahb_monitor extends uvm_monitor;
   protected ahb_item pending;
   protected bit in_error;
   protected bit sampled_write;
-  protected logic [31:0] held;
+  protected ahb_data_t held;
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
@@ -29,7 +29,7 @@ class ahb_monitor extends uvm_monitor;
         end
       end else begin
         if (pending != null) data_phase();
-        if (vif.cb.hready === 1'b1 && vif.cb.hsel === 1'b1 && vif.cb.htrans === 2'b10)
+        if (vif.cb.hready === 1'b1 && vif.cb.hsel === 1'b1 && vif.cb.enabled_beat === 1'b1)
           accept();
       end
     end
@@ -46,16 +46,16 @@ class ahb_monitor extends uvm_monitor;
     pending.prot = vif.cb.hprot;
     pending.locked = vif.cb.hmastlock;
     pending.start_cycle = vif.cb.cycle;
-    pending.lanes = vif.lanes(pending.addr[1:0], pending.size);
+    pending.lanes = vif.lanes(pending.addr, pending.size);
     pending.invalid = $isunknown({pending.addr, pending.write, pending.prot}) ||
-                      pending.burst !== 0 || pending.locked !== 0 || pending.lanes == 0;
+                      $isunknown(pending.burst) || (!cfg.bursts && pending.burst != 0) ||
+                      vif.cb.bad_burst !== 0 || pending.locked !== 0 || pending.lanes == 0;
     in_error = 0;
     sampled_write = 0;
   endfunction
 
   protected function void data_phase();
-    automatic bit [31:0] mask = {{8{pending.lanes[3]}}, {8{pending.lanes[2]}},
-                                 {8{pending.lanes[1]}}, {8{pending.lanes[0]}}};
+    automatic ahb_data_t mask = ahb_mask(pending.lanes);
     if ($isunknown({vif.cb.hready, vif.cb.hreadyout, vif.cb.hresp}) ||
         vif.cb.hready !== vif.cb.hreadyout) pending.invalid = 1;
     if (pending.write) begin

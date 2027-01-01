@@ -17,6 +17,7 @@ module tb;
     $display("PART %s: %s", name, label);
     rst_n = 0;
     bus.bus_view = 1;
+    bus.bursts = 0;
     bus.hsel = 1;
     bus.haddr = 0;
     bus.htrans = 0;
@@ -131,7 +132,7 @@ module tb;
     tick("ap_size");
 
     start_part("oversized beat", "ap_size");
-    bus.hsize = 3;
+    bus.hsize = $clog2($bits(bus.hwdata)/8) + 1;
     bus.htrans = 2;
     tick("ap_size");
 
@@ -190,6 +191,130 @@ module tb;
     request();
     bus.hrdata = 32'h89ab_zzef;
     tick("ap_read_known");
+
+    start_part("INCR may end after BUSY");
+    bus.bursts = 1;
+    bus.htrans = 2;
+    bus.hburst = 1;
+    tick();
+    bus.htrans = 1;
+    bus.haddr = 4;
+    tick();
+    bus.htrans = 0;
+    tick();
+
+    start_part("fixed burst BUSY can become SEQ");
+    bus.bursts = 1;
+    bus.htrans = 2;
+    bus.hburst = 3;
+    tick();
+    bus.htrans = 1;
+    bus.haddr = 4;
+    stall();
+    bus.htrans = 3;
+    finish_response();
+    bus.haddr = 8;
+    tick();
+    bus.haddr = 12;
+    tick();
+    bus.htrans = 0;
+    tick();
+
+    start_part("fixed burst can be canceled on ERROR");
+    bus.bursts = 1;
+    bus.htrans = 2;
+    bus.hburst = 3;
+    tick();
+    bus.htrans = 3;
+    bus.haddr = 4;
+    stall(1);
+    bus.htrans = 0;
+    finish_response(1);
+    finish_response(0);
+
+    start_part("orphan SEQ", "ap_burst_next");
+    bus.bursts = 1;
+    bus.htrans = 3;
+    bus.hburst = 1;
+    tick("ap_burst_next");
+
+    start_part("wrong WRAP4 address", "ap_burst_next");
+    bus.bursts = 1;
+    bus.htrans = 2;
+    bus.hburst = 2;
+    bus.haddr = 12;
+    tick();
+    bus.htrans = 3;
+    bus.haddr = 16;
+    tick("ap_burst_next");
+
+    start_part("change direction within INCR", "ap_burst_next");
+    bus.bursts = 1;
+    bus.htrans = 2;
+    bus.hburst = 1;
+    tick();
+    bus.htrans = 3;
+    bus.haddr = 4;
+    bus.hwrite = 1;
+    tick("ap_burst_next");
+
+    start_part("end fixed burst on BUSY", "ap_burst_end");
+    bus.bursts = 1;
+    bus.htrans = 2;
+    bus.hburst = 5;
+    tick();
+    bus.htrans = 1;
+    bus.haddr = 4;
+    tick();
+    bus.htrans = 0;
+    tick("ap_burst_end");
+
+    start_part("replace an unfinished fixed burst", "ap_burst_end");
+    bus.bursts = 1;
+    bus.htrans = 2;
+    bus.hburst = 7;
+    tick();
+    bus.hburst = 0;
+    tick("ap_burst_end");
+
+    start_part("INCR4 would cross 1 KiB", "ap_boundary");
+    bus.bursts = 1;
+    bus.htrans = 2;
+    bus.hburst = 3;
+    bus.haddr = 'h3f4;
+    tick("ap_boundary");
+
+    start_part("INCR actually crosses 1 KiB", "ap_boundary");
+    bus.bursts = 1;
+    bus.htrans = 2;
+    bus.hburst = 1;
+    bus.haddr = 'h3fc;
+    tick();
+    bus.htrans = 3;
+    bus.haddr = 'h400;
+    tick("ap_boundary");
+
+    start_part("BUSY changed during fixed burst wait", "ap_busy_hold");
+    bus.bursts = 1;
+    bus.htrans = 2;
+    bus.hburst = 3;
+    tick();
+    bus.htrans = 1;
+    bus.haddr = 4;
+    stall();
+    bus.haddr = 8;
+    tick("ap_busy_hold");
+
+    start_part("SEQ changed during a wait", "ap_addr_hold");
+    bus.bursts = 1;
+    bus.htrans = 2;
+    bus.hburst = 3;
+    tick();
+    bus.htrans = 3;
+    bus.haddr = 4;
+    stall();
+    bus.haddr = 8;
+    tick("ap_addr_hold");
 
     start_part("final idle");
     $finish;

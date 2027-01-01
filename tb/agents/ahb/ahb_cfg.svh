@@ -7,6 +7,7 @@ class ahb_cfg extends uvm_object;
   uvm_active_passive_enum is_active = UVM_PASSIVE;
   ahb_role_e role = AHB_SUBORDINATE;
   int unsigned max_stall_cycles = 0;   // manager watchdog, zero disables it
+  bit bursts = 0;
   bit checks_on = 1;
   bit bus_view = 0;
 
@@ -21,7 +22,7 @@ class ahb_cfg extends uvm_object;
   endfunction
 
   function bit mapped(bit [31:0] addr, bit [2:0] size);
-    return valid_window() && size <= 2 && addr >= base_addr &&
+    return valid_window() && size <= AHB_MAX_SIZE && addr >= base_addr &&
            (longint'(addr) + (64'd1 << size)) <= base_addr + size_bytes;
   endfunction
 

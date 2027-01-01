@@ -10,15 +10,15 @@ class ahb_memory;
     return contents.exists(addr) ? contents[addr] : 0;
   endfunction
 
-  function bit [31:0] read_word(bit [31:0] addr);
-    automatic bit [31:0] base = {addr[31:2], 2'b00};
-    for (int lane = 0; lane < 4; lane++)
+  function ahb_data_t read_word(bit [31:0] addr);
+    automatic bit [31:0] base = addr & ~(AHB_BYTES - 1);
+    for (int lane = 0; lane < AHB_BYTES; lane++)
       read_word[8*lane +: 8] = read_byte(base + lane);
   endfunction
 
-  function void write_word(bit [31:0] addr, bit [3:0] lanes, bit [31:0] data);
-    automatic bit [31:0] base = {addr[31:2], 2'b00};
-    for (int lane = 0; lane < 4; lane++)
+  function void write_word(bit [31:0] addr, ahb_lanes_t lanes, ahb_data_t data);
+    automatic bit [31:0] base = addr & ~(AHB_BYTES - 1);
+    for (int lane = 0; lane < AHB_BYTES; lane++)
       if (lanes[lane]) contents[base + lane] = data[8*lane +: 8];
     if (lanes != 0) writes++;
   endfunction
