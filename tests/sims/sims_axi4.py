@@ -29,7 +29,7 @@ def exact_reports(log: str, monitors: int = 1) -> list[str]:
     return reasons
 
 
-def burst_coverage(path: Path) -> list[str]:
+def burst_coverage(path: Path, test: str = "axi4_mem") -> list[str]:
     """Keep the simulator data, including injected responses, separate from DUT results."""
     if not path.is_file():
         return ["missing coverage file"]
@@ -46,9 +46,17 @@ def burst_coverage(path: Path) -> list[str]:
         misses = [f"{p['label']}[{p['bin']}]" for p in bins if p["hits"] < p["at_least"]]
         hits = len(bins) - len(misses)
         report.append(f"{group} {hits}/{len(bins)} missed=" + (", ".join(misses) or "none"))
-        if group == "cg_burst" and (len(bins) != 31 or set(misses) - {"x_resp[5]", "x_resp[7]"}):
-            reasons.append(report[-1])
-        if group == "cg_time" and (len(bins) != 20 or misses):
+        if group == "cg_burst":
+            responses = {p["bin"] for p in bins if p["label"] == "x_resp" and p["hits"] >= p["at_least"]}
+            # Read bins precede write bins. The diagnostic has EXOKAY on both
+            # directions and a mixed read ending in DECERR.
+            expected = {"axi4_mem": {0, 2, 3, 4, 6},
+                        "axi4_injection": {1, 3, 5}}[test]
+            if len(bins) != 31 or responses != expected:
+                reasons.append(f"expected response bins {sorted(expected)}, got {sorted(responses)}: {report[-1]}")
+            if test != "axi4_injection" and hits != 22 + len(expected):
+                reasons.append(report[-1])
+        if group == "cg_time" and (len(bins) != 20 or (test == "axi4_mem" and misses)):
             reasons.append(report[-1])
     if sorted(groups) != ["cg_burst", "cg_time"]:
         reasons.append(f"expected coverage on the active agent only, got {groups}")
@@ -57,7 +65,7 @@ def burst_coverage(path: Path) -> list[str]:
 
 
 def run_memory(work: Path, name: str, test: str, seed: int, flags: list[str]) -> tuple[str, list[str]]:
-    args = [*uvm(), *flags, *AXI4_FILES, f"{TESTS}/tb_axi4_mem.sv", f"+UVM_TESTNAME=t_{test}", f"--seed={seed}"]
+    args = [*uvm(), *flags, *AXI4_FILES, f"+incdir+{TESTS}", f"{TESTS}/tb_axi4_mem.sv", f"+UVM_TESTNAME=t_{test}", f"--seed={seed}"]
     code, log, result = simulate(work, name, args)
     reasons = finished(code, result) + exact_reports(log, monitors=2)
     if code or f"Running test t_{test}..." not in log or not re.search(r"^CHECKS [1-9]\d*$", log, re.MULTILINE):
@@ -73,7 +81,9 @@ def axi4_mem(work: Path) -> list[str]:
         _, found = run_memory(work, name, "axi4_mem", seed, [f"--coverage={path}"])
         found += burst_coverage(path)
         reasons += [f"seed {seed}: {reason}" for reason in found]
-    return reasons
+    path = work / "axi4_injection.coverage.json"
+    _, found = run_memory(work, "axi4_injection", "axi4_injection", 1, [f"--coverage={path}"])
+    return reasons + found + burst_coverage(path, "axi4_injection")
 
 
 def axi4_rules(work: Path) -> list[str]:

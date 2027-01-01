@@ -393,11 +393,12 @@ module tb;
       cfg.ranges.delete();
       for (int n = 0; n < 16; n++) send(1'b0, 0, 32'h3000 + 32'h80 * n, 16);   // the refused writes have changed nothing
       compare();
-      cfg.answer(32'h5000, 32'h5007, 2'd1);
+      cfg.answer(32'h5000, 32'h5007, OKAY, 1'b1, 1'b0);
       send(1'b0, 0, 32'h5000, 1);
       cfg.answer(32'h5008, 32'h500f, 2'd3, 1'b1, 1'b0);
       send(1'b0, 0, 32'h5000, 2); drain();
-      same("EXOKAY", response_of(done_reads[0]), 1); same("EXOKAY and DECERR", {done_reads[1].resp[0], done_reads[1].resp[1]}, {2'd1, 2'd3});
+      same("OKAY", response_of(done_reads[0]), OKAY);
+      same("OKAY and DECERR", {done_reads[1].resp[0], done_reads[1].resp[1]}, {OKAY, DECERR});
       done_reads.delete(); seen.flush(); seen_too.flush(); requests.flush();
       send(1'b1, 0, 32'h5008, 1); drain();
       same("a range for reads alone", done_writes[0].resp[0], 0);
@@ -479,7 +480,8 @@ module tb;
       random_traffic(60); compare();
       same("every kind of burst is covered", int'(agent.coverage.cg_burst.cp_kind.get_inst_coverage()), 100);
       same("every number of beats is covered", int'(agent.coverage.cg_burst.x_beats.get_inst_coverage()), 100);
-      same("every response is covered", int'(agent.coverage.cg_burst.cp_resp.get_inst_coverage()), 100);
+      // The fourth response is injected only by t_axi4_injection, on separate pins in another run.
+      same("three non-exclusive responses", int'(agent.coverage.cg_burst.cp_resp.get_inst_coverage()), 75);
 
       timing(0, 0, 0, 0, 1'b0); cfg.ready_after_valid = 1'b0; cfg.aw_after_w = 1'b0;
       slow = 0;
@@ -532,5 +534,6 @@ module tb;
     endfunction
   endclass
 
+  `include "tb_axi4_matrix.svh"
   initial run_test();
 endmodule
