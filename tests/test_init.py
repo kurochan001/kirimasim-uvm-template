@@ -47,6 +47,16 @@ class ClassesTest(unittest.TestCase):
         self.assertEqual([init.classes_of(name, classes) for name in ("docs/notes/a.sv", "docs/notes/b.md", "docs/a.md")], [[init.EXAMPLE], [init.SHARED], []])
         self.assertEqual(init.classes_of("a", {init.EXAMPLE: ["a"], init.SHARED: ["a"]}), [init.EXAMPLE, init.SHARED])  # two lines are still a fault
 
+    def test_bus_guides_stay_with_the_agents(self):
+        for bus in ("ahb", "apb", "axi4"):
+            for language in ("", ".ja"):
+                for doc in ("usage", "contract", "PLAN"):
+                    path = f"docs/{bus}-vip/{doc}{language}.md"
+                    with self.subTest(file=path):
+                        self.assertIn(path, self.files)
+                        category = init.DEVELOPMENT if doc == "PLAN" else init.SHARED
+                        self.assertEqual(init.classes_of(path, self.classes), [category])
+
     def test_the_rewritten_files(self):
         self.assertEqual(set(self.classes[init.REPLACED]), {*init.DOCUMENTS, init.BLOCKS, init.SIMULATIONS, init.SETTINGS})
 
