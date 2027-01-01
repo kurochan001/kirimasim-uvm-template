@@ -7,6 +7,11 @@
 interface axi4_if (input logic clk, input logic rst_n);
   import axi4_pkg::*;
 
+  initial begin
+    if (REQUESTED_DATA_W != DATA_W)
+      $fatal(1, "AXI4_PROFILE: select 32, 64 or 128 data bits");
+  end
+
   logic [ID_W-1:0]   awid, bid, arid, rid;
   logic [ADDR_W-1:0] awaddr, araddr;
   logic [7:0]        awlen, arlen;

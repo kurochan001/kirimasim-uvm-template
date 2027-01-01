@@ -4,7 +4,16 @@
 // self-test use the same functions, so the self-test also computes addresses in a way of its own.
 // One simulation has one set of widths. A design with fewer ID or address bits connects the low ones.
 package axi4_pkg;
-  localparam int ID_W = 4, ADDR_W = 32, DATA_W = 64;
+  // One build-wide switch selects a tested set. Keep array dimensions
+  // bounded even when the interface will reject an unsupported value.
+`ifdef KIRIMA_AXI4_DATA_W
+  localparam int REQUESTED_DATA_W = `KIRIMA_AXI4_DATA_W;
+`else
+  localparam int REQUESTED_DATA_W = 64;
+`endif
+  localparam int DATA_W = REQUESTED_DATA_W == 32 ? 32 : REQUESTED_DATA_W == 128 ? 128 : 64;
+  localparam int ID_W = DATA_W == 32 ? 1 : DATA_W == 128 ? 8 : 4;
+  localparam int ADDR_W = DATA_W == 128 ? 64 : 32;
   localparam int BYTES = DATA_W / 8;
 
   typedef longint unsigned cycle_t;  // absolute clock edges, including deadlines across 2**32

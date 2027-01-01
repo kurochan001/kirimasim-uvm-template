@@ -69,3 +69,19 @@ Run `python3 tests/sims/run.py --only axi4_order --out work/axi4-order`. The [or
 - Seeds 1 and 2 each passed 586 checks across seven phases. They include AW first, W first, simultaneous acceptance, two reads and two writes outstanding on ID 0, ID 1 completing ahead, interleaved R beats, all five channels stalled and both last beats stalled. An error on the second write and distinct data per read address distinguish same-ID requests. A scratch fault letting another write of a held ID pass gave two early responses instead of one. Using only the W timestamp gave six cycles instead of one. Returning a live handle from the snapshot exposed late data.
 - Three resets interrupt a partial write, a held R and a held B. ID 0 is reused on both channels after reset. The partial write leaves the old bytes. The completed write survives the loss of its B. No pre-reset work remains in the monitor queues.
 - Seed 1 also checks two passive observers, 16 checks in all. Mismatched `checks_on` settings give one `AXI4_CONFIG` at the end of elaboration. The test then aligns the settings and isolates monitor diagnostics. With ID 0 outstanding, it supplies an X RID and a Z BID. Both monitors must report `AXI4_UNKNOWN` for each and keep the requests open until known responses arrive. With the previous monitor and seed 1, both runs produced four false completions across the observers. The failing inputs are in `t_axi4_conflict`, with the first unknown on R at 55 ns and the second on B at 65 ns. Run the same command to check the fix and retain the log and result file.
+
+## V3 build profiles
+
+Select one width set for the build when compiling [axi4_pkg.sv](../../tb/agents/axi4_mem/axi4_pkg.sv). The [interface](../../tb/agents/axi4_mem/axi4_if.sv) rejects unsupported values at time zero with `AXI4_PROFILE`. The default needs no switch. Use the default for cmd_dma and the original random, rule, matrix and ordering fixtures. Other widths in a single simulation remain unconfirmed.
+
+Run `python3 tests/sims/run.py --only axi4_width --out work/axi4-width`. The [two-port fixture](../../tests/sims/agents/tb_axi4_width.sv) checks data on the pins and on the public completion ports at seed 1. Each source and its byte model are independent of the other port. Only the second memory adds delays and refuses a write at 0x7000.
+
+| Build switch | Address / data / ID | Checks | First / second transfers | Parse and elaborate, peak RSS |
+| --- | --- | --- | --- | --- |
+| `+define+KIRIMA_AXI4_DATA_W=32` | 32 / 32 / 1 | 3023 | 23 / 24 | 0.20 s, 119.5 MiB |
+| None | 32 / 64 / 4 | 3119 | 31 / 32 | 0.22 s, 119.5 MiB |
+| `+define+KIRIMA_AXI4_DATA_W=128` | 64 / 128 / 8 | 3311 | 47 / 48 | 0.20 s, 119.6 MiB |
+
+These are single observations with `kirimasim parse` on the V3 trial sources on macOS arm64. Use the same top, includes, UVM and SystemVerilog sources as the width run. Measure elapsed time and the child process peak resident set separately for each invocation. No performance threshold follows from these numbers. The ID queues have 2, 16 or 256 entries per direction. Recheck those costs before increasing the range. The 48-bit negative case must report exactly the expected fatal error before the first clock.
+
+All three profiles exercise ID zero and the maximum ID, each byte lane, sparse and zero strobes, a long unaligned INCR, FIXED and WRAP. On 128-bit data, ID 255, byte lane 15 and distinct values at 0x100 and 0x100000100 check the upper bits. Port one hits 22/31 burst bins and port two hits 24/31. Each hits 8/20 timing bins. The fixture checks isolation, lengths and delays. It does not sweep stalls or the full error matrix. Keep V1 and V2 in the default suite. Full protocol coverage on the other widths and support on other simulators remain unconfirmed.

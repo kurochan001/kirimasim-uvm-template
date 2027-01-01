@@ -19,6 +19,7 @@ sims_apb.py: `apb_profiles` checks width, pin selection, register stride and cov
 sims_axi4.py: `axi4_mem` checks the memory and saves coverage by seed. `axi4_rules`
 counts the reports of each AXI4 rule. `axi4_matrix` separates normal responses from EXOKAY injection.
 `axi4_order` checks ordering, stalls, reset, unknown response IDs and shared configuration.
+`axi4_width` checks three width sets and two independent memories per build.
 
 sims_common.py: `sync_bit` checks the fixed and randomized delay of twelve level synchronizers.
 `sync_fifo` gives the FIFO random inputs and compares it with a queue. `apb`

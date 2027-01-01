@@ -123,4 +123,60 @@ def axi4_order(work: Path) -> list[str]:
     return reasons
 
 
-SIMS = {"axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "axi4_matrix": axi4_matrix, "axi4_order": axi4_order}
+PROFILES = ((32, 32, 1), (32, 64, 4), (64, 128, 8))
+
+
+def width_flags(width: int) -> list[str]:
+    return [] if width == 64 else [f"+define+KIRIMA_AXI4_DATA_W={width}"]
+
+
+def width_coverage(path: Path, first: int) -> list[str]:
+    """Two active ports. Only the second port refuses a write, and it gets one more read."""
+    if not path.is_file():
+        return ["no width coverage file"]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema") != "kirimasim.coverage/1":
+        return ["unexpected coverage schema"]
+    observed = []
+    for item in data["instances"]:
+        group = item["type"].split("::")[-1]
+        points = [p for p in cov_report.counted_bins(data) if p["instance"] == item["id"]]
+        samples = sum(p["hits"] for p in points if p["label"] == "cp_write")
+        hits = sum(p["hits"] >= p["at_least"] for p in points)
+        refused = sum(p["hits"] for p in points if p["label"] == "x_resp" and p["bin"] == 7)
+        observed.append((group, samples, len(points), hits, refused))
+    expected = [("cg_burst", first, 31, 22, 0), ("cg_burst", first + 1, 31, 24, 1),
+                ("cg_time", first, 20, 8, 0), ("cg_time", first + 1, 20, 8, 0)]
+    if sorted(observed) != expected:
+        return [f"expected per-port coverage {expected}, got {observed}"]
+    return []
+
+
+def axi4_width(work: Path) -> list[str]:
+    reasons = []
+    for aw, dw, ids in PROFILES:
+        name = f"axi4_width_{dw}"
+        path = work / f"{name}.coverage.json"
+        args = [*uvm(), *width_flags(dw), *AXI4_FILES, f"{TESTS}/tb_axi4_width.sv",
+                "+UVM_TESTNAME=t_axi4_width", "--seed=1", f"--coverage={path}"]
+        code, log, result = simulate(work, name, args)
+        found = finished(code, result) + wrong_parts(log)
+        first = 15 + 2 * (dw // 8)
+        expected = f"PROFILE aw={aw} dw={dw} id={ids} first={first} second={first + 1}"
+        if (code or expected not in log.splitlines() or "Running test t_axi4_width..." not in log
+                or not re.search(r"^CHECKS [1-9]\d*$", log, re.MULTILINE)):
+            found.append(f"expected a clean run with {expected}")
+        found += width_coverage(path, first)
+        reasons += [f"{name}: {why}" for why in found]
+    args = [*width_flags(48), f"{AXI4}/axi4_pkg.sv", f"{AXI4}/axi4_if.sv", f"{TESTS}/tb_axi4_profile_error.sv"]
+    code, log, result = simulate(work, "axi4_invalid_width", args)
+    end = (result or {}).get("end", {})
+    errors = [line for line in log.splitlines() if ERROR.search(line)]
+    if (code != 1 or end.get("reason") != "fatal" or end.get("time", {}).get("steps") != "0"
+            or len(errors) != 1 or "fatal: AXI4_PROFILE: select 32, 64 or 128 data bits" not in errors[0]):
+        reasons.append("expected only AXI4_PROFILE at time zero for a 48-bit selection")
+    return reasons
+
+
+SIMS = {"axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "axi4_matrix": axi4_matrix,
+        "axi4_order": axi4_order, "axi4_width": axi4_width}
