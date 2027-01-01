@@ -2,7 +2,46 @@
 
 [English](HANDOFF.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
-2026-12-27 · Claude Code と Codex 向け
+2027-01-01 · Claude Code と Codex 向け
+
+## バス VIP の作業を引き継ぐ方へ
+
+この作業コピーで続けてください。開発終了時のローカル `main` は `ad80941` で、手元の `origin/main`（`71e95eb`）より 45 コミット先行しています。VIP の実装と検証記録は未プッシュです。リモートのその版を新たにクローンすると、今回の変更のうち計画だけが入っています。再開時に `git status -sb` と `git log --oneline 71e95eb..ad80941` を確認してください。この引き継ぎを更新する前の作業ツリーはクリーンでした。
+
+承認済みの実装工程は完了しました。次は変更点のレビューと、未完了の規格照合から着手することを勧めます。従来のテンプレートのマイルストーンは後段に残しています。
+
+| 範囲 | 確認する内容 | 関連資料 |
+| --- | --- | --- |
+| APB P0〜P5 | APB4 はデータ幅 8・16・32 ビット、APB3 は 32 ビット。要求側、応答側、受動監視、レジスタ予測、バイトごとの更新。 | [計画](docs/apb-vip/PLAN.ja.md) · [仕様と検証結果](docs/apb-vip/contract.ja.md) · [使い方](docs/apb-vip/usage.ja.md) |
+| AHB-Lite H0〜H5 | マネージャ 1 個、データ幅 32・64 ビット。パイプライン転送、バースト、メモリ、受動監視。`4689e83` で両方の幅についてレジスタの自動予測と明示的な予測を試験。 | [計画](docs/ahb-vip/PLAN.ja.md) · [仕様と検証結果](docs/ahb-vip/contract.ja.md) · [使い方](docs/ahb-vip/usage.ja.md) |
+| AXI4 V0〜V5 | メモリマップ方式のマネージャ、メモリ応答側、受動監視。番地・データ・ID の幅は 32/32/1、32/64/4、64/128/8。ID ごとの順序、バックプレッシャー、リセットを確認。 | [計画](docs/axi4-vip/PLAN.ja.md) · [仕様と検証結果](docs/axi4-vip/contract.ja.md) · [使い方](docs/axi4-vip/usage.ja.md) |
+
+### おすすめのレビュー順
+
+1. `e0e470f` と `0922e91` を [AXI4 の順序試験](tests/sims/agents/tb_axi4_order.svh)と照合します。応答 ID が不定のときは ID 0 の未完了要求を保持します。要求 ID または番地が不定のときはメモリを更新せず、応答も返しません。拒否した AW に属する W は順番に消費します。この回復方法は長さが確定し LAST が正しい場合を前提とします。
+2. 各仕様説明が参照する Arm 規格の版と、3 種類の規則表を照合します。人によるレビューは未完了です。検証範囲は 1 ビルドで各プロトコルにつき 1 種類の幅です。AHB5 拡張、AXI4 の排他アクセス、AXI4-Lite、AXI4-Stream は対象外です。
+3. 再利用の確認は `3bb8ee2` の[同時動作の接続例](tests/sims/agents/tb_vip_together.sv)と[実行スクリプト](tests/sims/sims_vip.py)から始めます。独立した 3 バスで番地 0x80 を使い、共通リセット後も各バスが固有の値を保持することを確認します。共有ファイルは[初期化時の分類表](init/files.toml)に登録します。初期化でガイドが消える問題は `756517f` で修正し、`71258dd` で試験を追加しました。
+
+### 検証を再現する手順
+
+[固定版のツール](tools.lock.json)を使います。記録した実行環境は macOS arm64、kirimasim 0.7.4、UVM 2020.3.2 です。リポジトリ直下で、未使用の出力先を指定してください。元のマシンには環境設定 `work/vip-shift-20270101/env.sh` があります。一時ディレクトリのパスが有効か確認してから読み込みます。別の環境では [README の準備手順](README.ja.md)に従ってください。
+
+```sh
+python3 scripts/dv.py doctor
+python3 tests/sims/run.py --only axi4_order ahb_ral apb_profiles vip_together --out work/vip-review
+```
+
+試験、検証環境、RTL を変更した場合は[最初の作業](#最初の作業)に従い、検証計画のブックに進捗を記録します。全件回帰の実行例は `python3 scripts/dv.py regress --tag functional --evidence --formal --jobs 6 --out work/vip-review-full` です。形式検証中は他の処理を走らせません。初期の 12 並列実行で `t_sq_wrap_4sq` がタイムアウトしましたが、制限時間を変えずに単独実行と以降の 6 並列実行で合格しました。
+
+| 検証記録 | 2027-01-01 の結果 |
+| --- | --- |
+| `3bb8ee2` の `vip-together-full` | シミュレーション 217 ジョブ、実行数 323/323、検証資料 27/27、形式検証 8/8 が合格。形式検証には有界検査を含みます。 |
+| `ad80941` の[検証計画の進捗](vplan/cmd_dma_plan.toml) | cmd_dma の 117 項目中 114 項目が合格。PORT-02、CLK-01、PAR-02 は自動試験の割り当てがなく未実行です。[RTL レビュー](docs/reviews/rtl-2026-12-23.ja.md)を参照してください。 |
+| `ad80941` の `python3 tools/local_ci.py --strict` | 全 15 項目が合格。別の作業コピーを `vip_demo` として初期化し、cmd_dma がない状態で VIP 試験 21 件が合格。`vip_together` の 24 構成を含みます。 |
+
+手元の `work/vip-shift-20270101/` に `vip-together-full/summary.md`、`together-strict.log`、`vip-delivery-tests.log`、`seed-sweep.log` があります。追加の 30 回は乱数シード 3・17・31 で実行しました。途中の回帰の個別カバレッジは各出力先の `individual-coverage.zip` にあります。これらの出力は手元に残し、コミットしません。
+
+今回の変更に対するリモート CI は未確認です。保守者からプッシュの依頼があれば、先に fetch と pull を行い、厳格なローカル CI を再実行して概要を報告してからプッシュします。リリースとサインオフは別途判断します。
 
 ## 現在地
 

@@ -2,7 +2,46 @@
 
 [日本語](HANDOFF.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-2026-12-27 · For Claude Code and Codex
+2027-01-01 · For Claude Code and Codex
+
+## Start here for the bus VIPs
+
+Continue in this checkout. At the end of development, local `main` was at `ad80941`, 45 commits ahead of the local `origin/main` reference at `71e95eb`. The VIP implementation and verification records have not been pushed. A fresh clone of that remote revision contains the plans only. Check `git status -sb` and `git log --oneline 71e95eb..ad80941` before continuing. The working tree was clean before this handoff update.
+
+The approved implementation steps are complete. Start with a review of the changes and outstanding specification checks. The earlier template milestones are recorded below.
+
+| Scope | What to inspect | References |
+| --- | --- | --- |
+| APB P0–P5 | APB4 at 8, 16 and 32 data bits, APB3 at 32 bits. Requester, completer, passive monitor, register prediction and byte effects. | [Plan](docs/apb-vip/PLAN.md) · [Contract](docs/apb-vip/contract.md) · [Usage](docs/apb-vip/usage.md) |
+| AHB-Lite H0–H5 | One manager, 32- or 64-bit data, pipelined transfers, bursts, memory and passive observation. `4689e83` tests automatic and explicit register prediction on both widths. | [Plan](docs/ahb-vip/PLAN.md) · [Contract](docs/ahb-vip/contract.md) · [Usage](docs/ahb-vip/usage.md) |
+| AXI4 V0–V5 | Memory-mapped manager, memory subordinate and observer. Address/data/ID widths are 32/32/1, 32/64/4 and 64/128/8. Review ID ordering, back-pressure and reset. | [Plan](docs/axi4-vip/PLAN.md) · [Contract](docs/axi4-vip/contract.md) · [Usage](docs/axi4-vip/usage.md) |
+
+### Suggested review order
+
+1. Review `e0e470f` and `0922e91` against [the AXI4 ordering tests](tests/sims/agents/tb_axi4_order.svh). Unknown response IDs must leave ID 0 pending. An unknown request ID or address must cause no memory effect or reply. A rejected AW must still consume its W beats in order. Recovery assumes known lengths and correct LAST.
+2. Check the three rule matrices against the Arm revisions linked in the contracts. Human review remains open. The tested scope uses one width per protocol per build. AHB5 extensions, AXI4 exclusives, AXI4-Lite and AXI4-Stream are outside it.
+3. For reuse, start with [the concurrent example](tests/sims/agents/tb_vip_together.sv) and [its runner](tests/sims/sims_vip.py) in `3bb8ee2`. Three independent buses use address 0x80 and a common reset. Each must retain its own data. Keep shared files in [the initialization manifest](init/files.toml). The initialization trial caught missing guides, fixed in `756517f` and tested in `71258dd`.
+
+### Reproduce the checks
+
+Use [the pinned tools](tools.lock.json). The recorded runs used macOS arm64, kirimasim 0.7.4 and UVM 2020.3.2. From the repository root, use a fresh output directory. On the original machine, `work/vip-shift-20270101/env.sh` contains local settings. Check its temporary paths before sourcing it. On another machine follow [the setup instructions](README.md).
+
+```sh
+python3 scripts/dv.py doctor
+python3 tests/sims/run.py --only axi4_order ahb_ral apb_profiles vip_together --out work/vip-review
+```
+
+After a change to tests, the environment or RTL, follow [First work](#first-work) and record the run in the plan workbook. The full run used `python3 scripts/dv.py regress --tag functional --evidence --formal --jobs 6 --out work/vip-review-full`. Run formal checks alone. An early 12-job run timed out on `t_sq_wrap_4sq`. It passed alone and in later six-job runs with the same limit.
+
+| Evidence | Result on 2027-01-01 |
+| --- | --- |
+| `vip-together-full` at `3bb8ee2` | 217 simulation jobs, 323/323 simulations, 27/27 evidence checks and 8/8 formal jobs passed. The formal results include bounded checks. |
+| [Plan progress](vplan/cmd_dma_plan.toml) at `ad80941` | 114 of 117 cmd_dma items passed. PORT-02, CLK-01 and PAR-02 have no automated test and remain unrun. See [the RTL review](docs/reviews/rtl-2026-12-23.md). |
+| `python3 tools/local_ci.py --strict` at `ad80941` | All 15 checks passed. A separate project initialized as `vip_demo` without cmd_dma passed all 21 VIP tests, including 24 profile combinations in `vip_together`. |
+
+Local evidence under `work/vip-shift-20270101/` includes `vip-together-full/summary.md`, `together-strict.log`, `vip-delivery-tests.log` and `seed-sweep.log`. The additional 30 runs used seeds 3, 17 and 31. Earlier individual coverage files are in each run's `individual-coverage.zip`. Keep these outputs local.
+
+Remote CI for these changes is unconfirmed. If the maintainer requests a push, fetch and pull first, rerun strict local CI and report its summary before pushing. Publication and sign-off remain separate decisions.
 
 ## Where the work stands
 
