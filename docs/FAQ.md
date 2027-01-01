@@ -2,6 +2,8 @@
 
 [日本語](FAQ.ja.md) · This English text is the main version; where the two differ, this text holds.
 
+Before using a result as evidence, check the conditions in [open-source tools and approved uses](OPEN_SOURCE_TOOLS.md).
+
 Questions met while building and using the environment. Each milestone adds its own.
 
 | Part | About |
