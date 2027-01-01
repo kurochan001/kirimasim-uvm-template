@@ -316,6 +316,8 @@ module tb;
       unknown_requests();
       broken_off();
       registers();
+      byte_effects();
+      rollover();
       open_end();
       phase.drop_objection(this);
     endtask
@@ -561,6 +563,72 @@ module tb;
       mem.force_waits = -1;
       mem.unknown     = NOTHING;
       bus.checks_on   = 1'b1;
+      end_part();
+    endtask
+
+    // Fix every input so that the reference needs neither the monitor nor the driver's response.
+    task transfer(bit write, bit [31:0] addr, bit [31:0] data, bit [3:0] mask, bit [2:0] prot,
+                  int waits, output apb_item tr);
+      automatic int first = mem.log.size();
+      tr = apb_item::type_id::create("tr");
+      tr.write = write;
+      tr.addr  = addr;
+      tr.wdata = data;
+      tr.strb  = mask;
+      tr.prot  = prot;
+      tr.idle  = 0;
+      mem.force_waits = waits;
+      agent.sequencer.execute_item(tr);
+      expect_that(tr.completed() && !tr.slverr, "directed transfer completes successfully");
+      expect_that(tr.wait_states == waits && tr.end_cycle - tr.setup_cycle == waits + 1,
+                  $sformatf("completion follows exactly %0d waits", waits));
+      expect_that(mem.log.size() == first + 1, "one memory completion per request");
+      if (mem.log.size() == first + 1) begin
+        automatic record_t r = mem.log[first];
+        expect_that(r.addr == addr && r.write == write && r.strb == mask && r.prot == prot &&
+                    (!write || r.wdata == data), "address, direction, strobes, protection and data reach the memory");
+      end
+    endtask
+
+    task byte_effects();
+      apb_item tr;
+      bit [31:0] lanes, expected;
+      int waits;
+      start_part("every byte mask and protection value");
+      for (int i = 0; i < 16; i++) begin
+        case (i % 6)
+          0: waits = 0;
+          1: waits = 1;
+          2: waits = 2;
+          3: waits = 7;
+          4: waits = 8;
+          5: waits = 64;
+        endcase
+        // Re-seed the word each time. All old and new bytes are distinct.
+        transfer(1, 32'h3c, 32'h0123_4567, 4'hf, 0, 0, tr);
+        lanes = {{8{i[3]}}, {8{i[2]}}, {8{i[1]}}, {8{i[0]}}};
+        expected = (32'h0123_4567 & ~lanes) | (32'h89ab_cdef & lanes);
+        transfer(1, 32'h3c, 32'h89ab_cdef, i[3:0], i[2:0], waits, tr);
+        transfer(0, 32'h3c, 0, 0, i[2:0], waits, tr);
+        expect_that(tr.rdata == expected, $sformatf("mask %h reads %h, expected %h", i[3:0], tr.rdata, expected));
+      end
+      mem.force_waits = -1;
+      end_part();
+    endtask
+
+    task rollover();
+      apb_item tr, next_tr;
+      start_part("response after cycle count rollover");
+      // Advance both independent edge counters while the bus is idle.
+      @(negedge clk);
+      bus.cycle = 32'hffff_fffc;
+      mem.cycle = 32'hffff_fffc;
+      transfer(1, 32'h14, 32'h89ab_cdef, 4'hf, 0, 4, tr);
+      expect_that(tr.setup_cycle > tr.end_cycle, "the wait crossed the counter boundary");
+      transfer(0, 32'h14, 0, 0, 0, 0, next_tr);
+      expect_that(next_tr.setup_cycle == tr.end_cycle + 1 && next_tr.rdata == 32'h89ab_cdef,
+                  "the next transfer follows immediately and sees the write");
+      mem.force_waits = -1;
       end_part();
     endtask
 

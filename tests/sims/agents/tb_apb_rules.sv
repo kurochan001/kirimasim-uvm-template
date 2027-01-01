@@ -82,6 +82,20 @@ module tb;
     cycle(1'b1, 1'b0); cycle(1'b1, 1'b1, 1'b1);
     end_part();
 
+    start_part("high impedance in an inactive write lane during a wait");
+    control(1'b1, 32'h10, 32'h1234_56zz, 4'he);
+    cycle(1'b1, 1'b0); cycle(1'b1, 1'b1, 1'b0); cycle(1'b1, 1'b1, 1'b1);
+    end_part();
+
+    start_part("zero strobes in a write with no valid bytes");
+    control(1'b1, 32'h10, 'x, 4'h0);
+    cycle(1'b1, 1'b0); cycle(1'b1, 1'b1, 1'b1);
+    end_part();
+
+    start_part("high impedance ready outside access");
+    cycle(1'b1, 1'b0, 1'bz); cycle(1'b1, 1'b1, 1'b1);
+    end_part();
+
     start_part("unknown control signals between transfers");
     control('x, 'x, 'x, 'x, 'x); response('x, 'x);
     cycle(1'b0, 1'b0); cycle(1'b0, 1'b0);
@@ -124,6 +138,15 @@ module tb;
 
     start_part("unknown pready", "ap_pready_known");
     cycle(1'b1, 1'b0); cycle(1'b1, 1'b1, 1'bx); cycle(1'b1, 1'b1, 1'b1);
+    end_part();
+
+    start_part("high impedance ready during access", "ap_pready_known");
+    cycle(1'b1, 1'b0); cycle(1'b1, 1'b1, 1'bz); cycle(1'b1, 1'b1, 1'b1);
+    end_part();
+
+    start_part("high impedance in an active write lane during a wait", "ap_pwdata_known");
+    control(1'b1, 32'h10, 32'h1234_56zz, 4'h1);
+    cycle(1'b1, 1'b0); cycle(1'b1, 1'b1, 1'b0); cycle(1'b1, 1'b1, 1'b1);
     end_part();
 
     start_part("unknown pslverr", "ap_pslverr_known");
