@@ -79,3 +79,16 @@ python3 tests/sims/run.py --only apb apb_rules apb_shared regs_model reuse --out
 ```
 
 On 2027-01-01 both seeds passed 1,646 checks. The shared-bus test passed 99 checks and the rule test passed 40 parts. The directed transfers exercise 16 masks, eight protection values, waits up to 64 and a response across cycle counter rollover. In separate scratch copies, replying on wait six instead of seven and reversing the lane enables each triggered `SELF_TEST` in the mask test. The runner rejected both logs even though the simulator returned zero.
+
+## P2 register prediction
+
+Run `python3 tests/sims/run.py --only apb_ral regs_model reuse --out work/apb-p2`. The [prediction tests](../../tests/sims/agents/tb_apb_ral.svh) count field callbacks and compare each operation with the independent memory log, driver and two monitors. On 2027-01-01 each mode passed 83 checks. The cmd_dma register test passed 2,960 operations, including a high-field update preserving the low byte. The timer passed 14 directed operations, including two expected refusals.
+
+| Case | Automatic prediction | [Explicit prediction](../../tb/agents/apb/apb_reg_predictor.svh) |
+| --- | --- | --- |
+| Successful transfer | One prediction | One prediction |
+| Refusal, timeout, reset or unknown final data | No update | No update |
+| Unknown ready before a valid response | Predicts the returned value | Retains the prior value until the next good read |
+| Unknown error signal on a write | No update even though the test memory changed | Same. Readback restores agreement. |
+
+With the pinned UVM, writing a lone field at bits 15:8 of a word initially holding `0xdeadbeef` produced strobes `0x3` and the word `0xdead5a00` for field value `0x5a`. With byte enables disabled and the original sentinel restored, writing `0x96` produced strobes `0xf` and `0x00009600`. Check the lower byte before using a field write on a real peripheral. A scratch test with both prediction paths detected two updates. Feeding the explicit predictor from the driver instead of the monitor also failed the unknown-ready check.

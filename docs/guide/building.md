@@ -298,9 +298,12 @@ An [agent](../GLOSSARY.md#agent) plays the other side of one bus, and watches it
 
 Two rules were wrong at first and are worth a look in any interface. An assertion that is switched off with `rst_n` alone still reports an error after a reset of one cycle, because `rst_n` is 1 again when the assertion is evaluated. And PENABLE without PSEL is no error on a bus with more completers.
 
+For an APB register model, choose one prediction path. If refused accesses leave the device unchanged, create an [apb_reg_predictor](../../tb/agents/apb/apb_reg_predictor.svh) in the build phase. In the connect phase, set the register map's sequencer and adapter, call `map.set_auto_predict(0)`, assign `predictor.map` and `predictor.adapter`, then call `agent.ap.connect(predictor.bus_in)`. The monitor rejects unknown samples even if the driver later sees a valid response. Automatic prediction can update the mirror in that case. For a device with side effects on error, model those effects separately and resynchronize by a safe read when possible.
+
 ### How it was checked
 
 - `tests/sims/run.py` runs the self-tests `apb`, `axi4_mem` and `irq`, and the rule tests `apb_rules` and `axi4_rules`. The rule tests break each of the 39 assertions.
+- `apb_shared` selects between two peripherals and checks conflicting assertion settings. `apb_ral` checks automatic and explicit prediction in separate runs. See the [APB interface contract](../apb-vip/contract.md) for the outcomes.
 - 57 faults were planted in the agents, once, by hand. The first versions of the tests missed 15 of them. The tests were extended, and find all now.
 - A session without sight of the assertions wrote 139 parts that break a rule. Two were not reported, because a rule on AxCACHE was missing. It was added. None of its 58 legal parts was reported ([record](../notes/m3-trials.md)).
 - `regs_model` drives the generated registers through `apb_agent`. Its own small driver is gone.
