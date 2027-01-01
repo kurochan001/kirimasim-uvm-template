@@ -231,6 +231,7 @@ The [user manual](../manual/USER_MANUAL.md#when-a-run-fails) shows where to begi
 | --- | --- | --- |
 | `ap_...` | An assertion of an interface or of the design | A rule was broken in this cycle |
 | `APB_UNKNOWN`, `AXI4_UNKNOWN`, `IRQ_UNKNOWN` | A monitor | [X](../GLOSSARY.md#x) or Z where a value is needed |
+| `APB_CHECKS` | The APB agent at the end of elaboration | Its `checks_on` setting differs from the assertion switch on the interface. Give all agents sharing one `apb_if` the same setting. |
 | `APB_RESPONSE` | The monitor for APB | An error response that nobody expected, or none where one was expected |
 | `APB_ADAPTER`, `APB_RANDOMIZE` | The adapter and the sequence for APB | An item of another agent, no values that fit the constraints |
 | `APB_LIMIT`, `APB_BROKEN`, `APB_OPEN` | The driver or the monitor for APB | Too many wait states, a transfer that was dropped, a transfer that is open at the end |
