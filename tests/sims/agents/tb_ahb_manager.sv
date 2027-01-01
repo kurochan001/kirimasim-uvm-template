@@ -11,7 +11,14 @@ module tb;
   assign bus.hsel = 1;
   assign bus.hreadyout = bus.hready;
 
-  bit [31:0] words[bit [31:0]];
+`ifdef KIRIMA_AHB64
+  localparam int DW = 64;
+`else
+  localparam int DW = 32;
+`endif
+  localparam int BYTES = DW / 8;
+  typedef bit [DW-1:0] word_t;
+  word_t words[bit [31:0]];
   bit busy, writing, fail;
   int waits, requested_waits;
   bit inject_error;
@@ -21,8 +28,8 @@ module tb;
   longint unsigned cycles[$];
   bit [31:0] trace_addr[$];
 
-  function automatic bit [31:0] peek(bit [31:0] a);
-    automatic bit [31:0] base = a & 32'hffff_fffc;
+  function automatic word_t peek(bit [31:0] a);
+    automatic bit [31:0] base = a - (a % BYTES);
     return words.exists(base) ? words[base] : 0;
   endfunction
 
@@ -36,12 +43,12 @@ module tb;
       if (busy) begin
         completed++;
         if (writing && !fail) begin
-          bit [31:0] merged;
+          word_t merged;
           merged = peek(addr);
-          for (int lane = 0; lane < 4; lane++)
-            if (lane >= addr[1:0] && lane < addr[1:0] + (1 << size))
+          for (int lane = 0; lane < BYTES; lane++)
+            if (lane >= addr % BYTES && lane < addr % BYTES + (1 << size))
               merged[8*lane +: 8] = bus.hwdata[8*lane +: 8];
-          words[addr & 32'hffff_fffc] = merged;
+          words[addr - (addr % BYTES)] = merged;
           writes++;
         end
       end

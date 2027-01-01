@@ -45,17 +45,17 @@ Run in the template or an initialized project. Use a fresh output directory.
 python3 tests/sims/run.py --only ahb ahb_rules ahb_memory ahb_manager ahb_ral ahb_width --out work/ahb-roles
 ```
 
-The [runner](../../tests/sims/sims_ahb.py) uses kirimasim 0.7.4 and UVM 2020.3.2. Results on macOS arm64 use seed 1 for UVM and also seed 2 for both width tests. The pin rule test has no random stimulus.
+The [runner](../../tests/sims/sims_ahb.py) uses kirimasim 0.7.4 and UVM 2020.3.2. Results on macOS arm64 use seed 1 for UVM and also seed 2 for `ahb_width` at each width. The pin rule test has no random stimulus.
 
 | Test | Expected result per run |
 | --- | --- |
 | `ahb`, `ahb_rules` | 246 observer checks. At each width 28 intended violations of 18 rules on the expected edges in 186 cycles. |
 | `ahb_manager` | 319 checks including seven consecutive addresses, 12 response cases per target, two reset scenarios, one watchdog report and six pre-issue rejections. |
-| `ahb_ral` | 43 checks per prediction mode on 32-bit pins. Three expected `PREDICT_NOK` warnings with automatic prediction for two errors and a reset. |
+| `ahb_ral` | Each prediction mode passes 59 checks on 32-bit pins (11 transfers, 4 writes committed) and 69 on 64-bit pins (13 transfers, 5 writes committed). Two errors and a reset give three `PREDICT_NOK` warnings with automatic prediction and none with the explicit predictor. |
 | `ahb_memory` | 2205 checks without the extra observer and 2206 with it. All 273 edges match. Each target commits 11 writes. S0, S1 and the extra observer see 52, 51 and 52 valid observations. Four invalid writes are excluded. All 23 transfer bins hit per instance. |
 | `ahb_width` 32 | 8721 checks, 1342 accepted, 627 writes. Both instances hit all 23 transfer and 10 burst bins. |
 | `ahb_width` 64 | 9617 checks, 1482 accepted, 697 writes. Both instances hit all 26 transfer and 10 burst bins. |
 
-By default `coverage_on` counts each accepted, valid observation including reset aborts. Inspect the coverage JSON beside each memory and width log for direction, size, ordinary waits, outcome, direction × size and direction × outcome. Burst profiles also count kind and NONSEQ/SEQ. Width tests include one expected `AHB_REQUEST` for a malformed burst. The wider test checks direct adapter packing on every lane. A full 64-bit register block, other simulators and mixed widths remain unconfirmed.
+By default `coverage_on` counts each accepted, valid observation including reset aborts. Inspect the coverage JSON beside each memory and width log for direction, size, ordinary waits, outcome, direction × size and direction × outcome. Burst profiles also count kind and NONSEQ/SEQ. Width tests include one expected `AHB_REQUEST` for a malformed burst. The wider test checks direct adapter packing on every lane. The 64-bit register block also uses the independent target. It exercises all eight bytes in one operation and writes an upper word at 0x6c, a halfword at 0x5e and a byte at 0x67. Check neighboring bytes after each write and change the target contents before each readback. Other simulators and mixed widths remain unconfirmed.
 
-In scratch tests, wrong write ownership, counting ERROR as an ordinary wait, allowing sparse writes and double prediction failed at cycles 12, 21, 186 and 8. Incorrect wrapping, swapped lanes, a missing 1 KiB check and omitted BUSY first failed at cycles 60, 9, 45 and 52 in the 32-bit test. These directed faults do not establish protocol conformance.
+In scratch tests, wrong write ownership, counting ERROR as an ordinary wait, allowing sparse writes and double prediction failed at cycles 12, 21, 186 and 8. Incorrect wrapping, swapped lanes, a missing 1 KiB check and omitted BUSY first failed at cycles 60, 9, 45 and 52 in the 32-bit test. In both prediction modes, truncating a 64-bit register write to 32 bits failed at cycle 8. Truncating the readback failed at cycle 30. These directed faults do not establish protocol conformance.

@@ -100,8 +100,24 @@ def ahb_manager(work: Path) -> list[str]:
 
 
 def ahb_ral(work: Path) -> list[str]:
-    return [f"{mode}: {reason}" for mode in ("auto", "explicit")
-            for reason in agent(work, f"ahb_{mode}", [*AHB_FILES, f"+incdir+{TESTS}"], bench="ahb_manager")]
+    reasons = []
+    for width, flags, *_ in WIDTHS:
+        for explicit, mode in enumerate(("auto", "explicit")):
+            name = f"ahb_{mode}_{width}"
+            args = [*uvm(), *flags, *AHB_FILES, f"+incdir+{TESTS}", f"{TESTS}/tb_ahb_manager.sv",
+                    f"+UVM_TESTNAME=t_ahb_{mode}", "--seed=1"]
+            code, log, result = simulate(work, name, args)
+            found = finished(code, result) + wrong_parts(log)
+            transfers, writes = (13, 5) if width == 64 else (11, 4)
+            expected = f"RAL {width} explicit={explicit} transfers={transfers} writes={writes}"
+            if (code or f"Running test t_ahb_{mode}..." not in log or expected not in log.splitlines()
+                    or not re.search(r"^CHECKS [1-9]\d*$", log, re.MULTILINE)):
+                found.append(f"expected a clean t_ahb_{mode} run with {expected}")
+            warnings = len(re.findall(r"^UVM_WARNING .*\[PREDICT_NOK\]", log, re.MULTILINE))
+            if warnings != (0 if explicit else 3):
+                found.append(f"unexpected PREDICT_NOK warning count {warnings}")
+            reasons += [f"{name}: {reason}" for reason in found]
+    return reasons
 
 
 def wrong_edges(log: str) -> list[str]:
