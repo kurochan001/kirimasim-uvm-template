@@ -9,8 +9,24 @@ import re
 from pathlib import Path
 
 import cov_report
-from harness import finished, simulate, uvm, wrong_parts
-from sims_common import AXI4, AXI4_FILES, TESTS, rules
+from harness import ERROR, PART, ROOT, UVM_MESSAGE, finished, simulate, uvm, wrong_parts
+from sims_common import AXI4, AXI4_FILES, TESTS
+
+
+def exact_reports(log: str, monitors: int = 1) -> list[str]:
+    """Compare reports within a part, preserving multiplicity even when IDs repeat."""
+    reasons = wrong_parts(log)
+    name, expected, actual = "the start", [], []
+    for line in log.splitlines() + ["PART end:"]:
+        if part := PART.match(line):
+            if sorted(expected) != sorted(actual):
+                reasons.append(f"{name}: expected reports {expected}, got {actual}")
+            name, expected, actual = part[1], part[2].split() * monitors, []
+        elif message := UVM_MESSAGE.match(line):
+            actual.append(message[1])
+        elif error := ERROR.search(line):
+            actual.append(error[1] or error[2])
+    return reasons
 
 
 def burst_coverage(path: Path) -> list[str]:
@@ -43,7 +59,7 @@ def burst_coverage(path: Path) -> list[str]:
 def run_memory(work: Path, name: str, test: str, seed: int, flags: list[str]) -> tuple[str, list[str]]:
     args = [*uvm(), *flags, *AXI4_FILES, f"{TESTS}/tb_axi4_mem.sv", f"+UVM_TESTNAME=t_{test}", f"--seed={seed}"]
     code, log, result = simulate(work, name, args)
-    reasons = finished(code, result) + wrong_parts(log)
+    reasons = finished(code, result) + exact_reports(log, monitors=2)
     if code or f"Running test t_{test}..." not in log or not re.search(r"^CHECKS [1-9]\d*$", log, re.MULTILINE):
         reasons.append(f"expected a clean run of t_{test} with a count of checks")
     return log, reasons
@@ -61,7 +77,17 @@ def axi4_mem(work: Path) -> list[str]:
 
 
 def axi4_rules(work: Path) -> list[str]:
-    return rules(work, "axi4_rules", f"{AXI4}/axi4_if.sv", [f"{AXI4}/axi4_pkg.sv"])
+    interface = f"{AXI4}/axi4_if.sv"
+    code, log, result = simulate(work, "axi4_rules", [f"{AXI4}/axi4_pkg.sv", interface, f"{TESTS}/tb_axi4_rules.sv"])
+    labels = set(re.findall(r"\b(ap_\w+)\s*:\s*assert\b", (ROOT / interface).read_text(encoding="utf-8")))
+    parts = {m[1]: m[2].split() for line in log.splitlines() if (m := PART.match(line))}
+    tried = {label for values in parts.values() for label in values}
+    reasons = finished(code, result) + exact_reports(log)
+    for channel in ("ar", "aw"):
+        case = f"{channel}_4k"
+        if parts.get(case + "_legal") != [] or parts.get(case) != [f"ap_{case}"]:
+            reasons.append(f"missing separate legal and illegal parts for {case}")
+    return reasons + [f"no part breaks {label}" for label in sorted(labels - tried)]
 
 
 SIMS = {"axi4_mem": axi4_mem, "axi4_rules": axi4_rules}

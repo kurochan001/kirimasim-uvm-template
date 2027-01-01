@@ -80,7 +80,7 @@ module tb;
     rst_n <= 1'b0; tick(); rst_n <= 1'b1; quiet(); tick(3);
     ar(1, 32'h1000, 1); r(1, 1); aw(1, 32'h1000, 1); w(1); b(1);
 
-    part("reset", "ap_reset");           v.awready <= 1'b0; v.awvalid <= 1'b1; tick(2); rst_n <= 1'b0; tick(3); v.awvalid <= 1'b0; tick();
+    part("reset", "ap_reset ap_reset");           v.awready <= 1'b0; v.awvalid <= 1'b1; tick(2); rst_n <= 1'b0; tick(3); v.awvalid <= 1'b0; tick();
     part("valid_known", "ap_valid_known"); v.arvalid <= 1'bx; tick(); v.arvalid <= 1'b0;
     part("ready_known", "ap_ready_known"); v.wready <= 1'bz; tick(); v.wready <= 1'b1;
 
@@ -109,9 +109,15 @@ module tb;
     part("aw_fixed_17", "ap_aw_shape");  aw(0, 32'h1000, 17, 3, FIXED);
     part("ar_wrap_3", "ap_ar_shape");    ar(0, 32'h1000, 3, 3, WRAP);
     part("ar_wrap_unaligned", "ap_ar_shape"); ar(0, 32'h1004, 4, 3, WRAP);
-    part("aw_4k", "ap_aw_4k");           aw(0, 32'h1ff8, 2);
-    part("ar_4k", "ap_ar_4k");           ar(0, 32'h1801, 256);              // 2 KiB from 0x801: the last beat ends at the boundary, so this is legal
-    ar(0, 32'h1808, 256);
+    part("ar_fixed_17", "ap_ar_shape");  ar(0, 32'h1000, 17, 3, FIXED);
+    part("aw_wrap_3", "ap_aw_shape");    aw(0, 32'h1000, 3, 3, WRAP);
+    part("aw_wrap_unaligned", "ap_aw_shape"); aw(0, 32'h1004, 4, 3, WRAP);
+    part("aw_4k_short", "ap_aw_4k");     aw(0, 32'h1ff8, 2);
+    // The first unaligned beat from 0x1801 uses seven bytes. The last byte is 0x1fff.
+    part("aw_4k_legal");                 aw(0, 32'h1801, 256);
+    part("aw_4k", "ap_aw_4k");           aw(0, 32'h1808, 256);
+    part("ar_4k_legal");                 ar(0, 32'h1801, 256);
+    part("ar_4k", "ap_ar_4k");           ar(0, 32'h1808, 256);
 
     part("cache_legal");                 v.awcache <= 4'hf; aw(0, 32'h1000, 1); w(1); b(0); v.arcache <= 4'h6; ar(0, 32'h1000, 1); r(0, 1); v.arcache <= 4'h1; ar(0, 32'h1000, 1); r(0, 1);
     part("aw_cache", "ap_aw_cache");     v.awcache <= 4'h4; aw(0, 32'h1000, 1);
