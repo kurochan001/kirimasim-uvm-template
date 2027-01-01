@@ -231,6 +231,8 @@ The [user manual](../manual/USER_MANUAL.md#when-a-run-fails) shows where to begi
 | --- | --- | --- |
 | `ap_...` | An assertion of an interface or of the design | A rule was broken in this cycle |
 | `APB_UNKNOWN`, `AXI4_UNKNOWN`, `IRQ_UNKNOWN` | A monitor | [X](../GLOSSARY.md#x) or Z where a value is needed |
+| `AHB_CONFIG` | The AHB agent at the end of elaboration | All agents sharing one `ahb_if` must agree on `checks_on` and `bus_view`. |
+| `AHB_OPEN` | The AHB monitor in the check phase | The test ended before a data phase completed or reset aborted it. |
 | `APB_CHECKS` | The APB agent at the end of elaboration | Its `checks_on` setting differs from the assertion switch on the interface. Give all agents sharing one `apb_if` the same setting. |
 | `APB_RESPONSE` | The monitor for APB | An error response that nobody expected, or none where one was expected |
 | `APB_ADAPTER`, `APB_RANDOMIZE` | The adapter and the sequence for APB | An item of another agent, no values that fit the constraints |
@@ -256,6 +258,8 @@ The [user manual](../manual/USER_MANUAL.md#when-a-run-fails) shows where to begi
 Each agent also prints every transfer it has seen at the verbosity `UVM_HIGH`, with the ID `APB_SEEN`, `AXI4_SEEN` or `IRQ_SEEN`.
 
 ## How the agents are tested
+
+The standalone [AHB-Lite monitor](../ahb-vip/contract.md) checks a combined bus and two subordinate ports. Its self-test expects one open data phase and one configuration conflict. It is independent of cmd_dma.
 
 An agent that overlooks an error makes every later test worthless. So each agent is tested without a design:
 

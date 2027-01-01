@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "sims"))
 
 import harness  # noqa: E402
 import run  # noqa: E402
+import sims_ahb  # noqa: E402
 
 LOG = """\
 UVM_INFO @ 0: reporter [RNTST] Running test t_bus...
@@ -48,6 +49,26 @@ class WrongParts(unittest.TestCase):
         finish, limit = {"end": {"reason": "finish"}}, {"end": {"reason": "time_limit"}}
         self.assertEqual(harness.finished(0, finish) + harness.finished(1, finish), [])
         self.assertTrue(harness.finished(4, limit) and harness.finished(0, limit) and harness.finished(2, None))
+
+
+class WrongEdges(unittest.TestCase):
+    LOG = ("PART route: ap_route\nEDGE 0: \nEDGE 1: ap_route\n"
+           "tb.sv:7: error: ap_route: wrong owner\nEDGE 2: \nPART idle: \nEDGE 3: \n")
+
+    def test_each_report_belongs_to_one_edge(self):
+        self.assertEqual(sims_ahb.wrong_edges(self.LOG), [])
+        error = "tb.sv:7: error: ap_route: wrong owner\n"
+        for bad in (self.LOG.replace(error, ""), self.LOG.replace(error, error * 2),
+                    self.LOG.replace(error + "EDGE 2: \n", "EDGE 2: \n" + error),
+                    self.LOG.replace(error, error.replace("ap_route", "ap_idle"))):
+            with self.subTest(bad=bad):
+                self.assertIn("edge 1:", sims_ahb.wrong_edges(bad)[0])
+
+    def test_edges_are_numbered_from_zero_without_gaps(self):
+        self.assertEqual(sims_ahb.wrong_edges("PART idle:\n"), ["no EDGE records"])
+        for index in (1, 3):
+            self.assertEqual(sims_ahb.wrong_edges(self.LOG.replace("EDGE 2:", f"EDGE {index}:")),
+                             [f"expected edge 2, got {index}"])
 
 
 class FindTest(unittest.TestCase):

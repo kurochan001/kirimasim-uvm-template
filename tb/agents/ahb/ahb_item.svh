@@ -1,0 +1,52 @@
+// Copyright (c) 2026 The kirimasim-uvm-template Authors
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// One accepted address and its own data phase. Do not use data on an error or abort.
+class ahb_item extends uvm_sequence_item;
+  logic [31:0] addr;
+  logic        write;
+  logic [1:0]  trans;
+  logic [2:0]  size;
+  logic [2:0]  burst;
+  logic [3:0]  prot;
+  logic        locked;
+  bit   [3:0]  lanes;
+  logic [31:0] data;
+  logic        resp;
+  longint unsigned start_cycle, end_cycle, wait_states;
+  bit was_reset, invalid;
+
+  `uvm_object_utils_begin(ahb_item)
+    `uvm_field_int(addr,        UVM_DEFAULT)
+    `uvm_field_int(write,       UVM_DEFAULT)
+    `uvm_field_int(trans,       UVM_DEFAULT)
+    `uvm_field_int(size,        UVM_DEFAULT)
+    `uvm_field_int(burst,       UVM_DEFAULT)
+    `uvm_field_int(prot,        UVM_DEFAULT)
+    `uvm_field_int(locked,      UVM_DEFAULT)
+    `uvm_field_int(lanes,       UVM_DEFAULT)
+    `uvm_field_int(data,        UVM_DEFAULT)
+    `uvm_field_int(resp,        UVM_DEFAULT)
+    `uvm_field_int(start_cycle, UVM_DEFAULT | UVM_NOCOMPARE)
+    `uvm_field_int(end_cycle,   UVM_DEFAULT | UVM_NOCOMPARE)
+    `uvm_field_int(wait_states, UVM_DEFAULT | UVM_NOCOMPARE)
+    `uvm_field_int(was_reset,   UVM_DEFAULT)
+    `uvm_field_int(invalid,     UVM_DEFAULT)
+  `uvm_object_utils_end
+
+  function new(string name = "ahb_item");
+    super.new(name);
+  endfunction
+
+  function bit completed();
+    return !was_reset && !invalid && !$isunknown(resp);
+  endfunction
+
+  function bit okay();
+    return completed() && !resp;
+  endfunction
+
+  function string convert2string();
+    return $sformatf("addr=%08h write=%b size=%0d lanes=%h data=%08h resp=%b waits=%0d cycles=%0d..%0d reset=%b invalid=%b",
+                     addr, write, size, lanes, data, resp, wait_states, start_cycle, end_cycle, was_reset, invalid);
+  endfunction
+endclass

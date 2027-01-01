@@ -302,7 +302,7 @@ For an APB register model, choose one prediction path. If refused accesses leave
 
 ### How it was checked
 
-- `tests/sims/run.py` runs the self-tests `apb`, `axi4_mem` and `irq`, and the rule tests `apb_rules` and `axi4_rules`. The rule tests break each of the 39 assertions.
+- `tests/sims/run.py` runs the self-tests `apb`, `axi4_mem`, `irq` and `ahb`. The rule tests `apb_rules` and `axi4_rules` break each of the 39 assertions on those two buses. `ahb_rules` checks all 14 assertions of the AHB-Lite profile.
 - `apb_shared` selects between two peripherals and checks conflicting assertion settings. `apb_ral` checks automatic and explicit prediction in separate runs. See the [APB interface contract](../apb-vip/contract.md) for the outcomes.
 - 57 faults were planted in the agents, once, by hand. The first versions of the tests missed 15 of them. The tests were extended, and find all now.
 - A session without sight of the assertions wrote 139 parts that break a rule. Two were not reported, because a rule on AxCACHE was missing. It was added. None of its 58 legal parts was reported ([record](../notes/m3-trials.md)).

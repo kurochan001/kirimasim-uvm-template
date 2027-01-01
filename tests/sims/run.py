@@ -6,6 +6,9 @@
 
 The simulations stand in the files sims_*.py beside this one, so a design adds a file of its own.
 
+sims_ahb.py: `ahb` replays the address and data phases at three ports. `ahb_rules` checks
+the assertion label, count and edge of each deliberate violation.
+
 sims_common.py: `sync_bit` checks the fixed and randomized delay of twelve level synchronizers.
 `sync_fifo` gives the FIFO random inputs and compares it with a queue. `apb`,
 `axi4_mem` and `irq` are the self-tests of the agents, without a design. `apb_rules` and `axi4_rules`
