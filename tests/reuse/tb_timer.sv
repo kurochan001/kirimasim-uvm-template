@@ -19,6 +19,7 @@ package timer_test_pkg;
     apb_reg_adapter    adapter;
     tb_reg_ops         ops;
     tb_goals           goals;
+    uvm_tlm_analysis_fifo #(apb_item) seen;
 
     function new(string name, uvm_component parent);
       super.new(name, parent);
@@ -38,9 +39,11 @@ package timer_test_pkg;
       adapter.supports_byte_enable = 1'b0;
       ops = tb_reg_ops::type_id::create("ops");
       goals = tb_goals::type_id::create("goals");
+      seen = new("seen", this);
     endfunction
 
     virtual function void connect_phase(uvm_phase phase);
+      agent.ap.connect(seen.analysis_export);
       regs.default_map.set_sequencer(agent.sequencer, adapter);
       regs.default_map.set_auto_predict(1);
     endfunction
@@ -55,16 +58,21 @@ package timer_test_pkg;
       regs.reset();
       reset_values.model = regs; reset_values.start(null);
       bits.model = regs; bits.start(null);
+      seen.flush();
       ops.write(regs.CTRL, 0);
       // The limits of PERIOD
       cfg.err_mode = APB_ERR_EXPECTED;
       ops.write(regs.PERIOD, 0, 1'b1);
       cfg.err_mode = APB_ERR_UNEXPECTED;
       ops.write(regs.PERIOD, 10);
+      if (regs.PERIOD.get_mirrored_value() !== 10)
+        `uvm_error("REG_MIRROR", "successful PERIOD write did not predict 10")
       ops.check(regs.PERIOD, 10);
       ops.write(regs.CTRL, 1);
       cfg.err_mode = APB_ERR_EXPECTED;
       ops.write(regs.PERIOD, 20, 1'b1);
+      if (regs.PERIOD.get_mirrored_value() !== 10)
+        `uvm_error("REG_MIRROR", "refused PERIOD write changed the mirror")
       cfg.err_mode = APB_ERR_UNEXPECTED;
       goals.hit("a write outside the limits is refused");
       clk_rst.wait_cycles(35);
@@ -82,6 +90,21 @@ package timer_test_pkg;
     endtask
 
     virtual function void report_phase(uvm_phase phase);
+      apb_item tr;
+      int operations = 0, refused = 0;
+      while (seen.try_get(tr)) begin
+        operations++;
+        if (!tr.completed() || tr.strb != (tr.write ? 4'hf : 4'h0))
+          `uvm_error("REG_TRANSFER", tr.convert2string())
+        if (tr.slverr) begin
+          refused++;
+          if (!tr.write || tr.addr != regs.PERIOD.get_address() || tr.wdata != (refused == 1 ? 0 : 20))
+            `uvm_error("REG_REFUSED", tr.convert2string())
+        end
+      end
+      if (operations != ops.operations || refused != 2)
+        `uvm_error("REG_ACCOUNT", $sformatf("observed %0d of %0d operations, %0d refused",
+                                          operations, ops.operations, refused))
       ops.report();
       goals.report();
     endfunction

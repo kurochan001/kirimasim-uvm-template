@@ -46,6 +46,22 @@ package model_pkg;
       r.read(status, got);
       if (status != UVM_IS_OK || got[31:0] !== wrote[31:0])
         `uvm_error("REG_READBACK", $sformatf("%s: wrote %h, read %h", r.get_name(), wrote, got))
+      if (r.get_mirrored_value() !== got)
+        `uvm_error("REG_MIRROR", $sformatf("%s: mirror differs from readback %h", r.get_name(), got))
+    endtask
+
+    // The high field shares a whole-word register with COUNT in the low byte.
+    task check_high_field();
+      uvm_status_e status;
+      uvm_reg_data_t got;
+      model.INT_COALESCE.write(status, 32'h0007_0005);
+      if (status != UVM_IS_OK) `uvm_error("REG_STATUS", "could not set COUNT and TIMEOUT")
+      model.INT_COALESCE.TIMEOUT.write(status, 16'habcd);
+      if (status != UVM_IS_OK || model.INT_COALESCE.get_mirrored_value() !== 32'habcd_0005)
+        `uvm_error("REG_MIRROR", "TIMEOUT field write did not preserve COUNT in the mirror")
+      model.INT_COALESCE.read(status, got);
+      if (status != UVM_IS_OK || got !== 32'habcd_0005)
+        `uvm_error("REG_READBACK", $sformatf("TIMEOUT and COUNT read back as %h", got))
     endtask
 
     task run_phase(uvm_phase phase);
@@ -65,6 +81,7 @@ package model_pkg;
         foreach (model.SQ_SIZE[n]) check_write_read(model.SQ_SIZE[n]);
         foreach (model.SQ_WEIGHT[n]) check_write_read(model.SQ_WEIGHT[n]);
       end
+      check_high_field();
       phase.drop_objection(this);
     endtask
 
@@ -74,6 +91,8 @@ package model_pkg;
       while (seen.try_get(t)) begin
         accesses++;
         if (!t.completed() || t.slverr) failed++;
+        if (t.strb != (t.write ? 4'hf : 4'h0))
+          `uvm_error("REG_STROBES", t.convert2string())
       end
       `uvm_info("REGISTERS", $sformatf("REGISTERS: operations %0d failed %0d", accesses, failed), UVM_NONE)
     endfunction
