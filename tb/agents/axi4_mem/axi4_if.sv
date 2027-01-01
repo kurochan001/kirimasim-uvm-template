@@ -22,6 +22,7 @@ interface axi4_if (input logic clk, input logic rst_n);
   logic [BYTES-1:0]  wstrb;
   logic              awvalid, awready, wvalid, wready, wlast, bvalid, bready, arvalid, arready, rvalid, rready, rlast;
 
+  bit          manager_bound, memory_bound;
   bit          checks_on = 1'b1;
   cycle_t      cycle = 0;        // rising edges of clk since the start, for the times in items and messages
   always @(posedge clk) cycle <= cycle + 1;

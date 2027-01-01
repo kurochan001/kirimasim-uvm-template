@@ -178,5 +178,45 @@ def axi4_width(work: Path) -> list[str]:
     return reasons
 
 
+MANAGER = "tb/agents/axi4_manager"
+
+
+def run_manager(work: Path, name: str, width: int, independent: bool, flags: list[str],
+                seed: int = 1, fault: str = "") -> tuple[str, list[str]]:
+    selects = ["+define+KIRIMA_TEST_TARGET"] if independent else []
+    options = [f"+{fault}"] if fault else []
+    args = [*uvm(), *width_flags(width), *selects, *flags, *AXI4_FILES, f"+incdir+{TESTS}", f"+incdir+{MANAGER}",
+            f"{MANAGER}/axi4_manager_pkg.sv", f"{TESTS}/tb_axi4_manager.sv", *options,
+            "+UVM_TESTNAME=t_axi4_manager", f"--seed={seed}"]
+    code, log, result = simulate(work, name, args)
+    reasons = finished(code, result) + exact_reports(log)
+    completed = 2 if fault else 21
+    header = f"MANAGER independent={int(independent)} dw={width} completed={completed} peak="
+    if (code != int(fault == "BAD_ID") or "Running test t_axi4_manager..." not in log
+            or not re.search(r"^CHECKS [1-9]\d*$", log, re.MULTILINE)
+            or not any(line.startswith(header) for line in log.splitlines())):
+        reasons.append(f"expected t_axi4_manager and {header}")
+    expected = {"": "[AXI4_REQUEST] cannot drive write", "BAD_ID": "[AXI4_RESPONSE] R id=1 has no request",
+                "BAD_BYTE": "[AXI4_DATA] R id=0 beat=0 addr=00000100"}[fault]
+    if log.count(expected) != 1:
+        reasons.append(f"expected one diagnostic containing {expected}")
+    return log, reasons
+
+
+def axi4_manager(work: Path) -> list[str]:
+    reasons = []
+    for _, width, _ in PROFILES:
+        for independent, seed in ((True, 1), (False, 1), (False, 2)):
+            peer = "target" if independent else "memory"
+            name = f"axi4_manager_{peer}_{width}_{seed}"
+            _, found = run_manager(work, name, width, independent, [], seed)
+            reasons += [f"{name}: {why}" for why in found]
+    for fault in ("BAD_BYTE", "BAD_ID"):
+        name = f"axi4_manager_{fault.lower()}"
+        _, found = run_manager(work, name, 64, True, [], fault=fault)
+        reasons += [f"{name}: {why}" for why in found]
+    return reasons
+
+
 SIMS = {"axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "axi4_matrix": axi4_matrix,
-        "axi4_order": axi4_order, "axi4_width": axi4_width}
+        "axi4_order": axi4_order, "axi4_width": axi4_width, "axi4_manager": axi4_manager}

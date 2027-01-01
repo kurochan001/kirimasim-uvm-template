@@ -25,6 +25,8 @@ class axi4_mem_agent extends uvm_agent;
     monitor.cfg = cfg;
     if (cfg.coverage_on) coverage = axi4_mem_coverage::type_id::create("coverage", this);
     if (is_active == UVM_ACTIVE) begin
+      if (cfg.vif.memory_bound) `uvm_fatal("AXI4_CONFIG", "an axi4_if can have only one active memory")
+      cfg.vif.memory_bound = 1;
       memory = axi4_memory::type_id::create("memory", this);
       responder = axi4_mem_responder::type_id::create("responder", this);
       responder.cfg = cfg; responder.memory = memory;

@@ -242,8 +242,11 @@ The [user manual](../manual/USER_MANUAL.md#when-a-run-fails) shows where to begi
 | `APB_RESPONSE` | The monitor for APB | An error response that nobody expected, or none where one was expected |
 | `APB_ADAPTER`, `APB_RANDOMIZE` | The adapter and the sequence for APB | An item of another agent, no values that fit the constraints |
 | `APB_LIMIT`, `APB_BROKEN`, `APB_OPEN` | The driver or the monitor for APB | Too many wait states, a transfer that was dropped, a transfer that is open at the end |
-| `AXI4_CONFIG` | The AXI4 agent at the end of elaboration | Agents sharing one `axi4_if` must agree on `checks_on`. |
-| `AXI4_STRAY`, `AXI4_OPEN` | The monitor for AXI4 | Data or a response without a request, a burst that is open at the end |
+| `AXI4_CONFIG` | AXI4 agents | Check the virtual interface, one driver per side, positive manager limit and common `checks_on` setting. |
+| `AXI4_STRAY` | The AXI4 monitor | Accepted data or a response without a matching request. |
+| `AXI4_OPEN` | The AXI4 monitor or manager | A request or unmatched data is still pending at the end. |
+| `AXI4_REQUEST` | The AXI4 manager | An invalid request was rejected before driving the pins. |
+| `AXI4_RESPONSE` | The AXI4 manager | Check the response ID, payload, beat count and completion order. |
 | `CFG` | An agent | A setting or the interface is missing |
 | `SCB_FETCH`, `SCB_COMMAND`, `SCB_DOORBELL` | The scoreboard | A fetch that is not allowed, another command in memory than the test wrote, a doorbell without its commands |
 | `SCB_DATA`, `SCB_STROBE`, `SCB_BURST`, `SCB_STRAY` | The scoreboard | Wrong data, wrong strobes, a burst at another place or of another length, a burst that no command needs |
