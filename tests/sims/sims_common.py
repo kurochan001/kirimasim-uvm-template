@@ -54,11 +54,12 @@ def sync_fifo(work: Path) -> list[str]:
     return counted(work, "sync_fifo", [*sources("sync_fifo"), "tests/sims/fifo/tb_sync_fifo.sv", "--seed=1"])
 
 
-def agent(work: Path, name: str, files: list[str], seeds: Sequence[int] = (1,), tests: str = TESTS) -> list[str]:
-    """The self-test t_<name> of an agent, in the file tb_<name>.sv of the directory tests."""
+def agent(work: Path, name: str, files: list[str], seeds: Sequence[int] = (1,), tests: str = TESTS,
+          bench: str | None = None) -> list[str]:
+    """Run t_<name> in tb_<name>.sv, or in a shared bench when several tests use the same fixture."""
     reasons = []
     for seed in seeds:
-        code, log, result = simulate(work, f"{name}_{seed}", [*uvm(), *files, f"{tests}/tb_{name}.sv", f"+UVM_TESTNAME=t_{name}", f"--seed={seed}"])
+        code, log, result = simulate(work, f"{name}_{seed}", [*uvm(), *files, f"{tests}/tb_{bench or name}.sv", f"+UVM_TESTNAME=t_{name}", f"--seed={seed}"])
         found = finished(code, result) + wrong_parts(log)
         if f"Running test t_{name}..." not in log or not re.search(r"^CHECKS [1-9]\d*$", log, re.MULTILINE):
             found.append(f"t_{name} did not run, or it has no count of checks")
@@ -75,7 +76,12 @@ def rules(work: Path, name: str, interface: str, files: list[str], tests: str = 
 
 
 def apb(work: Path) -> list[str]:
-    return agent(work, "apb", APB_FILES, seeds=(1, 2))
+    return agent(work, "apb", [*APB_FILES, f"+incdir+{TESTS}"], seeds=(1, 2))
+
+
+def apb_ral(work: Path) -> list[str]:
+    return [f"{mode}: {reason}" for mode in ("auto", "explicit")
+            for reason in agent(work, f"apb_{mode}", [*APB_FILES, f"+incdir+{TESTS}"], bench="apb")]
 
 
 def apb_rules(work: Path) -> list[str]:
@@ -181,6 +187,7 @@ def reuse(work: Path) -> list[str]:
 
 
 SIMS: dict[str, Callable[[Path], list[str]]] = {
-    "apb_shared": apb_shared,
-    "sync_bit": sync_bit, "sync_fifo": sync_fifo, "gaps": gaps, "apb": apb, "apb_rules": apb_rules, "axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "irq": irq,
+    "sync_bit": sync_bit, "sync_fifo": sync_fifo, "gaps": gaps,
+    "apb": apb, "apb_rules": apb_rules, "apb_shared": apb_shared, "apb_ral": apb_ral,
+    "axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "irq": irq,
     "new_agent": new_agent, "reuse": reuse}

@@ -10,6 +10,7 @@ sims_common.py: `sync_bit` checks the fixed and randomized delay of twelve level
 `sync_fifo` gives the FIFO random inputs and compares it with a queue. `apb`,
 `axi4_mem` and `irq` are the self-tests of the agents, without a design. `apb_rules` and `axi4_rules`
 break each rule of an interface, and see that the assertion of that rule reports it, and no other.
+`apb_shared` checks two peripheral ports. `apb_ral` checks automatic and explicit register prediction.
 `new_agent` writes two skeletons with scripts/new_agent.py, and runs both tests of each.
 `gaps` checks both fixed examples and remaining diagnostics in docs/notes/tool-gaps.md. `reuse` runs the register
 test of a second design, tests/reuse, with the shared parts alone.

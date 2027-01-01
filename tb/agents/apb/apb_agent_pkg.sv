@@ -25,5 +25,6 @@ package apb_agent_pkg;
   `include "apb_read_seq.svh"
   `include "apb_random_seq.svh"
   `include "apb_reg_adapter.svh"
+  `include "apb_reg_predictor.svh"
 
 endpackage

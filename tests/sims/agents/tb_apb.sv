@@ -172,23 +172,41 @@ module tb;
     endfunction
   endclass
 
-  // One field. The register layer writes a field alone, with its strobes, when the word has no other.
+  // Count actual field predictions, including repeated writes of the same value.
+  class prediction_log extends uvm_reg_cbs;
+    int unsigned count;
+    function new();
+      super.new("prediction_log");
+    endfunction
+
+    virtual function void post_predict(input uvm_reg_field fld, input uvm_reg_data_t previous,
+                                       inout uvm_reg_data_t value, input uvm_predict_e kind,
+                                       input uvm_door_e path, input uvm_reg_map map);
+      count++;
+    endfunction
+  endclass
+
   class word_reg extends uvm_reg;
     `uvm_object_utils(word_reg)
     rand uvm_reg_field field;
     int unsigned       width = 32;
+    int unsigned       lsb = 0;
+    prediction_log predictions;
+
     function new(string name = "word_reg");
       super.new(name, 32, UVM_NO_COVERAGE);
     endfunction
     virtual function void build();
       field = uvm_reg_field::type_id::create("field");
-      field.configure(this, width, 0, "RW", 0, 0, 1, 1, 1);
+      field.configure(this, width, lsb, "RW", 0, 0, 1, 1, 1);
+      predictions = new();
+      uvm_reg_field_cb::add(field, predictions);
     endfunction
   endclass
 
   class word_block extends uvm_reg_block;
     `uvm_object_utils(word_block)
-    rand word_reg inside_reg, byte_reg, outside_reg;
+    rand word_reg inside_reg, byte_reg, outside_reg, upper_reg;
     function new(string name = "word_block");
       super.new(name, UVM_NO_COVERAGE);
     endfunction
@@ -198,6 +216,12 @@ module tb;
       byte_reg    = word_reg::type_id::create("byte_reg");
       outside_reg = word_reg::type_id::create("outside_reg");
       byte_reg.width = 8;
+      upper_reg = word_reg::type_id::create("upper_reg");
+      upper_reg.width = 8;
+      upper_reg.lsb = 8;
+      upper_reg.configure(this);
+      upper_reg.build();
+      default_map.add_reg(upper_reg, 32'h10);
       inside_reg.configure(this);
       byte_reg.configure(this);
       outside_reg.configure(this);
@@ -211,9 +235,7 @@ module tb;
     endfunction
   endclass
 
-  class t_apb extends uvm_test;
-    `uvm_component_utils(t_apb)
-
+  virtual class apb_test_base extends uvm_test;
     apb_cfg         cfg, passive_cfg, silent_cfg;
     apb_agent       agent, passive, unchecked;
     apb_listener    seen, seen_passive, driven;
@@ -290,6 +312,19 @@ module tb;
       expect_that(seq.data == tr.rdata, "the read sequence returns the data of its item");
     endtask
 
+    task pulse_reset(int cycles);
+      rst_n <= 1'b0;
+      repeat (cycles) @(posedge clk);
+      rst_n <= 1'b1;
+    endtask
+  endclass
+
+  class t_apb extends apb_test_base;
+    `uvm_component_utils(t_apb)
+    function new(string name, uvm_component parent);
+      super.new(name, parent);
+    endfunction
+
     task series(int unsigned count, bit [31:0] last_addr, int unsigned max_idle = 4);
       automatic apb_random_seq seq = apb_random_seq::type_id::create("seq");
       seq.count     = count;
@@ -362,12 +397,6 @@ module tb;
         expect_that(mem.log[i].setup_cycle == mem.log[i-1].end_cycle + 1, "a transfer follows without an idle cycle");
       mem.force_waits = -1;
       end_part();
-    endtask
-
-    task pulse_reset(int cycles);
-      rst_n <= 1'b0;
-      repeat (cycles) @(posedge clk);
-      rst_n <= 1'b1;
     endtask
 
     // Each reset strikes another moment: a wait state, the setup phase, the first edge of the setup phase, idle.
@@ -685,6 +714,8 @@ module tb;
     endfunction
 
   endclass
+
+  `include "tb_apb_ral.svh"
 
   initial run_test();
 endmodule

@@ -1,16 +1,12 @@
 // Copyright (c) 2026 The kirimasim-uvm-template Authors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // The environment of cmd_dma. Every test builds the same one, so that the coverage of two runs can be merged.
-class cmd_dma_reg_predictor extends uvm_reg_predictor #(apb_item);
+// Preserve the example's factory type. A refused access leaves its registers unchanged.
+class cmd_dma_reg_predictor extends apb_reg_predictor;
   `uvm_component_utils(cmd_dma_reg_predictor)
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
-  endfunction
-
-  // UVM's predictor changes the mirror after a refused access too. Here the register kept its value
-  virtual function void write(apb_item tr);
-    if (tr.completed() && !tr.slverr) super.write(tr);
   endfunction
 endclass
 
