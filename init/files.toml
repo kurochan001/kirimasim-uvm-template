@@ -235,6 +235,8 @@ development = [
   "CONTRIBUTING.md",
   "SECURITY.ja.md",
   "SECURITY.md",
+  "docs/OPEN_SOURCE_TOOLS.ja.md",
+  "docs/OPEN_SOURCE_TOOLS.md",
   "docs/ddr/PLAN.ja.md",
   "docs/ddr/PLAN.md",
   "docs/diagrams/create_flow.ja.svg",

@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-[Open-source tools and approved uses](OPEN_SOURCE_TOOLS.md)
+[Tools and uses approved for the template](https://github.com/kurochan001/kirimasim-uvm-template/blob/main/docs/OPEN_SOURCE_TOOLS.md)
 
 A map of the documents: what to read first, by reader and by task. Documents that a later milestone writes are listed at the end.
 

@@ -2,7 +2,7 @@
 
 [日本語](FAQ.ja.md) · This English text is the main version; where the two differ, this text holds.
 
-Before using a result as evidence, check the conditions in [open-source tools and approved uses](OPEN_SOURCE_TOOLS.md).
+The [approved tools and uses](https://github.com/kurochan001/kirimasim-uvm-template/blob/main/docs/OPEN_SOURCE_TOOLS.md) apply to the template itself. Check the derivative project’s own policy before using a result as evidence there.
 
 Questions met while building and using the environment. Each milestone adds its own.
 
