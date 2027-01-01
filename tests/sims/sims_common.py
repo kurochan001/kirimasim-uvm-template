@@ -82,6 +82,10 @@ def apb_rules(work: Path) -> list[str]:
     return rules(work, "apb_rules", f"{APB}/apb_if.sv", [])
 
 
+def apb_shared(work: Path) -> list[str]:
+    return agent(work, "apb_shared", APB_FILES)
+
+
 def axi4_mem(work: Path) -> list[str]:
     return agent(work, "axi4_mem", AXI4_FILES, seeds=(1, 2))
 
@@ -177,5 +181,6 @@ def reuse(work: Path) -> list[str]:
 
 
 SIMS: dict[str, Callable[[Path], list[str]]] = {
+    "apb_shared": apb_shared,
     "sync_bit": sync_bit, "sync_fifo": sync_fifo, "gaps": gaps, "apb": apb, "apb_rules": apb_rules, "axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "irq": irq,
     "new_agent": new_agent, "reuse": reuse}

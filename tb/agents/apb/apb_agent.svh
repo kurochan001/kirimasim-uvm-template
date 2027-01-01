@@ -39,4 +39,11 @@ class apb_agent extends uvm_agent;
     if (driver != null) driver.seq_item_port.connect(sequencer.seq_item_export);
   endfunction
 
+  // The last agent built on a shared bus wrote the assertion switch. Check every
+  // agent's setting now, before the driver can suspend assertions for recovery.
+  function void end_of_elaboration_phase(uvm_phase phase);
+    if (cfg.vif.checks_on != cfg.checks_on)
+      `uvm_error("APB_CHECKS", "all agents on the same apb_if must agree on checks_on")
+  endfunction
+
 endclass

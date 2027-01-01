@@ -67,3 +67,15 @@ Run the [baseline commands](PLAN.md#baseline) on the pinned tools. Both seeds pa
 In a scratch copy of `registers`, just before the first outside write, leave automatic prediction enabled. Set memory word 2 to `0xb1c2d3e4`, force one wait with `unknown = READY`, and read `inside_reg`. Disable interface assertions only for that injection, expect two monitor diagnostics and restore the settings. Both seeds passed 1,281 checks. The driver counted one wait and completed. Both monitors reported the unknown. The mirror changed from `0x01020304` to `0xb1c2d3e4`. The totals of `cp_write` and `cp_end` stayed at 373 and 379 samples in each run. The added gap changed idle bins.
 
 Preserve this behavior as a compatibility case and keep the protocol diagnostic. P1 checks byte effects and phase boundaries. P2 must compare automatic and explicit prediction, including which path publishes a suspect value. An automatic mirror update alone cannot establish bus validity. Human review, narrow profiles and a reusable completer remain open.
+
+## P1 boundary checks
+
+At the end of elaboration, the agent now reports `APB_CHECKS` if its setting differs from the assertion switch on its interface. Give all observers of the same bus the same `checks_on` value. Use a separate interface when checks have to differ.
+
+Run the following with a fresh directory. The [shared-bus test](../../tests/sims/agents/tb_apb_shared.sv) sends 24 requests through two peripheral ports. Each port sees all enable pulses. The test expects exactly one configuration error on a separate pair of observers.
+
+```sh
+python3 tests/sims/run.py --only apb apb_rules apb_shared regs_model reuse --out work/apb-p1
+```
+
+On 2027-01-01 both seeds passed 1,646 checks. The shared-bus test passed 99 checks and the rule test passed 40 parts. The directed transfers exercise 16 masks, eight protection values, waits up to 64 and a response across cycle counter rollover. In separate scratch copies, replying on wait six instead of seven and reversing the lane enables each triggered `SELF_TEST` in the mask test. The runner rejected both logs even though the simulator returned zero.
