@@ -253,6 +253,8 @@ development = [
   "docs/axi4-vip/PLAN.md",
   "docs/axi4-vip/contract.ja.md",
   "docs/axi4-vip/contract.md",
+  "docs/axi4-vip/usage.ja.md",
+  "docs/axi4-vip/usage.md",
   "docs/ddr/PLAN.ja.md",
   "docs/ddr/PLAN.md",
   "docs/diagrams/create_flow.ja.svg",

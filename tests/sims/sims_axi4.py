@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 import re
 from pathlib import Path
@@ -218,5 +219,48 @@ def axi4_manager(work: Path) -> list[str]:
     return reasons
 
 
+def reuse_samples(path: Path, watching: bool) -> list[str]:
+    if not path.is_file():
+        return ["no reuse coverage file"]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema") != "kirimasim.coverage/1":
+        return ["unexpected coverage schema"]
+    instances = []
+    for item in data["instances"]:
+        group = item["type"].split("::")[-1]
+        samples = sum(p["hits"] for p in cov_report.counted_bins(data)
+                      if p["instance"] == item["id"] and p["label"] == "cp_write")
+        instances.append((group, samples))
+    expected = [("cg_burst", 21), ("cg_time", 21)] * (2 if watching else 1)
+    if sorted(instances) != sorted(expected):
+        return [f"expected 21 completions per group on each observer, got {instances}"]
+    return []
+
+
+def axi4_reuse(work: Path) -> list[str]:
+    reasons = []
+    for independent in (True, False):
+        traces = []
+        for watching in (False, True):
+            name = f"axi4_reuse_{'target' if independent else 'memory'}_{'on' if watching else 'off'}"
+            path = work / f"{name}.coverage.json"
+            flags = ["+AXI4_TRACE", f"--coverage={path}"]
+            if watching:
+                flags.append("+AXI4_OBSERVER")
+            log, found = run_manager(work, name, 64, independent, flags)
+            trace = [line for line in log.splitlines() if line.startswith("PINS ")]
+            if not trace or f"OBSERVER {int(watching)}" not in log.splitlines():
+                found.append("missing trace or incorrect observer setting")
+            traces.append(trace)
+            found += reuse_samples(path, watching)
+            reasons += [f"{name}: {why}" for why in found]
+        for edge, (off, on) in enumerate(itertools.zip_longest(*traces)):
+            if off != on:
+                reasons.append(f"independent={independent}, first observer difference at edge {edge}: {off} vs {on}")
+                break
+    return reasons
+
+
 SIMS = {"axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "axi4_matrix": axi4_matrix,
-        "axi4_order": axi4_order, "axi4_width": axi4_width, "axi4_manager": axi4_manager}
+        "axi4_order": axi4_order, "axi4_width": axi4_width, "axi4_manager": axi4_manager,
+        "axi4_reuse": axi4_reuse}

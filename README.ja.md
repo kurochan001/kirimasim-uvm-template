@@ -49,6 +49,7 @@
 | やりたいこと | 最初に読むもの |
 | --- | --- |
 | UVM の検証環境がどんなものかを見る | [検証環境の説明](docs/guide/environment.ja.md) |
+| 別の設計にエージェントを接続する | [APB](docs/apb-vip/usage.ja.md) · [AHB-Lite](docs/ahb-vip/usage.ja.md) · [AXI4](docs/axi4-vip/usage.ja.md) |
 | テンプレートのまま動かす | [git clone から最初の UVM テスト、波形、スモーク回帰まで](docs/learn/00-run-template.ja.md)・[フォーマル検証と反例の再現](docs/learn/00-run-template.ja.md#7-フォーマル検証) |
 | 制約付きランダム検証を試す | [4 KiB 境界の手前で COPY の長さをランダムに選び、カバレッジとシードの再現性を確認する](docs/learn/00-run-template.ja.md#9-制約付きランダム検証) |
 | 未達のカバーを調べる | [kirimasim-unr の到達例から UVM に 1 ケース追加し、カバーを確認する](docs/learn/00-run-template.ja.md#8-unr-で未達の原因を調べて検証パターンを追加する)・[どの入力で、何サイクル目に、どのプロパティが破れるかを調べ、Surfer で波形を見る](docs/learn/00-run-template.ja.md#10-未達の場合がどのプロパティを破るかを調べる) |
@@ -133,7 +134,7 @@ python3 scripts/dv.py create --name my_block --output ../my_block --git-init --a
 | --- | --- | --- |
 | `docs/` | 手引き、マニュアル、プロンプト、テンプレート、記録 | 題材についての部分を除いて残る |
 | `rtl/` | 題材の設計と FIFO | 自分で書く。FIFO は残る |
-| `tb/agents/`、`tb/common/` | APB、AXI4、割り込みのエージェント、クロック、リセット、補助の部品 | 残る |
+| `tb/agents/`、`tb/common/` | APB、AHB-Lite、AXI4、割り込みのエージェント、クロック、リセット、補助の部品 | 残る |
 | `tb/` のほかの部分 | 題材の検証環境、モデル、チェッカー、テスト | 自分で書く |
 | `vplan/` | 検証項目表、計画、仕様書の文章 | 自分で作る |
 | `mutants/` | 入れるバグ | 自分で書く。FIFO のものは残る |

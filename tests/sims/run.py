@@ -21,6 +21,7 @@ counts the reports of each AXI4 rule. `axi4_matrix` separates normal responses f
 `axi4_order` checks ordering, stalls, reset, unknown response IDs and shared configuration.
 `axi4_width` checks three width sets and two independent memories per build.
 `axi4_manager` tests the manager with both a handwritten target and a memory agent.
+`axi4_reuse` compares the five channels and coverage with and without a passive observer.
 
 sims_common.py: `sync_bit` checks the fixed and randomized delay of twelve level synchronizers.
 `sync_fifo` gives the FIFO random inputs and compares it with a queue. `apb`

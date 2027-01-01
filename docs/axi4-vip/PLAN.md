@@ -2,19 +2,19 @@
 
 [日本語](PLAN.ja.md) · This English text is the main version. Where the two differ, this text holds.
 
-2027-01-01 · The plan covers memory-mapped AXI4. It leaves the [template milestones](../PLAN.md#15-milestones), the cmd_dma specification and all approved verification items unchanged. V0 starts with the recommended memory subordinate and passive observer, one width set per build. See the [V0 contract and baseline](contract.md).
+2027-01-01 · The plan covers memory-mapped AXI4. It leaves the [template milestones](../PLAN.md#15-milestones), the cmd_dma specification and all approved verification items unchanged. V0 starts with the recommended memory subordinate and passive observer, one width set per build. See the [V0–V3 contract and results](contract.md) and [V4–V5 manager and reuse guide](usage.md).
 
 ## What a user should be able to do
 
 | Device under test | What the user connects | Evidence of success |
 | --- | --- | --- |
 | Manager such as a DMA controller | An active memory subordinate | Reads return the expected bytes. Stalls, delays and error responses repeat with the same inputs. |
-| Subordinate such as a memory controller | An active manager with sequences, proposed in V4 | Requests come from the VIP. An independent checker compares the responses and memory effects. |
+| Subordinate such as a memory controller | An active manager with sequences from V4 | Requests come from the VIP. An independent checker compares the responses and memory effects. |
 | A bus already driven at both ends | A passive monitor and protocol checks | No pin is driven by the monitor. Each completed burst has one record with the right ID, beats and timing. |
 
 First deliver the memory subordinate and passive monitor on several bus widths. Then add the manager. This lets projects that already have a manager use the first delivery while the stimulus API is being reviewed. Keep the three roles in this repository until a second design demonstrates what can be shared.
 
-Today [axi4_mem_agent](../../tb/agents/axi4_mem/axi4_mem_agent.svh) can respond or just observe. The manager in the self-test lives inside the testbench. An application cannot yet pick it up as a UVM agent. [axi4_pkg](../../tb/agents/axi4_mem/axi4_pkg.sv) fixes one set of widths for a simulation. Keep the memory responder callable on the accepting clock edge so a zero-delay request can still get a response on the next cycle.
+At the baseline [axi4_mem_agent](../../tb/agents/axi4_mem/axi4_mem_agent.svh) could respond or just observe. The original testbench manager remains an independent peer for the memory agent. V4 adds a separate reusable manager. [axi4_pkg](../../tb/agents/axi4_mem/axi4_pkg.sv) fixes one set of widths for a simulation. Keep the memory responder callable on the accepting clock edge so a zero-delay request can still get a response on the next cycle.
 
 ## Baseline and two findings
 
@@ -98,4 +98,4 @@ For each step keep the commands, tool revisions, profile, seeds, expected diagno
 
 Run the agent and rule tests on each change. For changes to the environment, follow the [full regression procedure](../../HANDOFF.md#first-work), then update progress. Run formal checks without competing workloads. Before a push run `python3 tools/local_ci.py --strict`. Validate reuse with the existing `init` check and a separate copy created with `dv.py init`. Keep the new agent and tests independent of the example. Record the chosen profiles and exclusions in the project guide before claiming support.
 
-V4, optional signals, a new dependency and publication each require a later decision.
+Optional signals, a new dependency and publication each require a separate decision.

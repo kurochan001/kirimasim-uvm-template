@@ -22,6 +22,15 @@ module tb;
 `else
   localparam bit INDEPENDENT = 0;
 `endif
+  always @(posedge clk)
+    if ($test$plusargs("AXI4_TRACE"))
+      $display("PINS %0d %b %b %b %b %b %b", bus.cycle, rst_n,
+               {bus.awvalid,bus.awready,bus.awid,bus.awaddr,bus.awlen,bus.awsize,bus.awburst,bus.awcache,bus.awprot},
+               {bus.wvalid,bus.wready,bus.wdata,bus.wstrb,bus.wlast},
+               {bus.bvalid,bus.bready,bus.bid,bus.bresp},
+               {bus.arvalid,bus.arready,bus.arid,bus.araddr,bus.arlen,bus.arsize,bus.arburst,bus.arcache,bus.arprot},
+               {bus.rvalid,bus.rready,bus.rid,bus.rdata,bus.rresp,bus.rlast});
+
   int offers, accepted, retired, peak, stalls_b, stalls_r;
   always @(posedge clk) begin
     if (!rst_n) begin
@@ -43,9 +52,9 @@ module tb;
     `uvm_component_utils(t_axi4_manager)
     axi4_manager manager;
     axi4_manager_cfg cfg;
-    axi4_mem_agent peer;
+    axi4_mem_agent peer, observer;
     axi4_mem_cfg memory_cfg;
-    uvm_tlm_analysis_fifo #(axi4_mem_item) events;
+    uvm_tlm_analysis_fifo #(axi4_mem_item) events, copies;
     bit [7:0] model[addr_t];
     int checks, completions;
 
@@ -75,6 +84,14 @@ module tb;
       manager = axi4_manager::type_id::create("manager", this);
       peer = axi4_mem_agent::type_id::create("peer", this);
       events = new("events", this);
+      if ($test$plusargs("AXI4_OBSERVER")) begin
+        axi4_mem_cfg passive = new("passive");
+        passive.vif = bus;
+        passive.is_active = UVM_PASSIVE;
+        uvm_config_db #(axi4_mem_cfg)::set(this, "observer", "cfg", passive);
+        observer = axi4_mem_agent::type_id::create("observer", this);
+        copies = new("copies", this);
+      end
     endfunction
 
     function void check_it(bit ok, string why);
@@ -84,6 +101,7 @@ module tb;
 
     function void connect_phase(uvm_phase phase);
       peer.monitor.ap.connect(events.analysis_export);
+      if (observer != null) observer.monitor.ap.connect(copies.analysis_export);
     endfunction
 
     // Compute the next byte by division, independently of the generator.
@@ -118,7 +136,23 @@ module tb;
       axi4_manager_item q, r;
       int found;
       bit error;
-      while (events.try_get(t)) seen.push_back(t);
+      while (events.try_get(t)) begin
+        if (observer != null) begin
+          axi4_mem_item other;
+          if (!copies.try_get(other)) check_it(0, "passive observer missed a burst");
+          else begin
+            check_it(other.at == t.at && other.write == t.write && other.cache == t.cache &&
+                     other.prot == t.prot && other.valid_cycle == t.valid_cycle &&
+                     other.address_cycle == t.address_cycle && other.first_cycle == t.first_cycle &&
+                     other.last_cycle == t.last_cycle && other.end_cycle == t.end_cycle,
+                     "passive observer control or timing");
+            check_it(other.data == t.data && other.strb == t.strb && other.resp == t.resp,
+                     "passive observer payload");
+          end
+        end
+        seen.push_back(t);
+      end
+      if (observer != null) check_it(!copies.used(), "extra passive completion");
       check_it(seq.requests.size() == seq.responses.size() && seen.size() == seq.requests.size(), "completion count");
       foreach (seq.responses[i]) begin
         q = seq.requests[i];
@@ -276,6 +310,10 @@ module tb;
         abort_pending();
         rejected();
       end
+      if (observer != null)
+        check_it(observer.driver == null && observer.memory == null && !observer.monitor.open_bursts() &&
+                 !copies.used(), "passive component ownership or unfinished burst");
+      $display("OBSERVER %0d", observer != null);
       $display("MANAGER independent=%0d dw=%0d completed=%0d peak=%0d", INDEPENDENT, DATA_W, completions, peak);
       $display("CHECKS %0d", checks);
       phase.drop_objection(this);

@@ -20,7 +20,7 @@
 | `scripts/dv.py` | コマンドの入口 |
 | `Makefile` | [GNU Make から `dv.py` を呼ぶ方法](docs/manual/USER_MANUAL.ja.md#makefile-の使い方)。`make help` で一覧を表示できます。 |
 | `docs/dut/` | 仕様書 |
-| `rtl/common/`、`tb/agents/` | FIFO と、APB・AXI4 メモリ・割り込みのエージェント。それぞれにテストがあります |
+| `rtl/common/`、`tb/agents/` | FIFO と、[APB](docs/apb-vip/usage.ja.md)・[AHB-Lite](docs/ahb-vip/usage.ja.md)・[AXI4](docs/axi4-vip/usage.ja.md)・割り込みのエージェント。それぞれにテストがあります |
 | `docs/` | [文書の地図](docs/README.ja.md) |
 
 この案件には共通のエージェントが残ります。自分の設計に合わせて、エージェントを接続する UVM 環境を作ります。題材の DMA 専用の環境とテストはテンプレートにだけあります。

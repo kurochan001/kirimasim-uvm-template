@@ -49,6 +49,7 @@ It covers the whole way in the figure, step by step in the [guide to building an
 | You want to | Begin with |
 | --- | --- |
 | See what a UVM environment looks like | The [description of the environment](docs/guide/environment.md) |
+| Connect agents to another design | [APB](docs/apb-vip/usage.md) · [AHB-Lite](docs/ahb-vip/usage.md) · [AXI4](docs/axi4-vip/usage.md) |
 | Run the example as supplied | [From git clone to the first UVM test, a waveform and a smoke regression](docs/learn/00-run-template.md) · [Formal checks and counterexample replay](docs/learn/00-run-template.md#7-formal-verification) |
 | Try constrained random verification | [Randomize COPY lengths near a 4 KiB boundary, check coverage and reproduce a run](docs/learn/00-run-template.md#9-constrained-random-verification) |
 | Investigate a missed cover | [Use a kirimasim-unr witness to add a UVM case and confirm coverage](docs/learn/00-run-template.md#8-use-unr-to-cover-a-missed-condition) · [Find the inputs, the sample and the property that breaks, and see the waveform in Surfer](docs/learn/00-run-template.md#10-find-which-property-a-missed-case-breaks) |
@@ -133,7 +134,7 @@ The [user manual](docs/manual/USER_MANUAL.md#the-commands-at-a-glance) has all o
 | --- | --- | --- |
 | `docs/` | Guides, manuals, prompts, templates, records | Stays, without the parts about the example |
 | `rtl/` | The example design, and a FIFO | Yours. The FIFO stays |
-| `tb/agents/`, `tb/common/` | The agents for APB, AXI4 and the interrupt, clock, reset and helpers | Stays |
+| `tb/agents/`, `tb/common/` | Agents for APB, AHB-Lite, AXI4 and interrupts, clock, reset and helpers | Stays |
 | `tb/` otherwise | The environment, the model, the checkers and the tests of the example | Yours |
 | `vplan/` | The item table, the plan and the text of the specification | Yours |
 | `mutants/` | The planted bugs | Yours. The one for the FIFO stays |
