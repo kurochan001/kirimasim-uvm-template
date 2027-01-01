@@ -74,7 +74,7 @@ class WrongEdges(unittest.TestCase):
 class FindTest(unittest.TestCase):
     def test_the_simulations_of_every_file(self):
         self.assertLessEqual({"sync_bit", "sync_fifo", "gaps", "apb", "apb_rules", "apb_shared", "apb_ral",
-                              "axi4_mem", "axi4_rules", "irq"}, set(run.SIMS))
+                              "ahb", "ahb_rules", "ahb_memory", "axi4_mem", "axi4_rules", "irq"}, set(run.SIMS))
 
     def test_a_design_adds_a_file_and_no_name_twice(self):
         with tempfile.TemporaryDirectory() as work, mock.patch.object(sys, "path", [work, *sys.path]):
