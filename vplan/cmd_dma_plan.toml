@@ -1650,6 +1650,17 @@ code_coverage = "line 99.8 %; branch 99.7 %; toggle 95.9 %"
 open_questions = 0
 open_failures = 0
 
+[[progress]]
+date = "2027-01-01"
+run = "apb-p2-full"
+items_planned = 117
+items_with_a_test = 114
+items_passed = 113
+functional_coverage = "97.7 %"
+code_coverage = "line 99.8 %; branch 99.7 %; toggle 95.9 %"
+open_questions = 0
+open_failures = 1
+
 [[drafting]]
 date = "2026-12-20"
 assistant = "Claude"
