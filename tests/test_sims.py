@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """Unit tests of tests/sims: how harness.py reads the log of a test that breaks rules on purpose, and how run.py finds the simulations."""
 
+import json
 import sys
 import tempfile
 import unittest
@@ -13,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "sims"))
 import harness  # noqa: E402
 import run  # noqa: E402
 import sims_ahb  # noqa: E402
+import sims_apb  # noqa: E402
 
 LOG = """\
 UVM_INFO @ 0: reporter [RNTST] Running test t_bus...
@@ -71,9 +73,50 @@ class WrongEdges(unittest.TestCase):
                              [f"expected edge 2, got {index}"])
 
 
+class ApbCoverage(unittest.TestCase):
+    def test_an_unhit_or_missing_bin_fails_the_profile(self):
+        groups = [{"id": [0], "type": "transfers"}, {"id": [1], "type": "endings"}]
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "bins.json"
+            points = [{"instance": [0], "label": "cp_write", "bin": 0, "hits": 2, "at_least": 1}]
+            points += [{"instance": [1], "label": "cp_end", "bin": i, "hits": 1, "at_least": 1}
+                       for i in range(5)]
+
+            def check():
+                path.write_text(json.dumps({"schema": "kirimasim.coverage/1", "instances": groups, "points": points}))
+                return sims_apb.profile_coverage(path, 5, 1)
+
+            self.assertEqual(check(), [])
+            points[0]["at_least"] = 3
+            self.assertIn("was not covered", check()[0])
+            points[0]["at_least"] = 1
+            points.pop()
+            self.assertTrue(check())
+
+    def test_mixing_port_counts_fails_even_with_the_same_total(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "samples.json"
+            groups, points = [], []
+            for group, label in (("transfers", "cp_write"), ("endings", "cp_end")):
+                for count in (2, 6, 8):
+                    key = [len(groups)]
+                    groups.append({"id": key, "type": f"agent::{group}"})
+                    points.append({"instance": key, "label": label, "hits": count})
+
+            def check(watching):
+                path.write_text(json.dumps({"schema": "kirimasim.coverage/1", "instances": groups, "points": points}))
+                return sims_apb.instance_samples(path, watching)
+
+            self.assertEqual(check(False), [])
+            self.assertTrue(check(True))
+            points[0]["hits"], points[1]["hits"] = 3, 5
+            self.assertIn("cp_write", check(False)[0])
+
+
 class FindTest(unittest.TestCase):
     def test_the_simulations_of_every_file(self):
         self.assertLessEqual({"sync_bit", "sync_fifo", "gaps", "apb", "apb_rules", "apb_shared", "apb_ral",
+                              "apb_profiles", "apb_memory", "apb_reuse",
                               "ahb", "ahb_rules", "ahb_memory", "axi4_mem", "axi4_rules", "irq"}, set(run.SIMS))
 
     def test_a_design_adds_a_file_and_no_name_twice(self):
