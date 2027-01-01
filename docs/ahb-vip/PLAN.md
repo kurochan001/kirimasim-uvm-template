@@ -2,7 +2,7 @@
 
 [日本語](PLAN.ja.md) · This English text is the main version. Where the two differ, this text holds.
 
-2027-01-01 · Draft 1 for review. Start with a single-manager AHB-Lite subset. The [template milestones](../PLAN.md#15-milestones), cmd_dma and approved workbooks stay unchanged. Implementation awaits approval.
+2027-01-01 · The maintainer approved the plan in `34c6c32`. Start with a single-manager AHB-Lite subset. The [template milestones](../PLAN.md#15-milestones), cmd_dma and approved workbooks stay unchanged. The first checkpoint is H0. Review the interface and expected traces before H1.
 
 ## What a user should be able to do
 
