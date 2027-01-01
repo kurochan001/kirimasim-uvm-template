@@ -113,11 +113,43 @@ class ApbCoverage(unittest.TestCase):
             self.assertIn("cp_write", check(False)[0])
 
 
+class AhbCoverage(unittest.TestCase):
+    def test_counts_must_match_for_each_instance_and_cross(self):
+        bins = {"cp_write": 2, "cp_size": 3, "cp_waits": 3, "cp_end": 3,
+                "direction_size": 6, "direction_end": 6}
+        groups = [{"id": [i], "type": "ahb_coverage::transfers"} for i in (0, 1)]
+        points = []
+        for agent, samples in enumerate((6, 12)):
+            for label, count in bins.items():
+                points.extend({"instance": [agent], "bin": i, "label": label,
+                               "hits": samples // count, "at_least": 1} for i in range(count))
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "samples.json"
+
+            def check(samples=(6, 12), bursts=False):
+                data = {"schema": "kirimasim.coverage/1", "instances": groups, "points": points}
+                path.write_text(json.dumps(data))
+                return sims_ahb.instance_coverage(path, 32, list(samples), bursts)
+
+            self.assertEqual(check(), [])
+            self.assertIn("by instance", check((9, 9))[0])
+            self.assertIn("beats", check(bursts=True)[0])
+            points[-1]["hits"] -= 1
+            self.assertIn("inconsistent", check()[0])
+            points[-2]["hits"] += 1
+            self.assertEqual(check(), [])
+            points[-1]["at_least"] = 2
+            self.assertIn("was not covered", check()[0])
+            points.pop()
+            self.assertIn("inconsistent", check()[0])
+
+
 class FindTest(unittest.TestCase):
     def test_the_simulations_of_every_file(self):
         self.assertLessEqual({"sync_bit", "sync_fifo", "gaps", "apb", "apb_rules", "apb_shared", "apb_ral",
                               "apb_profiles", "apb_memory", "apb_reuse",
-                              "ahb", "ahb_rules", "ahb_memory", "axi4_mem", "axi4_rules", "irq"}, set(run.SIMS))
+                              "ahb", "ahb_rules", "ahb_memory", "ahb_manager", "ahb_ral", "ahb_width",
+                              "axi4_mem", "axi4_rules", "irq"}, set(run.SIMS))
 
     def test_a_design_adds_a_file_and_no_name_twice(self):
         with tempfile.TemporaryDirectory() as work, mock.patch.object(sys, "path", [work, *sys.path]):
