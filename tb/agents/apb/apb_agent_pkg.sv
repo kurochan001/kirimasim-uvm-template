@@ -1,9 +1,10 @@
 // Copyright (c) 2026 The kirimasim-uvm-template Authors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-// UVM agent for an APB4 requester. Compile apb_if.sv and the UVM package first.
+// UVM agent for an APB requester. Compile apb_if.sv and the UVM package first.
 package apb_agent_pkg;
 
   import uvm_pkg::*;
+  import apb_profile_pkg::*;
   `include "uvm_macros.svh"
 
   // What a completion says about the response of the completer.

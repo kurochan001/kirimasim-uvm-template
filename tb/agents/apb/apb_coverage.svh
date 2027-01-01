@@ -10,11 +10,21 @@ class apb_coverage extends uvm_subscriber #(apb_item);
     cp_error: coverpoint tr.slverr      { bins okay = {0}; bins error = {1}; }
     cp_waits: coverpoint tr.wait_states { bins none = {0}; bins one = {1}; bins few = {[2:7]}; bins many = {[8:$]}; }
     cp_idle:  coverpoint tr.idle        { bins none = {0}; bins one = {1}; bins more = {[2:$]}; }
+`ifndef KIRIMA_APB3
     cp_prot:  coverpoint tr.prot;
     cp_strb:  coverpoint tr.strb iff (tr.write) {
-      bins none = {4'h0}; bins bytes[] = {4'h1, 4'h2, 4'h4, 4'h8}; bins halves[] = {4'h3, 4'hc};
-      bins full = {4'hf}; bins others = default;
+      bins none = {4'h0};
+`ifdef KIRIMA_APB4_8
+      bins full = {APB_FULL};
+`elsif KIRIMA_APB4_16
+      bins bytes[] = {4'h1, 4'h2};
+      bins full = {APB_FULL};
+`else
+      bins bytes[] = {4'h1, 4'h2, 4'h4, 4'h8}; bins halves[] = {4'h3, 4'hc};
+      bins full = {APB_FULL}; bins others = default;
+`endif
     }
+`endif
     write_x_error: cross cp_write, cp_error;
     write_x_waits: cross cp_write, cp_waits;
     write_x_idle:  cross cp_write, cp_idle;

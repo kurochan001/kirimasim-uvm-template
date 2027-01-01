@@ -12,6 +12,7 @@ class apb_item extends uvm_sequence_item;
 
   bit [31:0]   rdata;
   bit          slverr;
+  bit          rejected;      // cannot represent the request on this profile, no setup driven
   int unsigned wait_states;
   bit          was_reset;     // a reset ended the transfer: no response
   bit          timed_out;     // more wait states than the configuration allows
@@ -19,12 +20,20 @@ class apb_item extends uvm_sequence_item;
   int unsigned setup_cycle;   // clock edge that sees the setup phase, counted by the interface
   int unsigned end_cycle;     // clock edge that sees the completion, the reset, or the last wait state
 
-  // Without this order reads are rare, because they have one value of strb and writes have sixteen.
+  // Choose the direction before the strobe to keep reads from becoming rare.
   constraint c_order { solve write before strb; }
   // A read has no strobes: a rule of the protocol. The others are soft, so that a sequence can choose otherwise.
   constraint c_read_strobes { !write -> strb == 4'h0; }
-  constraint c_write_strobes { write -> soft strb dist {4'hf := 3, [4'h0:4'he] :/ 2}; }
-  constraint c_aligned { soft addr[1:0] == 2'b00; }
+  constraint c_width {
+    soft addr <= APB_LAST;
+    soft wdata <= APB_DATA;
+    if (APB_3) soft prot == 0;
+  }
+  constraint c_write_strobes {
+    if (write && APB_3) soft strb == APB_FULL;
+    if (write && !APB_3) soft strb dist {APB_FULL := 3, [0:APB_FULL-1] :/ 2};
+  }
+  constraint c_aligned { soft (addr & (APB_BYTES-1)) == 0; }
   constraint c_idle { soft idle dist {0 := 3, [1:4] :/ 2}; }
 
   `uvm_object_utils_begin(apb_item)
@@ -35,6 +44,7 @@ class apb_item extends uvm_sequence_item;
     `uvm_field_int(prot,        UVM_DEFAULT)
     `uvm_field_int(rdata,       UVM_DEFAULT)
     `uvm_field_int(slverr,      UVM_DEFAULT)
+    `uvm_field_int(rejected,    UVM_DEFAULT)
     `uvm_field_int(was_reset,   UVM_DEFAULT)
     `uvm_field_int(timed_out,   UVM_DEFAULT)
     `uvm_field_int(has_unknown, UVM_DEFAULT)
@@ -49,15 +59,21 @@ class apb_item extends uvm_sequence_item;
     super.new(name);
   endfunction
 
+  function bit fits_profile();
+    return addr <= APB_LAST && strb <= APB_FULL && (!write || wdata <= APB_DATA) &&
+           (!APB_3 || (prot == 0 && strb == (write ? APB_FULL : 0)));
+  endfunction
+
   // The transfer ended with a response whose values can be used.
   function bit completed();
-    return !was_reset && !timed_out && !has_unknown;
+    return !rejected && !was_reset && !timed_out && !has_unknown;
   endfunction
 
   function string convert2string();
     automatic string s = write ? "write" : "read ";   // of one length, so that neither is padded
     s = {s, $sformatf(" addr=%h wdata=%h strb=%b prot=%b rdata=%h slverr=%b waits=%0d idle=%0d cycles=%0d..%0d",
       addr, wdata, strb, prot, rdata, slverr, wait_states, idle, setup_cycle, end_cycle)};
+    if (rejected)    s = {s, " REJECTED"};
     if (was_reset)   s = {s, " RESET"};
     if (timed_out)   s = {s, " TIMED_OUT"};
     if (has_unknown) s = {s, " UNKNOWN"};

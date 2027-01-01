@@ -6,7 +6,7 @@ class apb_random_seq extends apb_base_seq;
 
   rand int unsigned count;
   bit [31:0]        first_addr = 32'h0;
-  bit [31:0]        last_addr  = 32'hffff_ffff;
+  bit [31:0]        last_addr  = APB_LAST;
   int unsigned      max_idle   = 4;   // 0 gives transfers without an idle cycle between them
 
   constraint c_count { soft count inside {[10:50]}; }

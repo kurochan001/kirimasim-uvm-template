@@ -66,7 +66,7 @@ class apb_monitor extends uvm_monitor;
     if ($isunknown(vif.cb.paddr))   unknown("paddr");
     if ($isunknown(vif.cb.pstrb))   unknown("pstrb");
     if ($isunknown(vif.cb.pprot))   unknown("pprot");
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < APB_BYTES; i++)
       if (vif.cb.pwrite === 1'b1 && vif.cb.pstrb[i] === 1'b1 && $isunknown(vif.cb.pwdata[8*i+:8]))
         unknown($sformatf("byte lane %0d of pwdata", i));
     tr.write = vif.cb.pwrite;

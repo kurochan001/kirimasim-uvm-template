@@ -10,7 +10,7 @@ class apb_reg_adapter extends uvm_reg_adapter;
 
   function new(string name = "apb_reg_adapter");
     super.new(name);
-    supports_byte_enable = 1'b1;
+    supports_byte_enable = !APB_3;
   endfunction
 
   function uvm_sequence_item reg2bus(const ref uvm_reg_bus_op rw);
@@ -18,7 +18,10 @@ class apb_reg_adapter extends uvm_reg_adapter;
     tr.write = (rw.kind == UVM_WRITE);
     tr.addr  = rw.addr;
     tr.wdata = tr.write ? rw.data : '0;
-    tr.strb  = tr.write ? rw.byte_en[3:0] : '0;
+    // UVM may set unused high enables to one even for a single narrow beat.
+    tr.strb  = tr.write ? rw.byte_en[APB_BYTES-1:0] : '0;
+    // Check the register layer's original width before the two-state copy truncates it.
+    tr.rejected = rw.addr > APB_LAST || (tr.write && rw.data > APB_DATA) || !tr.fits_profile();
     return tr;
   endfunction
 
@@ -28,7 +31,7 @@ class apb_reg_adapter extends uvm_reg_adapter;
     rw.kind    = tr.write ? UVM_WRITE : UVM_READ;
     rw.addr    = tr.addr;
     rw.data    = tr.write ? tr.wdata : tr.rdata;
-    rw.byte_en = tr.write ? tr.strb : 4'hf;
+    rw.byte_en = tr.write ? tr.strb : APB_FULL;
     // A transfer without a response did not reach the register either.
     if (tr.has_unknown) rw.status = UVM_HAS_X;
     else                rw.status = (tr.completed() && !tr.slverr) ? UVM_IS_OK : UVM_NOT_OK;

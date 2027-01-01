@@ -6,11 +6,11 @@ class apb_write_seq extends apb_base_seq;
 
   rand bit [31:0] addr;
   rand bit [31:0] data;
-  rand bit [3:0]  strb = 4'hf;
+  rand bit [3:0]  strb = APB_FULL;
   apb_item        tr;
 
-  constraint c_aligned { soft addr[1:0] == 2'b00; }
-  constraint c_strb { soft strb == 4'hf; }
+  constraint c_aligned { addr <= APB_LAST; soft (addr & (APB_BYTES-1)) == 0; }
+  constraint c_strb { data <= APB_DATA; soft strb == APB_FULL; }
 
   function new(string name = "apb_write_seq");
     super.new(name);

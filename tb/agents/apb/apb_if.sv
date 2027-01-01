@@ -1,19 +1,56 @@
 // Copyright (c) 2026 The kirimasim-uvm-template Authors
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-// APB4 between one requester and one completer, with the rules of the protocol.
-// A narrower design connects the low bits. Tie unused high bits of prdata to 0: unknown ones break ap_prdata_known.
-interface apb_if (input logic clk, input logic rst_n);
+// One pin profile per build. Keep full-width request fields until the driver
+// has checked them. Narrow pins alone would drop high bits silently.
+package apb_profile_pkg;
+`ifdef KIRIMA_APB4_8
+  localparam bit APB_8 = 1;
+`else
+  localparam bit APB_8 = 0;
+`endif
+`ifdef KIRIMA_APB4_16
+  localparam bit APB_16 = 1;
+`else
+  localparam bit APB_16 = 0;
+`endif
+`ifdef KIRIMA_APB3
+  localparam bit APB_3 = 1;
+`else
+  localparam bit APB_3 = 0;
+`endif
+  localparam int APB_AW = APB_8 || APB_16 ? 16 : 32;
+  localparam int APB_DW = APB_8 ? 8 : APB_16 ? 16 : 32;
+  localparam int APB_BYTES = APB_DW / 8;
+  localparam bit [31:0] APB_LAST = 32'hffff_ffff >> (32 - APB_AW);
+  localparam bit [31:0] APB_DATA = 32'hffff_ffff >> (32 - APB_DW);
+  localparam bit [3:0] APB_FULL = 4'hf >> (4 - APB_BYTES);
+endpackage
 
-  logic [31:0] paddr;
-  logic        psel;
-  logic        penable;
-  logic        pwrite;
-  logic [31:0] pwdata;
-  logic [3:0]  pstrb;
-  logic [2:0]  pprot;
-  logic        pready;
-  logic [31:0] prdata;
-  logic        pslverr;
+interface apb_if (input logic clk, input logic rst_n);
+  import apb_profile_pkg::*;
+
+  initial begin
+    if ((APB_8 && APB_16) || (APB_3 && (APB_8 || APB_16)))
+      $fatal(1, "APB_PROFILE: choose only one APB pin profile");
+  end
+
+  logic [APB_AW-1:0]    paddr;
+  logic                 psel;
+  logic                 penable;
+  logic                 pwrite;
+  logic [APB_DW-1:0]    pwdata;
+  logic [APB_BYTES-1:0] pstrb;
+  logic [2:0]           pprot;
+  logic                 pready;
+  logic [APB_DW-1:0]    prdata;
+  logic                 pslverr;
+
+  // APB3 has neither pin. These two local values normalize observation for
+  // the common monitor and assertions, even on a bus driven outside the agent.
+`ifdef KIRIMA_APB3
+  assign pstrb = pwrite ? '1 : '0;
+  assign pprot = '0;
+`endif
 
   bit          checks_on = 1'b1;   // 0 turns every assertion off
 
@@ -39,7 +76,7 @@ interface apb_if (input logic clk, input logic rst_n);
   logic wdata_unknown;
   always_comb begin
     wdata_unknown = 1'b0;
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < APB_BYTES; i++)
       if (pstrb[i] === 1'b1 && $isunknown(pwdata[8*i+:8])) wdata_unknown = 1'b1;
   end
 
@@ -90,7 +127,7 @@ interface apb_if (input logic clk, input logic rst_n);
 
   // Values
 
-  ap_read_strobes: assert property (psel && !pwrite |-> pstrb === 4'b0000 || $isunknown(pstrb))
+  ap_read_strobes: assert property (psel && !pwrite |-> pstrb === '0 || $isunknown(pstrb))
     else $error("ap_read_strobes: pstrb is not 0 in a read");
 
   // APB does not say this in so many words: a requester of this template is idle in a reset.

@@ -8,7 +8,7 @@ class apb_read_seq extends apb_base_seq;
   bit [31:0]      data;
   apb_item        tr;
 
-  constraint c_aligned { soft addr[1:0] == 2'b00; }
+  constraint c_aligned { addr <= APB_LAST; soft (addr & (APB_BYTES-1)) == 0; }
 
   function new(string name = "apb_read_seq");
     super.new(name);

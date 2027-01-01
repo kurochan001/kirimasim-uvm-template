@@ -233,6 +233,7 @@ The [user manual](../manual/USER_MANUAL.md#when-a-run-fails) shows where to begi
 | `APB_UNKNOWN`, `AXI4_UNKNOWN`, `IRQ_UNKNOWN` | A monitor | [X](../GLOSSARY.md#x) or Z where a value is needed |
 | `AHB_CONFIG` | The AHB agent at the end of elaboration | All agents sharing one `ahb_if` must agree on `checks_on` and `bus_view`. |
 | `AHB_OPEN` | The AHB monitor in the check phase | The test ended before a data phase completed or reset aborted it. |
+| `APB_PROFILE` | The APB interface or driver | Choose one pin profile per build. An unrepresentable request returns a rejected item without starting a transfer. |
 | `APB_CHECKS` | The APB agent at the end of elaboration | Its `checks_on` setting differs from the assertion switch on the interface. Give all agents sharing one `apb_if` the same setting. |
 | `APB_RESPONSE` | The monitor for APB | An error response that nobody expected, or none where one was expected |
 | `APB_ADAPTER`, `APB_RANDOMIZE` | The adapter and the sequence for APB | An item of another agent, no values that fit the constraints |

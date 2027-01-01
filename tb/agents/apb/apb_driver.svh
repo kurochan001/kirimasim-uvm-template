@@ -42,8 +42,10 @@ class apb_driver extends uvm_driver #(apb_item);
     vif.pwrite  <= 1'b0;
     vif.paddr   <= '0;
     vif.pwdata  <= '0;
+`ifndef KIRIMA_APB3
     vif.pstrb   <= '0;
     vif.pprot   <= '0;
+`endif
   endtask
 
   protected task drive(apb_item tr);
@@ -55,6 +57,14 @@ class apb_driver extends uvm_driver #(apb_item);
     tr.timed_out   = 1'b0;
     tr.has_unknown = 1'b0;
 
+    if (tr.rejected || !tr.fits_profile()) begin
+      tr.rejected = 1;
+      tr.setup_cycle = 0;
+      tr.end_cycle = 0;
+      `uvm_error("APB_PROFILE", {"request does not fit the APB pins: ", tr.convert2string()})
+      return;
+    end
+
     // A reset here only delays the transfer: nothing of it is on the bus yet.
     while (in_reset() || gap != 0) begin
       if (!in_reset()) gap--;
@@ -64,10 +74,12 @@ class apb_driver extends uvm_driver #(apb_item);
     `uvm_info("APB_DRIVE", tr.convert2string(), UVM_HIGH)
     vif.psel   <= 1'b1;
     vif.pwrite <= tr.write;
-    vif.paddr  <= tr.addr;
-    vif.pwdata <= tr.wdata;
-    vif.pstrb  <= tr.strb;
+    vif.paddr  <= tr.addr[APB_AW-1:0];
+    vif.pwdata <= tr.wdata[APB_DW-1:0];
+`ifndef KIRIMA_APB3
+    vif.pstrb  <= tr.strb[APB_BYTES-1:0];
     vif.pprot  <= tr.prot;
+`endif
     next_edge();
     tr.setup_cycle = vif.cb.cycle;
 
