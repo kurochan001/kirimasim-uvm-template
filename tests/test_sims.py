@@ -15,6 +15,7 @@ import harness  # noqa: E402
 import run  # noqa: E402
 import sims_ahb  # noqa: E402
 import sims_apb  # noqa: E402
+import sims_axi4  # noqa: E402
 
 LOG = """\
 UVM_INFO @ 0: reporter [RNTST] Running test t_bus...
@@ -144,12 +145,37 @@ class AhbCoverage(unittest.TestCase):
             self.assertIn("inconsistent", check()[0])
 
 
+class AxiDiagnostics(unittest.TestCase):
+    def test_boundary_counts_and_neighbor(self):
+        legal = "PART ar_4k_legal: \n"
+        bad = "PART ar_4k: ap_ar_4k\n"
+        error = "axi4_if.sv:96: error: ap_ar_4k: crossing\n"
+        self.assertEqual(sims_axi4.exact_reports(legal + bad + error), [])
+        self.assertTrue(sims_axi4.exact_reports(legal + error + bad + error))
+        self.assertTrue(sims_axi4.exact_reports(legal + bad + error * 2))
+        self.assertTrue(sims_axi4.exact_reports(legal + bad))
+
+    def test_count_the_reports_from_both_monitors(self):
+        part = "PART bad response: AXI4_STRAY\n"
+        messages = [f"UVM_ERROR @ 5: {name}.monitor [AXI4_STRAY] bad id\n" for name in ("agent", "watcher")]
+        self.assertEqual(sims_axi4.exact_reports(part + "".join(messages), monitors=2), [])
+        self.assertTrue(sims_axi4.exact_reports(part + messages[0], monitors=2))
+
+    def test_missing_coverage_does_not_pass(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "width.json"
+            self.assertTrue(sims_axi4.width_coverage(path, 23))
+            path.write_text(json.dumps({"schema": "kirimasim.coverage/1", "instances": [], "points": []}))
+            self.assertTrue(sims_axi4.width_coverage(path, 23))
+            self.assertTrue(sims_axi4.burst_coverage(path))
+
+
 class FindTest(unittest.TestCase):
     def test_the_simulations_of_every_file(self):
         self.assertLessEqual({"sync_bit", "sync_fifo", "gaps", "apb", "apb_rules", "apb_shared", "apb_ral",
                               "apb_profiles", "apb_memory", "apb_reuse",
                               "ahb", "ahb_rules", "ahb_memory", "ahb_manager", "ahb_ral", "ahb_width",
-                              "axi4_mem", "axi4_rules", "irq"}, set(run.SIMS))
+                              "axi4_mem", "axi4_rules", "axi4_matrix", "axi4_order", "axi4_width", "irq"}, set(run.SIMS))
 
     def test_a_design_adds_a_file_and_no_name_twice(self):
         with tempfile.TemporaryDirectory() as work, mock.patch.object(sys, "path", [work, *sys.path]):
