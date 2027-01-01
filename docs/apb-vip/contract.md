@@ -4,6 +4,8 @@
 
 [P0](PLAN.md) records the implementation at `71e95eb` on 2027-01-01. The clause references use [Arm IHI 0024E](https://documentation-service.arm.com/static/63fe2c1356ea36189d4e79f3) for the APB4 subset. A person still needs to check each row against the specification. Local policies and test outcomes do not certify compliance.
 
+For the new profiles and the active completer see [using the APB agents](usage.md). The baseline below describes the default build.
+
 ## Connection and lifetime
 
 - Supply `clk` and active-low `rst_n` to [apb_if](../../tb/agents/apb/apb_if.sv). The requester drives `psel`, `penable`, `pwrite`, `paddr[31:0]`, `pwdata[31:0]`, `pstrb[3:0]` and `pprot[2:0]`. The completer drives `pready`, `prdata[31:0]` and `pslverr`. Each strobe selects the corresponding eight bits from the low end. A local deselection allows another target's enable pulse.

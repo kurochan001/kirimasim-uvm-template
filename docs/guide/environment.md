@@ -65,6 +65,7 @@ Each agent has an object with its settings. The environment fills it in and hand
 | `is_active` | APB, AXI4 | Drive the bus, or watch it alone |
 | `checks_on` | All | 0 turns off the assertions of the interface and the checks of the monitor |
 | `coverage_on` | All | 0 leaves out the coverage |
+| `role` | APB | An active agent is a requester by default. Select `APB_COMPLETER` to [respond as a peripheral](../apb-vip/usage.md). |
 | `max_wait_states` | APB | One more wait state is an error |
 | `err_mode` | APB | An error response is an error, is expected, or is left to the sequence |
 | `ar_stall`, `aw_stall`, `w_stall` | AXI4 | Percent of the cycles in which READY is 0 |

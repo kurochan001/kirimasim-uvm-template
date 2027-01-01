@@ -92,4 +92,43 @@ def apb_memory(work: Path) -> list[str]:
     return reasons
 
 
-SIMS = {"apb_profiles": apb_profiles, "apb_memory": apb_memory}
+def instance_samples(path: Path, watching: bool) -> list[str]:
+    """Peripherals see 6 and 2 accesses. Each observer of the combined bus sees 8."""
+    if not path.is_file():
+        return ["no coverage file"]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema") != "kirimasim.coverage/1":
+        return ["unexpected coverage schema"]
+    reasons = []
+    expected = [2, 6, 8, 8] if watching else [2, 6, 8]
+    for group, label in (("transfers", "cp_write"), ("endings", "cp_end")):
+        instances = [i["id"] for i in data["instances"] if i["type"].endswith(f"::{group}")]
+        samples = sorted(sum(p["hits"] for p in data["points"] if p.get("instance") == key and p.get("label") == label)
+                         for key in instances)
+        if samples != expected:
+            reasons.append(f"{label} expected {expected} samples per instance, got {samples}")
+    return reasons
+
+
+def apb_reuse(work: Path) -> list[str]:
+    reasons = []
+    traces = []
+    for watching in (False, True):
+        name = "apb_reuse_on" if watching else "apb_reuse_off"
+        path = work / f"{name}.coverage.json"
+        flags = ["+APB_OBSERVER"] if watching else []
+        log, found = run_agent(work, "apb_reuse", name, [*flags, f"--coverage={path}"])
+        trace = [line for line in log.splitlines() if line.startswith("PINS ")]
+        if not trace or f"REUSE observer={int(watching)} first=6 second=2" not in log.splitlines():
+            found.append("missing trace or wrong observer configuration")
+        traces.append(trace)
+        found += instance_samples(path, watching)
+        reasons += [f"{name}: {why}" for why in found]
+    for i, (off, on) in enumerate(itertools.zip_longest(*traces)):
+        if off != on:
+            reasons.append(f"first observer difference at edge {i}, off={off}, on={on}")
+            break
+    return reasons
+
+
+SIMS = {"apb_profiles": apb_profiles, "apb_memory": apb_memory, "apb_reuse": apb_reuse}

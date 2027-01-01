@@ -65,6 +65,7 @@
 | `is_active` | APB、AXI4 | バスを駆動するか、観測だけか |
 | `checks_on` | すべて | 0 で、インターフェースのアサーションとモニタのチェックを切る |
 | `coverage_on` | すべて | 0 で、カバレッジを作らない |
+| `role` | APB | 能動エージェントの既定は要求側。[周辺回路として応答する](../apb-vip/usage.ja.md)には `APB_COMPLETER` を選ぶ |
 | `max_wait_states` | APB | これより 1 つでも多いウェイトはエラー |
 | `err_mode` | APB | エラー応答を、エラーとする、期待する、シーケンスに任せる、のどれか |
 | `ar_stall`、`aw_stall`、`w_stall` | AXI4 | READY が 0 のサイクルの割合（パーセント） |

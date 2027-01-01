@@ -6,6 +6,8 @@
 
 P0 recorded the [interface rules, monitor reports and register outcomes](contract.md) on 2027-01-01. The register trial below was subsequently run with automatic prediction. The human specification review remains open.
 
+See [using the APB agents](usage.md) for P3–P5, the supported pin profiles, the completer and the two-peripheral example.
+
 ## What a user should be able to do
 
 | Device under test | VIP role | Evidence |

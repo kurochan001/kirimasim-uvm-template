@@ -12,6 +12,7 @@ the assertion label, count and edge of each deliberate violation.
 
 sims_apb.py: `apb_profiles` checks width, pin selection, register stride and coverage.
 `apb_memory` checks two completers with independent stimulus and a third in loopback.
+`apb_reuse` compares the entire pin trace with and without a passive observer.
 
 sims_common.py: `sync_bit` checks the fixed and randomized delay of twelve level synchronizers.
 `sync_fifo` gives the FIFO random inputs and compares it with a queue. `apb`,
