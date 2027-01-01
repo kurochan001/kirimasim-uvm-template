@@ -2,6 +2,14 @@
 
 本プロジェクトの開発に AI を利用しています。人が仕様と変更の採否を判断します。[AI 開発方針](AI_POLICY.ja.md)
 
+[English](README.md)
+
+[クローンからの実行](docs/learn/00-run-template.ja.md) · [文書](docs/README.ja.md) · [開発計画](docs/PLAN.ja.md) · [引き継ぎ](HANDOFF.ja.md) · [マニュアル](docs/manual/USER_MANUAL.ja.md) · [初心者向け講座](docs/learn/README.ja.md) · [FAQ](docs/FAQ.ja.md) · [用語集](docs/GLOSSARY.ja.md)
+
+[![Version: 0.0.0 pre-release](https://img.shields.io/badge/version-0.0.0%20pre--release-875400)](CHANGELOG.ja.md)
+[![kirimasim 0.7.4](https://img.shields.io/badge/kirimasim-0.7.4-1f497d)](docs/notes/kirimasim-0.7.4.ja.md)
+[![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
+
 ### 商用シミュレータおよびその他の商用EDAツールの取り扱い
 
 商用製品のライセンス契約では、リバースエンジニアリング、競合製品の開発を目的とした利用、比較・評価結果の公開などが制限されている場合があります。
@@ -18,11 +26,7 @@
 
 実装や検証の根拠には、公開された規格・仕様、自作の最小再現例、解析解、独立した参照モデル、プロジェクトが認めたオープンソースツールを使用してください。
 
-[English](README.md) · [クローンからの実行](docs/learn/00-run-template.ja.md) · [文書](docs/README.ja.md) · [開発計画](docs/PLAN.ja.md) · [引き継ぎ](HANDOFF.ja.md) · [マニュアル](docs/manual/USER_MANUAL.ja.md) · [初心者向け講座](docs/learn/README.ja.md) · [FAQ](docs/FAQ.ja.md) · [用語集](docs/GLOSSARY.ja.md)
-
-[![Version: 0.0.0 pre-release](https://img.shields.io/badge/version-0.0.0%20pre--release-875400)](CHANGELOG.ja.md)
-[![kirimasim 0.7.4](https://img.shields.io/badge/kirimasim-0.7.4-1f497d)](docs/notes/kirimasim-0.7.4.ja.md)
-[![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
+## プロジェクトの概要
 
 オープンソースのツールだけで動く、UVM の検証環境のテンプレートです。題材は、コマンドキューを持つ小さな DMA エンジンです。題材のまま動かすことも、自分の設計の[案件を作る](#自分の案件を始める)こともできます。
 

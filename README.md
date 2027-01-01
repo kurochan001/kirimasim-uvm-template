@@ -2,6 +2,14 @@
 
 We use AI to assist development. People decide specifications and acceptance. [AI policy](AI_POLICY.md)
 
+[日本語](README.ja.md)
+
+[Run from a clone](docs/learn/00-run-template.md) · [Documents](docs/README.md) · [Development plan](docs/PLAN.md) · [Handoff](HANDOFF.md) · [User manual](docs/manual/USER_MANUAL.md) · [Course](docs/learn/README.md) · [FAQ](docs/FAQ.md) · [Glossary](docs/GLOSSARY.md)
+
+[![Version: 0.0.0 pre-release](https://img.shields.io/badge/version-0.0.0%20pre--release-875400)](CHANGELOG.md)
+[![kirimasim 0.7.4](https://img.shields.io/badge/kirimasim-0.7.4-1f497d)](docs/notes/kirimasim-0.7.4.md)
+[![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
+
 ### Use of commercial simulators and other commercial EDA tools
 
 Commercial software licenses may restrict reverse engineering, use of a product to develop competing products, and publication of comparisons and evaluation results.
@@ -18,11 +26,7 @@ This prohibition also covers third-party results, anonymized excerpts and summar
 
 Base implementation and verification on published standards and specifications, minimal examples you create to reproduce the behavior, analytical solutions, independent reference models and open-source tools approved by the project.
 
-[Run from a clone](docs/learn/00-run-template.md) · [Documents](docs/README.md) · [Development plan](docs/PLAN.md) · [Handoff](HANDOFF.md) · [User manual](docs/manual/USER_MANUAL.md) · [Course](docs/learn/README.md) · [FAQ](docs/FAQ.md) · [Glossary](docs/GLOSSARY.md) · [日本語](README.ja.md)
-
-[![Version: 0.0.0 pre-release](https://img.shields.io/badge/version-0.0.0%20pre--release-875400)](CHANGELOG.md)
-[![kirimasim 0.7.4](https://img.shields.io/badge/kirimasim-0.7.4-1f497d)](docs/notes/kirimasim-0.7.4.md)
-[![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
+## Project overview
 
 A verification environment in UVM that runs on open-source tools alone. Run it on the example, a small DMA engine with command queues, or [make a project](#start-your-own-project) for a design of your own.
 
