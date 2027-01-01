@@ -83,4 +83,13 @@ def apb_profiles(work: Path) -> list[str]:
     return reasons
 
 
-SIMS = {"apb_profiles": apb_profiles}
+def apb_memory(work: Path) -> list[str]:
+    reasons = []
+    for profile, switch, *_ in PROFILES:
+        flags = [f"+define+{switch}"] if switch else []
+        _, found = run_agent(work, "apb_memory", f"memory_{profile}", flags)
+        reasons += [f"{profile}: {why}" for why in found]
+    return reasons
+
+
+SIMS = {"apb_profiles": apb_profiles, "apb_memory": apb_memory}

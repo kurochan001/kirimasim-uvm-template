@@ -11,6 +11,7 @@ the assertion label, count and edge of each deliberate violation.
 `ahb_memory` drives two AHB-Lite subordinates from a handwritten manager.
 
 sims_apb.py: `apb_profiles` checks width, pin selection, register stride and coverage.
+`apb_memory` checks two completers with independent stimulus and a third in loopback.
 
 sims_common.py: `sync_bit` checks the fixed and randomized delay of twelve level synchronizers.
 `sync_fifo` gives the FIFO random inputs and compares it with a queue. `apb`,

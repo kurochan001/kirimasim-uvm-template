@@ -52,6 +52,7 @@ interface apb_if (input logic clk, input logic rst_n);
   assign pprot = '0;
 `endif
 
+  bit          requester_bound, completer_bound;
   bit          checks_on = 1'b1;   // 0 turns every assertion off
 
   // One count of clock edges, so that the driver and the monitor name the same cycle alike.

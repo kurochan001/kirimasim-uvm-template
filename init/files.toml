@@ -416,6 +416,7 @@ shared = [
   "tests/sims/agents/tb_ahb_rules.sv",
   "tests/sims/agents/tb_apb.sv",
   "tests/sims/agents/tb_apb_conflict.sv",
+  "tests/sims/agents/tb_apb_memory.sv",
   "tests/sims/agents/tb_apb_profiles.sv",
   "tests/sims/agents/tb_apb_ral.svh",
   "tests/sims/agents/tb_apb_rules.sv",

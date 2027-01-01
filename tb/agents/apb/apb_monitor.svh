@@ -99,8 +99,8 @@ class apb_monitor extends uvm_monitor;
     tr.wait_states++;
     if (tr.wait_states > cfg.max_wait_states && !tr.timed_out) begin
       tr.timed_out = 1'b1;
-      // In an active agent the driver reports it, and gives up.
-      if (cfg.checks_on && cfg.is_active == UVM_PASSIVE)
+      // An active requester reports its own limit and gives up.
+      if (cfg.checks_on && (cfg.is_active == UVM_PASSIVE || cfg.role == APB_COMPLETER))
         `uvm_error("APB_LIMIT", $sformatf("more than %0d wait states: %s", cfg.max_wait_states, tr.convert2string()))
     end
   endfunction
