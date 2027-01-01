@@ -46,7 +46,7 @@ class ahb_item extends uvm_sequence_item;
   endfunction
 
   function string convert2string();
-    return $sformatf("addr=%08h write=%b size=%0d lanes=%h data=%08h resp=%b waits=%0d cycles=%0d..%0d reset=%b invalid=%b",
+    return $sformatf("addr=%h write=%b size=%0d lanes=%h data=%h resp=%b waits=%0d cycles=%0d..%0d reset=%b invalid=%b",
                      addr, write, size, lanes, data, resp, wait_states, start_cycle, end_cycle, was_reset, invalid);
   endfunction
 endclass

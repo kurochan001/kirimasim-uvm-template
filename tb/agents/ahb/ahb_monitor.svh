@@ -86,7 +86,7 @@ class ahb_monitor extends uvm_monitor;
 
   function void check_phase(uvm_phase phase);
     if (cfg.checks_on && pending != null)
-      `uvm_error("AHB_OPEN", $sformatf("unfinished data phase addr=%08h start=%0d waits=%0d",
+      `uvm_error("AHB_OPEN", $sformatf("unfinished data phase addr=%h start=%0d waits=%0d",
                                       pending.addr, pending.start_cycle, pending.wait_states))
   endfunction
 endclass
