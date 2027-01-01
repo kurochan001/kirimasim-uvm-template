@@ -239,6 +239,8 @@ development = [
   "docs/OPEN_SOURCE_TOOLS.md",
   "docs/ahb-vip/PLAN.ja.md",
   "docs/ahb-vip/PLAN.md",
+  "docs/ahb-vip/contract.ja.md",
+  "docs/ahb-vip/contract.md",
   "docs/apb-vip/PLAN.ja.md",
   "docs/apb-vip/PLAN.md",
   "docs/apb-vip/contract.ja.md",
