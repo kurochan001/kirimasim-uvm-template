@@ -4,6 +4,8 @@
 
 2027-01-01 · The maintainer approved the plan in `34c6c32`. Begin with APB4. The [template milestones](../PLAN.md#15-milestones), cmd_dma, the approved workbooks and existing expectations stay unchanged. The first checkpoint is P0. Review the rule matrix and the treatment of unknown values before P1.
 
+P0 recorded the [interface rules, monitor reports and register outcomes](contract.md) on 2027-01-01. The register trial below was subsequently run with automatic prediction. The human specification review remains open.
+
 ## What a user should be able to do
 
 | Device under test | VIP role | Evidence |

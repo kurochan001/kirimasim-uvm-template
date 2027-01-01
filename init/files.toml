@@ -241,6 +241,8 @@ development = [
   "docs/ahb-vip/PLAN.md",
   "docs/apb-vip/PLAN.ja.md",
   "docs/apb-vip/PLAN.md",
+  "docs/apb-vip/contract.ja.md",
+  "docs/apb-vip/contract.md",
   "docs/axi4-vip/PLAN.ja.md",
   "docs/axi4-vip/PLAN.md",
   "docs/ddr/PLAN.ja.md",
