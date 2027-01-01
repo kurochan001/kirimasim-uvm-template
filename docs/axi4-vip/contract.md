@@ -1,0 +1,51 @@
+# AXI4 memory and monitor contract
+
+[日本語](contract.ja.md) · The English text is authoritative.
+
+[V0](PLAN.md) covers memory-mapped AXI4 with one width set per build. At the baseline the address, data and ID widths are 32, 64 and 4 bits. This is a simulator contract. Every row below awaits human review against [Arm IHI 0022H](https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/IHI0022H_amba_axi_protocol_spec.pdf?hash=6325311012DDADF238C35A6C0FD734E520754F82&la=en&revision=71bd7c57-2ed7-487b-bc3e-68c4ab56fa5f). Checks for X and Z and the end-of-test policy are verification choices. No claim of protocol conformance follows from the test results.
+
+## Public interface and timing
+
+Compile [axi4_pkg](../../tb/agents/axi4_mem/axi4_pkg.sv), [axi4_if](../../tb/agents/axi4_mem/axi4_if.sv) and [axi4_mem_agent_pkg](../../tb/agents/axi4_mem/axi4_mem_agent_pkg.sv) in order after UVM. Give each `axi4_mem_agent` an `axi4_mem_cfg` named `cfg` with its virtual interface in `vif`. The default active agent owns a sparse memory, responder and driver. Set `is_active = UVM_PASSIVE` to observe only. Set `coverage_on` per instance. Keep `checks_on` identical for observers on the same pins. At V0 the last assignment could silently win.
+
+- The [monitor](../../tb/agents/axi4_mem/axi4_mem_monitor.svh) sends the item at address acceptance on `request_ap`. Save the request fields immediately. The same object gains beats and timestamps before publication on `ap` at the final read handshake or B acceptance. Read responses are per beat. A write has one response. `worst()` returns the largest response code.
+- Count rising edges with `cycle_t`. Address wait is `address_cycle - valid_cycle`. The timing group measures first R from AR and B from the last W handshake. W may precede AW, so also measure B from the later of AW and the last W. With default settings, no other pending work and both response channels ready, each first answer arrives one cycle after the complete request.
+- The [responder](../../tb/agents/axi4_mem/axi4_mem_responder.svh) runs at AR or once AW and all W data have arrived. The first applicable `cfg.answer` range wins for each beat address. A write with SLVERR or DECERR stores no bytes. Read errors invert the line. These are memory model choices. Reset discards pending transactions and preserves committed bytes, even when B was still pending.
+- Stall percentages, read delay, inter-beat gap, write response delay, reordering and interleaving are configurable. `ready_after_valid` and `aw_after_w` exercise dependencies. Configure the responder before acceptance. The testbench must handle its own time limit.
+
+## Rule matrix at V0
+
+The first 13 rows cover all 25 [interface labels](../../tb/agents/axi4_mem/axi4_if.sv). The final three describe [monitor messages](../../tb/agents/axi4_mem/axi4_mem_monitor.svh). The last two columns name examples in [the rule test](../../tests/sims/agents/tb_axi4_rules.sv) or [memory test](../../tests/sims/agents/tb_axi4_mem.sv). A reported label establishes exercise of a check, not completeness of its scenarios.
+
+| Clause | Labels | Scope | Passing example | Injected fault examples |
+| --- | --- | --- | --- | --- |
+| A3.1 | `ap_reset` | After an edge in reset, check all five VALID outputs low on the next edge. | `short_reset` | `reset` |
+| A3.2 | `ap_valid_known`, `ap_ready_known` | Require known handshakes, including idle cycles. | `legal` | `valid_known ready_known` |
+| A3.2 | `ap_aw_hold`, `ap_ar_hold` | Hold address and attributes through the handshake. | `short_reset` | `aw_changes ar_drops` |
+| A3.2 | `ap_w_hold`, `ap_r_hold`, `ap_b_hold` | Hold each offered payload and VALID under back-pressure. Reset releases the obligation. | `short_reset` | `w_changes r_changes b_drops` |
+| A2, A3.2, A4 | `ap_aw_known`, `ap_ar_known` | When valid, require known ID, address, shape, cache and protection. | `legal` | `aw_known ar_known` |
+| A3.2, A3.4 | `ap_w_known` | Check WLAST, strobes and enabled bytes. Ignore unstrobed data. | `legal` | `w_strobe_known w_data_known` |
+| A3.2, A3.4, A5 | `ap_b_known`, `ap_r_known`, `ap_r_data_known` | Require known response, ID, RLAST and selected read lanes. The data check also runs on error. | `legal` | `b_known r_known r_data_known` |
+| A3.4 | `ap_aw_shape`, `ap_ar_shape` | Reject reserved type, oversized beat, long FIXED and invalid WRAP length or alignment. | `legal` | `aw_fixed_17 ar_wrap_3 ar_wrap_unaligned` |
+| A3.4 | `ap_aw_4k`, `ap_ar_4k` | Check INCR from the aligned first beat, including unaligned starts. | `legal` | `aw_4k ar_4k` |
+| A4.3 | `ap_aw_cache`, `ap_ar_cache` | When bit 1 is clear, require bits 3 and 2 clear. Other attribute semantics are untested. | `cache_legal` | `aw_cache ar_cache` |
+| A3.3, A5–A6 | `ap_b_wanted`, `ap_r_wanted` | At VALID require an older complete write or open read of that ID, even if READY is low. | `legal` | `b_with_last_data r_with_address` |
+| A3.4, A5 | `ap_w_last`, `ap_r_last` | Match LAST to the expected beat. Pair W with AW in order. Track R per ID. | `legal` | `w_last_before_address r_last_early` |
+| A3.4 | `ap_w_lanes` | Allow only a subset of the addressed byte lanes, including no strobes. | `legal` | `w_lane_narrow w_lane_unaligned` |
+| A2, A3.2 | `AXI4_UNKNOWN` | Check handshake payloads before conversion to two-state values. | `at once` | `unknown 0–5` |
+| A3.3, A5 | `AXI4_STRAY` | Reject an accepted R or B without a matching request ready for it. | `in order` | `stray data / stray response` |
+| Test | `AXI4_OPEN` | At check phase report an unfinished address or data awaiting an address. | `hold` | `open` |
+
+The checker cannot distinguish swapped identical responses with the same ID. It needs independent data or response expectations to detect a semantic swap. Neither a timeout nor a missed coverage bin proves a protocol error. Exclusives (§A7.2), QoS, REGION and USER remain outside the profile. EXOKAY is diagnostic injection only.
+
+## Reproduce the baseline
+
+Use the [runner](../../tests/sims/sims_axi4.py) in a fresh directory. At V0 the source under test matches `4d1f2d6`. The runner retains a separate JSON file and text summary for each seed.
+
+```sh
+python3 tests/sims/run.py --only axi4_mem axi4_rules --out work/axi4-v0
+```
+
+On macOS arm64 with kirimasim 0.7.4 and UVM 2020.3.2, seeds 1 and 2 passed 49,566 and 51,006 checks in 23 parts each. Per seed the two monitors produced 12 expected unknown, four stray and two open reports. Only the active agent collected coverage. Each seed hit 29/31 counted burst bins and 20/20 timing bins. The missing bins were `x_resp[5]` and `x_resp[7]`, write EXOKAY and write DECERR. The totals include injected responses and are separate from DUT coverage.
+
+The 52 rule parts reported 48 violations, including two reset reports. Duplicating the single `ap_ar_4k` line in memory left the original set comparison passing. Its part included both 0x1801 and 0x1808. This reproduced a blind spot in the test. There was no observed false alarm on the legal address. V1 separates the cases and checks the counts. Neither finding requires a tool change. Keep the estimates for V1–V3 until the width trial.

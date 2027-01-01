@@ -2,7 +2,7 @@
 
 [日本語](PLAN.ja.md) · This English text is the main version. Where the two differ, this text holds.
 
-2027-01-01 · Draft 1 for review. The plan covers memory-mapped AXI4. It leaves the [template milestones](../PLAN.md#15-milestones), the cmd_dma specification and all approved verification items unchanged. No implementation step has been approved.
+2027-01-01 · The plan covers memory-mapped AXI4. It leaves the [template milestones](../PLAN.md#15-milestones), the cmd_dma specification and all approved verification items unchanged. V0 starts with the recommended memory subordinate and passive observer, one width set per build. See the [V0 contract and baseline](contract.md).
 
 ## What a user should be able to do
 
@@ -98,4 +98,4 @@ For each step keep the commands, tool revisions, profile, seeds, expected diagno
 
 Run the agent and rule tests on each change. For changes to the environment, follow the [full regression procedure](../../HANDOFF.md#first-work), then update progress. Run formal checks without competing workloads. Before a push run `python3 tools/local_ci.py --strict`. Validate reuse with the existing `init` check and a separate copy created with `dv.py init`. Keep the new agent and tests independent of the example. Record the chosen profiles and exclusions in the project guide before claiming support.
 
-The first implementation decision is whether to start V0 with the recommended scope. V4, optional signals, a new dependency and publication each require a later decision.
+V4, optional signals, a new dependency and publication each require a later decision.

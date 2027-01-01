@@ -16,10 +16,13 @@ sims_apb.py: `apb_profiles` checks width, pin selection, register stride and cov
 `apb_memory` checks two completers with independent stimulus and a third in loopback.
 `apb_reuse` compares the entire pin trace with and without a passive observer.
 
+sims_axi4.py: `axi4_mem` checks the memory and saves coverage by seed. `axi4_rules`
+checks the assertions of the AXI4 interface.
+
 sims_common.py: `sync_bit` checks the fixed and randomized delay of twelve level synchronizers.
-`sync_fifo` gives the FIFO random inputs and compares it with a queue. `apb`,
-`axi4_mem` and `irq` are the self-tests of the agents, without a design. `apb_rules` and `axi4_rules`
-break each rule of an interface, and see that the assertion of that rule reports it, and no other.
+`sync_fifo` gives the FIFO random inputs and compares it with a queue. `apb`
+and `irq` are the self-tests of the agents, without a design. `apb_rules`
+breaks each rule of the APB interface and checks that the assertion of that rule reports it, and no other.
 `apb_shared` checks two peripheral ports. `apb_ral` checks automatic and explicit register prediction.
 `new_agent` writes two skeletons with scripts/new_agent.py, and runs both tests of each.
 `gaps` checks both fixed examples and remaining diagnostics in docs/notes/tool-gaps.md. `reuse` runs the register

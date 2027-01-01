@@ -1,0 +1,67 @@
+# Copyright (c) 2026 The kirimasim-uvm-template Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+"""Standalone AXI4 checks and the unmerged coverage of each memory test."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import cov_report
+from harness import finished, simulate, uvm, wrong_parts
+from sims_common import AXI4, AXI4_FILES, TESTS, rules
+
+
+def burst_coverage(path: Path) -> list[str]:
+    """Keep the simulator data, including injected responses, separate from DUT results."""
+    if not path.is_file():
+        return ["missing coverage file"]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema") != "kirimasim.coverage/1":
+        return ["unexpected coverage schema"]
+    report = []
+    reasons = []
+    groups = []
+    for item in data["instances"]:
+        group = item["type"].split("::")[-1]
+        groups.append(group)
+        bins = [p for p in cov_report.counted_bins(data) if p["instance"] == item["id"]]
+        misses = [f"{p['label']}[{p['bin']}]" for p in bins if p["hits"] < p["at_least"]]
+        hits = len(bins) - len(misses)
+        report.append(f"{group} {hits}/{len(bins)} missed=" + (", ".join(misses) or "none"))
+        if group == "cg_burst" and (len(bins) != 31 or set(misses) - {"x_resp[5]", "x_resp[7]"}):
+            reasons.append(report[-1])
+        if group == "cg_time" and (len(bins) != 20 or misses):
+            reasons.append(report[-1])
+    if sorted(groups) != ["cg_burst", "cg_time"]:
+        reasons.append(f"expected coverage on the active agent only, got {groups}")
+    path.with_suffix(".txt").write_text("\n".join(report) + "\n", encoding="utf-8")
+    return reasons
+
+
+def run_memory(work: Path, name: str, test: str, seed: int, flags: list[str]) -> tuple[str, list[str]]:
+    args = [*uvm(), *flags, *AXI4_FILES, f"{TESTS}/tb_axi4_mem.sv", f"+UVM_TESTNAME=t_{test}", f"--seed={seed}"]
+    code, log, result = simulate(work, name, args)
+    reasons = finished(code, result) + wrong_parts(log)
+    if code or f"Running test t_{test}..." not in log or not re.search(r"^CHECKS [1-9]\d*$", log, re.MULTILINE):
+        reasons.append(f"expected a clean run of t_{test} with a count of checks")
+    return log, reasons
+
+
+def axi4_mem(work: Path) -> list[str]:
+    reasons = []
+    for seed in (1, 2):
+        name = f"axi4_mem_{seed}"
+        path = work / f"{name}.coverage.json"
+        _, found = run_memory(work, name, "axi4_mem", seed, [f"--coverage={path}"])
+        found += burst_coverage(path)
+        reasons += [f"seed {seed}: {reason}" for reason in found]
+    return reasons
+
+
+def axi4_rules(work: Path) -> list[str]:
+    return rules(work, "axi4_rules", f"{AXI4}/axi4_if.sv", [f"{AXI4}/axi4_pkg.sv"])
+
+
+SIMS = {"axi4_mem": axi4_mem, "axi4_rules": axi4_rules}
