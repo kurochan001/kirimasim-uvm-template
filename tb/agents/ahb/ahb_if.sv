@@ -17,6 +17,7 @@ interface ahb_if (input logic clk, input logic rst_n);
   logic        hresp;
   logic [31:0] hrdata;
 
+  bit responder_bound = 0;
   bit checks_on = 1;
   bit bus_view = 0;   // only a combined port sees the ERROR that permits a cancellation
   longint unsigned cycle = 0;

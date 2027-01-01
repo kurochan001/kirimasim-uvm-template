@@ -19,6 +19,10 @@ def ahb(work: Path) -> list[str]:
     return agent(work, "ahb", AHB_FILES)
 
 
+def ahb_memory(work: Path) -> list[str]:
+    return agent(work, "ahb_memory", AHB_FILES)
+
+
 def wrong_edges(log: str) -> list[str]:
     """A label on another edge or a duplicate must fail, even within the right part."""
     reasons = []
@@ -49,4 +53,4 @@ def ahb_rules(work: Path) -> list[str]:
     return finished(code, result) + wrong_parts(log) + wrong_edges(log) + missing
 
 
-SIMS = {"ahb": ahb, "ahb_rules": ahb_rules}
+SIMS = {"ahb": ahb, "ahb_rules": ahb_rules, "ahb_memory": ahb_memory}

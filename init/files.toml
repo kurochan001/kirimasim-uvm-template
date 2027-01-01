@@ -412,6 +412,7 @@ shared = [
   "scripts/vplan.py",
   "tests/docx_writer.py",
   "tests/sims/agents/tb_ahb.sv",
+  "tests/sims/agents/tb_ahb_memory.sv",
   "tests/sims/agents/tb_ahb_rules.sv",
   "tests/sims/agents/tb_apb.sv",
   "tests/sims/agents/tb_apb_ral.svh",

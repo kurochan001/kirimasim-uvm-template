@@ -5,6 +5,7 @@ class ahb_agent extends uvm_agent;
 
   ahb_cfg cfg;
   ahb_monitor monitor;
+  ahb_responder responder;
   uvm_analysis_port #(ahb_item) ap;
 
   function new(string name, uvm_component parent);
@@ -17,7 +18,14 @@ class ahb_agent extends uvm_agent;
       `uvm_fatal("CFG", "ahb_agent needs an ahb_cfg named cfg")
     if (cfg.vif == null) `uvm_fatal("CFG", "ahb_cfg has no interface")
     is_active = cfg.is_active;
-    if (is_active != UVM_PASSIVE) `uvm_fatal("CFG", "only passive AHB observation is configured")
+    if (is_active == UVM_ACTIVE) begin
+      if (cfg.bus_view) `uvm_fatal("CFG", "an AHB subordinate needs a local port")
+      if (!cfg.valid_window()) `uvm_fatal("CFG", "AHB memory window is empty or exceeds the address space")
+      if (cfg.vif.responder_bound) `uvm_fatal("CFG", "an ahb_if can have only one active subordinate")
+      cfg.vif.responder_bound = 1;
+      responder = ahb_responder::type_id::create("responder", this);
+      responder.cfg = cfg;
+    end
     cfg.vif.checks_on = cfg.checks_on;
     cfg.vif.bus_view = cfg.bus_view;
     monitor = ahb_monitor::type_id::create("monitor", this);

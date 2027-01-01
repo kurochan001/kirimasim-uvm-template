@@ -8,6 +8,7 @@ The simulations stand in the files sims_*.py beside this one, so a design adds a
 
 sims_ahb.py: `ahb` replays the address and data phases at three ports. `ahb_rules` checks
 the assertion label, count and edge of each deliberate violation.
+`ahb_memory` drives two AHB-Lite subordinates from a handwritten manager.
 
 sims_common.py: `sync_bit` checks the fixed and randomized delay of twelve level synchronizers.
 `sync_fifo` gives the FIFO random inputs and compares it with a queue. `apb`,
