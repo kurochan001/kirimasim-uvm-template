@@ -235,6 +235,8 @@ development = [
   "CONTRIBUTING.md",
   "SECURITY.ja.md",
   "SECURITY.md",
+  "docs/OPEN_SOURCE_TOOLS.ja.md",
+  "docs/OPEN_SOURCE_TOOLS.md",
   "docs/ahb-vip/PLAN.ja.md",
   "docs/ahb-vip/PLAN.md",
   "docs/apb-vip/PLAN.ja.md",

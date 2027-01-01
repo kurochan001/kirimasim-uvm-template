@@ -2,6 +2,8 @@
 
 [English](FAQ.md) · 英語版が正本です。日英が食い違うときは英語版に従います。
 
+[テンプレートで認められたツールと用途](https://github.com/kurochan001/kirimasim-uvm-template/blob/main/docs/OPEN_SOURCE_TOOLS.ja.md)は、テンプレート自体の開発・検証が対象です。派生プロジェクトで結果を根拠にするときは、そのプロジェクトの方針を確認してください。
+
 環境を作り、使うなかで出た質問です。各マイルストーンで加えていきます。
 
 | 節 | 内容 |
