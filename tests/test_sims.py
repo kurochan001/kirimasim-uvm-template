@@ -169,13 +169,32 @@ class AxiDiagnostics(unittest.TestCase):
             self.assertTrue(sims_axi4.width_coverage(path, 23))
             self.assertTrue(sims_axi4.burst_coverage(path))
 
+    def test_each_observer_must_get_all_completions(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "reuse.json"
+            instances, points = [], []
+            for group in ("cg_burst", "cg_time") * 2:
+                key = [len(instances)]
+                instances.append({"type": f"axi4_mem_coverage::{group}", "id": key})
+                points.append({"instance": key, "label": "cp_write", "hits": 21})
+
+            def check():
+                data = {"schema": "kirimasim.coverage/1", "instances": instances, "points": points}
+                path.write_text(json.dumps(data))
+                return sims_axi4.reuse_samples(path, True)
+
+            self.assertEqual(check(), [])
+            points[0]["hits"], points[2]["hits"] = 20, 22
+            self.assertTrue(check())
+
 
 class FindTest(unittest.TestCase):
     def test_the_simulations_of_every_file(self):
         self.assertLessEqual({"sync_bit", "sync_fifo", "gaps", "apb", "apb_rules", "apb_shared", "apb_ral",
                               "apb_profiles", "apb_memory", "apb_reuse",
                               "ahb", "ahb_rules", "ahb_memory", "ahb_manager", "ahb_ral", "ahb_width",
-                              "axi4_mem", "axi4_rules", "axi4_matrix", "axi4_order", "axi4_width", "irq"}, set(run.SIMS))
+                              "axi4_mem", "axi4_rules", "axi4_matrix", "axi4_order", "axi4_width",
+                              "axi4_manager", "axi4_reuse", "irq"}, set(run.SIMS))
 
     def test_a_design_adds_a_file_and_no_name_twice(self):
         with tempfile.TemporaryDirectory() as work, mock.patch.object(sys, "path", [work, *sys.path]):
