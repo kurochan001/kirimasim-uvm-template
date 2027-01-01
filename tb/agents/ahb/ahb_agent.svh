@@ -6,6 +6,8 @@ class ahb_agent extends uvm_agent;
   ahb_cfg cfg;
   ahb_monitor monitor;
   ahb_responder responder;
+  ahb_driver driver;
+  ahb_sequencer sequencer;
   uvm_analysis_port #(ahb_item) ap;
 
   function new(string name, uvm_component parent);
@@ -18,7 +20,14 @@ class ahb_agent extends uvm_agent;
       `uvm_fatal("CFG", "ahb_agent needs an ahb_cfg named cfg")
     if (cfg.vif == null) `uvm_fatal("CFG", "ahb_cfg has no interface")
     is_active = cfg.is_active;
-    if (is_active == UVM_ACTIVE) begin
+    if (is_active == UVM_ACTIVE && cfg.role == AHB_MANAGER) begin
+      if (!cfg.bus_view) `uvm_fatal("CFG", "an AHB manager needs the combined bus")
+      if (cfg.vif.manager_bound) `uvm_fatal("CFG", "an ahb_if can have only one manager")
+      cfg.vif.manager_bound = 1;
+      sequencer = ahb_sequencer::type_id::create("sequencer", this);
+      driver = ahb_driver::type_id::create("driver", this);
+      driver.cfg = cfg;
+    end else if (is_active == UVM_ACTIVE) begin
       if (cfg.bus_view) `uvm_fatal("CFG", "an AHB subordinate needs a local port")
       if (!cfg.valid_window()) `uvm_fatal("CFG", "AHB memory window is empty or exceeds the address space")
       if (cfg.vif.responder_bound) `uvm_fatal("CFG", "an ahb_if can have only one active subordinate")
@@ -34,6 +43,7 @@ class ahb_agent extends uvm_agent;
 
   function void connect_phase(uvm_phase phase);
     monitor.ap.connect(ap);
+    if (driver != null) driver.seq_item_port.connect(sequencer.seq_item_export);
   endfunction
 
   function void end_of_elaboration_phase(uvm_phase phase);

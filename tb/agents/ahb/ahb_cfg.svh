@@ -5,6 +5,8 @@ class ahb_cfg extends uvm_object;
 
   virtual ahb_if vif;
   uvm_active_passive_enum is_active = UVM_PASSIVE;
+  ahb_role_e role = AHB_SUBORDINATE;
+  int unsigned max_stall_cycles = 0;   // manager watchdog, zero disables it
   bit checks_on = 1;
   bit bus_view = 0;
 

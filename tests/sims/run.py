@@ -9,6 +9,7 @@ The simulations stand in the files sims_*.py beside this one, so a design adds a
 sims_ahb.py: `ahb` replays the address and data phases at three ports. `ahb_rules` checks
 the assertion label, count and edge of each deliberate violation.
 `ahb_memory` drives two AHB-Lite subordinates from a handwritten manager.
+`ahb_manager` checks the opposite role, and `ahb_ral` checks two register prediction paths.
 
 sims_apb.py: `apb_profiles` checks width, pin selection, register stride and coverage.
 `apb_memory` checks two completers with independent stimulus and a third in loopback.

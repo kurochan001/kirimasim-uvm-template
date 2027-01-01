@@ -232,6 +232,9 @@ The [user manual](../manual/USER_MANUAL.md#when-a-run-fails) shows where to begi
 | --- | --- | --- |
 | `ap_...` | An assertion of an interface or of the design | A rule was broken in this cycle |
 | `APB_UNKNOWN`, `AXI4_UNKNOWN`, `IRQ_UNKNOWN` | A monitor | [X](../GLOSSARY.md#x) or Z where a value is needed |
+| `AHB_ADAPTER` | The register adapter | The response must be an `ahb_item`. |
+| `AHB_REQUEST` | The AHB manager | The item cannot be represented on the selected pins. The manager returns an invalid response without driving the address. |
+| `AHB_STALL` | The AHB manager | The data phase exceeded the configured test limit. The manager keeps waiting for a response or reset. |
 | `AHB_CONFIG` | The AHB agent at the end of elaboration | All agents sharing one `ahb_if` must agree on `checks_on` and `bus_view`. |
 | `AHB_OPEN` | The AHB monitor in the check phase | The test ended before a data phase completed or reset aborted it. |
 | `APB_PROFILE` | The APB interface or driver | Choose one pin profile per build. An unrepresentable request returns a rejected item without starting a transfer. |

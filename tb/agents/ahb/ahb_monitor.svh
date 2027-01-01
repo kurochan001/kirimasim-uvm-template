@@ -37,6 +37,7 @@ class ahb_monitor extends uvm_monitor;
 
   protected function void accept();
     pending = ahb_item::type_id::create("pending");
+    pending.accepted = 1;
     pending.addr = vif.cb.haddr;
     pending.write = vif.cb.hwrite;
     pending.trans = vif.cb.htrans;

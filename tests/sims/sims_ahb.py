@@ -23,6 +23,15 @@ def ahb_memory(work: Path) -> list[str]:
     return agent(work, "ahb_memory", AHB_FILES)
 
 
+def ahb_manager(work: Path) -> list[str]:
+    return agent(work, "ahb_manager", [*AHB_FILES, f"+incdir+{TESTS}"])
+
+
+def ahb_ral(work: Path) -> list[str]:
+    return [f"{mode}: {reason}" for mode in ("auto", "explicit")
+            for reason in agent(work, f"ahb_{mode}", [*AHB_FILES, f"+incdir+{TESTS}"], bench="ahb_manager")]
+
+
 def wrong_edges(log: str) -> list[str]:
     """A label on another edge or a duplicate must fail, even within the right part."""
     reasons = []
@@ -53,4 +62,5 @@ def ahb_rules(work: Path) -> list[str]:
     return finished(code, result) + wrong_parts(log) + wrong_edges(log) + missing
 
 
-SIMS = {"ahb": ahb, "ahb_rules": ahb_rules, "ahb_memory": ahb_memory}
+SIMS = {"ahb": ahb, "ahb_rules": ahb_rules, "ahb_memory": ahb_memory,
+        "ahb_manager": ahb_manager, "ahb_ral": ahb_ral}
