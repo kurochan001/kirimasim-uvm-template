@@ -32,6 +32,24 @@ class axi4_mem_item extends uvm_sequence_item;
     return int'(at.len) + 1;
   endfunction
 
+  // Use on a completed observation. The data of a write may precede AW.
+  function cycle_t answer_cycles();
+    if (!write) return first_cycle - address_cycle;
+    return end_cycle - (address_cycle > last_cycle ? address_cycle : last_cycle);
+  endfunction
+
+  // request_ap publishes a handle before the monitor appends data and responses.
+  function axi4_mem_item request_snapshot();
+    axi4_mem_item copy = new("request_snapshot");
+    copy.at = at;
+    copy.write = write;
+    copy.cache = cache;
+    copy.prot = prot;
+    copy.valid_cycle = valid_cycle;
+    copy.address_cycle = address_cycle;
+    return copy;
+  endfunction
+
   // The worst response of the burst: an error wins over EXOKAY and OKAY
   function bit [1:0] worst();
     worst = OKAY;

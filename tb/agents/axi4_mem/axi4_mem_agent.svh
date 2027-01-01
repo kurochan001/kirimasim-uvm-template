@@ -17,7 +17,7 @@ class axi4_mem_agent extends uvm_agent;
 
   virtual function void build_phase(uvm_phase phase);
     super.build_phase(phase);
-    if (!uvm_config_db#(axi4_mem_cfg)::get(this, "", "cfg", cfg)) `uvm_fatal("CFG", "axi4_mem_agent has no cfg")
+    if (!uvm_config_db#(axi4_mem_cfg)::get(this, "", "cfg", cfg) || cfg == null) `uvm_fatal("CFG", "axi4_mem_agent has no cfg")
     if (cfg.vif == null) `uvm_fatal("CFG", "the cfg of axi4_mem_agent has no virtual interface")
     is_active = cfg.is_active;
     cfg.vif.checks_on = cfg.checks_on;
@@ -35,5 +35,10 @@ class axi4_mem_agent extends uvm_agent;
 
   virtual function void connect_phase(uvm_phase phase);
     if (coverage != null) monitor.ap.connect(coverage.analysis_export);
+  endfunction
+
+  virtual function void end_of_elaboration_phase(uvm_phase phase);
+    if (cfg.vif.checks_on != cfg.checks_on)
+      `uvm_error("AXI4_CONFIG", "agents sharing an axi4_if must agree on checks_on")
   endfunction
 endclass

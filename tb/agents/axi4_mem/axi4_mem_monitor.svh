@@ -111,6 +111,8 @@ class axi4_mem_monitor extends uvm_monitor;
     int n;
     if (cfg.vif.cb.rvalid !== 1'b1 || cfg.vif.cb.rready !== 1'b1) return;
     known("R", $isunknown({cfg.vif.cb.rid, cfg.vif.cb.rresp, cfg.vif.cb.rlast}));
+    // An unknown ID cannot identify a queue. Casting it first can consume ID zero.
+    if ($isunknown(cfg.vif.cb.rid)) return;
     if (reads[id_t'(cfg.vif.cb.rid)].size() == 0) begin
       if (cfg.checks_on) `uvm_error("AXI4_STRAY", $sformatf("read data with ID %0d, which no burst waits for", cfg.vif.cb.rid))
       return;
@@ -132,6 +134,7 @@ class axi4_mem_monitor extends uvm_monitor;
     axi4_mem_item t;
     if (cfg.vif.cb.bvalid !== 1'b1 || cfg.vif.cb.bready !== 1'b1) return;
     known("B", $isunknown({cfg.vif.cb.bid, cfg.vif.cb.bresp}));
+    if ($isunknown(cfg.vif.cb.bid)) return;
     if (writes[id_t'(cfg.vif.cb.bid)].size() == 0 || writes[id_t'(cfg.vif.cb.bid)][0].data.size() < writes[id_t'(cfg.vif.cb.bid)][0].beats()) begin
       if (cfg.checks_on) `uvm_error("AXI4_STRAY", $sformatf("a write response with ID %0d, which no complete burst waits for", cfg.vif.cb.bid))
       return;

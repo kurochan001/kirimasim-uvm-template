@@ -110,4 +110,17 @@ def axi4_matrix(work: Path) -> list[str]:
     return reasons
 
 
-SIMS = {"axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "axi4_matrix": axi4_matrix}
+def axi4_order(work: Path) -> list[str]:
+    reasons = []
+    for test, seed in (("axi4_order", 1), ("axi4_order", 2), ("axi4_conflict", 1)):
+        name = f"{test}_{seed}"
+        log, found = run_memory(work, name, test, seed, [])
+        if test == "axi4_order" and "ORDER phases=7 stalls=1f resets=3" not in log.splitlines():
+            found.append("missing order, stall or reset cases")
+        if test == "axi4_conflict" and "CONFIG conflicts=1 unknown_ids=2" not in log.splitlines():
+            found.append("missing shared interface or unknown ID checks")
+        reasons += [f"{name}: {why}" for why in found]
+    return reasons
+
+
+SIMS = {"axi4_mem": axi4_mem, "axi4_rules": axi4_rules, "axi4_matrix": axi4_matrix, "axi4_order": axi4_order}

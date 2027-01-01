@@ -35,6 +35,7 @@ module tb;
   int slow = 0;              // percent of the cycles in which the manager waits
   bit w_waits = 1'b0;        // no write data while 1
   bit w_unknown = 1'b0;      // write data is X while 1
+  bit hand_drive;           // manual pins in the passive-only test
   bit stall_answers = 1'b0;  // hold RREADY and BREADY low, still issue requests
   logic was_arvalid = 1'b0, was_awvalid = 1'b0, was_wvalid = 1'b0;
 
@@ -44,7 +45,9 @@ module tb;
 
   always @(posedge clk) begin
     automatic sent_t x;
-    if (!rst_n) begin
+    if (hand_drive) begin
+      // In t_axi4_conflict the test drives all channels, including the responses.
+    end else if (!rst_n) begin
       ar_todo.delete(); aw_todo.delete(); w_todo.delete(); asked_reads.delete(); asked_writes.delete(); done_reads.delete(); done_writes.delete();
       foreach (r_open[id]) begin r_open[id].delete(); b_open[id].delete(); end
       ar_now = null; aw_now = null; w_now = null; r_last = null; w_beat = 0; busy = 0;
@@ -535,5 +538,6 @@ module tb;
   endclass
 
   `include "tb_axi4_matrix.svh"
+  `include "tb_axi4_order.svh"
   initial run_test();
 endmodule
